@@ -9,7 +9,9 @@ import Smos.Calendar.Import.Static
 import Smos.Data.Gen ()
 import Test.QuickCheck
 
-instance GenValid Busyness
+instance GenValid Busyness where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid Static where
   shrinkValid = shrinkValidStructurally

@@ -7,8 +7,14 @@ import Data.GenValidity.Text ()
 import GitHub
 import Smos.GitHub.Issue
 
-instance GenValid GitHubUrl
+instance GenValid GitHubUrl where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
-instance GenValid IssueNumber
+instance GenValid IssueNumber where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
-instance GenValid (Name a)
+instance GenValid (Name a) where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

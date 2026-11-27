@@ -1,7 +1,6 @@
 disabled-rules:
   - CommentBareTodo
   - HsGenValidInGenPackage
-  - HsGenValidWithoutExtraChecking
   - HsLambdaCase
   - HsNoCatchAllOwnSum
   - HsNoFilePath

@@ -5,4 +5,6 @@ module Smos.Types.Gen where
 import Smos.Types
 import TestImport
 
-instance GenValid ActionName
+instance GenValid ActionName where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

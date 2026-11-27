@@ -15,7 +15,9 @@ import Smos.Data.Gen ()
 import Smos.Report.Free
 import Test.QuickCheck
 
-instance GenValid FreeReport
+instance GenValid FreeReport where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid FreeMap
 
@@ -46,7 +48,9 @@ genSmallSlot = sized $ \s -> do
   let slotEnd = addLocalTime ndt slotBegin
   pure Slot {..}
 
-instance (GenValid a) => GenValid (Between a)
+instance (GenValid a) => GenValid (Between a) where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance (IGI.Interval i k, Ord i, GenValid i, GenValid v) => GenValid (IntervalMap i v) where
   genValid = genIntervalMapOf genValid

@@ -18,7 +18,9 @@ import Smos.GitHub.OptParse
 import Test.Syd
 import Test.Syd.Validity
 
-instance GenValid ImportDetails
+instance GenValid ImportDetails where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 spec :: Spec
 spec = do
