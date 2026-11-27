@@ -37,6 +37,7 @@ instance Validity Time
 
 instance NFData Time
 
+-- [allow:HsNoCustomEq] A duration equals the same duration written in other units, which Ord relies on to be lawful.
 instance Eq Time where
   (==) = (==) `on` timeSeconds
 
