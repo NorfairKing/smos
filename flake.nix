@@ -68,6 +68,8 @@
     feedback.flake = false;
     dekking.url = "github:NorfairKing/dekking";
     dekking.flake = false;
+    hopinion.url = "github:NorfairKing/hopinion";
+    hopinion.flake = false;
     # get-flake.url = "github:ursi/get-flake";
     # smos-latest-release.url = "github:NorfairKing/smos?ref=release";
     # smos-latest-release.flake = false;
@@ -108,6 +110,7 @@
     , seocheck
     , feedback
     , dekking
+    , hopinion
       # , get-flake
       # , smos-latest-release
     }:
@@ -145,6 +148,7 @@
           (import (feedback + "/nix/overlay.nix"))
           (import (dekking + "/nix/overlay.nix"))
           (import (weeder-nix + "/nix/overlay.nix"))
+          (import (hopinion + "/nix/overlay.nix"))
           (_:_: { makeDependencyGraph = haskell-dependency-graph-nix.lib.${system}.makeDependencyGraph; })
           (_:_: { generateOpenAPIClient = openapi-code-generator.packages.${system}.default.passthru.generateOpenAPIClient; })
           (_:_: { evalNixOSConfig = args: import (nixpkgs + "/nixos/lib/eval-config.nix") (args // { inherit system; }); })
@@ -249,6 +253,11 @@
             # smos is also a library to build your own editor with, so code
             # that only the tests use is still part of its API.
             includeTests = true;
+          };
+          hopinion = pkgs.hopinion.makeHopinionCheck {
+            src = ./.;
+            # Generated from Stripe's OpenAPI spec, so its source is not ours to lint.
+            packages = builtins.filter (p: p != "smos-stripe-client") (builtins.attrNames pkgs.haskellPackages.smosPackages);
           };
           pre-commit = pre-commit-hooks.lib.${system}.run {
             src = ./.;
