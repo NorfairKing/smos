@@ -19,11 +19,14 @@ spec = do
     it "makes a filesystem-friendly path" $
       initSmosFilePath "CS SYD" `shouldBe` parseRelFile "cs-syd.smos"
   describe "initSmosFile" $
-    it "makes the same smos file as before" $
-      goldenSmosFile "test_resources/init.smos" $
-        case initSmosFile (UTCTime (fromGregorian 2023 03 20) (timeOfDayToTime (TimeOfDay 07 14 00))) "CS SYD" (Just "https://cs-syd.eu") (Just "syd@cs-syd.eu") Nothing Nothing of
-          Nothing -> expectationFailure "Failed to make the init smos file."
-          Just smosFile -> pure smosFile
+    it "makes the same smos file as before" $ do
+      golden <- resolveFile' "test_resources/init.smos"
+      let produceSmosFile :: IO SmosFile
+          produceSmosFile =
+            case initSmosFile (UTCTime (fromGregorian 2023 03 20) (timeOfDayToTime (TimeOfDay 07 14 00))) "CS SYD" (Just "https://cs-syd.eu") (Just "syd@cs-syd.eu") Nothing Nothing of
+              Nothing -> expectationFailure "Failed to make the init smos file."
+              Just smosFile -> pure smosFile
+      pure (goldenSmosFile golden produceSmosFile) :: IO (GoldenTest SmosFile)
   describe "smosJobHuntInit" $
     it "can initialise an application project file" $
       withSystemTempDir "smos-jobhunt-test" $ \td -> do

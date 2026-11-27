@@ -1,3 +1,5 @@
+{-# LANGUAGE LambdaCase #-}
+
 module Smos.Data.CompatibilitySpec (spec) where
 
 import Control.Monad
@@ -8,7 +10,6 @@ import qualified Data.Set as S
 import Path
 import Path.IO
 import Smos.Data
-import System.FilePath (takeExtension)
 import Test.Syd
 import Test.Syd.Validity
 
@@ -40,37 +41,34 @@ spec = do
                 ppShow res
               ]
 
-dirForVer :: Version -> IO (Path Rel Dir)
-dirForVer v = parseRelDir $ "test_resources/compatibility/v" <> Version.toString v
-
-parseFunction :: FilePath -> ByteString -> Either String SmosFile
-parseFunction fp =
-  let ext = takeExtension fp
-   in case ext of
-        ".smos" -> parseSmosFile
-        ".yaml" -> parseSmosFileYaml
-        ".json" -> parseSmosFileJSON
-        ".pretty-json" -> parseSmosFileJSON
-        e -> pure $ Left $ "unknown file format: " <> e
+parseFunction :: String -> ByteString -> Either String SmosFile
+parseFunction = \case
+  ".smos" -> parseSmosFile
+  ".yaml" -> parseSmosFileYaml
+  ".json" -> parseSmosFileJSON
+  ".pretty-json" -> parseSmosFileJSON
+  e -> pure $ Left $ "unknown file format: " <> e
 
 versionParsesSuccesfullySpec :: Version -> Spec
 versionParsesSuccesfullySpec v = do
-  dir <- liftIO $ dirForVer v
+  dir <- liftIO $ parseRelDir $ concat ["test_resources/compatibility/v", Version.toString v]
   scenarioDir dir $ \scenarioFile ->
     it "parses succesfully" $ do
-      let fp = fromRelFile $ dir </> scenarioFile
-      bs <- SB.readFile fp
-      case parseFunction fp bs of
+      let p = dir </> scenarioFile
+      bs <- SB.readFile (fromRelFile p)
+      ext <- fileExtension p
+      case parseFunction ext bs of
         Left err -> expectationFailure err
         Right r -> shouldBeValid r
 
 versionFailsToParseNicelySpec :: Version -> Spec
 versionFailsToParseNicelySpec v = do
-  dir <- liftIO $ dirForVer v
+  dir <- liftIO $ parseRelDir $ concat ["test_resources/compatibility/v", Version.toString v]
   scenarioDir dir $ \scenarioFile ->
     it "fails to parse, nicely" $ do
-      let fp = fromRelFile $ dir </> scenarioFile
-      bs <- SB.readFile fp
-      case parseFunction fp bs of
+      let p = dir </> scenarioFile
+      bs <- SB.readFile (fromRelFile p)
+      ext <- fileExtension p
+      case parseFunction ext bs of
         Left _ -> pure ()
         Right r -> shouldBeValid r

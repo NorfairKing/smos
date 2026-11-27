@@ -3,7 +3,6 @@ disabled-rules:
   - HsGenValidInGenPackage
   - HsLambdaCase
   - HsNoCatchAllOwnSum
-  - HsNoFilePath
   - HsNoRestatedGenValidDefaults
   - HsNoSemigroupOnText
   - HsNoStringError

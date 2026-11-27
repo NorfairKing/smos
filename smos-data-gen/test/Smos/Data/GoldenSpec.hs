@@ -1,23 +1,26 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 module Smos.Data.GoldenSpec (spec) where
 
 import Control.Monad
+import Data.ByteString (ByteString)
 import qualified Data.ByteString.Lazy as LB
 import qualified Data.Map as M
 import Data.SemVer as Version
 import qualified Data.Set as S
 import Data.Time
+import Path
 import Smos.Data
 import Test.Syd
 
 spec :: Spec
 spec = do
-  goldenFormatsSpec "Empty" "empty" emptySmosFile
+  goldenFormatsSpec "Empty" [relfile|empty|] emptySmosFile
   goldenFormatsSpec
     "Single simple entry"
-    "single-simple-entry"
+    [relfile|single-simple-entry|]
     ( makeSmosFile
         [ Node
             (newEntry "hello world")
@@ -26,7 +29,7 @@ spec = do
     )
   goldenFormatsSpec
     "Single complex entry"
-    "single-complex-entry"
+    [relfile|single-complex-entry|]
     ( makeSmosFile
         [ Node
             ( (newEntry "hello world")
@@ -49,7 +52,7 @@ spec = do
     )
   goldenFormatsSpec
     "Single simple Tree"
-    "single-simple-Tree"
+    [relfile|single-simple-Tree|]
     ( makeSmosFile
         [ Node
             (newEntry "foo")
@@ -60,7 +63,7 @@ spec = do
     )
   goldenFormatsSpec
     "State history entry"
-    "state-history-entry"
+    [relfile|state-history-entry|]
     ( makeSmosFile
         [ Node
             ( (newEntry "started")
@@ -78,7 +81,7 @@ spec = do
     )
   goldenFormatsSpec
     "Logbook entry"
-    "logbook-entry"
+    [relfile|logbook-entry|]
     ( makeSmosFile
         [ Node
             ( (newEntry "clocked in")
@@ -103,10 +106,10 @@ spec = do
 
 goldenFormatsSpec ::
   String ->
-  FilePath ->
+  Path Rel File ->
   SmosFile ->
   Spec
-goldenFormatsSpec name fp sf = do
+goldenFormatsSpec name f sf = do
   let formats = [".smos", ".yaml", ".json", ".pretty-json"]
   let encodeAs = \case
         ".smos" -> smosFileYamlBS
@@ -115,5 +118,8 @@ goldenFormatsSpec name fp sf = do
         ".pretty-json" -> LB.toStrict . smosFileJSONPrettyBS
         s -> error $ "unknown format:" <> s
   forM_ formats $ \format ->
-    it (unwords ["outputs the", show name, "as", format, "the same as before"]) $
-      pureGoldenByteStringFile ("test_resources/compatibility/v" <> Version.toString currentDataVersion <> "/" <> fp <> format) (encodeAs format sf)
+    it (unwords ["outputs the", show name, "as", format, "the same as before"]) $ do
+      versionDir <- parseRelDir (concat ["v", Version.toString currentDataVersion])
+      fileWithFormat <- addExtension format f
+      let goldenFile = [reldir|test_resources/compatibility|] </> versionDir </> fileWithFormat
+      pure (pureGoldenByteStringFile (fromRelFile goldenFile) (encodeAs format sf)) :: IO (GoldenTest ByteString)

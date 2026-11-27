@@ -4,26 +4,23 @@ module Smos.Data.TestUtils where
 
 import Control.Monad
 import qualified Data.Text.Encoding as TE
-import Path.IO
+import Path
 import Smos.Data
 import Test.Syd
 
-pureGoldenSmosFile :: FilePath -> SmosFile -> GoldenTest SmosFile
+pureGoldenSmosFile :: Path Abs File -> SmosFile -> GoldenTest SmosFile
 pureGoldenSmosFile path = goldenSmosFile path . pure
 
-goldenSmosFile :: FilePath -> IO SmosFile -> GoldenTest SmosFile
-goldenSmosFile path produceSmosFile =
+goldenSmosFile :: Path Abs File -> IO SmosFile -> GoldenTest SmosFile
+goldenSmosFile absFile produceSmosFile =
   GoldenTest
     { goldenTestRead = do
-        absFile <- resolveFile' path
         mErrOrRes <- readSmosFile absFile
         forM mErrOrRes $ \case
           Left err -> expectationFailure err
           Right smosFile -> pure smosFile,
       goldenTestProduce = produceSmosFile,
-      goldenTestWrite = \smosFile -> do
-        absFile <- resolveFile' path
-        writeSmosFile absFile smosFile,
+      goldenTestWrite = writeSmosFile absFile,
       goldenTestCompare = \actual expected ->
         if actual == expected
           then pure Nothing
@@ -37,5 +34,5 @@ goldenSmosFile path produceSmosFile =
               Just $
                 Context
                   assertion
-                  (goldenContext path)
+                  (goldenContext (fromAbsFile absFile))
     }

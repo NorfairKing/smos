@@ -76,13 +76,13 @@ mkGoldenTest cp = describe (fromAbsFile cp) $ do
   let timezones = pickTimeZones cal
   zp <- liftIO $ replaceExtension ".zones" cp
   it "parses the ical timezones correctly" $ do
-    pureGoldenYamlValueFile (fromAbsFile zp) timezones
+    pureGoldenYamlValueFile zp timezones
 
   let recurringEvents :: RecurringEvents
       recurringEvents = pickEvents False cal
   rp <- liftIO $ replaceExtension ".recurring" cp
   it "picks the correct recurring events" $
-    pureGoldenYamlValueFile (fromAbsFile rp) recurringEvents
+    pureGoldenYamlValueFile rp recurringEvents
 
   (unresolvedEvents, utcEvents) <-
     liftIO $
@@ -93,32 +93,31 @@ mkGoldenTest cp = describe (fromAbsFile cp) $ do
           pure (unresolvedEvents, utcEvents)
   up <- liftIO $ replaceExtension ".unresolved" cp
   it "recurs the correct unresolved events" $
-    pureGoldenYamlValueFile (fromAbsFile up) (unresolvedEvents :: UnresolvedEvents)
+    pureGoldenYamlValueFile up (unresolvedEvents :: UnresolvedEvents)
 
   uep <- liftIO $ replaceExtension ".utcevents" cp
   it "resolves the correct utc events" $
-    pureGoldenYamlValueFile (fromAbsFile uep) (utcEvents :: Set UTCEvents)
+    pureGoldenYamlValueFile uep (utcEvents :: Set UTCEvents)
 
   ep <- liftIO $ replaceExtension ".events" cp
   let events :: Set Events
       events = resolveUTCEventsInUTC utcEvents
   it "resolves the correct events" $
-    pureGoldenYamlValueFile (fromAbsFile ep) events
+    pureGoldenYamlValueFile ep events
 
   let smosFile :: SmosFile
       smosFile = renderAllEvents events
   sfp <- liftIO $ replaceExtension ".smos" cp
   it "renders the correct smosFile" $
-    pureGoldenSmosFile (fromAbsFile sfp) smosFile
+    pureGoldenSmosFile sfp smosFile
 
-pureGoldenYamlValueFile :: (Show a, Eq a, HasCodec a) => FilePath -> a -> GoldenTest a
-pureGoldenYamlValueFile fp value = goldenYamlValueFile fp (pure value)
+pureGoldenYamlValueFile :: (Show a, Eq a, HasCodec a) => Path Abs File -> a -> GoldenTest a
+pureGoldenYamlValueFile p value = goldenYamlValueFile p (pure value)
 
-goldenYamlValueFile :: (Show a, Eq a, HasCodec a) => FilePath -> IO a -> GoldenTest a
-goldenYamlValueFile fp produceActualValue =
+goldenYamlValueFile :: (Show a, Eq a, HasCodec a) => Path Abs File -> IO a -> GoldenTest a
+goldenYamlValueFile p produceActualValue =
   GoldenTest
     { goldenTestRead = do
-        p <- resolveFile' fp
         mContents <- forgivingAbsence $ SB.readFile (fromAbsFile p)
         pure $ case mContents of
           Nothing -> Nothing
@@ -129,7 +128,6 @@ goldenYamlValueFile fp produceActualValue =
       goldenTestProduce = produceActualValue,
       goldenTestWrite = \v -> do
         cts <- evaluate $ force $ Yaml.toByteString $ toYamlViaCodec v
-        p <- resolveFile' fp
         ensureDir (parent p)
         SB.writeFile (fromAbsFile p) cts,
       goldenTestCompare = \actual expected ->
@@ -137,5 +135,5 @@ goldenYamlValueFile fp produceActualValue =
           then pure Nothing
           else do
             assertion <- stringsNotEqualButShouldHaveBeenEqual (ppShow actual) (ppShow expected)
-            pure $ Just (Context assertion (goldenContext fp))
+            pure $ Just (Context assertion (goldenContext (fromAbsFile p)))
     }

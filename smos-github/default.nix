@@ -21,8 +21,8 @@ mkDerivation {
   executableHaskellDepends = [ base ];
   testHaskellDepends = [
     base genvalidity genvalidity-sydtest genvalidity-text
-    genvalidity-time github opt-env-conf-test path smos-data-gen
-    sydtest time validity-path
+    genvalidity-time github opt-env-conf-test path path-io
+    smos-data-gen sydtest time validity-path
   ];
   testToolDepends = [ sydtest-discover ];
   license = lib.licenses.mit;
