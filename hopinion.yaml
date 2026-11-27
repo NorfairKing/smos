@@ -1,6 +1,5 @@
 disabled-rules:
   - CommentBareTodo
-  - HsAppOnlyMain
   - HsGenValidInGenPackage
   - HsGenValidWithoutExtraChecking
   - HsLambdaCase

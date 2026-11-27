@@ -24,12 +24,16 @@ library:
   - dirforest
   - genvalidity-sydtest
   - http-client
+  - http-client-tls
+  - http-types
   - mergeful
   - microlens
   - path
   - persistent-sqlite
+  - semver
   - servant-auth-client
   - servant-auth-server
+  - servant-client
   - smos-api-gen
   - smos-client
   - smos-data
@@ -39,6 +43,7 @@ library:
   - smos-sync
   - sydtest
   - sydtest-wai
+  - text
   - unliftio
   - yaml
 
@@ -94,18 +99,10 @@ executables:
   smos-server-end-to-end-test:
     main: Main.hs
     source-dirs: app/
-    build-tools: sydtest-discover
     ghc-options:
     - -threaded
     - -rtsopts
     - -with-rtsopts=-N
     - -Wall
     dependencies:
-    - http-client-tls
-    - http-types
-    - semver
-    - servant-client
-    - smos-client
-    - smos-data
-    - sydtest
-    - text
+    - smos-server-gen

@@ -18,16 +18,13 @@ mkDerivation {
   isExecutable = true;
   libraryHaskellDepends = [
     base bytestring containers deepseq dirforest genvalidity-sydtest
-    http-client mergeful microlens path persistent-sqlite QuickCheck
-    servant-auth-client servant-auth-server smos-api-gen smos-client
+    http-client http-client-tls http-types mergeful microlens path
+    persistent-sqlite QuickCheck semver servant-auth-client
+    servant-auth-server servant-client smos-api-gen smos-client
     smos-data smos-data-gen smos-directory-gen smos-server smos-sync
-    sydtest sydtest-wai unliftio yaml
+    sydtest sydtest-wai text unliftio yaml
   ];
-  executableHaskellDepends = [
-    base http-client-tls http-types semver servant-client smos-client
-    smos-data sydtest text
-  ];
-  executableToolDepends = [ sydtest-discover ];
+  executableHaskellDepends = [ base ];
   testHaskellDepends = [
     async base bytestring containers dirforest genvalidity-bytestring
     genvalidity-persistent genvalidity-sydtest genvalidity-time
