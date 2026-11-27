@@ -52,9 +52,9 @@ newtype TimestampsCursor = TimestampsCursor
   deriving (Show, Eq, Generic)
 
 instance Validity TimestampsCursor where
-  validate (TimestampsCursor pc) =
+  validate x@(TimestampsCursor pc) =
     mconcat
-      [ delve "timestampsCursorMapCursor" pc,
+      [ genericValidate x,
         declare "The text cursor under selection builds to a valid value" $
           case nonEmptyCursorCurrent (mapCursorList pc) of
             KeyValueCursorKey tc _ -> isJust $ timestampName $ rebuildTextCursor tc

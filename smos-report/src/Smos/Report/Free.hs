@@ -146,6 +146,7 @@ entrySlot e =
         else Nothing
 
 instance (Validity i, Validity v, IGI.Interval i k, Ord i) => Validity (IntervalMap i v) where
+  -- [allow:HsValidateExtendsGeneric] IntervalMap is abstract and has no Generic instance to validate with.
   validate im =
     mconcat
       [ declare "is valid according to IM.valid" $

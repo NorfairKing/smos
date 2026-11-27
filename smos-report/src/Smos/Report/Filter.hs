@@ -593,6 +593,7 @@ instance FilterArgument Time where
   parseArgument = parseTime
 
 instance Validity (Filter a) where
+  -- [allow:HsValidateExtendsGeneric] Filter is a GADT, so it has no Generic instance to validate with.
   validate f =
     let validateArgumentStr s = decorateList s validateRestrictedChar
         validateArgument a =

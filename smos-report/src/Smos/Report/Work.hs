@@ -351,6 +351,7 @@ fth :: (a, b, c, d) -> d
 fth (_, _, _, d) = d
 
 instance (Validity a) => Validity (DList a) where
+  -- [allow:HsValidateExtendsGeneric] DList is abstract and has no Generic instance to validate with.
   validate = validate . DList.toList
 
 maybeToDList :: Maybe a -> DList a
