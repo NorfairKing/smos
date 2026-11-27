@@ -86,7 +86,7 @@ parseUsernameWithError t = prettyValidate $ Username t
 newtype UsernameChar = UsernameChar
   { unUsernameChar :: Char
   }
-  deriving (Generic)
+  deriving (Show, Generic)
 
 instance Validity UsernameChar where
   validate x@(UsernameChar c) =

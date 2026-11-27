@@ -144,6 +144,7 @@ test-suite smos-report-test
     , cursor
     , cursor-gen
     , dirforest
+    , dlist
     , genvalidity-path
     , genvalidity-sydtest
     , genvalidity-sydtest-aeson

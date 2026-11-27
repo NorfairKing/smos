@@ -224,7 +224,7 @@ type GetUserPermissions = "user" :> "permissions" :> Get '[JSON] UserPermissions
 data UserPermissions = UserPermissions
   { userPermissionsIsAdmin :: Bool
   }
-  deriving (Generic)
+  deriving (Show, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec UserPermissions)
 
 instance Validity UserPermissions

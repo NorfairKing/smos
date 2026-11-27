@@ -19,6 +19,7 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @(IM.IntervalMap Slot Entry)
   genValidSpec @(Between Entry)
   genValidSpec @Slot
   genValidSpec @BusyMap

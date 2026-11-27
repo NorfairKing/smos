@@ -20,6 +20,8 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @FileBrowserCursorAction
+  genValidSpec @FileBrowserCursorSelection
   genValidSpec @FileBrowserCursor
   describe "makeFileBrowserCursor" $
     it "produces valid cursors" $

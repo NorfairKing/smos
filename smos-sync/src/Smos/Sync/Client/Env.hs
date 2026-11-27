@@ -161,7 +161,7 @@ data ClientStore = ClientStore
   { clientStoreServerUUID :: ServerUUID,
     clientStoreItems :: Mergeful.ClientStore (Path Rel File) (Path Rel File) SyncFile
   }
-  deriving (Generic)
+  deriving (Show, Generic)
 
 instance Validity ClientStore
 

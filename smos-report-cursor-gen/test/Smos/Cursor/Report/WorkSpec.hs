@@ -18,6 +18,7 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @WorkReportCursorSelection
   genValidSpec @WorkReportCursor
   -- Does not hold because of the validity constraint
   -- describe "workReportCursorSelectionL" $ lensSpec workReportCursorSelectionL

@@ -18,11 +18,11 @@ mkDerivation {
     smos-directory-gen smos-report text time
   ];
   testHaskellDepends = [
-    aeson base containers cursor cursor-gen dirforest genvalidity-path
-    genvalidity-sydtest genvalidity-sydtest-aeson IntervalMap
-    megaparsec opt-env-conf-test parsec path QuickCheck smos-data
-    smos-data-gen smos-directory smos-directory-gen smos-report sydtest
-    text time tz
+    aeson base containers cursor cursor-gen dirforest dlist
+    genvalidity-path genvalidity-sydtest genvalidity-sydtest-aeson
+    IntervalMap megaparsec opt-env-conf-test parsec path QuickCheck
+    smos-data smos-data-gen smos-directory smos-directory-gen
+    smos-report sydtest text time tz
   ];
   testToolDepends = [ sydtest-discover ];
   benchmarkHaskellDepends = [

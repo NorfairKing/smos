@@ -12,6 +12,5 @@ disabled-rules:
   - HsRecordFieldPerLine
   - HsStrictFields
   - HsTestOneSpecPerFile
-  - TestGenValidSpecPerGenValid
   - TestJsonSpecPerJsonType
   - TestNoTestHelpers

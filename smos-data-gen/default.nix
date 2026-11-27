@@ -16,7 +16,7 @@ mkDerivation {
   testHaskellDepends = [
     aeson autodocodec autodocodec-yaml base bytestring containers
     filepath genvalidity-sydtest genvalidity-sydtest-aeson path path-io
-    QuickCheck semver smos-data sydtest text time
+    QuickCheck semver smos-data sydtest text time tz
   ];
   testToolDepends = [ sydtest-discover ];
   benchmarkHaskellDepends = [

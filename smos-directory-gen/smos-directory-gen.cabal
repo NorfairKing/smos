@@ -44,6 +44,8 @@ test-suite smos-directory-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
+      Smos.Directory.ArchiveSpec
+      Smos.Directory.InterestingStoreSpec
       Smos.Directory.StreamingSpec
       Paths_smos_directory_gen
   hs-source-dirs:
@@ -59,5 +61,6 @@ test-suite smos-directory-test
     , genvalidity-sydtest
     , smos-data-gen
     , smos-directory
+    , smos-directory-gen
     , sydtest
   default-language: Haskell2010
