@@ -8,7 +8,9 @@ import Smos.CLI.Prompt
 import Test.Syd
 import Test.Syd.Validity
 
-instance GenValid YesNo
+instance GenValid YesNo where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 spec :: Spec
 spec = do

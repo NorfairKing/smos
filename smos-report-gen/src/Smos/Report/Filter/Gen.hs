@@ -32,9 +32,13 @@ instance GenValid Piece where
           )
   shrinkValid = shrinkValidStructurally
 
-instance GenValid BinOp
+instance GenValid BinOp where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
-instance GenValid Paren
+instance GenValid Paren where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid Part where
   genValid = genValidStructurally
