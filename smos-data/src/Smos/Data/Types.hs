@@ -52,6 +52,7 @@ module Smos.Data.Types
     validateTodoStateChar,
     StateHistory (..),
     StateHistoryEntry (..),
+    compareStateHistoryEntryReverseChronologically,
     emptyStateHistory,
     nullStateHistory,
     Tag (..),
@@ -113,8 +114,6 @@ import Control.Monad
 import Data.Aeson (FromJSON (..), FromJSONKey (..), ToJSON (..), ToJSONKey (..))
 import qualified Data.Aeson as JSON
 import Data.Char as Char
-import Data.Function
-import Data.Functor.Classes (Ord1 (..))
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
@@ -188,12 +187,9 @@ instance (HasCodec a) => HasCodec (Versioned a) where
 newtype SmosFile = SmosFile
   { smosFileForest :: Forest Entry
   }
-  deriving stock (Show, Eq, Generic)
+  deriving stock (Show, Eq, Ord, Generic)
   deriving (ToJSON, FromJSON) via (Autodocodec SmosFile)
   deriving (ToYaml) via (AutodocodecYaml SmosFile)
-
-instance Ord SmosFile where
-  compare = liftCompare (liftCompare compare) `on` smosFileForest
 
 instance Validity SmosFile
 
@@ -683,7 +679,7 @@ data StateHistoryEntry = StateHistoryEntry
   { stateHistoryEntryNewState :: !(Maybe TodoState),
     stateHistoryEntryTimestamp :: !UTCTime
   }
-  deriving stock (Show, Eq, Generic)
+  deriving stock (Show, Eq, Ord, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec StateHistoryEntry)
   deriving (ToYaml) via (AutodocodecYaml StateHistoryEntry)
 
@@ -696,12 +692,12 @@ instance Validity StateHistoryEntry where
 
 instance NFData StateHistoryEntry
 
-instance Ord StateHistoryEntry where
-  compare =
-    mconcat
-      [ comparing $ Down . stateHistoryEntryTimestamp,
-        comparing stateHistoryEntryNewState
-      ]
+compareStateHistoryEntryReverseChronologically :: StateHistoryEntry -> StateHistoryEntry -> Ordering
+compareStateHistoryEntryReverseChronologically =
+  mconcat
+    [ comparing $ Down . stateHistoryEntryTimestamp,
+      comparing stateHistoryEntryNewState
+    ]
 
 instance HasCodec StateHistoryEntry where
   codec =

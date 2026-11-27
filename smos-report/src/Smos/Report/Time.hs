@@ -41,6 +41,7 @@ instance NFData Time
 instance Eq Time where
   (==) = (==) `on` timeSeconds
 
+-- [allow:HsNoCustomOrd] Filters and sorters order times by duration, whatever unit they were written in.
 instance Ord Time where
   compare = compare `on` timeSeconds
 
