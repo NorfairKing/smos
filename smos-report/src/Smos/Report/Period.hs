@@ -271,7 +271,7 @@ intervalTuple = \case
 
 -- An 'Interval' representing the given 'Year'
 yearInterval :: YearNumber -> Interval
-yearInterval y = Interval yearStart nextYearStart
+yearInterval (YearNumber y) = Interval yearStart nextYearStart
   where
     yearStart :: Day
     yearStart = fromGregorian y 1 1
