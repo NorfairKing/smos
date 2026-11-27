@@ -236,6 +236,7 @@ test-suite smos-data-test
     , sydtest
     , text
     , time
+    , tz
   default-language: Haskell2010
 
 benchmark smos-data-bench

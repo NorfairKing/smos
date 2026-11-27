@@ -118,6 +118,7 @@ test-suite smos-report-test
       Smos.Report.LogSpec
       Smos.Report.NextSpec
       Smos.Report.OngoingSpec
+      Smos.Report.OptParseSpec
       Smos.Report.PeriodSpec
       Smos.Report.ProjectionSpec
       Smos.Report.ProjectsSpec
@@ -142,6 +143,7 @@ test-suite smos-report-test
     , cursor
     , cursor-gen
     , dirforest
+    , dlist
     , genvalidity-path
     , genvalidity-sydtest
     , genvalidity-sydtest-aeson

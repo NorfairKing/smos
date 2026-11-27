@@ -13,6 +13,8 @@ import Data.Aeson as JSON
 import Data.Data
 import Data.Either
 import Data.Time
+import Data.Time.Zones (TZ)
+import Data.Time.Zones.All (TZLabel)
 import Smos.Data
 import Smos.Data.Gen
 import Test.QuickCheck
@@ -23,6 +25,8 @@ import Test.Syd.Validity.Utils
 
 spec :: Spec
 spec = do
+  genValidSpec @TZLabel
+  genValidSpec @TZ
   genValidSpec @Header
   jsonSpec @Header
   textLikeJSONValid @Header

@@ -15,6 +15,7 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @StuckReportEntry
   genValidSpec @StuckReport
   describe "makeStuckReportEntry" $
     it "produces valid reports" $

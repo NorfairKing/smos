@@ -12,6 +12,7 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @Interval
   genValidSpec @Period
   let d = fromGregorian
   describe "periodInterval" $ do

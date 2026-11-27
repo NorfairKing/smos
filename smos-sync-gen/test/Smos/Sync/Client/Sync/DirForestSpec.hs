@@ -13,6 +13,7 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @(DF.DirOrFile Int)
   genValidSpec @(DirForest Int)
   describe "makeDirForest" $
     it "produces valid DirForests" $

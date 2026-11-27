@@ -4,6 +4,7 @@
 
 module Smos.Report.WorkSpec where
 
+import Data.DList (DList)
 import qualified Data.DirForest as DF
 import Data.GenValidity.Path ()
 import qualified Data.Map as M
@@ -27,6 +28,7 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @(DList Int)
   genValidSpec @WorkReportContext
   genValidSpec @IntermediateWorkReport
   genValidSpec @WorkReport

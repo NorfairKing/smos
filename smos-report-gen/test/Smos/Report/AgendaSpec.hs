@@ -7,6 +7,7 @@ import Smos.Directory.ShouldPrint
 import Smos.Directory.TestUtils
 import Smos.Report.Agenda
 import Smos.Report.Agenda.Gen ()
+import Smos.Report.Agenda.Types
 import Smos.Report.Filter.Gen ()
 import Test.Syd
 import Test.Syd.Validity
@@ -14,6 +15,7 @@ import Test.Syd.Validity.Aeson
 
 spec :: Spec
 spec = do
+  genValidSpec @AgendaHistoricity
   genValidSpec @AgendaEntry
   jsonSpec @AgendaEntry
   genValidSpec @AgendaTodayReport

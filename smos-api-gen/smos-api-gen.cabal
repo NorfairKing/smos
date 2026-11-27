@@ -78,6 +78,9 @@ test-suite smos-api-test
   main-is: Spec.hs
   other-modules:
       Smos.API.CompatibilitySpec
+      Smos.API.PasswordSpec
+      Smos.API.SHA256Spec
+      Smos.API.UsernameSpec
       Smos.APISpec
       Paths_smos_api_gen
   hs-source-dirs:

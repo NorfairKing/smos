@@ -54,6 +54,7 @@ test-suite smos-sync-test
   main-is: Spec.hs
   other-modules:
       Smos.Sync.Client.DBSpec
+      Smos.Sync.Client.EnvSpec
       Smos.Sync.Client.IntegrationSpec
       Smos.Sync.Client.LoginSpec
       Smos.Sync.Client.OptParseSpec
