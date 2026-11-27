@@ -68,6 +68,8 @@
     feedback.flake = false;
     dekking.url = "github:NorfairKing/dekking";
     dekking.flake = false;
+    hopinion.url = "github:NorfairKing/hopinion";
+    hopinion.flake = false;
     # get-flake.url = "github:ursi/get-flake";
     # smos-latest-release.url = "github:NorfairKing/smos?ref=release";
     # smos-latest-release.flake = false;
@@ -108,6 +110,7 @@
     , seocheck
     , feedback
     , dekking
+    , hopinion
       # , get-flake
       # , smos-latest-release
     }:
@@ -145,6 +148,7 @@
           (import (feedback + "/nix/overlay.nix"))
           (import (dekking + "/nix/overlay.nix"))
           (import (weeder-nix + "/nix/overlay.nix"))
+          (import (hopinion + "/nix/overlay.nix"))
           (_:_: { makeDependencyGraph = haskell-dependency-graph-nix.lib.${system}.makeDependencyGraph; })
           (_:_: { generateOpenAPIClient = openapi-code-generator.packages.${system}.default.passthru.generateOpenAPIClient; })
           (_:_: { evalNixOSConfig = args: import (nixpkgs + "/nixos/lib/eval-config.nix") (args // { inherit system; }); })
@@ -234,6 +238,11 @@
           weeder-check = pkgs.weeder-nix.makeWeederCheck {
             weederToml = ./weeder.toml;
             packages = builtins.attrNames pkgs.haskellPackages.smosPackages;
+          };
+          hopinion = pkgs.hopinion.makeHopinionCheck {
+            src = ./.;
+            # Generated code, which has no source directory in this repository.
+            packages = builtins.filter (p: p != "smos-stripe-client") (builtins.attrNames pkgs.haskellPackages.smosPackages);
           };
           pre-commit = pre-commit-hooks.lib.${system}.run {
             src = ./.;

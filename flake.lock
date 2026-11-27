@@ -327,6 +327,22 @@
         "type": "github"
       }
     },
+    "hopinion": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795734709,
+        "narHash": "sha256-/i1dzlnQOBV0Q/wqPZHCN3rJmfQd+546E+6BkZOnkOg=",
+        "owner": "NorfairKing",
+        "repo": "hopinion",
+        "rev": "c1da67744e9a2a47ffc1b4fdd92099d3583b584c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NorfairKing",
+        "repo": "hopinion",
+        "type": "github"
+      }
+    },
     "ical": {
       "flake": false,
       "locked": {
@@ -595,6 +611,7 @@
         "fuzzy-time": "fuzzy-time",
         "haskell-dependency-graph-nix": "haskell-dependency-graph-nix",
         "home-manager": "home-manager",
+        "hopinion": "hopinion",
         "ical": "ical",
         "linkcheck": "linkcheck",
         "looper": "looper",
