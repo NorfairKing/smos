@@ -5,7 +5,6 @@ disabled-rules:
   - HsGenValidWithoutExtraChecking
   - HsLambdaCase
   - HsNoCatchAllOwnSum
-  - HsNoCustomOrd
   - HsNoFilePath
   - HsNoRestatedGenValidDefaults
   - HsNoSemigroupOnText

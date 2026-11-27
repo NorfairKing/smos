@@ -184,7 +184,7 @@ genInterestingTodoState =
 instance GenValid StateHistory where
   genValid =
     oneof
-      [ StateHistory . sort <$> genValid,
+      [ StateHistory . sortBy compareStateHistoryEntryReverseChronologically <$> genValid,
         genInterestingStateHistory
       ]
   shrinkValid =
@@ -193,7 +193,7 @@ instance GenValid StateHistory where
       . unStateHistory
 
 genInterestingStateHistory :: Gen StateHistory
-genInterestingStateHistory = StateHistory . sort <$> genInterestingListOf genInterestingStateHistoryEntry
+genInterestingStateHistory = StateHistory . sortBy compareStateHistoryEntryReverseChronologically <$> genInterestingListOf genInterestingStateHistoryEntry
 
 instance GenValid StateHistoryEntry where
   genValid =
