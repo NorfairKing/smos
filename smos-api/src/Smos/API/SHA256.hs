@@ -15,13 +15,11 @@ import qualified Crypto.Hash as Hash (Digest, SHA256, hash)
 import Data.Bits
 import Data.ByteArray (ByteArrayAccess (..))
 import qualified Data.ByteArray
-import qualified Data.ByteArray.Encoding as Mem
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Internal as SB
 import Data.Text (Text)
 import qualified Data.Text as T
-import qualified Data.Text.Encoding as TE
 import Data.Validity
 import Data.Word
 import Database.Persist
@@ -37,7 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 --
 -- @since 0.1.0.0
 newtype SHA256 = SHA256 Bytes32
-  deriving (Generic, Eq, NFData, Ord)
+  deriving (Show, Generic, Eq, NFData, Ord)
 
 instance Validity SHA256
 
@@ -79,9 +77,6 @@ withPeekForeign (fptr, off, len) inner =
           | otherwise = peekByteOff ptr (off + off')
     inner f
 
-instance Show SHA256 where
-  show s = "SHA256 " ++ show (toHexText s)
-
 instance PersistField SHA256 where
   toPersistValue = PersistByteString . toRaw
   fromPersistValue pv = do
@@ -100,17 +95,6 @@ fromDigest digest =
     Left e -> error $ "Impossible failure in fromDigest: " ++ show (digest, e)
     Right x -> SHA256 x
 
--- | Convert a 'SHA256' into a base16-encoded SHA256 hash.
-toHexText :: SHA256 -> Text
-toHexText ss =
-  case TE.decodeUtf8' $ toHexBytes ss of
-    Left e -> error $ "Impossible failure in staticSHA256ToText: " ++ show (ss, e)
-    Right t -> t
-
--- | Convert a 'SHA256' into a base16-encoded SHA256 hash.
-toHexBytes :: SHA256 -> ByteString
-toHexBytes (SHA256 x) = Mem.convertToBase Mem.Base16 x
-
 -- | Convert a 'SHA256' into a raw binary representation.
 toRaw :: SHA256 -> ByteString
 toRaw (SHA256 x) = Data.ByteArray.convert x
@@ -118,13 +102,13 @@ toRaw (SHA256 x) = Data.ByteArray.convert x
 --  Static bytes
 
 newtype Bytes8 = Bytes8 Word64
-  deriving (Validity, Eq, Ord, Generic, NFData)
+  deriving (Show, Validity, Eq, Ord, Generic, NFData)
 
 data Bytes16 = Bytes16 !Bytes8 !Bytes8
-  deriving (Validity, Eq, Ord, Generic, NFData)
+  deriving (Show, Validity, Eq, Ord, Generic, NFData)
 
 data Bytes32 = Bytes32 !Bytes16 !Bytes16
-  deriving (Validity, Eq, Ord, Generic, NFData)
+  deriving (Show, Validity, Eq, Ord, Generic, NFData)
 
 data StaticBytesException
   = NotEnoughBytes
