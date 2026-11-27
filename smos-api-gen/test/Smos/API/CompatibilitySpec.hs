@@ -32,24 +32,24 @@ import Test.Syd.Validity
 spec :: Spec
 spec = do
   describe "GetAPIVersion" $
-    outputGoldenTest "api-version" apiVersion
+    outputGoldenTest [reldir|api-version|] apiVersion
   describe "PostRegister" $
     describe "can still parse old Register inputs" $
-      inputGoldenTest "register" $
+      inputGoldenTest [reldir|register|] $
         Register
           { registerUsername = Username "user",
             registerPassword = "password"
           }
   describe "PostLogin" $
     describe "can still parse old Login inputs" $
-      inputGoldenTest "login" $
+      inputGoldenTest [reldir|login|] $
         Login
           { loginUsername = Username "user",
             loginPassword = "password"
           }
   describe "PostSync" $
     describe "can still parse old Login inputs" $ do
-      inputGoldenTest "sync" $
+      inputGoldenTest [reldir|sync|] $
         Smos.API.SyncRequest
           { syncRequestItems =
               Mergeful.SyncRequest
@@ -73,7 +73,7 @@ spec = do
                       ]
                 }
           }
-      outputGoldenTest "sync" $
+      outputGoldenTest [reldir|sync|] $
         Mergeful.SyncResponse
           { syncResponseClientAdded =
               M.fromList
@@ -117,11 +117,11 @@ spec = do
             syncResponseConflictsServerDeleted = S.singleton [relfile|example13.smos|]
           }
   let smosFileExample = SmosFile [Node (newEntry "hello") []]
-  describe "GetListSmosFiles" $ outputGoldenTest "files" $ DF.singletonFile [relfile|example14.smos|] smosFileExample
-  describe "GetSmosFile" $ outputGoldenTest "file-get" smosFileExample
-  describe "PutSmosFile" $ inputGoldenTest "file-put" smosFileExample
+  describe "GetListSmosFiles" $ outputGoldenTest [reldir|files|] $ DF.singletonFile [relfile|example14.smos|] smosFileExample
+  describe "GetSmosFile" $ outputGoldenTest [reldir|file-get|] smosFileExample
+  describe "PutSmosFile" $ inputGoldenTest [reldir|file-put|] smosFileExample
   describe "GetNextActionReport" $
-    outputGoldenTest "report/next" $
+    outputGoldenTest [reldir|report/next|] $
       NextActionReport
         { nextActionReportEntries =
             [ NextActionEntry
@@ -132,7 +132,7 @@ spec = do
             ]
         }
   describe "GetAgendaReport" $
-    outputGoldenTest "report/agenda" $
+    outputGoldenTest [reldir|report/agenda|] $
       AgendaReport
         { agendaReportPast = [],
           agendaReportPresent =
@@ -144,7 +144,7 @@ spec = do
         }
   describe "GetListBackups" $
     outputGoldenTest
-      "backups"
+      [reldir|backups|]
       [ BackupInfo
           { backupInfoUUID = Typed.UUID (UUID.fromWords 0 1 2 3),
             backupInfoTime = UTCTime (fromGregorian 2021 04 16) 8765,
@@ -152,20 +152,20 @@ spec = do
           }
       ]
   describe "GetBackup" $ do
-    inputGoldenTest "backup-get" $ Typed.UUID (UUID.fromWords 1 2 3 4)
+    inputGoldenTest [reldir|backup-get|] $ Typed.UUID (UUID.fromWords 1 2 3 4)
   describe "PostBackup" $ do
-    outputGoldenTest "backup-post" $ Typed.UUID (UUID.fromWords 2 3 4 5)
+    outputGoldenTest [reldir|backup-post|] $ Typed.UUID (UUID.fromWords 2 3 4 5)
 
-outputGoldenTest :: (Show a, Eq a, ToJSON a, FromJSON a) => FilePath -> a -> Spec
-outputGoldenTest fp val =
+outputGoldenTest :: (Show a, Eq a, ToJSON a, FromJSON a) => Path Rel Dir -> a -> Spec
+outputGoldenTest d val =
   it "outputs the version the same way as before" $
-    pureGoldenJSONValueFile ("test_resources/" ++ fp ++ "/output.json") val
+    pureGoldenJSONValueFile (fromRelFile ([reldir|test_resources|] </> d </> [relfile|output.json|])) val
 
-inputGoldenTest :: forall a. (Validity a, Show a, FromJSON a, ToJSON a) => FilePath -> a -> Spec
-inputGoldenTest fp current = do
+inputGoldenTest :: forall a. (Validity a, Show a, FromJSON a, ToJSON a) => Path Rel Dir -> a -> Spec
+inputGoldenTest d current = do
+  let inputDir = [reldir|test_resources|] </> d </> [reldir|input|]
   it "input" $
-    pureGoldenJSONFile ("test_resources/" ++ fp ++ "/input/v" ++ Version.toString apiVersion ++ ".json") (toJSON current)
-  inputDir <- liftIO $ parseRelDir $ "test_resources/" ++ fp ++ "/input"
+    pureGoldenJSONFile (concat [fromRelDir inputDir, "v", Version.toString apiVersion, ".json"]) (toJSON current)
   scenarioDir inputDir $ \p ->
     it "can still parse the old input" $ do
       bs <- SB.readFile $ fromRelFile $ inputDir </> p

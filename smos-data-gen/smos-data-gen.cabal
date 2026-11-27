@@ -191,7 +191,7 @@ library
     , genvalidity-containers
     , genvalidity-text
     , genvalidity-time
-    , path-io
+    , path
     , smos-data
     , sydtest
     , text
@@ -225,7 +225,6 @@ test-suite smos-data-test
     , base >=4.9 && <=5
     , bytestring
     , containers
-    , filepath
     , genvalidity-sydtest
     , genvalidity-sydtest-aeson
     , path

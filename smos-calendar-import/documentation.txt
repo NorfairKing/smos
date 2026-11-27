@@ -73,6 +73,7 @@
           [33m<string>[m
         [37mdestination[m: # [31mrequired[m
           # The destination path within the workflow directory
+          # relative filepath
           [33m<string>[m
 
   [34mTurn on debug output[m
@@ -146,5 +147,6 @@
         [33m<string>[m
       [37mdestination[m: # [31mrequired[m
         # The destination path within the workflow directory
+        # relative filepath
         [33m<string>[m
 

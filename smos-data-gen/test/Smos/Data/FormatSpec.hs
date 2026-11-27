@@ -1,5 +1,6 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
@@ -17,24 +18,24 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
-  forMatchingFilesIn "test_resources/success/file" $ \tf ->
+  forMatchingFilesIn [reldir|test_resources/success/file|] $ \tf ->
     it (fromAbsFile tf ++ " succesfully parses as .smos") $
       shouldSucceedInParsingAsSmosFile tf
-  successAndFailureTests @SmosFile "file"
-  successAndFailureTests @Entry "entry"
-  successAndFailureTests @Header "header"
-  successAndFailureTests @StateHistory "state-history"
-  successAndFailureTests @TodoState "state"
-  successAndFailureTests @PropertyName "property-name"
-  successAndFailureTests @PropertyValue "property-value"
-  successAndFailureTests @Contents "contents"
-  successAndFailureTests @Tag "tag"
-  successAndFailureTests @Logbook "logbook"
-  successAndFailureTests @LogbookEntry "logbook-entry"
-  successAndFailureTests @TimestampName "timestamp-name"
-  successAndFailureTests @Timestamp "timestamp"
+  successAndFailureTests @SmosFile [reldir|file|]
+  successAndFailureTests @Entry [reldir|entry|]
+  successAndFailureTests @Header [reldir|header|]
+  successAndFailureTests @StateHistory [reldir|state-history|]
+  successAndFailureTests @TodoState [reldir|state|]
+  successAndFailureTests @PropertyName [reldir|property-name|]
+  successAndFailureTests @PropertyValue [reldir|property-value|]
+  successAndFailureTests @Contents [reldir|contents|]
+  successAndFailureTests @Tag [reldir|tag|]
+  successAndFailureTests @Logbook [reldir|logbook|]
+  successAndFailureTests @LogbookEntry [reldir|logbook-entry|]
+  successAndFailureTests @TimestampName [reldir|timestamp-name|]
+  successAndFailureTests @Timestamp [reldir|timestamp|]
   describe "golden" $ do
-    forMatchingFilesIn "test_resources/golden" $ \tf -> do
+    forMatchingFilesIn [reldir|test_resources/golden|] $ \tf -> do
       ext <- runIO $ fileExtension tf
       it (fromAbsFile tf ++ " still succesfully parses as " ++ ext) $
         shouldSucceedInParsingByExtension @SmosFile tf
@@ -42,15 +43,15 @@ spec = do
 successAndFailureTests ::
   forall a.
   (Validity a, Show a, FromJSON a) =>
-  FilePath ->
+  Path Rel Dir ->
   Spec
-successAndFailureTests name =
-  describe name $ do
-    forMatchingFilesIn ("test_resources/format/" ++ name ++ "/success") $ \tf -> do
+successAndFailureTests d =
+  describe (fromRelDir d) $ do
+    forMatchingFilesIn ([reldir|test_resources/format|] </> d </> [reldir|success|]) $ \tf -> do
       ext <- runIO $ fileExtension tf
       it (fromAbsFile tf ++ " succesfully parses as " ++ ext) $
         shouldSucceedInParsingByExtension @a tf
-    forMatchingFilesIn ("test_resources/format/" ++ name ++ "/failure") $ \tf ->
+    forMatchingFilesIn ([reldir|test_resources/format|] </> d </> [reldir|failure|]) $ \tf ->
       it (fromAbsFile tf ++ " successfully fails to parse") $ shouldFailToParse @a tf
 
 shouldSucceedInParsingAsSmosFile ::
@@ -102,11 +103,11 @@ readFileByExtension tf = do
   bs <- SB.readFile (fromAbsFile tf)
   pure $ p bs
 
-forMatchingFilesIn :: FilePath -> (Path Abs File -> Spec) -> Spec
+forMatchingFilesIn :: Path Rel Dir -> (Path Abs File -> Spec) -> Spec
 forMatchingFilesIn d specFunc = do
   tfs <-
     runIO $ do
-      trd <- resolveDir' d
+      trd <- makeAbsolute d
       mtfs <- forgivingAbsence (snd <$> listDirRecur trd)
       let tfs = fromMaybe [] mtfs
       pure $ filter ((`elem` map Just matchingExtensions) . fileExtension) tfs

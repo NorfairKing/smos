@@ -111,7 +111,7 @@ definedSubmodule [] {
             defaultText = lib.literalMD "None, required" // {
               required = true;
             };
-            description = "The destination path within the workflow directory";
+            description = "The destination path within the workflow directory\nrelative filepath";
             type = lib.types.str;
           };
           name = lib.mkOption {

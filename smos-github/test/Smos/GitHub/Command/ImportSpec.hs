@@ -10,6 +10,7 @@ import Data.Validity.Path ()
 import GitHub hiding (File)
 import GitHub.Data.Name
 import Path
+import Path.IO (resolveFile')
 import Smos.Data.TestUtils
 import Smos.GitHub.Command.Import
 import Smos.GitHub.Issue
@@ -133,7 +134,7 @@ spec = do
         (Just ImportDetails {importDetailTitle = "Disjoint Codecs"}) of
         Nothing -> expectationFailure "should have produced a project."
         Just smosFile ->
-          pure $ pureGoldenSmosFile "test_resources/pull-request-with-details.smos" smosFile
+          pureGoldenSmosFile <$> resolveFile' "test_resources/pull-request-with-details.smos" <*> pure smosFile
     it "produces the same smos file for this hypothetical issue" $
       case renderSmosProject
         now
@@ -146,4 +147,4 @@ spec = do
         Nothing of
         Nothing -> expectationFailure "should have produced a project."
         Just smosFile ->
-          pure $ pureGoldenSmosFile "test_resources/pull-request-without-details.smos" smosFile
+          pureGoldenSmosFile <$> resolveFile' "test_resources/pull-request-without-details.smos" <*> pure smosFile

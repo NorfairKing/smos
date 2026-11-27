@@ -19,7 +19,6 @@ extra-source-files:
 library
   exposed-modules:
       Smos.Sync.Client.ContentsMap.Gen
-      Smos.Sync.Client.DirForest.Gen
       Smos.Sync.Client.MetaMap.Gen
       Smos.Sync.Client.Sync.Gen
       Smos.Sync.Client.TestUtils
@@ -59,7 +58,6 @@ test-suite smos-sync-test
       Smos.Sync.Client.LoginSpec
       Smos.Sync.Client.OptParseSpec
       Smos.Sync.Client.Sync.ContentsMapSpec
-      Smos.Sync.Client.Sync.DirForestSpec
       Smos.Sync.Client.Sync.EmptyDirSpec
       Smos.Sync.Client.Sync.IntegrationSpec
       Smos.Sync.Client.Sync.MetaMapSpec

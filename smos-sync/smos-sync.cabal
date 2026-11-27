@@ -22,7 +22,6 @@ library
       Smos.Sync.Client.Contents
       Smos.Sync.Client.ContentsMap
       Smos.Sync.Client.DB
-      Smos.Sync.Client.DirForest
       Smos.Sync.Client.Env
       Smos.Sync.Client.Meta
       Smos.Sync.Client.MetaMap
