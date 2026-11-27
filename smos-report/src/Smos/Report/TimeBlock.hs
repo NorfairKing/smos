@@ -14,6 +14,7 @@ import Data.List
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Time
+import Data.Time.Calendar.Month
 import Data.Time.Calendar.WeekDate
 import Data.Validity
 import Data.Yaml.Builder (ToYaml (..))
@@ -79,7 +80,7 @@ divideIntoBlocks func tb es =
   where
     weekFunc :: b -> WeekNumber
     weekFunc = dayWeek . func
-    monthFunc :: b -> MonthNumber
+    monthFunc :: b -> Month
     monthFunc = dayMonth . func
     yearFunc :: b -> YearNumber
     yearFunc = dayYear . func
@@ -94,24 +95,12 @@ dayYear = (\(y, _, _) -> YearNumber y) . toGregorian
 formatYearTitle :: YearNumber -> Text
 formatYearTitle = T.pack . printf "%04d" . unYearNumber
 
--- TODO get rid of this once we can use 'Data.Time.Calendar.Month'
-data MonthNumber = MonthNumber
-  { monthNumberYear :: Integer,
-    monthNumberMonth :: Int
-  }
-  deriving (Eq, Ord)
+dayMonth :: Day -> Month
+dayMonth = dayPeriod
 
-instance Enum MonthNumber where
-  toEnum i = dayMonth $ ModifiedJulianDay $ toEnum i
-  fromEnum MonthNumber {..} =
-    fromEnum $ toModifiedJulianDay $ fromGregorian monthNumberYear monthNumberMonth 1
-
-dayMonth :: Day -> MonthNumber
-dayMonth = (\(y, mn, _) -> MonthNumber {monthNumberYear = y, monthNumberMonth = mn}) . toGregorian
-
-formatMonthTitle :: MonthNumber -> Text
-formatMonthTitle MonthNumber {..} =
-  T.pack $ concat [printf "%04d" monthNumberYear, "-", printf "%02d" monthNumberMonth]
+formatMonthTitle :: Month -> Text
+formatMonthTitle (YearMonth y m) =
+  T.pack $ concat [printf "%04d" y, "-", printf "%02d" m]
 
 data WeekNumber = WeekNumber
   { weekNumberYear :: Integer,

@@ -55,7 +55,8 @@ filterFreeReportByAllowedDays :: Set DayOfWeek -> FreeReport -> FreeReport
 filterFreeReportByAllowedDays allowedDays (FreeReport fm) =
   FreeReport $ M.filterWithKey (\d _ -> dayOfWeek d `S.member` allowedDays) fm
 
--- TODO consider putting this in smos-report and giving smos-query access.
+-- This lives here because only the server shows booking slots.
+-- Move it to smos-report when smos-query should show them too.
 freeReportToBookingSlots :: Word8 -> FreeReport -> BookingSlots
 freeReportToBookingSlots slotSize =
   BookingSlots

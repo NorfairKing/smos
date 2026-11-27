@@ -33,8 +33,8 @@ newtype WaitingReportCursor = WaitingReportCursor
   }
   deriving (Show, Eq, Generic)
 
--- TODO validity constraint: the entry report cursor's value matches the forest cursor
-
+-- Validity does not check that the value of each entry matches its forest cursor.
+-- Add that check together with a generator that makes the values from the forest cursors, because generating both independently would almost never satisfy it.
 instance Validity WaitingReportCursor where
   validate wrc@WaitingReportCursor {..} =
     mconcat

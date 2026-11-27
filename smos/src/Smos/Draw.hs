@@ -88,13 +88,13 @@ drawEditorCursor workflowDir configKeyMap EditorCursor {..} =
   case editorCursorSelection of
     HelpSelected -> pure $ drawHelpCursor configKeyMap MaybeSelected editorCursorHelpCursor
     FileSelected -> case editorCursorFileCursor of
-      Nothing -> pure $ str "No file selected" -- TODO make this a nice view
+      Nothing -> pure $ str "No file selected"
       Just sfec -> drawFileEditorCursor workflowDir configKeyMap MaybeSelected sfec
     BrowserSelected -> case editorCursorBrowserCursor of
-      Nothing -> pure $ str "No directory selected" -- TODO make this a nice view
+      Nothing -> pure $ str "No directory selected"
       Just fbc -> pure $ drawFileBrowserCursor workflowDir configKeyMap MaybeSelected fbc
     ReportSelected -> case editorCursorReportCursor of
-      Nothing -> pure $ str "No report selected" -- TODO make this a nice view
+      Nothing -> pure $ str "No report selected"
       Just rc -> drawReportCursor MaybeSelected rc
 
 drawErrorMessages :: [Text] -> Widget n
@@ -313,7 +313,7 @@ drawFileBrowserCursor workflowDir keyMap s FileBrowserCursor {..} =
     fileStyle :: Path Rel File -> Widget n -> Widget n
     fileStyle rf =
       case fileExtension rf of
-        Just ".smos" -> forceAttr fileAttr -- TODO maybe also something fancy?
+        Just ".smos" -> forceAttr fileAttr
         _ -> forceAttr nonSmosFileAttr
 
 drawFileEditorCursor :: Path Abs Dir -> KeyMap -> Select -> SmosFileEditorCursor -> Drawer
@@ -792,13 +792,13 @@ drawLogbookCursor _ lbc =
       let lbes = NE.toList $ rebuildNonEmptyCursor ne
       md <- drawLogbookEntries lbes
       tw <- drawLogbookTotal Nothing lbes
-      pure $ Just $ vBox $ fromMaybe emptyWidget md : maybeToList tw -- TODO don't use empty widgets
+      pure $ Just $ vBox $ catMaybes [md, tw]
     LogbookCursorOpen u ne -> do
       ow <- drawLogOpen u
       let lbes = maybe [] (NE.toList . rebuildNonEmptyCursor) ne
       md <- drawLogbookEntries lbes
       tw <- drawLogbookTotal (Just u) lbes
-      pure $ Just $ vBox $ [ow, fromMaybe emptyWidget md] ++ maybeToList tw
+      pure $ Just $ vBox $ ow : catMaybes [md, tw]
 
 drawLogbook :: Logbook -> MDrawer
 drawLogbook (LogClosed ls) = do
@@ -809,7 +809,7 @@ drawLogbook (LogOpen u ls) = do
   ow <- drawLogOpen u
   md <- drawLogbookEntries ls
   tw <- drawLogbookTotal (Just u) ls
-  pure $ Just $ vBox $ [ow, fromMaybe emptyWidget md] ++ maybeToList tw -- TODO don't use empty widgets
+  pure $ Just $ vBox $ ow : catMaybes [md, tw]
 
 drawLogbookEntries :: [LogbookEntry] -> MDrawer
 drawLogbookEntries [] = pure Nothing

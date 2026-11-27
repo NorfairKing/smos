@@ -40,7 +40,9 @@ githubImport Settings {..} ImportSettings {..} = do
       case (,)
         <$> resolveProjectPath projectsDir gitHubUrl importSetDestination
         <*> renderSmosProject now importSetUrl gitHubUrl mDetails of
-        Nothing -> die "Failed to render this issue/pr as a smos project." -- TODO could we give a better error?
+        -- Neither the path nor the project says why it could not be made, so this message cannot either.
+        -- Have them return the reason to show it here.
+        Nothing -> die "Failed to render this issue/pr as a smos project."
         Just (path, smosFile) -> do
           exists <- doesFileExist path
           when (exists && not importSetForce) $ die $ "File already exists, not overwriting: " <> show path

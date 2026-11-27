@@ -59,7 +59,6 @@ allBrowserUsingCharActions =
     browserFilterAppendChar
   ]
 
--- TODO: rename this to browserSelectPrevFileOrDir ?
 browserSelectPrev :: Action
 browserSelectPrev =
   Action

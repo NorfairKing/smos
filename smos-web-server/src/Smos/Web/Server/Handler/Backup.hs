@@ -48,8 +48,8 @@ getBackupDownloadR :: BackupUUID -> Handler TypedContent
 getBackupDownloadR uuid = withLogin $ \t -> do
   archiveBytestring <- runClientOrErr $ do
     clientSource <- clientGetBackup t uuid
-    -- TODO; this reads the entire archive into memory, which is probably not what we want to be doing.
-    -- Try a streaming approach, but remember; we tried in 'b2badc3e80587f588d1eb6819ba673e07e7964f7' and it was a big mess.
+    -- This reads the entire archive into memory.
+    -- Stream it instead when backups get too large for that, but remember that streaming was tried in 'b2badc3e80587f588d1eb6819ba673e07e7964f7' and it was a big mess.
     errOrLB <- liftIO $ runExceptT $ LB.fromChunks <$> runSourceT clientSource
     case errOrLB of
       Left err -> liftIO $ fail err

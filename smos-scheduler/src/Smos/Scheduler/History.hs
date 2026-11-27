@@ -61,7 +61,9 @@ readReccurrenceHistory dc = do
   runConduit $
     streamSmosFilesFromWorkflowRel Don'tHideArchive dc
       .| parseSmosFilesRel workflowDir
-      .| printShouldPrint DontPrint -- TODO make this configurable
+      -- Files that fail to parse are skipped without a word, because the scheduler has no setting for printing them.
+      -- Add one when someone needs to see why a file is missing from the history.
+      .| printShouldPrint DontPrint
       .| C.map (uncurry go)
       .| C.foldl (M.unionWith (<>)) M.empty
 

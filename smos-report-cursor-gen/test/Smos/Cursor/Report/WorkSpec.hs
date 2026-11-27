@@ -25,20 +25,20 @@ spec = do
   describe "emptyWorkReportCursor" $ it "is valid" $ shouldBeValid emptyWorkReportCursor
   describe "workReportCursorNext" $ do
     it "produces valid cursors" $ producesValid workReportCursorNext
-  -- TODO: not sure why this doesn't seem to hold.
-  --  it "is the inverse of workReportCursorPrev" $
-  --    forAllValid $ \wrc ->
-  --      case workReportCursorPrev wrc of
-  --        Nothing -> pure ()
-  --        Just wrc' -> workReportCursorNext wrc' `shouldBe` Just wrc
+    -- This fails for generated cursors, for a reason nobody has found yet, so it is pending until someone does.
+    xit "is the inverse of workReportCursorPrev" $
+      forAllValid $ \wrc ->
+        case workReportCursorPrev wrc of
+          Nothing -> pure ()
+          Just wrc' -> workReportCursorNext wrc' `shouldBe` Just wrc
   describe "workReportCursorPrev" $ do
     it "produces valid cursors" $ producesValid workReportCursorPrev
-  -- TODO: not sure why this doesn't seem to hold.
-  --  it "is the inverse of workReportCursorNext" $
-  --    forAllValid $ \wrc ->
-  --      case workReportCursorNext wrc of
-  --        Nothing -> pure ()
-  --        Just wrc' -> workReportCursorPrev wrc' `shouldBe` Just wrc
+    -- This fails for generated cursors, for a reason nobody has found yet, so it is pending until someone does.
+    xit "is the inverse of workReportCursorNext" $
+      forAllValid $ \wrc ->
+        case workReportCursorNext wrc of
+          Nothing -> pure ()
+          Just wrc' -> workReportCursorPrev wrc' `shouldBe` Just wrc
   describe "intermediateWorkReportToWorkReportCursor" $ it "produces valid cursors" $ producesValid2 intermediateWorkReportToWorkReportCursor
   describe "workReportCursorFirst" $ do
     it "produces valid cursors" $ producesValid workReportCursorFirst

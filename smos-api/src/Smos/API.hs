@@ -363,9 +363,11 @@ data SyncServer
 
 type ServerUUID = UUID SyncServer
 
-deriving instance PersistFieldSql (Path Rel File) -- TODO Not entirely safe
+deriving instance PersistFieldSql (Path Rel File)
 
-deriving instance PersistField (Path Rel File) -- TODO Not entirely safe
+-- This goes through the FilePath inside, so reading one back does not check that it is a relative file path.
+-- Parse it with parseRelFile instead if the database could ever hold a path that did not come from a Path.
+deriving instance PersistField (Path Rel File)
 
 instance PersistField (UUID a) where
   toPersistValue (UUID uuid) = PersistByteString $ LB.toStrict $ UUID.toByteString uuid

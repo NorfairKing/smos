@@ -27,7 +27,8 @@ import Lens.Micro
 
 -- | An simple state-based history for a state 's'
 --
--- TODO: make this bounded?
+-- It is unbounded, so it grows with every change for as long as smos runs.
+-- Bound it if that ever shows up in memory use.
 newtype History s = History {historyNonEmptyCursor :: NonEmptyCursor s}
   deriving (Show, Eq, Generic)
 

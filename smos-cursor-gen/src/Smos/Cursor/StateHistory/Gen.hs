@@ -9,5 +9,7 @@ import Smos.Data.Gen ()
 import Test.QuickCheck
 
 instance GenValid StateHistoryCursor where
-  genValid = genValid `suchThatMap` makeStateHistoryCursor -- TODO fix that this only makes cursors at a single possible selection
+  -- This only makes cursors with the selection that the smart constructor picks, so no test sees another selection.
+  -- Generate the selection too when a test needs one.
+  genValid = genValid `suchThatMap` makeStateHistoryCursor
   shrinkValid = shrinkValidStructurally
