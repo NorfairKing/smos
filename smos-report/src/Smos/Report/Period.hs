@@ -2,6 +2,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE RecordWildCards #-}
 
+-- [allow:file:CommentBareTodo] Kept as a note, with no issue filed for it.
 -- TODO: Most of this module can be refactored out as soon as we can use
 -- Data.Time.Calendar's 'DayPeriod' functions.
 module Smos.Report.Period where

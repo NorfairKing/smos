@@ -31,6 +31,7 @@ spec = do
   --      case workReportCursorPrev wrc of
   --        Nothing -> pure ()
   --        Just wrc' -> workReportCursorNext wrc' `shouldBe` Just wrc
+  -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
   describe "workReportCursorPrev" $ do
     it "produces valid cursors" $ producesValid workReportCursorPrev
   -- TODO: not sure why this doesn't seem to hold.
@@ -39,6 +40,7 @@ spec = do
   --      case workReportCursorNext wrc of
   --        Nothing -> pure ()
   --        Just wrc' -> workReportCursorPrev wrc' `shouldBe` Just wrc
+  -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
   describe "intermediateWorkReportToWorkReportCursor" $ it "produces valid cursors" $ producesValid2 intermediateWorkReportToWorkReportCursor
   describe "workReportCursorFirst" $ do
     it "produces valid cursors" $ producesValid workReportCursorFirst

@@ -61,6 +61,7 @@ readReccurrenceHistory dc = do
   runConduit $
     streamSmosFilesFromWorkflowRel Don'tHideArchive dc
       .| parseSmosFilesRel workflowDir
+      -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       .| printShouldPrint DontPrint -- TODO make this configurable
       .| C.map (uncurry go)
       .| C.foldl (M.unionWith (<>)) M.empty

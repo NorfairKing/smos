@@ -232,6 +232,7 @@ data Entry = Entry
     entryContents :: !(Maybe Contents),
     entryTimestamps :: !(Map TimestampName Timestamp), -- SCHEDULED, DEADLINE, etc.
     entryProperties :: !(Map PropertyName PropertyValue),
+    -- [allow:CommentBareTodo] This lists example states rather than work to do.
     entryStateHistory :: !StateHistory, -- TODO, DONE, etc.
     entryTags :: !(Set Tag), -- '@home', 'toast', etc.
     entryLogbook :: !Logbook

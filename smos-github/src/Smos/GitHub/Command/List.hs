@@ -92,6 +92,7 @@ fillInRow mAuth (listReportRowPath, listReportRowEntry, listReportRowGitHubUrl) 
         Just auth -> do
           errOrRes <- github auth req
           pure $ case errOrRes of
+            -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
             Left _ -> Nothing -- TODO this is debatable, we probably want to die instead.
             Right r -> Just r
   (listReportRowState, listReportRowMerged, mRemoteLastUpdate) <- case listReportRowGitHubUrl of

@@ -398,6 +398,7 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
                 pure $
                   verticalNonEmptyCursorTable
                     ((: []) . drawFilePathInReport)
+                    -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
                     ((: []) . withVisibleSelected (selectIf LimboSelected) . drawFilePathInReport) -- TODO selection
                     ((: []) . drawFilePathInReport)
                     nec

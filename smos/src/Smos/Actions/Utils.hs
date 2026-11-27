@@ -130,6 +130,7 @@ modifyTagsCursorMD func = modifyMTagsCursorMD (>>= func)
 modifyTagsCursorD :: (TagsCursor -> DeleteOrUpdate TagsCursor) -> SmosM ()
 modifyTagsCursorD func =
   -- TODO this is wrong
+  -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
   modifyTagsCursorM $ \tc ->
     case func tc of
       Deleted -> Nothing
@@ -144,6 +145,7 @@ modifyTagsCursor func = modifyMTagsCursorM $ fmap func
 modifyMTagsCursorD :: (Maybe TagsCursor -> DeleteOrUpdate TagsCursor) -> SmosM ()
 modifyMTagsCursorD func = modifyMTagsCursorMD $ Just . func
 
+-- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
 modifyMTagsCursorMD :: -- TODO this is wrong
   (Maybe TagsCursor -> Maybe (DeleteOrUpdate TagsCursor)) -> SmosM ()
 modifyMTagsCursorMD func =

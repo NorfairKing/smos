@@ -28,6 +28,7 @@ import Lens.Micro
 -- | An simple state-based history for a state 's'
 --
 -- TODO: make this bounded?
+-- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
 newtype History s = History {historyNonEmptyCursor :: NonEmptyCursor s}
   deriving (Show, Eq, Generic)
 

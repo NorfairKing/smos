@@ -29,6 +29,7 @@ newtype RecurringEvents = RecurringEvents {recurringEvents :: Map ICal.UID (Set 
 
 instance Validity RecurringEvents
 
+-- [allow:file:CommentBareTodo] Kept as a note, with no issue filed for it.
 -- TODO validity constraints on timezone ids
 
 instance HasCodec RecurringEvents where

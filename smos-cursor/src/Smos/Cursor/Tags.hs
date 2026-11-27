@@ -137,6 +137,7 @@ tagsCursorDelete tc =
     Just (Updated tc') -> Just $ Updated tc'
     _ ->
       -- TODO fix the entire deletion
+      -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       tc
         & focusPossibleDeleteOrUpdate
           tagsCursorNonEmptyCursorL
@@ -148,6 +149,7 @@ tagsCursorRemove tc =
     Just (Updated tc') -> Just $ Updated tc'
     _ ->
       -- TODO fix the entire deletion
+      -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       tc
         & focusPossibleDeleteOrUpdate
           tagsCursorNonEmptyCursorL

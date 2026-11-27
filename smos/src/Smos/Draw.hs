@@ -88,12 +88,15 @@ drawEditorCursor workflowDir configKeyMap EditorCursor {..} =
   case editorCursorSelection of
     HelpSelected -> pure $ drawHelpCursor configKeyMap MaybeSelected editorCursorHelpCursor
     FileSelected -> case editorCursorFileCursor of
+      -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       Nothing -> pure $ str "No file selected" -- TODO make this a nice view
       Just sfec -> drawFileEditorCursor workflowDir configKeyMap MaybeSelected sfec
     BrowserSelected -> case editorCursorBrowserCursor of
+      -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       Nothing -> pure $ str "No directory selected" -- TODO make this a nice view
       Just fbc -> pure $ drawFileBrowserCursor workflowDir configKeyMap MaybeSelected fbc
     ReportSelected -> case editorCursorReportCursor of
+      -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       Nothing -> pure $ str "No report selected" -- TODO make this a nice view
       Just rc -> drawReportCursor MaybeSelected rc
 
@@ -313,6 +316,7 @@ drawFileBrowserCursor workflowDir keyMap s FileBrowserCursor {..} =
     fileStyle :: Path Rel File -> Widget n -> Widget n
     fileStyle rf =
       case fileExtension rf of
+        -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
         Just ".smos" -> forceAttr fileAttr -- TODO maybe also something fancy?
         _ -> forceAttr nonSmosFileAttr
 
@@ -792,6 +796,7 @@ drawLogbookCursor _ lbc =
       let lbes = NE.toList $ rebuildNonEmptyCursor ne
       md <- drawLogbookEntries lbes
       tw <- drawLogbookTotal Nothing lbes
+      -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       pure $ Just $ vBox $ fromMaybe emptyWidget md : maybeToList tw -- TODO don't use empty widgets
     LogbookCursorOpen u ne -> do
       ow <- drawLogOpen u
@@ -809,6 +814,7 @@ drawLogbook (LogOpen u ls) = do
   ow <- drawLogOpen u
   md <- drawLogbookEntries ls
   tw <- drawLogbookTotal (Just u) ls
+  -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
   pure $ Just $ vBox $ [ow, fromMaybe emptyWidget md] ++ maybeToList tw -- TODO don't use empty widgets
 
 drawLogbookEntries :: [LogbookEntry] -> MDrawer

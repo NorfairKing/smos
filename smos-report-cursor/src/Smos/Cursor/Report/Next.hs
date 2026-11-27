@@ -32,6 +32,7 @@ data NextActionReportCursor = NextActionReportCursor
 
 instance Validity NextActionReportCursor
 
+-- [allow:file:CommentBareTodo] Kept as a note, with no issue filed for it.
 -- TODO validity constraint: the entry report cursor's value matches the forest cursor
 
 nextActionReportCursorEntryReportCursorL :: Lens' NextActionReportCursor (EntryReportCursor (TodoState, UTCTime))

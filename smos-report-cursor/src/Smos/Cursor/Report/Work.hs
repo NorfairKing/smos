@@ -70,6 +70,7 @@ instance Validity WorkReportCursor where
             -- TODO add this constraint
             -- declare "The work report cursor determines the selections of unselected parts" $ case workReportCursorSelection of
             -- e.g. when next begin is selected then everything else needs to have its first element selected.
+            -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       ]
 
 instance NFData WorkReportCursor

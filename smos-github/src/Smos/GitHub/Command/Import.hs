@@ -40,6 +40,7 @@ githubImport Settings {..} ImportSettings {..} = do
       case (,)
         <$> resolveProjectPath projectsDir gitHubUrl importSetDestination
         <*> renderSmosProject now importSetUrl gitHubUrl mDetails of
+        -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
         Nothing -> die "Failed to render this issue/pr as a smos project." -- TODO could we give a better error?
         Just (path, smosFile) -> do
           exists <- doesFileExist path

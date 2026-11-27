@@ -60,6 +60,7 @@ allBrowserUsingCharActions =
   ]
 
 -- TODO: rename this to browserSelectPrevFileOrDir ?
+-- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
 browserSelectPrev :: Action
 browserSelectPrev =
   Action

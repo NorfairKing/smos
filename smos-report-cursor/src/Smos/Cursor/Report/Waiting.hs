@@ -33,6 +33,7 @@ newtype WaitingReportCursor = WaitingReportCursor
   }
   deriving (Show, Eq, Generic)
 
+-- [allow:file:CommentBareTodo] Kept as a note, with no issue filed for it.
 -- TODO validity constraint: the entry report cursor's value matches the forest cursor
 
 instance Validity WaitingReportCursor where

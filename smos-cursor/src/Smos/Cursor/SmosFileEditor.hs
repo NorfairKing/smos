@@ -56,6 +56,7 @@ startSmosFileEditorCursor p = do
           }
 
 -- TODO do something if the contents on disk have changed instead of just overwriting
+-- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
 startSmosFileEditorCursorWithCursor :: (MonadResource m) => Path Abs File -> Maybe SmosFileCursor -> m (Maybe SmosFileEditorCursor)
 startSmosFileEditorCursorWithCursor p msfc = do
   (rk, mfl) <- tryLockSmosFile p

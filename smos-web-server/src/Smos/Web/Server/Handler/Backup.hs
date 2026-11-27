@@ -50,6 +50,7 @@ getBackupDownloadR uuid = withLogin $ \t -> do
     clientSource <- clientGetBackup t uuid
     -- TODO; this reads the entire archive into memory, which is probably not what we want to be doing.
     -- Try a streaming approach, but remember; we tried in 'b2badc3e80587f588d1eb6819ba673e07e7964f7' and it was a big mess.
+    -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
     errOrLB <- liftIO $ runExceptT $ LB.fromChunks <$> runSourceT clientSource
     case errOrLB of
       Left err -> liftIO $ fail err

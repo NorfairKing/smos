@@ -363,8 +363,10 @@ data SyncServer
 
 type ServerUUID = UUID SyncServer
 
+-- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
 deriving instance PersistFieldSql (Path Rel File) -- TODO Not entirely safe
 
+-- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
 deriving instance PersistField (Path Rel File) -- TODO Not entirely safe
 
 instance PersistField (UUID a) where

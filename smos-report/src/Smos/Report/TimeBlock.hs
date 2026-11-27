@@ -95,6 +95,7 @@ formatYearTitle :: YearNumber -> Text
 formatYearTitle = T.pack . printf "%04d" . unYearNumber
 
 -- TODO get rid of this once we can use 'Data.Time.Calendar.Month'
+-- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
 data MonthNumber = MonthNumber
   { monthNumberYear :: Integer,
     monthNumberMonth :: Int
