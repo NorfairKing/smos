@@ -24,7 +24,11 @@ data LogbookCursor
   deriving (Show, Eq, Generic)
 
 instance Validity LogbookCursor where
-  validate lbc = decorate "It rebuilds to a valid logbook" $ validate $ rebuildLogbookCursor lbc
+  validate lbc =
+    mconcat
+      [ genericValidate lbc,
+        decorate "It rebuilds to a valid logbook" $ validate $ rebuildLogbookCursor lbc
+      ]
 
 instance NFData LogbookCursor
 

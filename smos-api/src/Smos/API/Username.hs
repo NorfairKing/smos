@@ -24,6 +24,7 @@ import Data.String
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Validity
+import Data.Validity.Text ()
 import Database.Persist.Sql
 import GHC.Generics (Generic)
 import Web.HttpApiData
@@ -36,9 +37,10 @@ newtype Username = Username
   deriving newtype (IsString, NFData)
 
 instance Validity Username where
-  validate (Username t) =
+  validate x@(Username t) =
     mconcat
-      [ check (not (T.null t)) "The username is not empty.",
+      [ genericValidate x,
+        check (not (T.null t)) "The username is not empty.",
         check (T.length t >= 3) "The username is at least three characters long.",
         decorateList (map UsernameChar $ T.unpack t) validate
       ]
@@ -87,11 +89,16 @@ newtype UsernameChar = UsernameChar
   deriving (Generic)
 
 instance Validity UsernameChar where
-  validate (UsernameChar '-') = mempty
-  validate (UsernameChar '_') = mempty
-  validate (UsernameChar c) =
+  validate x@(UsernameChar c) =
     mconcat
-      [ check (not (Char.isControl c)) "The character is not a control character.",
-        check (Char.isAlphaNum c) "The character is alphanumeric.",
-        check (Char.isLatin1 c) "The character is part of Latin1."
+      [ genericValidate x,
+        case c of
+          '-' -> valid
+          '_' -> valid
+          _ ->
+            mconcat
+              [ check (not (Char.isControl c)) "The character is not a control character.",
+                check (Char.isAlphaNum c) "The character is alphanumeric.",
+                check (Char.isLatin1 c) "The character is part of Latin1."
+              ]
       ]
