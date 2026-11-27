@@ -32,7 +32,7 @@ spec = do
 
   describe "yearInterval" $ do
     it "works for 2022" $
-      yearInterval 2022 `shouldBe` Interval (d 2022 01 01) (d 2023 01 01)
+      yearInterval (YearNumber 2022) `shouldBe` Interval (d 2022 01 01) (d 2023 01 01)
 
   describe "monthInterval" $ do
     it "works for Jan 2022" $

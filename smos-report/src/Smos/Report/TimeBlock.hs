@@ -1,4 +1,6 @@
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DerivingStrategies #-}
+{-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE ScopedTypeVariables #-}
@@ -82,13 +84,15 @@ divideIntoBlocks func tb es =
     yearFunc :: b -> YearNumber
     yearFunc = dayYear . func
 
-type YearNumber = Integer
+newtype YearNumber = YearNumber {unYearNumber :: Integer}
+  deriving stock (Eq, Ord)
+  deriving newtype (Enum)
 
 dayYear :: Day -> YearNumber
-dayYear = (\(y, _, _) -> y) . toGregorian
+dayYear = (\(y, _, _) -> YearNumber y) . toGregorian
 
 formatYearTitle :: YearNumber -> Text
-formatYearTitle = T.pack . printf "%04d"
+formatYearTitle = T.pack . printf "%04d" . unYearNumber
 
 -- TODO get rid of this once we can use 'Data.Time.Calendar.Month'
 data MonthNumber = MonthNumber

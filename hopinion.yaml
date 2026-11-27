@@ -4,7 +4,6 @@ disabled-rules:
   - HsGenValidInGenPackage
   - HsGenValidWithoutExtraChecking
   - HsLambdaCase
-  - HsNewtypeNotSynonym
   - HsNoCatchAllOwnSum
   - HsNoCustomEq
   - HsNoCustomOrd
