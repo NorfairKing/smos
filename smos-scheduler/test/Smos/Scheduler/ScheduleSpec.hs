@@ -25,6 +25,17 @@ import Test.Syd.Validity.Aeson
 
 spec :: Spec
 spec = modifyMaxSuccess (`div` 10) $ do
+  genValidSpec @MinuteSpec
+  genValidSpec @HourSpec
+  genValidSpec @DayOfMonthSpec
+  genValidSpec @MonthSpec
+  genValidSpec @DayOfWeekSpec
+  genValidSpec @CronField
+  genValidSpec @BaseField
+  genValidSpec @StepField
+  genValidSpec @SpecificField
+  genValidSpec @RangeField
+  genValidSpec @CronSchedule
   genValidSpec @ScheduleItem
   jsonSpec @ScheduleItem
 

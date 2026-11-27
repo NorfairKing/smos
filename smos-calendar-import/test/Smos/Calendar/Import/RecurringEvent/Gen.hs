@@ -10,7 +10,9 @@ import Smos.Calendar.Import.RecurringEvent
 import Smos.Calendar.Import.Static.Gen ()
 import Smos.Data.Gen ()
 
-instance GenValid Inclusion
+instance GenValid Inclusion where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid RecurringEvents where
   shrinkValid = shrinkValidStructurally

@@ -307,7 +307,9 @@ instance GenValid TZ where
   genValid = tzByLabel <$> genValid
   shrinkValid _ = [] -- Not sure if this is possible
 
-instance GenValid TZLabel
+instance GenValid TZLabel where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 genInterestingSetOf :: (Ord v) => Gen v -> Gen (Set v)
 genInterestingSetOf g = S.fromList <$> genInterestingListOf g
