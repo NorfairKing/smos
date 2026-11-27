@@ -20,6 +20,7 @@ import Test.Syd.Validity.Aeson
 
 spec :: Spec
 spec = do
+  genValidSpec @BeginEnd
   genValidSpec @OngoingReport
   jsonSpec @OngoingReport
   genValidSpec @OngoingEntry

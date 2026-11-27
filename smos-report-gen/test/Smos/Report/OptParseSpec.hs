@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Report.OptParseSpec (spec) where
 
@@ -6,11 +7,14 @@ import qualified Data.Aeson as JSON
 import qualified Data.Aeson.KeyMap as KeyMap
 import OptEnvConf.Test
 import Smos.Report.OptParse
+import Smos.Report.OptParse.Gen ()
 import Smos.Report.Sorter
 import Test.Syd
+import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @ContextName
   describe "parseSorterOptions" $ do
     it "reads one sorter from the configuration" $
       parserConfTest

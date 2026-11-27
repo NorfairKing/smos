@@ -9,6 +9,11 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @Booking
+  genValidSpec @BookingSettings
+  genValidSpec @SubscriptionStatus
+  genValidSpec @Login
+  genValidSpec @UserPermissions
   genValidSpec @Username
   genValidSpec @Register
   genValidSpec @SyncFile

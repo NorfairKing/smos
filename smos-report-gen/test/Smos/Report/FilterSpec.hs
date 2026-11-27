@@ -33,6 +33,9 @@ import Text.Parsec
 
 spec :: Spec
 spec = do
+  genValidSpec @Paren
+  genValidSpec @BinOp
+  genValidSpec @Piece
   describe "Tokenisation" $ do
     genValidSpec @Part
     genValidSpec @Parts
