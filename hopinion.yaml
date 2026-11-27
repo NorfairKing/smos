@@ -22,4 +22,3 @@ disabled-rules:
   - TestGenValidSpecPerGenValid
   - TestJsonSpecPerJsonType
   - TestNoTestHelpers
-  - TestSydtestOnly
