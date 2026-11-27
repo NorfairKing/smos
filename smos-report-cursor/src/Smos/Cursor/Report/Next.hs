@@ -30,9 +30,9 @@ data NextActionReportCursor = NextActionReportCursor
   }
   deriving (Show, Eq, Generic)
 
+-- Validity does not check that the value of each entry matches its forest cursor.
+-- Add that check together with a generator that makes the values from the forest cursors, because generating both independently would almost never satisfy it.
 instance Validity NextActionReportCursor
-
--- TODO validity constraint: the entry report cursor's value matches the forest cursor
 
 nextActionReportCursorEntryReportCursorL :: Lens' NextActionReportCursor (EntryReportCursor (TodoState, UTCTime))
 nextActionReportCursorEntryReportCursorL = lens nextActionReportCursorEntryReportCursor $ \wrc ne -> wrc {nextActionReportCursorEntryReportCursor = ne}

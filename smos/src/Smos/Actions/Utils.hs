@@ -129,7 +129,8 @@ modifyTagsCursorMD func = modifyMTagsCursorMD (>>= func)
 
 modifyTagsCursorD :: (TagsCursor -> DeleteOrUpdate TagsCursor) -> SmosM ()
 modifyTagsCursorD func =
-  -- TODO this is wrong
+  -- A deletion leaves the tags as they were, because the Nothing it becomes means "no change" here rather than "deleted".
+  -- Fix this before giving it a function that deletes.
   modifyTagsCursorM $ \tc ->
     case func tc of
       Deleted -> Nothing
@@ -144,7 +145,10 @@ modifyTagsCursor func = modifyMTagsCursorM $ fmap func
 modifyMTagsCursorD :: (Maybe TagsCursor -> DeleteOrUpdate TagsCursor) -> SmosM ()
 modifyMTagsCursorD func = modifyMTagsCursorMD $ Just . func
 
-modifyMTagsCursorMD :: -- TODO this is wrong
+-- A function that makes no change deletes all tags, because the Nothing it returns becomes "deleted" here.
+-- So unsetting a tag that is not there removes every tag.
+-- Fix this together with a test of that action.
+modifyMTagsCursorMD ::
   (Maybe TagsCursor -> Maybe (DeleteOrUpdate TagsCursor)) -> SmosM ()
 modifyMTagsCursorMD func =
   modifyMTagsCursorM $ \mtc ->

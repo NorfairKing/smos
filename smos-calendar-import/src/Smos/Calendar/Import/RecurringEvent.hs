@@ -29,8 +29,6 @@ newtype RecurringEvents = RecurringEvents {recurringEvents :: Map ICal.UID (Set 
 
 instance Validity RecurringEvents
 
--- TODO validity constraints on timezone ids
-
 instance HasCodec RecurringEvents where
   codec = dimapCodec RecurringEvents recurringEvents eventsCodec
     where

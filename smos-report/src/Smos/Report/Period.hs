@@ -2,11 +2,10 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE RecordWildCards #-}
 
--- TODO: Most of this module can be refactored out as soon as we can use
--- Data.Time.Calendar's 'DayPeriod' functions.
 module Smos.Report.Period where
 
 import Data.Time
+import Data.Time.Calendar.Month
 import Data.Time.Calendar.WeekDate
 import Data.Time.Zones
 import Data.Validity
@@ -206,19 +205,10 @@ periodInterval today = \case
       let (y, w, _) = toWeekDate today
        in if w >= 52 then WeekNumber (succ y) 1 else WeekNumber y (succ w)
   PastMonth -> Interval (addDays (-30) today) today
-  LastMonth ->
-    monthInterval $
-      let (y, m, _) = toGregorian today
-       in if m == 1 then MonthNumber (pred y) 12 else MonthNumber y (pred m)
+  LastMonth -> monthInterval $ pred $ dayMonth today
   ComingMonth -> Interval today (addDays 30 today)
-  ThisMonth ->
-    monthInterval $
-      let (y, m, _) = toGregorian today
-       in MonthNumber y m
-  NextMonth ->
-    monthInterval $
-      let (y, m, _) = toGregorian today
-       in if m >= 12 then MonthNumber (succ y) 1 else MonthNumber y (succ m)
+  ThisMonth -> monthInterval $ dayMonth today
+  NextMonth -> monthInterval $ succ $ dayMonth today
   LastYear -> yearInterval $ succ $ dayYear today
   PastYear -> Interval (addDays (-365) today) today
   ThisYear -> yearInterval $ dayYear today
@@ -271,24 +261,11 @@ intervalTuple = \case
 
 -- An 'Interval' representing the given 'Year'
 yearInterval :: YearNumber -> Interval
-yearInterval (YearNumber y) = Interval yearStart nextYearStart
-  where
-    yearStart :: Day
-    yearStart = fromGregorian y 1 1
-    nextYearStart :: Day
-    nextYearStart = fromGregorian (succ y) 1 1
+yearInterval (YearNumber y) = Interval (periodFirstDay y) (addDays 1 (periodLastDay y))
 
 -- An 'Interval' representing the given 'Month'
-monthInterval :: MonthNumber -> Interval
-monthInterval MonthNumber {..} = Interval monthStart nextMonthStart
-  where
-    monthStart :: Day
-    monthStart = fromGregorian monthNumberYear monthNumberMonth 1
-    nextMonthStart :: Day
-    nextMonthStart =
-      if monthNumberMonth == 12
-        then fromGregorian (succ monthNumberYear) 1 1
-        else fromGregorian monthNumberYear (succ monthNumberMonth) 1
+monthInterval :: Month -> Interval
+monthInterval m = Interval (periodFirstDay m) (addDays 1 (periodLastDay m))
 
 -- An 'Interval' representing the given 'Week'
 weekInterval :: WeekNumber -> Interval

@@ -398,7 +398,7 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
                 pure $
                   verticalNonEmptyCursorTable
                     ((: []) . drawFilePathInReport)
-                    ((: []) . withVisibleSelected (selectIf LimboSelected) . drawFilePathInReport) -- TODO selection
+                    ((: []) . withVisibleSelected (selectIf LimboSelected) . drawFilePathInReport)
                     ((: []) . drawFilePathInReport)
                     nec
             | nec <- maybeToList workReportCursorLimboProjects

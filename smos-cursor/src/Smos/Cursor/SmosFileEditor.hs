@@ -55,7 +55,8 @@ startSmosFileEditorCursor p = do
             smosFileEditorReleaseKey = rk
           }
 
--- TODO do something if the contents on disk have changed instead of just overwriting
+-- Saving overwrites whatever is on disk, also when something other than smos changed it since it was opened.
+-- Check for such changes before saving if they turn out to get lost.
 startSmosFileEditorCursorWithCursor :: (MonadResource m) => Path Abs File -> Maybe SmosFileCursor -> m (Maybe SmosFileEditorCursor)
 startSmosFileEditorCursorWithCursor p msfc = do
   (rk, mfl) <- tryLockSmosFile p

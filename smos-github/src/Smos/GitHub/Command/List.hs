@@ -92,7 +92,9 @@ fillInRow mAuth (listReportRowPath, listReportRowEntry, listReportRowGitHubUrl) 
         Just auth -> do
           errOrRes <- github auth req
           pure $ case errOrRes of
-            Left _ -> Nothing -- TODO this is debatable, we probably want to die instead.
+            -- A failed request leaves the row without what GitHub would have said, rather than stopping the whole list.
+            -- The error itself is dropped; show it in the row if that gap turns out to mislead.
+            Left _ -> Nothing
             Right r -> Just r
   (listReportRowState, listReportRowMerged, mRemoteLastUpdate) <- case listReportRowGitHubUrl of
     PullRequestUrl o r i -> do

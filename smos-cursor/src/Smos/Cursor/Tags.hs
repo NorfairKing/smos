@@ -136,7 +136,8 @@ tagsCursorDelete tc =
   case tc & focusPossibleDeleteOrUpdate tagsCursorSelectedTagL tagCursorDelete of
     Just (Updated tc') -> Just $ Updated tc'
     _ ->
-      -- TODO fix the entire deletion
+      -- This removes the whole selected tag, also when it was not empty but there was nothing to delete at the cursor.
+      -- Join it with the neighbouring tag instead, like a text field would, if removing a whole tag surprises people.
       tc
         & focusPossibleDeleteOrUpdate
           tagsCursorNonEmptyCursorL
@@ -147,7 +148,8 @@ tagsCursorRemove tc =
   case tc & focusPossibleDeleteOrUpdate tagsCursorSelectedTagL tagCursorRemove of
     Just (Updated tc') -> Just $ Updated tc'
     _ ->
-      -- TODO fix the entire deletion
+      -- This removes the whole selected tag, also when it was not empty but there was nothing to delete at the cursor.
+      -- Join it with the neighbouring tag instead, like a text field would, if removing a whole tag surprises people.
       tc
         & focusPossibleDeleteOrUpdate
           tagsCursorNonEmptyCursorL

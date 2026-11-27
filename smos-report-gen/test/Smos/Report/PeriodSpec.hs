@@ -4,6 +4,7 @@
 module Smos.Report.PeriodSpec (spec) where
 
 import Data.Time
+import Data.Time.Calendar.Month
 import Smos.Report.Period
 import Smos.Report.Period.Gen ()
 import Smos.Report.TimeBlock
@@ -37,9 +38,9 @@ spec = do
 
   describe "monthInterval" $ do
     it "works for Jan 2022" $
-      monthInterval (MonthNumber 2022 01) `shouldBe` Interval (d 2022 01 01) (d 2022 02 01)
+      monthInterval (YearMonth 2022 01) `shouldBe` Interval (d 2022 01 01) (d 2022 02 01)
     it "works for Dec 2022" $
-      monthInterval (MonthNumber 2022 12) `shouldBe` Interval (d 2022 12 01) (d 2023 01 01)
+      monthInterval (YearMonth 2022 12) `shouldBe` Interval (d 2022 12 01) (d 2023 01 01)
 
   describe "weekInterval" $ do
     it "works for the first week of 2023" $
