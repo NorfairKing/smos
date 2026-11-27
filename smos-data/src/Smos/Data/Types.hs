@@ -329,9 +329,9 @@ newtype Header = Header
   deriving (ToYaml) via (AutodocodecYaml Header)
 
 instance Validity Header where
-  validate (Header t) =
+  validate x@(Header t) =
     mconcat
-      [ delve "headerText" t,
+      [ genericValidate x,
         decorateList (T.unpack t) validateHeaderChar
       ]
 
@@ -370,9 +370,9 @@ newtype Contents = Contents
   deriving (ToYaml) via (AutodocodecYaml Contents)
 
 instance Validity Contents where
-  validate (Contents t) =
+  validate x@(Contents t) =
     mconcat
-      [ delve "contentsText" t,
+      [ genericValidate x,
         decorateList (T.unpack t) validateContentsChar
       ]
 
@@ -411,9 +411,9 @@ newtype PropertyName = PropertyName
   deriving (ToYaml) via (AutodocodecYaml PropertyName)
 
 instance Validity PropertyName where
-  validate (PropertyName t) =
+  validate x@(PropertyName t) =
     mconcat
-      [ delve "propertyNameText" t,
+      [ genericValidate x,
         decorateList (T.unpack t) validatePropertyNameChar
       ]
 
@@ -457,9 +457,9 @@ newtype PropertyValue = PropertyValue
   deriving (ToYaml) via (AutodocodecYaml PropertyValue)
 
 instance Validity PropertyValue where
-  validate (PropertyValue t) =
+  validate x@(PropertyValue t) =
     mconcat
-      [ delve "propertyValueText" t,
+      [ genericValidate x,
         decorateList (T.unpack t) $ \c ->
           declare "The character is a valid property value character" $ validPropertyValueChar c
       ]
@@ -492,9 +492,9 @@ newtype TimestampName = TimestampName
   deriving (ToYaml) via (AutodocodecYaml TimestampName)
 
 instance Validity TimestampName where
-  validate (TimestampName t) =
+  validate x@(TimestampName t) =
     mconcat
-      [ delve "timestampNameText" t,
+      [ genericValidate x,
         decorateList (T.unpack t) validateTimestampNameChar
       ]
 
@@ -616,9 +616,9 @@ newtype TodoState = TodoState
   deriving (ToYaml) via (AutodocodecYaml TodoState)
 
 instance Validity TodoState where
-  validate (TodoState t) =
+  validate x@(TodoState t) =
     mconcat
-      [ delve "todoStateText" t,
+      [ genericValidate x,
         decorateList (T.unpack t) validateTodoStateChar
       ]
 
@@ -727,9 +727,9 @@ newtype Tag = Tag
   deriving (ToYaml) via (AutodocodecYaml Tag)
 
 instance Validity Tag where
-  validate (Tag t) =
+  validate x@(Tag t) =
     mconcat
-      [ delve "tagText" t,
+      [ genericValidate x,
         decorateList (T.unpack t) validateTagChar
       ]
 

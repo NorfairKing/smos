@@ -46,9 +46,9 @@ newtype PropertiesCursor = PropertiesCursor
   deriving (Show, Eq, Generic)
 
 instance Validity PropertiesCursor where
-  validate (PropertiesCursor pc) =
+  validate x@(PropertiesCursor pc) =
     mconcat
-      [ delve "propertiesCursorMapCursor" pc,
+      [ genericValidate x,
         declare "The text cursor under selection builds to a valid value" $
           case nonEmptyCursorCurrent (mapCursorList pc) of
             KeyValueCursorKey tc _ -> isJust $ propertyName $ rebuildTextCursor tc
