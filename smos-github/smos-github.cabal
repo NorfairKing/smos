@@ -90,6 +90,7 @@ test-suite smos-data-test
     , github
     , opt-env-conf-test
     , path
+    , path-io
     , smos-data-gen
     , smos-github
     , sydtest

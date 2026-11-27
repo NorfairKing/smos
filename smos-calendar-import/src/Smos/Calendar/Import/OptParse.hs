@@ -95,7 +95,7 @@ resolveSource SourceConfiguration {..} = do
     Left e -> pure $ Left e
     Right originURIString -> do
       let sourceName = sourceConfName
-      sourceDestinationFile <- parseRelFile sourceConfDestinationFile
+      let sourceDestinationFile = sourceConfDestinationFile
       sourceOrigin <- case parseURI originURIString of
         Just uri -> pure $ WebOrigin uri
         Nothing -> do
@@ -106,8 +106,9 @@ resolveSource SourceConfiguration {..} = do
 data SourceConfiguration = SourceConfiguration
   { sourceConfName :: !(Maybe String),
     sourceConfOrigin :: !(Maybe String),
+    -- [allow:HsNoFilePath] It may be absolute or relative to the working directory, so it stays text until it is resolved.
     sourceConfOriginFile :: !(Maybe FilePath),
-    sourceConfDestinationFile :: !FilePath
+    sourceConfDestinationFile :: !(Path Rel File)
   }
 
 instance HasCodec SourceConfiguration where

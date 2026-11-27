@@ -677,38 +677,38 @@ entryFilterFormsDocs =
     "(<filter> or <filter>)"
   ]
 
-entryFilterExamples :: [(Text, FilePath, EntryFilter)]
+entryFilterExamples :: [(Text, Path Rel File, EntryFilter)]
 entryFilterExamples =
   [ ( "Select entries that have the 'online' tag:",
-      "tag-online",
+      [relfile|tag-online|],
       FilterSnd $ FilterWithinCursor $ FilterEntryTags $ FilterAny $ FilterSub $ Tag "online"
     ),
     ( "Select entries whose state is 'TODO':",
-      "state-todo",
+      [relfile|state-todo|],
       FilterSnd $ FilterWithinCursor $ FilterEntryTodoState $ FilterMaybe False $ FilterSub "TODO"
     ),
     ( "Select entries in a file whose filepath contains 'my-client.smos' as a substring:",
-      "file-my-client",
+      [relfile|file-my-client|],
       FilterFst $ FilterFile [relfile|my-client.smos|]
     ),
     ( "Select entries on the fifth level in their file, down from the root:",
-      "level-5",
+      [relfile|level-5|],
       FilterSnd $ FilterLevel 5
     ),
     ( "Select entries that contain the substring 'find' in their header:",
-      "header-find",
+      [relfile|header-find|],
       FilterSnd $ FilterWithinCursor $ FilterEntryHeader $ FilterSub $ Header "find"
     ),
     ( "Select entries that have an 'effort' property:",
-      "property-effort-has",
+      [relfile|property-effort-has|],
       FilterSnd $ FilterWithinCursor $ FilterEntryProperties $ FilterMapHas "effort"
     ),
     ( "Select entries that have an 'effort' property that contains 'high' as a substring:",
-      "property-effort-high",
+      [relfile|property-effort-high|],
       FilterSnd $ FilterWithinCursor $ FilterEntryProperties $ FilterMapVal "property" $ FilterMaybe False $ FilterSub "high'"
     ),
     ( "Select entries that have a 'timewindow' property that, when interpreted as an amount of time, is less than two hours:",
-      "property-time-lt",
+      [relfile|property-time-lt|],
       FilterSnd $
         FilterWithinCursor $
           FilterEntryProperties $
@@ -720,27 +720,27 @@ entryFilterExamples =
                       Hours 2
     ),
     ( "Select entries whose parent have a 'work' tag:",
-      "tag-work",
+      [relfile|tag-work|],
       FilterSnd $ FilterParent $ FilterWithinCursor $ FilterEntryTags $ FilterAny $ FilterSub "work"
     ),
     ( "Select entries that have an ancestor whose state is 'DONE':",
-      "state-done",
+      [relfile|state-done|],
       FilterSnd $ FilterAncestor $ FilterWithinCursor $ FilterEntryTodoState $ FilterMaybe False $ FilterSub "DONE"
     ),
     ( "Select entries that have a child that has a 'work' tag:",
-      "child-tag-work",
+      [relfile|child-tag-work|],
       FilterSnd $ FilterChild $ FilterWithinCursor $ FilterEntryTags $ FilterAny $ FilterSub "work"
     ),
     ( "Select entries that whose legacy contains a child whose state is 'DONE':",
-      "legacy-state-done",
+      [relfile|legacy-state-done|],
       FilterSnd $ FilterLegacy $ FilterWithinCursor $ FilterEntryTodoState $ FilterMaybe False $ FilterSub "DONE"
     ),
     ( "Select entries that do _not_ have a 'work' tag:",
-      "not-tag-work",
+      [relfile|not-tag-work|],
       FilterSnd $ FilterWithinCursor $ FilterNot $ FilterEntryTags $ FilterAny $ FilterSub "work"
     ),
     ( "Select entries that have a 'work' tag _and_ also have the state 'NEXT':",
-      "tag-work-and-state-next",
+      [relfile|tag-work-and-state-next|],
       FilterSnd $
         FilterWithinCursor $
           FilterAnd
@@ -748,7 +748,7 @@ entryFilterExamples =
             (FilterEntryTodoState $ FilterMaybe False $ FilterSub "NEXT")
     ),
     ( "Select entries that are a root in their file _or_ have the state 'DONE':",
-      "root-or-state-done",
+      [relfile|root-or-state-done|],
       FilterSnd $
         FilterOr
           (FilterLevel 0)

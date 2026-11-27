@@ -1,5 +1,6 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
@@ -11,6 +12,7 @@ where
 import Autodocodec
 import Autodocodec.Yaml.Schema
 import Data.Data
+import Path
 import Smos.Data.Gen ()
 import Smos.Data.Types
 import Test.Syd
@@ -18,22 +20,22 @@ import Test.Syd.Validity.Utils
 
 spec :: Spec
 spec = do
-  yamlSchemaSpec @Header "header"
-  yamlSchemaSpec @Contents "contents"
-  yamlSchemaSpec @PropertyName "property-name"
-  yamlSchemaSpec @PropertyValue "property-value"
-  yamlSchemaSpec @TimestampName "timestamp-name"
-  yamlSchemaSpec @Timestamp "timestamp"
-  yamlSchemaSpec @TodoState "todostate"
-  yamlSchemaSpec @StateHistory "statehistory"
-  yamlSchemaSpec @StateHistoryEntry "statehistory-entry"
-  yamlSchemaSpec @Tag "tag"
-  yamlSchemaSpec @LogbookEntry "logbook-entry"
-  yamlSchemaSpec @Logbook "logbook"
-  yamlSchemaSpec @Entry "entry"
-  yamlSchemaSpec @SmosFile "smosfile"
+  yamlSchemaSpec @Header [relfile|header.txt|]
+  yamlSchemaSpec @Contents [relfile|contents.txt|]
+  yamlSchemaSpec @PropertyName [relfile|property-name.txt|]
+  yamlSchemaSpec @PropertyValue [relfile|property-value.txt|]
+  yamlSchemaSpec @TimestampName [relfile|timestamp-name.txt|]
+  yamlSchemaSpec @Timestamp [relfile|timestamp.txt|]
+  yamlSchemaSpec @TodoState [relfile|todostate.txt|]
+  yamlSchemaSpec @StateHistory [relfile|statehistory.txt|]
+  yamlSchemaSpec @StateHistoryEntry [relfile|statehistory-entry.txt|]
+  yamlSchemaSpec @Tag [relfile|tag.txt|]
+  yamlSchemaSpec @LogbookEntry [relfile|logbook-entry.txt|]
+  yamlSchemaSpec @Logbook [relfile|logbook.txt|]
+  yamlSchemaSpec @Entry [relfile|entry.txt|]
+  yamlSchemaSpec @SmosFile [relfile|smosfile.txt|]
 
-yamlSchemaSpec :: forall a. (Typeable a, HasCodec a) => FilePath -> Spec
-yamlSchemaSpec filePath = do
+yamlSchemaSpec :: forall a. (Typeable a, HasCodec a) => Path Rel File -> Spec
+yamlSchemaSpec f = do
   it ("outputs the same schema as before for " <> nameOf @a) $
-    pureGoldenTextFile ("test_resources/yaml-schema/" <> filePath <> ".txt") (renderColouredSchemaViaCodec @a)
+    pureGoldenTextFile (fromRelFile ([reldir|test_resources/yaml-schema|] </> f)) (renderColouredSchemaViaCodec @a)

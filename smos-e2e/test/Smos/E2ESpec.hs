@@ -46,12 +46,13 @@ spec = do
             (an : _) -> expectationFailure $ unwords ["This action name occurred more than once: ", T.unpack (actionNameText an)]
 
   scenarioDir "test_resources/e2e" $ \scenarioFile ->
-    case parseRelFile scenarioFile >>= fileExtension of
-      Just ".yaml" -> makeTestcase scenarioFile
+    case parseRelFile scenarioFile of
+      Just rf | fileExtension rf == Just ".yaml" -> makeTestcase rf
       _ -> pure ()
 
 data ScenarioTestCase = ScenarioTestCase
-  { scenarioTestCaseStartingFile :: FilePath,
+  { -- [allow:HsNoFilePath] It is handed to the editor the way a user would type it.
+    scenarioTestCaseStartingFile :: FilePath,
     scenarioTestCaseBefore :: DirForest SmosFile,
     scenarioTestCaseCommands :: [Text],
     scenarioTestCaseAfter :: DirForest SmosFile
@@ -75,21 +76,21 @@ instance FromJSON ScenarioTestCase where
             <*> o .:? "commands" .!= []
             <*> dirForestParser "after"
 
-makeTestcase :: FilePath -> Spec
-makeTestcase fp = sequential $ -- Because otherwise it segfaults (?!)
-  it fp $ do
-    gtc@ScenarioTestCase {..} <- decodeFileThrow fp
-    run <- runCommandsOn scenarioTestCaseStartingFile scenarioTestCaseBefore scenarioTestCaseCommands
+makeTestcase :: Path Rel File -> Spec
+makeTestcase rf = sequential $ -- Because otherwise it segfaults (?!)
+  it (fromRelFile rf) $ do
+    gtc@ScenarioTestCase {..} <- decodeFileThrow (fromRelFile rf)
+    run <- runCommandsOn gtc
     shouldBeValid gtc
-    expectResults fp scenarioTestCaseBefore scenarioTestCaseAfter run
+    expectResults rf scenarioTestCaseBefore scenarioTestCaseAfter run
 
 data CommandsRun = CommandsRun
   { intermidiaryResults :: [(Text, DirForest SmosFile)],
     finalResult :: DirForest SmosFile
   }
 
-runCommandsOn :: FilePath -> DirForest SmosFile -> [Text] -> IO CommandsRun
-runCommandsOn startingFilePath start commands =
+runCommandsOn :: ScenarioTestCase -> IO CommandsRun
+runCommandsOn ScenarioTestCase {..} =
   withSystemTempDir "smos-scenario" $ \tdir -> do
     workflowDir <- resolveDir tdir "workflow"
     ensureDir workflowDir
@@ -104,8 +105,8 @@ runCommandsOn startingFilePath start commands =
                         }
                   }
             }
-    DF.write workflowDir start writeSmosFile
-    startingPath <- resolveStartingPath workflowDir startingFilePath
+    DF.write workflowDir scenarioTestCaseBefore writeSmosFile
+    startingPath <- resolveStartingPath workflowDir scenarioTestCaseStartingFile
 
     let readWorkflowDir :: IO (DirForest SmosFile)
         readWorkflowDir =
@@ -137,7 +138,7 @@ runCommandsOn startingFilePath start commands =
                           liftIO $ threadDelay 100_000
 
                     liftIO $ terminalResize terminalHandle (TerminalSize 80 60)
-                    forM_ commands $ \c -> do
+                    forM_ scenarioTestCaseCommands $ \c -> do
                       -- Send the command
                       yield (TE.encodeUtf8 c)
                       -- Save, so we can read the inbetween state
@@ -161,8 +162,8 @@ runCommandsOn startingFilePath start commands =
           finalResult = finalState
         }
 
-expectResults :: FilePath -> DirForest SmosFile -> DirForest SmosFile -> CommandsRun -> IO ()
-expectResults fp bf af CommandsRun {..} =
+expectResults :: Path Rel File -> DirForest SmosFile -> DirForest SmosFile -> CommandsRun -> IO ()
+expectResults rf bf af CommandsRun {..} =
   let ctx =
         unlines $
           concat
@@ -185,7 +186,7 @@ expectResults fp bf af CommandsRun {..} =
               ],
               [ unwords
                   [ "If this was intentional, you can replace the contents of the 'after' part in",
-                    fp,
+                    fromRelFile rf,
                     "by the following:"
                   ],
                 "---[START]---",

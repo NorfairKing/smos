@@ -20,7 +20,7 @@ library:
   - genvalidity-containers
   - genvalidity-text
   - genvalidity-time
-  - path-io
+  - path
   - containers
   - smos-data
   - sydtest
@@ -45,7 +45,6 @@ tests:
     - autodocodec-yaml
     - bytestring
     - containers
-    - filepath
     - genvalidity-sydtest
     - genvalidity-sydtest-aeson
     - path

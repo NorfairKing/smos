@@ -777,7 +777,7 @@ spec = do
       describe (T.unpack description) $ do
         it "is valid" $ shouldBeValid entryFilter
 
-        let fileWithExtension ext = "test_resources/filter/" <> filterFile <> "." <> ext
+        let fileWithExtension ext = concat ([fromRelFile ([reldir|test_resources/filter|] </> filterFile), ".", ext] :: [String])
 
         let astFile = fileWithExtension "ast"
         it "renders to the same ast as before" $
