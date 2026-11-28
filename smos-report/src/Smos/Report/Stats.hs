@@ -217,15 +217,16 @@ stateTransitionsInPeriod zone interval = concatMap go
     go :: Entry -> [(Maybe TodoState, Maybe TodoState)]
     go = go' . unStateHistory . entryStateHistory
     go' :: [StateHistoryEntry] -> [(Maybe TodoState, Maybe TodoState)]
-    go' [] = []
-    go' [she] =
-      case stateHistoryStateInPeriod zone interval she of
-        Nothing -> []
-        Just mts -> [(Nothing, mts)]
-    go' (x : y : xs) =
-      case (,) <$> stateHistoryStateInPeriod zone interval x <*> stateHistoryStateInPeriod zone interval y of
-        Just (tsx, tsy) -> (tsy, tsx) : go' (y : xs)
-        _ -> go' (y : xs)
+    go' = \case
+      [] -> []
+      [she] ->
+        case stateHistoryStateInPeriod zone interval she of
+          Nothing -> []
+          Just mts -> [(Nothing, mts)]
+      (x : y : xs) ->
+        case (,) <$> stateHistoryStateInPeriod zone interval x <*> stateHistoryStateInPeriod zone interval y of
+          Just (tsx, tsy) -> (tsy, tsx) : go' (y : xs)
+          _ -> go' (y : xs)
 
 getCount :: (Ord a, Foldable f) => f a -> Map a Int
 getCount = foldl (flip go) M.empty

@@ -38,19 +38,21 @@ genHiddenFile =
 instance GenValid ContentsMap
 
 sizedContentsMap :: Int -> Gen ContentsMap
-sizedContentsMap 0 = pure CM.empty
-sizedContentsMap i = scale (`div` i) $ go i
-  where
-    go 0 = pure CM.empty
-    go j = do
-      contentsMap <- go (j - 1)
-      let ins cm = do
-            path <- genValid
-            contents <- genValid
-            case CM.insert path contents cm of
-              Nothing -> ins cm
-              Just cm' -> pure cm'
-      ins contentsMap
+sizedContentsMap = \case
+  0 -> pure CM.empty
+  i -> scale (`div` i) $ go i
+    where
+      go = \case
+        0 -> pure CM.empty
+        j -> do
+          contentsMap <- go (j - 1)
+          let ins cm = do
+                path <- genValid
+                contents <- genValid
+                case CM.insert path contents cm of
+                  Nothing -> ins cm
+                  Just cm' -> pure cm'
+          ins contentsMap
 
 mapWithNewPath :: ContentsMap -> ByteString -> Gen (Path Rel File, ContentsMap)
 mapWithNewPath = mapWithNewByGen genValid

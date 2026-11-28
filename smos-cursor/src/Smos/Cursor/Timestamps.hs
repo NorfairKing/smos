@@ -78,12 +78,13 @@ makeTimestampsCursor m = do
   pure $ TimestampsCursor $ makeMapCursor makeTimestampNameCursor ne
 
 rebuildTimestampsCursor :: Maybe TimestampsCursor -> Map TimestampName Timestamp
-rebuildTimestampsCursor Nothing = M.empty
-rebuildTimestampsCursor (Just tsc) =
-  M.fromList $
-    NE.toList $
-      rebuildMapCursor rebuildTimestampNameCursor rebuildTimestampCursor $
-        timestampsCursorMapCursor tsc
+rebuildTimestampsCursor = \case
+  Nothing -> M.empty
+  (Just tsc) ->
+    M.fromList $
+      NE.toList $
+        rebuildMapCursor rebuildTimestampNameCursor rebuildTimestampCursor $
+          timestampsCursorMapCursor tsc
 
 timestampsCursorCurrentTextCursorL ::
   (Functor f) =>

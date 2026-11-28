@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
 module Smos.Directory.Streaming where
@@ -142,9 +143,10 @@ data ParseSmosFileException
   deriving (Show)
 
 instance Exception ParseSmosFileException where
-  displayException (FileDoesntExist file) = "The file " <> fromAbsFile file <> " does not exist."
-  displayException (SmosFileParseError file errMess) =
-    "The file " <> fromAbsFile file <> " cannot be parsed:\n\t" <> errMess
+  displayException = \case
+    (FileDoesntExist file) -> "The file " <> fromAbsFile file <> " does not exist."
+    (SmosFileParseError file errMess) ->
+      "The file " <> fromAbsFile file <> " cannot be parsed:\n\t" <> errMess
 
 smosFileEntries :: (Monad m) => ConduitT (a, SmosFile) (a, Entry) m ()
 smosFileEntries = Conduit.concatMap $ uncurry go

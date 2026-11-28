@@ -144,12 +144,12 @@ beginEndMatches :: TZ -> UTCTime -> BeginEnd -> Bool
 beginEndMatches zone now be =
   let localNow = utcToLocalTimeTZ zone now
       today = localDay localNow
-      beginCondition begin =
-        case begin of
+      beginCondition =
+        \case
           TimestampDay d -> d <= today
           TimestampLocalTime lt -> lt <= localNow
-      endCondition end =
-        case end of
+      endCondition =
+        \case
           TimestampDay d -> today < d
           TimestampLocalTime lt -> localNow < lt
    in case be of

@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE ScopedTypeVariables #-}
@@ -186,8 +187,9 @@ divideClockTimeIntoBlocks zone func toInterval =
         goTF :: TForest HeaderTimes -> Set t
         goTF = S.unions . map goTT . NE.toList
         goTT :: TTree HeaderTimes -> Set t
-        goTT (TLeaf hts) = goHT $ headerTimesList hts
-        goTT (TBranch hts tf) = goHT hts `S.union` goTF tf
+        goTT = \case
+          (TLeaf hts) -> goHT $ headerTimesList hts
+          (TBranch hts tf) -> goHT hts `S.union` goTF tf
         goHT :: HeaderTimes [] -> Set t
         goHT = S.unions . map logbookEntryDays . headerTimesEntries
         logbookEntryDays :: LogbookEntry -> Set t
@@ -201,8 +203,9 @@ sortGroupCombine :: (a -> a -> Ordering) -> [(a, b)] -> [(a, [b])]
 sortGroupCombine func =
   map combine . groupBy ((\a1 a2 -> func a1 a2 == EQ) `on` fst) . sortBy (func `on` fst)
   where
-    combine [] = error "cannot happen due to groupBy above"
-    combine ts@((a, _) : _) = (a, map snd ts)
+    combine = \case
+      [] -> error "cannot happen due to groupBy above"
+      ts@((a, _) : _) -> (a, map snd ts)
 
 makeClockTable :: [ClockTimeBlock Text] -> ClockTable
 makeClockTable = map makeClockTableBlock
@@ -225,8 +228,9 @@ unTForest :: TForest HeaderTimes -> Forest ClockTableHeaderEntry
 unTForest = map unTTree . NE.toList
 
 unTTree :: TTree HeaderTimes -> Tree ClockTableHeaderEntry
-unTTree (TLeaf hts) = Node (makeClockTableHeaderEntry $ headerTimesList hts) []
-unTTree (TBranch hts tf) = Node (makeClockTableHeaderEntry hts) (unTForest tf)
+unTTree = \case
+  (TLeaf hts) -> Node (makeClockTableHeaderEntry $ headerTimesList hts) []
+  (TBranch hts tf) -> Node (makeClockTableHeaderEntry hts) (unTForest tf)
 
 makeClockTableHeaderEntry :: HeaderTimes [] -> ClockTableHeaderEntry
 makeClockTableHeaderEntry HeaderTimes {..} =
@@ -249,8 +253,9 @@ trimFileTimes zone interval fts = do
     goF :: TForest HeaderTimes -> Maybe (TForest HeaderTimes)
     goF tf = NE.nonEmpty $ mapMaybe goT $ NE.toList tf
     goT :: TTree HeaderTimes -> Maybe (TTree HeaderTimes)
-    goT (TLeaf hts) = TLeaf <$> headerTimesNonEmpty (trimHeaderTimes zone interval (headerTimesList hts))
-    goT (TBranch hts tf) =
-      case goF tf of
-        Nothing -> TLeaf <$> headerTimesNonEmpty (trimHeaderTimes zone interval hts)
-        Just f -> pure $ TBranch (trimHeaderTimes zone interval hts) f
+    goT = \case
+      (TLeaf hts) -> TLeaf <$> headerTimesNonEmpty (trimHeaderTimes zone interval (headerTimesList hts))
+      (TBranch hts tf) ->
+        case goF tf of
+          Nothing -> TLeaf <$> headerTimesNonEmpty (trimHeaderTimes zone interval hts)
+          Just f -> pure $ TBranch (trimHeaderTimes zone interval hts) f

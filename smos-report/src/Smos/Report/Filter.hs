@@ -157,18 +157,19 @@ instance Validity Parts where
     mconcat
       [ genericValidate p,
         declare "There are no two unfitting consequtive pieces" $
-          let go [] = True
-              go [_] = True
-              go (p1 : p2 : rest) =
-                let b =
-                      case p1 of
-                        PartPiece _ ->
-                          case p2 of
-                            PartPiece _ -> False
-                            PartBinOp _ -> False
-                            _ -> True
-                        _ -> True
-                 in b && go (p2 : rest)
+          let go = \case
+                [] -> True
+                [_] -> True
+                (p1 : p2 : rest) ->
+                  let b =
+                        case p1 of
+                          PartPiece _ ->
+                            case p2 of
+                              PartPiece _ -> False
+                              PartBinOp _ -> False
+                              _ -> True
+                          _ -> True
+                   in b && go (p2 : rest)
            in go ps
       ]
 
@@ -1192,10 +1193,11 @@ tcTupleFilter tc1 tc2 =
           ]
 
 tcChoices :: [TC a] -> TC a
-tcChoices [] = const $ Left FTENoChoices
-tcChoices [tc] = tc
-tcChoices (tc : tcs) =
-  \ast ->
-    case tc ast of
-      Right r -> pure r
-      Left _ -> tcChoices tcs ast
+tcChoices = \case
+  [] -> const $ Left FTENoChoices
+  [tc] -> tc
+  (tc : tcs) ->
+    \ast ->
+      case tc ast of
+        Right r -> pure r
+        Left _ -> tcChoices tcs ast

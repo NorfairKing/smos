@@ -1,4 +1,5 @@
 {-# LANGUAGE DataKinds #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE TypeFamilies #-}
@@ -188,7 +189,7 @@ syncServerAdminRoutes =
     }
 
 withAuthResult :: (ThrowAll a) => (AuthNCookie -> a) -> (AuthResult AuthNCookie -> a)
-withAuthResult func ar =
-  case ar of
+withAuthResult func =
+  \case
     Authenticated ac -> func ac
     _ -> throwAll err401

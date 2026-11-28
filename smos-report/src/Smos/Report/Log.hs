@@ -1,4 +1,5 @@
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE RecordWildCards #-}
 
 module Smos.Report.Log where
@@ -70,13 +71,14 @@ makeLogEntries tz rp e =
 makeLogbookLogEntries :: Entry -> [LogEvent]
 makeLogbookLogEntries e = go (entryLogbook e)
   where
-    go (LogOpen u es) =
-      LogEvent
-        { logEventTimestamp = u,
-          logEventType = ClockIn
-        }
-        : goEs es
-    go (LogClosed es) = goEs es
+    go = \case
+      (LogOpen u es) ->
+        LogEvent
+          { logEventTimestamp = u,
+            logEventType = ClockIn
+          }
+          : goEs es
+      (LogClosed es) -> goEs es
     goEs = concatMap goE
     goE LogbookEntry {..} =
       [ LogEvent
@@ -99,9 +101,10 @@ makeStateHistoryLogEntries = map (uncurry go) . conseqs . unStateHistory . entry
           logEventType = StateChange (mold >>= stateHistoryEntryNewState) (stateHistoryEntryNewState new)
         }
     conseqs :: [a] -> [(Maybe a, a)]
-    conseqs [] = []
-    conseqs [a] = [(Nothing, a)]
-    conseqs (a : b : as) = (Just b, a) : conseqs (b : as)
+    conseqs = \case
+      [] -> []
+      [a] -> [(Nothing, a)]
+      (a : b : as) -> (Just b, a) : conseqs (b : as)
 
 makeTimestampLogEntries :: TZ -> Entry -> [LogEvent]
 makeTimestampLogEntries tz = map (uncurry go) . M.toList . entryTimestamps

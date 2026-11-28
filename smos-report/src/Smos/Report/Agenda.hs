@@ -1,5 +1,6 @@
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 
@@ -133,24 +134,26 @@ divideIntoPastPresentFuture today =
     splitList :: (a -> Ordering) -> [a] -> ([a], [a], [a])
     splitList func = go
       where
-        go [] = ([], [], [])
-        go (a : as) =
-          case func a of
-            LT ->
-              case go as of
-                (xs, ys, zs) -> (a : xs, ys, zs)
-            EQ ->
-              case go2 as of
-                (ys, zs) -> ([], a : ys, zs)
-            GT -> ([], [], a : as)
-        go2 [] = ([], [])
-        go2 (a : as) =
-          case func a of
-            LT -> error "should not happen"
-            EQ ->
-              case go2 as of
-                (ys, zs) -> (a : ys, zs)
-            GT -> ([], a : as)
+        go = \case
+          [] -> ([], [], [])
+          (a : as) ->
+            case func a of
+              LT ->
+                case go as of
+                  (xs, ys, zs) -> (a : xs, ys, zs)
+              EQ ->
+                case go2 as of
+                  (ys, zs) -> ([], a : ys, zs)
+              GT -> ([], [], a : as)
+        go2 = \case
+          [] -> ([], [])
+          (a : as) ->
+            case func a of
+              LT -> error "should not happen"
+              EQ ->
+                case go2 as of
+                  (ys, zs) -> (a : ys, zs)
+              GT -> ([], a : as)
 
 newtype AgendaTodayReport = AgendaTodayReport
   { agendaTodayReportEntries :: [AgendaEntry]

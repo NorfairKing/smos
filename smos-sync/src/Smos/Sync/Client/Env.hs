@@ -133,14 +133,14 @@ withLogin cenv sessionPath mun mpw func = do
     Nothing -> loginAndPerformAction
 
 promptUsername :: Maybe Username -> IO Username
-promptUsername mun =
-  case mun of
+promptUsername =
+  \case
     Nothing -> promptUntil "username" parseUsername
     Just un -> pure un
 
 promptPassword :: Maybe Password -> IO Password
-promptPassword mpw =
-  case mpw of
+promptPassword =
+  \case
     Nothing -> mkPassword <$> promptSecret "password"
     Just pw -> pure pw
 
