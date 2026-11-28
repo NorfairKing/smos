@@ -73,7 +73,7 @@
           # [32mor null[m
           [36mref: Colour[m
       ]
-  default: [33mUseTableBackground (Bicolour (Just (Colour8Bit 234)) (Just (Colour8Bit 235)))[m
+  default: [33mTableBackgroundConfigurationUse (Bicolour (Just (Colour8Bit 234)) (Just (Colour8Bit 235)))[m
 
   [34mOAuth token for contacting GitHub[m
   option: [37m--oauth-token[m[36m|[m[37m-g[m [33mOAUTH_TOKEN[m
@@ -152,7 +152,7 @@
     # [32mor null[m
     [33m<string>[m
   [34mTable background colours[m
-  default: [33mUseTableBackground (Bicolour (Just (Colour8Bit 234)) (Just (Colour8Bit 235)))[m
+  default: [33mTableBackgroundConfigurationUse (Bicolour (Just (Colour8Bit 234)) (Just (Colour8Bit 235)))[m
   [37mcolour.background[m:
     # [32many of[m
     [ [33mnull[m

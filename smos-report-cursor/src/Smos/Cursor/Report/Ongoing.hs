@@ -27,7 +27,7 @@ produceOngoingReportCursor zone now mf ha sp dc =
     <$> produceEntryReportCursor (makeOngoingEntryCursor' zone now) id mf ha sp dc
 
 newtype OngoingReportCursor = OngoingReportCursor
-  { ongoingReportCursorEntryReportCursor :: EntryReportCursor BeginEnd
+  { unOngoingReportCursor :: EntryReportCursor BeginEnd
   }
   deriving (Show, Eq, Generic)
 
@@ -36,16 +36,16 @@ instance Validity OngoingReportCursor
 instance NFData OngoingReportCursor
 
 ongoingReportCursorEntryReportCursorL :: Lens' OngoingReportCursor (EntryReportCursor BeginEnd)
-ongoingReportCursorEntryReportCursorL = lens ongoingReportCursorEntryReportCursor $ \wrc ne -> wrc {ongoingReportCursorEntryReportCursor = ne}
+ongoingReportCursorEntryReportCursorL = lens unOngoingReportCursor $ \wrc ne -> wrc {unOngoingReportCursor = ne}
 
 emptyOngoingReportCursor :: OngoingReportCursor
-emptyOngoingReportCursor = OngoingReportCursor {ongoingReportCursorEntryReportCursor = emptyEntryReportCursor}
+emptyOngoingReportCursor = OngoingReportCursor {unOngoingReportCursor = emptyEntryReportCursor}
 
 finaliseOngoingReportCursor :: [EntryReportEntryCursor BeginEnd] -> OngoingReportCursor
 finaliseOngoingReportCursor = OngoingReportCursor . makeEntryReportCursor
 
 ongoingReportCursorBuildSmosFileCursor :: Path Abs Dir -> OngoingReportCursor -> Maybe (Path Abs File, SmosFileCursor)
-ongoingReportCursorBuildSmosFileCursor ad = entryReportCursorBuildSmosFileCursor ad . ongoingReportCursorEntryReportCursor
+ongoingReportCursorBuildSmosFileCursor ad = entryReportCursorBuildSmosFileCursor ad . unOngoingReportCursor
 
 ongoingReportCursorNext :: OngoingReportCursor -> Maybe OngoingReportCursor
 ongoingReportCursorNext = ongoingReportCursorEntryReportCursorL entryReportCursorNext

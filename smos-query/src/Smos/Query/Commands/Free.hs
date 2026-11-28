@@ -22,25 +22,25 @@ smosQueryFree FreeSettings {..} = do
   sp <- getShouldPrint
   dc <- asks envDirectorySettings
 
-  careSlot <- case periodInterval today freeSetPeriod of
+  careSlot <- case periodInterval today freeSettingsPeriod of
     Interval begin end ->
       pure
         Slot
           { slotBegin = LocalTime begin midnight,
             slotEnd = LocalTime end midnight
           }
-    EverythingInterval {} -> liftIO $ die "Can only compute the free slots in a period that is bounded on both ends."
-    BeginOnlyInterval {} -> liftIO $ die "Can only compute the free slots in a period that is bounded on both ends."
-    EndOnlyInterval {} -> liftIO $ die "Can only compute the free slots in a period that is bounded on both ends."
+    IntervalEverything {} -> liftIO $ die "Can only compute the free slots in a period that is bounded on both ends."
+    IntervalBeginOnly {} -> liftIO $ die "Can only compute the free slots in a period that is bounded on both ends."
+    IntervalEndOnly {} -> liftIO $ die "Can only compute the free slots in a period that is bounded on both ends."
   freeReport <-
     produceFreeReport
-      freeSetHideArchive
+      freeSettingsHideArchive
       sp
       dc
       careSlot
-      freeSetMinimumTime
-      freeSetEarliestTimeOfDay
-      freeSetLatestTimeOfDay
+      freeSettingsMinimumTime
+      freeSettingsEarliestTimeOfDay
+      freeSettingsLatestTimeOfDay
 
   colourSettings <- asks envColourSettings
   outputChunks $ renderFreeReport colourSettings freeReport
@@ -70,23 +70,23 @@ renderFreeTup Slot {..} b =
     fore green $ chunk $ T.pack $ formatTime defaultTimeLocale "%02H:%02M" $ localTimeOfDay slotEnd,
     fore magenta $ chunk $ T.pack $ formatTime defaultTimeLocale "%_2hh%02Mm" $ diffLocalTime slotEnd slotBegin,
     fore white $ case b of
-      Free -> ""
-      Before _ -> "before"
-      After _ -> "after"
+      BetweenFree -> ""
+      BetweenBefore _ -> "before"
+      BetweenAfter _ -> "after"
       Between _ _ -> "between",
     case b of
-      Free -> ""
-      Before e -> headerChunk (entryHeader e)
-      After e -> headerChunk (entryHeader e)
+      BetweenFree -> ""
+      BetweenBefore e -> headerChunk (entryHeader e)
+      BetweenAfter e -> headerChunk (entryHeader e)
       Between e _ -> headerChunk (entryHeader e),
     fore white $ case b of
       Between _ _ -> "and"
-      Free {} -> ""
-      Before {} -> ""
-      After {} -> "",
+      BetweenFree {} -> ""
+      BetweenBefore {} -> ""
+      BetweenAfter {} -> "",
     case b of
       Between _ e -> headerChunk (entryHeader e)
-      Free {} -> ""
-      Before {} -> ""
-      After {} -> ""
+      BetweenFree {} -> ""
+      BetweenBefore {} -> ""
+      BetweenAfter {} -> ""
   ]

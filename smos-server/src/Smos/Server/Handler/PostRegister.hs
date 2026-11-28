@@ -35,6 +35,6 @@ servePostRegister Register {..} = do
               LB.fromStrict $
                 TE.encodeUtf8 $
                   T.unwords
-                    ["Account with the username", usernameText registerUsername, "already exists."]
+                    ["Account with the username", unUsername registerUsername, "already exists."]
           }
   pure NoContent

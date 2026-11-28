@@ -2,14 +2,14 @@
   <div .container>
     <div .box>
       <h3 .title .is-3>
-        Book #{usernameText username}
+        Book #{unUsername username}
 
       <div .block>
         <p>
           Your Time Zone: #{renderTZLabel clientTimeZoneLabel}
 
         <p>
-          Their Time Zone: #{renderTZLabel bookingSettingTimeZone}
+          Their Time Zone: #{renderTZLabel bookingSettingsTimeZone}
 
       $if null clientOptions
         <p>
@@ -77,6 +77,6 @@
           Above are all the available time slots until #{formatClientDay untilDay}.
         <p>
           If none of these slot work for you, you can send a custom invite directly to
-          <a href="mailto:#{bookingSettingEmailAddress}">
-            #{bookingSettingEmailAddress}
+          <a href="mailto:#{bookingSettingsEmailAddress}">
+            #{bookingSettingsEmailAddress}
           .

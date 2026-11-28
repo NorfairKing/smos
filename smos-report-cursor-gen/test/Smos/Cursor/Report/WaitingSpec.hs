@@ -34,5 +34,5 @@ spec = do
         forAllValid $ \mf ->
           forAllValid $ \ha ->
             withInterestingStore $ \dc -> do
-              wrc <- produceWaitingReportCursor mf ha DontPrint dc
+              wrc <- produceWaitingReportCursor mf ha ShouldPrintDont dc
               shouldBeValid wrc

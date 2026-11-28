@@ -58,15 +58,15 @@ instance Validity WorkReportCursor where
       [ genericValidate wrc,
         declare "Anything that is selected, exists" $
           case workReportCursorSelection of
-            NextBeginSelected -> not $ workReportNextBeginEmpty wrc
-            WithoutContextSelected -> not $ workReportWithoutContextEmpty wrc
-            CheckViolationsSelected -> not $ workReportCheckViolationsEmpty wrc
-            OngoingSelected -> not $ workReportOngoingEmpty wrc
-            DeadlinesSelected -> not $ workReportDeadlinesEmpty wrc
-            WaitingSelected -> not $ workReportOverdueWaitingEmpty wrc
-            StuckSelected -> not $ workReportOverdueStuckEmpty wrc
-            LimboSelected -> isJust workReportCursorLimboProjects
-            ResultsSelected -> True -- Results can be empty, otherwise an empty report is not valid.
+            WorkReportCursorSelectionNextBeginSelected -> not $ workReportNextBeginEmpty wrc
+            WorkReportCursorSelectionWithoutContextSelected -> not $ workReportWithoutContextEmpty wrc
+            WorkReportCursorSelectionCheckViolationsSelected -> not $ workReportCheckViolationsEmpty wrc
+            WorkReportCursorSelectionOngoingSelected -> not $ workReportOngoingEmpty wrc
+            WorkReportCursorSelectionDeadlinesSelected -> not $ workReportDeadlinesEmpty wrc
+            WorkReportCursorSelectionWaitingSelected -> not $ workReportOverdueWaitingEmpty wrc
+            WorkReportCursorSelectionStuckSelected -> not $ workReportOverdueStuckEmpty wrc
+            WorkReportCursorSelectionLimboSelected -> isJust workReportCursorLimboProjects
+            WorkReportCursorSelectionResultsSelected -> True -- Results can be empty, otherwise an empty report is not valid.
       ]
 
 instance NFData WorkReportCursor
@@ -83,7 +83,7 @@ emptyWorkReportCursor =
       workReportCursorOverdueStuck = emptyStuckReportCursor,
       workReportCursorLimboProjects = Nothing,
       workReportCursorResultEntries = emptyEntryReportCursor,
-      workReportCursorSelection = ResultsSelected
+      workReportCursorSelection = WorkReportCursorSelectionResultsSelected
     }
 
 intermediateWorkReportToWorkReportCursor :: WorkReportContext -> IntermediateWorkReport -> WorkReportCursor
@@ -128,21 +128,21 @@ intermediateWorkReportToWorkReportCursor WorkReportContext {..} IntermediateWork
       workReportCursorResultEntries = makeEntryReportCursor $
         flip map (sortCursorList (applyAutoFilter (DList.toList intermediateWorkReportResultEntries))) $ \(rf, fc) ->
           makeEntryReportEntryCursor rf fc ()
-      workReportCursorSelection = NextBeginSelected
+      workReportCursorSelection = WorkReportCursorSelectionNextBeginSelected
       wrc = WorkReportCursor {..}
    in fromMaybe wrc $ workReportCursorNext wrc -- should not fail.
 
 -- The order of these constructors matters for shrinking
 data WorkReportCursorSelection
-  = ResultsSelected
-  | WithoutContextSelected
-  | CheckViolationsSelected
-  | WaitingSelected
-  | StuckSelected
-  | LimboSelected
-  | DeadlinesSelected
-  | OngoingSelected
-  | NextBeginSelected
+  = WorkReportCursorSelectionResultsSelected
+  | WorkReportCursorSelectionWithoutContextSelected
+  | WorkReportCursorSelectionCheckViolationsSelected
+  | WorkReportCursorSelectionWaitingSelected
+  | WorkReportCursorSelectionStuckSelected
+  | WorkReportCursorSelectionLimboSelected
+  | WorkReportCursorSelectionDeadlinesSelected
+  | WorkReportCursorSelectionOngoingSelected
+  | WorkReportCursorSelectionNextBeginSelected
   deriving (Show, Eq, Generic)
 
 instance Validity WorkReportCursorSelection
@@ -186,16 +186,16 @@ workReportCheckViolationsEmpty :: WorkReportCursor -> Bool
 workReportCheckViolationsEmpty = isNothing . workReportCursorCheckViolations
 
 workReportDeadlinesEmpty :: WorkReportCursor -> Bool
-workReportDeadlinesEmpty = isNothing . entryReportCursorSelectedEntryReportEntryCursors . timestampsReportCursorEntryReportCursor . workReportCursorDeadlinesCursor
+workReportDeadlinesEmpty = isNothing . entryReportCursorSelectedEntryReportEntryCursors . unTimestampsReportCursor . workReportCursorDeadlinesCursor
 
 workReportOngoingEmpty :: WorkReportCursor -> Bool
-workReportOngoingEmpty = isNothing . entryReportCursorSelectedEntryReportEntryCursors . ongoingReportCursorEntryReportCursor . workReportCursorOngoingEntries
+workReportOngoingEmpty = isNothing . entryReportCursorSelectedEntryReportEntryCursors . unOngoingReportCursor . workReportCursorOngoingEntries
 
 workReportOverdueWaitingEmpty :: WorkReportCursor -> Bool
-workReportOverdueWaitingEmpty = isNothing . entryReportCursorSelectedEntryReportEntryCursors . waitingReportCursorEntryReportCursor . workReportCursorOverdueWaiting
+workReportOverdueWaitingEmpty = isNothing . entryReportCursorSelectedEntryReportEntryCursors . unWaitingReportCursor . workReportCursorOverdueWaiting
 
 workReportOverdueStuckEmpty :: WorkReportCursor -> Bool
-workReportOverdueStuckEmpty = isNothing . stuckReportCursorNonEmptyCursor . workReportCursorOverdueStuck
+workReportOverdueStuckEmpty = isNothing . unStuckReportCursor . workReportCursorOverdueStuck
 
 workReportLimboEmpty :: WorkReportCursor -> Bool
 workReportLimboEmpty = isNothing . workReportCursorLimboProjects
@@ -241,113 +241,113 @@ checkViolationsLast = fmap $ \mc -> mapCursorSelectLast (mapMapCursor id entryRe
 
 workReportCursorNext :: WorkReportCursor -> Maybe WorkReportCursor
 workReportCursorNext wrc = case workReportCursorSelection wrc of
-  NextBeginSelected ->
-    let wrc' = wrc {workReportCursorSelection = WithoutContextSelected}
+  WorkReportCursorSelectionNextBeginSelected ->
+    let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionWithoutContextSelected}
      in if workReportWithoutContextEmpty wrc'
           then workReportCursorNext wrc' -- If there are no entries without context, keep going.
           else Just wrc'
-  WithoutContextSelected -> case workReportCursorEntriesWithoutContextL entryReportCursorNext wrc of
+  WorkReportCursorSelectionWithoutContextSelected -> case workReportCursorEntriesWithoutContextL entryReportCursorNext wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = CheckViolationsSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionCheckViolationsSelected}
        in if workReportCheckViolationsEmpty wrc'
             then workReportCursorNext wrc' -- If there were deadlines entries, keep going.
             else Just wrc'
-  CheckViolationsSelected -> case workReportCursorCheckViolationsL checkViolationsNext wrc of
+  WorkReportCursorSelectionCheckViolationsSelected -> case workReportCursorCheckViolationsL checkViolationsNext wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = OngoingSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionOngoingSelected}
        in if workReportOngoingEmpty wrc'
             then workReportCursorNext wrc' -- If there are no entries without context, keep going.
             else Just wrc'
-  OngoingSelected -> case workReportCursorOngoingL ongoingReportCursorNext wrc of
+  WorkReportCursorSelectionOngoingSelected -> case workReportCursorOngoingL ongoingReportCursorNext wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = DeadlinesSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionDeadlinesSelected}
        in if workReportDeadlinesEmpty wrc'
             then workReportCursorNext wrc' -- If there were no waiting entries, keep going.
             else Just wrc'
-  DeadlinesSelected -> case workReportCursorDeadlinesL timestampsReportCursorNext wrc of
+  WorkReportCursorSelectionDeadlinesSelected -> case workReportCursorDeadlinesL timestampsReportCursorNext wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = WaitingSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionWaitingSelected}
        in if workReportOverdueWaitingEmpty wrc'
             then workReportCursorNext wrc' -- If there were no ongoing entries, keep going.
             else Just wrc'
-  WaitingSelected -> case workReportCursorOverdueWaitingL waitingReportCursorNext wrc of
+  WorkReportCursorSelectionWaitingSelected -> case workReportCursorOverdueWaitingL waitingReportCursorNext wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = StuckSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionStuckSelected}
        in if workReportOverdueStuckEmpty wrc'
             then workReportCursorNext wrc' -- If there are no stuck projects, keep going
             else Just wrc'
-  StuckSelected -> case workReportCursorOverdueStuckL stuckReportCursorNext wrc of
+  WorkReportCursorSelectionStuckSelected -> case workReportCursorOverdueStuckL stuckReportCursorNext wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = LimboSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionLimboSelected}
        in if isNothing $ workReportCursorLimboProjects wrc'
             then workReportCursorNext wrc' -- If there are no limbo projects, keep going.
             else Just wrc'
-  LimboSelected -> case workReportCursorLimboProjects wrc >>= nonEmptyCursorSelectNext of
+  WorkReportCursorSelectionLimboSelected -> case workReportCursorLimboProjects wrc >>= nonEmptyCursorSelectNext of
     Just nec' -> Just $ wrc {workReportCursorLimboProjects = Just nec'}
-    Nothing -> Just $ wrc {workReportCursorSelection = ResultsSelected}
+    Nothing -> Just $ wrc {workReportCursorSelection = WorkReportCursorSelectionResultsSelected}
   -- Even if there are no results, we stay in the results
-  ResultsSelected -> workReportCursorResultEntriesL entryReportCursorNext wrc
+  WorkReportCursorSelectionResultsSelected -> workReportCursorResultEntriesL entryReportCursorNext wrc
 
 workReportCursorPrev :: WorkReportCursor -> Maybe WorkReportCursor
 workReportCursorPrev wrc = case workReportCursorSelection wrc of
-  NextBeginSelected -> Nothing
-  WithoutContextSelected -> case workReportCursorEntriesWithoutContextL entryReportCursorPrev wrc of
+  WorkReportCursorSelectionNextBeginSelected -> Nothing
+  WorkReportCursorSelectionWithoutContextSelected -> case workReportCursorEntriesWithoutContextL entryReportCursorPrev wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = NextBeginSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionNextBeginSelected}
        in if workReportNextBeginEmpty wrc' then Nothing else Just wrc'
-  CheckViolationsSelected -> case workReportCursorCheckViolationsL checkViolationsPrev wrc of
+  WorkReportCursorSelectionCheckViolationsSelected -> case workReportCursorCheckViolationsL checkViolationsPrev wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = WithoutContextSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionWithoutContextSelected}
        in if workReportWithoutContextEmpty wrc'
             then workReportCursorPrev wrc' -- If there are no entries without context, keep going.
             else Just wrc'
-  OngoingSelected -> case workReportCursorOngoingL ongoingReportCursorPrev wrc of
+  WorkReportCursorSelectionOngoingSelected -> case workReportCursorOngoingL ongoingReportCursorPrev wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = CheckViolationsSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionCheckViolationsSelected}
        in if workReportCheckViolationsEmpty wrc'
             then workReportCursorPrev wrc' -- If there are no deadlines, keep looking up.
             else Just wrc'
-  DeadlinesSelected -> case workReportCursorDeadlinesL timestampsReportCursorPrev wrc of
+  WorkReportCursorSelectionDeadlinesSelected -> case workReportCursorDeadlinesL timestampsReportCursorPrev wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = OngoingSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionOngoingSelected}
        in if workReportOngoingEmpty wrc'
             then workReportCursorPrev wrc' -- If there are no check violations, keep going.
             else Just wrc'
-  WaitingSelected -> case workReportCursorOverdueWaitingL waitingReportCursorPrev wrc of
+  WorkReportCursorSelectionWaitingSelected -> case workReportCursorOverdueWaitingL waitingReportCursorPrev wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = DeadlinesSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionDeadlinesSelected}
        in if workReportDeadlinesEmpty wrc'
             then workReportCursorPrev wrc' -- If there are no ongoing entries, keep looking up
             else Just wrc'
-  StuckSelected -> case workReportCursorOverdueStuckL stuckReportCursorPrev wrc of
+  WorkReportCursorSelectionStuckSelected -> case workReportCursorOverdueStuckL stuckReportCursorPrev wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = WaitingSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionWaitingSelected}
        in if workReportOverdueWaitingEmpty wrc'
             then workReportCursorPrev wrc' -- If there are no waiting entries, keep looking up
             else Just wrc'
-  LimboSelected -> case workReportCursorLimboProjects wrc >>= nonEmptyCursorSelectPrev of
+  WorkReportCursorSelectionLimboSelected -> case workReportCursorLimboProjects wrc >>= nonEmptyCursorSelectPrev of
     Just nec' -> Just $ wrc {workReportCursorLimboProjects = Just nec'}
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = StuckSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionStuckSelected}
        in if workReportOverdueStuckEmpty wrc'
             then workReportCursorPrev wrc' -- If there are no stuck projects, keep looking up.
             else Just wrc'
-  ResultsSelected -> case workReportCursorResultEntriesL entryReportCursorPrev wrc of
+  WorkReportCursorSelectionResultsSelected -> case workReportCursorResultEntriesL entryReportCursorPrev wrc of
     Just wrc' -> Just wrc'
     Nothing ->
-      let wrc' = wrc {workReportCursorSelection = LimboSelected}
+      let wrc' = wrc {workReportCursorSelection = WorkReportCursorSelectionLimboSelected}
        in if workReportLimboEmpty wrc'
             then workReportCursorPrev wrc' -- If there are no limbo projects, keep looking up
             else Just wrc'
@@ -357,7 +357,7 @@ workReportCursorFirst wrc =
   let WorkReportCursor _ _ _ _ _ _ _ _ _ _ = undefined
       wrc' =
         wrc
-          & workReportCursorSelectionL .~ NextBeginSelected
+          & workReportCursorSelectionL .~ WorkReportCursorSelectionNextBeginSelected
           & workReportCursorCheckViolationsL %~ checkViolationsFirst
           & workReportCursorEntriesWithoutContextL %~ entryReportCursorFirst
           & workReportCursorDeadlinesL %~ timestampsReportCursorFirst
@@ -376,7 +376,7 @@ workReportCursorLast :: WorkReportCursor -> WorkReportCursor
 workReportCursorLast wrc =
   let WorkReportCursor _ _ _ _ _ _ _ _ _ _ = undefined
    in wrc
-        & workReportCursorSelectionL .~ ResultsSelected
+        & workReportCursorSelectionL .~ WorkReportCursorSelectionResultsSelected
         & workReportCursorCheckViolationsL %~ checkViolationsLast
         & workReportCursorEntriesWithoutContextL %~ entryReportCursorLast
         & workReportCursorDeadlinesL %~ timestampsReportCursorLast

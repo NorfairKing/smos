@@ -15,4 +15,4 @@ spec =
       it "gets that the user is not subscribed for a new user" $ \cenv ->
         withNewUser cenv $ \t -> do
           status <- testClient cenv $ clientGetUserSubscription t
-          status `shouldBe` NoSubscriptionNecessary
+          status `shouldBe` SubscriptionStatusNoSubscriptionNecessary

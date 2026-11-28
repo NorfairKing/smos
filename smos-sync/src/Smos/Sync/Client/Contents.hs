@@ -15,8 +15,8 @@ import Smos.Sync.Client.OptParse
 readFilteredSyncFiles :: IgnoreFiles -> Path Abs Dir -> IO ContentsMap
 readFilteredSyncFiles igf dir =
   case igf of
-    IgnoreNothing -> readSyncFiles dir
-    IgnoreHiddenFiles -> ContentsMap <$> DF.readNonHidden dir (SB.readFile . fromAbsFile)
+    IgnoreFilesNothing -> readSyncFiles dir
+    IgnoreFilesHidden -> ContentsMap <$> DF.readNonHidden dir (SB.readFile . fromAbsFile)
 
 readSyncFiles :: Path Abs Dir -> IO ContentsMap
 readSyncFiles dir = ContentsMap <$> DF.read dir (SB.readFile . fromAbsFile)

@@ -41,7 +41,7 @@
             <tr>
               <td>
                 <a href=@{AdminUserR $ userInfoUsername user}>
-                  #{usernameText $ userInfoUsername user}
+                  #{unUsername $ userInfoUsername user}
               <td>
                 #{userInfoAdmin user}
               <td>
@@ -57,10 +57,10 @@
                   (#{prettyTimeAuto now lastUse})
               <td>
                 $case userInfoSubscribed user
-                  $of SubscribedUntil end
+                  $of SubscriptionStatusSubscribedUntil end
                     #{formatTime defaultTimeLocale "%F" end}
                     (#{prettyTimeAuto now end})
-                  $of NotSubscribed
+                  $of SubscriptionStatusNotSubscribed
                     
-                  $of NoSubscriptionNecessary
+                  $of SubscriptionStatusNoSubscriptionNecessary
                     Free

@@ -39,17 +39,17 @@ terminalOutputSource :: (MonadIO m) => TerminalHandle -> ConduitT i ByteString m
 terminalOutputSource = sourceHandle . terminalHandleMasterHandle
 
 data TerminalSize = TerminalSize
-  { terminalWidth :: !Word16,
-    terminalHeight :: !Word16
+  { terminalSizeWidth :: !Word16,
+    terminalSizeHeight :: !Word16
   }
 
 instance FromJSON TerminalSize where
   parseJSON =
     withObject "TerminalSize" $ \o -> do
-      terminalWidth <- o .: "width"
-      terminalHeight <- o .: "height"
+      terminalSizeWidth <- o .: "width"
+      terminalSizeHeight <- o .: "height"
       pure TerminalSize {..}
 
 terminalResize :: TerminalHandle -> TerminalSize -> IO ()
 terminalResize TerminalHandle {..} TerminalSize {..} =
-  setWindowSize terminalHandleResizeFd (fromIntegral terminalWidth, fromIntegral terminalHeight)
+  setWindowSize terminalHandleResizeFd (fromIntegral terminalSizeWidth, fromIntegral terminalSizeHeight)

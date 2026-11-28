@@ -55,10 +55,10 @@ instance HasParser Dispatch where
       ]
 
 data ExportSettings = ExportSettings
-  { exportSetExportDir :: !(Path Abs Dir),
-    exportSetPeriod :: !(Maybe Period),
-    exportSetFilter :: !(Maybe (Filter (Path Rel File))),
-    exportSetAlsoDeleteOriginals :: !Bool
+  { exportSettingsDir :: !(Path Abs Dir),
+    exportSettingsPeriod :: !(Maybe Period),
+    exportSettingsFilter :: !(Maybe (Filter (Path Rel File))),
+    exportSettingsAlsoDeleteOriginals :: !Bool
   }
 
 instance HasParser ExportSettings where
@@ -67,15 +67,15 @@ instance HasParser ExportSettings where
 {-# ANN parseExportSettings ("NOCOVER" :: String) #-}
 parseExportSettings :: OptEnvConf.Parser ExportSettings
 parseExportSettings = do
-  exportSetExportDir <-
+  exportSettingsDir <-
     directoryPathSetting
       [ help "The directory to export the archive to",
         argument,
         reader str
       ]
-  exportSetPeriod <- optional settingsParser
-  exportSetFilter <- parseFileFilterArgs
-  exportSetAlsoDeleteOriginals <-
+  exportSettingsPeriod <- optional settingsParser
+  exportSettingsFilter <- parseFileFilterArgs
+  exportSettingsAlsoDeleteOriginals <-
     setting
       [ help "Also delete the originals from the archive",
         switch True,
@@ -85,8 +85,8 @@ parseExportSettings = do
   pure ExportSettings {..}
 
 data Settings = Settings
-  { setDirectorySettings :: !DirectorySettings,
-    setLogLevel :: !LogLevel
+  { settingsDirectorySettings :: !DirectorySettings,
+    settingsLogLevel :: !LogLevel
   }
 
 instance HasParser Settings where
@@ -95,7 +95,7 @@ instance HasParser Settings where
 {-# ANN parseSettings ("NOCOVER" :: String) #-}
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = do
-  setDirectorySettings <- settingsParser
+  settingsDirectorySettings <- settingsParser
   let sub = subConfig_ "archive" . subEnv_ "archive"
-  setLogLevel <- sub settingsParser
+  settingsLogLevel <- sub settingsParser
   pure Settings {..}

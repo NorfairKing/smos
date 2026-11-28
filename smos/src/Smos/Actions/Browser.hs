@@ -280,7 +280,7 @@ selectBrowserHelper dirName dirFunc =
       actionFunc = modifyEditorCursorS $ \ec -> do
         saveCurrentSmosFile
         closeCurrentFile
-        ds <- asks (reportSettingDirectorySettings . configReportSettings)
+        ds <- asks (reportSettingsDirectorySettings . smosConfigReportSettings)
         dir <- liftIO $ dirFunc ds
         newBrowserCursor <- startFileBrowserCursor dir
         -- We don't want to move the cursor if the directory hasn't changed.
@@ -295,7 +295,7 @@ selectBrowserHelper dirName dirFunc =
               Nothing -> newBrowserCursor
         pure $
           ec
-            { editorCursorSelection = BrowserSelected,
+            { editorCursorSelection = EditorSelectionBrowserSelected,
               editorCursorFileCursor = Nothing,
               editorCursorBrowserCursor = Just browserCursor
             },
@@ -315,7 +315,7 @@ browserArchive =
   Action
     { actionName = "browserArchive",
       actionFunc = modifyFileBrowserCursorS $ \fbc -> do
-        ds <- asks (reportSettingDirectorySettings . configReportSettings)
+        ds <- asks (reportSettingsDirectorySettings . smosConfigReportSettings)
         ad <- liftIO $ resolveDirArchiveDir ds
         wd <- liftIO $ resolveDirWorkflowDir ds
         fileBrowserArchiveFile wd ad fbc,

@@ -41,7 +41,7 @@ import Lens.Micro
 import Smos.Data.Types
 
 newtype PropertiesCursor = PropertiesCursor
-  { propertiesCursorMapCursor :: MapCursor TextCursor TextCursor PropertyName PropertyValue
+  { unPropertiesCursor :: MapCursor TextCursor TextCursor PropertyName PropertyValue
   }
   deriving (Show, Eq, Generic)
 
@@ -60,7 +60,7 @@ instance NFData PropertiesCursor
 propertiesCursorMapCursorL ::
   Lens' PropertiesCursor (MapCursor TextCursor TextCursor PropertyName PropertyValue)
 propertiesCursorMapCursorL =
-  lens propertiesCursorMapCursor $ \pc mc -> pc {propertiesCursorMapCursor = mc}
+  lens unPropertiesCursor $ \pc mc -> pc {unPropertiesCursor = mc}
 
 emptyPropertiesCursor :: PropertiesCursor
 emptyPropertiesCursor = singletonPropertiesCursor emptyPropertyName emptyPropertyValue
@@ -73,7 +73,7 @@ makePropertiesCursor = PropertiesCursor . makeMapCursor makePropertyNameCursor
 
 rebuildPropertiesCursor :: PropertiesCursor -> NonEmpty (PropertyName, PropertyValue)
 rebuildPropertiesCursor =
-  rebuildMapCursor rebuildPropertyNameCursor rebuildPropertyValueCursor . propertiesCursorMapCursor
+  rebuildMapCursor rebuildPropertyNameCursor rebuildPropertyValueCursor . unPropertiesCursor
 
 propertiesCursorCurrentTextCursorL :: Lens' PropertiesCursor TextCursor
 propertiesCursorCurrentTextCursorL =
@@ -239,7 +239,7 @@ rebuildPropertyValueCursor :: TextCursor -> PropertyValue
 rebuildPropertyValueCursor = fromJust . propertyValue . rebuildTextCursor
 
 makePropertyNameCursor :: PropertyName -> TextCursor
-makePropertyNameCursor = fromJust . makeTextCursor . propertyNameText
+makePropertyNameCursor = fromJust . makeTextCursor . unPropertyName
 
 makePropertyValueCursor :: PropertyValue -> TextCursor
-makePropertyValueCursor = fromJust . makeTextCursor . propertyValueText
+makePropertyValueCursor = fromJust . makeTextCursor . unPropertyValue

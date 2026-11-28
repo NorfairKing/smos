@@ -77,10 +77,10 @@ instance HasParser Dispatch where
       ]
 
 data Settings = Settings
-  { setDirectorySettings :: !DirectorySettings,
-    setLogLevel :: !LogLevel,
-    setSchedule :: !Schedule,
-    setColourSettings :: !ColourSettings
+  { settingsDirectorySettings :: !DirectorySettings,
+    settingsLogLevel :: !LogLevel,
+    settingsSchedule :: !Schedule,
+    settingsColourSettings :: !ColourSettings
   }
 
 instance HasParser Settings where
@@ -89,11 +89,11 @@ instance HasParser Settings where
 {-# ANN parseSettings ("NOCOVER" :: String) #-}
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = do
-  setDirectorySettings <- settingsParser
-  setLogLevel <- settingsParser
-  setColourSettings <- settingsParser
+  settingsDirectorySettings <- settingsParser
+  settingsLogLevel <- settingsParser
+  settingsColourSettings <- settingsParser
   let sub = subConfig_ "scheduler" . subEnv_ "scheduler"
-  setSchedule <-
+  settingsSchedule <-
     sub $
       Schedule
         <$> setting

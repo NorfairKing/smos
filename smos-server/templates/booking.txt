@@ -2,13 +2,13 @@ ACTION REQUIRED: Add this event it to your calendar
 Some calendar providers, notably Google and Microsoft, do not automatically add calendar invites to your calendar.
 
 
-This is a calendar invite from #{bookingClientName} (#{bookingClientEmailAddress}) for #{bookingSettingName} (#{bookingSettingEmailAddress}).
+This is a calendar invite from #{bookingClientName} (#{bookingClientEmailAddress}) for #{bookingSettingsName} (#{bookingSettingsEmailAddress}).
 
 #{fromMaybe "" bookingExtraInfo}
 
-For #{bookingSettingName}:
-#{formatTime defaultTimeLocale "%A %H:%M %F" (utcToLocalTimeTZ (tzByLabel bookingSettingTimeZone) bookingUTCTime)}
-(#{renderTZLabel bookingSettingTimeZone})
+For #{bookingSettingsName}:
+#{formatTime defaultTimeLocale "%A %H:%M %F" (utcToLocalTimeTZ (tzByLabel bookingSettingsTimeZone) bookingUTCTime)}
+(#{renderTZLabel bookingSettingsTimeZone})
 
 For #{bookingClientName}:
 #{formatTime defaultTimeLocale "%A %H:%M %F" (utcToLocalTimeTZ (tzByLabel bookingClientTimeZone) bookingUTCTime)}

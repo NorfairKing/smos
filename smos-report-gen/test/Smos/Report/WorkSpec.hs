@@ -51,7 +51,7 @@ spec = do
         forAllValid $ \wrc ->
           forAllValid $ \ha ->
             withInterestingStore $ \dc -> do
-              nar <- produceWorkReport ha DontPrint dc wrc
+              nar <- produceWorkReport ha ShouldPrintDont dc wrc
               shouldBeValid nar
       it "finds next actions even if there is no time property or filter and no contexts" $
         forAllValid $ \zone ->
@@ -70,7 +70,7 @@ spec = do
                       }
                   is =
                     emptyInterestingStore
-                      { workflowFiles = DF.singletonFile rf (makeSmosFile [Node e []])
+                      { interestingStoreWorkflowFiles = DF.singletonFile rf (makeSmosFile [Node e []])
                       }
                in withDirectorySettings is $ \dc -> do
                     let ctx =
@@ -86,10 +86,10 @@ spec = do
                               workReportContextContexts = M.empty,
                               workReportContextChecks = S.empty,
                               workReportContextSorter = Nothing,
-                              workReportContextWaitingThreshold = Days 7,
-                              workReportContextStuckThreshold = Weeks 3
+                              workReportContextWaitingThreshold = TimeDays 7,
+                              workReportContextStuckThreshold = TimeWeeks 3
                             }
-                    wr <- produceWorkReport HideArchive DontPrint dc ctx
+                    wr <- produceWorkReport HideArchive ShouldPrintDont dc ctx
                     case workReportResultEntries wr of
                       [] -> expectationFailure "No results found"
                       (rp, _) : _ -> do
@@ -113,7 +113,7 @@ spec = do
                     e2 = emptyEntry {entryTimestamps = M.singleton "BEGIN" ts2}
                     is =
                       emptyInterestingStore
-                        { workflowFiles = DF.singletonFile rf (makeSmosFile [Node e1 [], Node e2 []])
+                        { interestingStoreWorkflowFiles = DF.singletonFile rf (makeSmosFile [Node e1 [], Node e2 []])
                         }
                  in withDirectorySettings is $ \dc -> do
                       let ctx =
@@ -129,10 +129,10 @@ spec = do
                                 workReportContextContexts = M.empty,
                                 workReportContextChecks = S.empty,
                                 workReportContextSorter = Nothing,
-                                workReportContextWaitingThreshold = Days 7,
-                                workReportContextStuckThreshold = Weeks 3
+                                workReportContextWaitingThreshold = TimeDays 7,
+                                workReportContextStuckThreshold = TimeWeeks 3
                               }
-                      wr <- produceWorkReport HideArchive DontPrint dc ctx
+                      wr <- produceWorkReport HideArchive ShouldPrintDont dc ctx
                       case workReportResultEntries wr of
                         [] -> expectationFailure "No results found"
                         (rp, _) : _ -> do
@@ -154,7 +154,7 @@ spec = do
                       }
                   is =
                     emptyInterestingStore
-                      { workflowFiles = DF.singletonFile rf (makeSmosFile [Node e []])
+                      { interestingStoreWorkflowFiles = DF.singletonFile rf (makeSmosFile [Node e []])
                       }
                   checkFilterString = "property:timewindow"
                in case parseEntryFilter checkFilterString of
@@ -173,10 +173,10 @@ spec = do
                                 workReportContextContexts = M.empty,
                                 workReportContextChecks = S.singleton checkFilter,
                                 workReportContextSorter = Nothing,
-                                workReportContextWaitingThreshold = Days 7,
-                                workReportContextStuckThreshold = Weeks 3
+                                workReportContextWaitingThreshold = TimeDays 7,
+                                workReportContextStuckThreshold = TimeWeeks 3
                               }
-                      wr <- produceWorkReport HideArchive DontPrint dc ctx
+                      wr <- produceWorkReport HideArchive ShouldPrintDont dc ctx
                       case M.toList $ workReportCheckViolations wr of
                         [] -> expectationFailure "No check violations found."
                         (cf, _) : _ -> do

@@ -45,7 +45,7 @@ import System.Cron (CronSchedule, parseCronSchedule, serializeCronSchedule)
 import UnliftIO.IO.File
 
 newtype Schedule = Schedule
-  { scheduleItems :: Map ScheduleItemName ScheduleItem
+  { unSchedule :: Map ScheduleItemName ScheduleItem
   }
 
 type ScheduleItemName = PropertyValue
@@ -77,16 +77,16 @@ instance HasCodec ScheduleItem where
 instance Validity CronSchedule where
   validate = trivialValidation
 
-newtype DestinationPathTemplate = DestinationPathTemplate {destinationPathTemplatePath :: Path Rel File}
+newtype DestinationPathTemplate = DestinationPathTemplate {unDestinationPathTemplate :: Path Rel File}
   deriving (Show, Eq, Generic)
 
 instance Validity DestinationPathTemplate
 
 instance HasCodec DestinationPathTemplate where
-  codec = dimapCodec DestinationPathTemplate destinationPathTemplatePath codec
+  codec = dimapCodec DestinationPathTemplate unDestinationPathTemplate codec
 
 newtype ScheduleTemplate = ScheduleTemplate
-  { scheduleTemplateForest :: Forest EntryTemplate
+  { unScheduleTemplate :: Forest EntryTemplate
   }
   deriving (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec ScheduleTemplate)
@@ -95,7 +95,7 @@ instance Validity ScheduleTemplate
 
 instance HasCodec ScheduleTemplate where
   codec =
-    dimapCodec ScheduleTemplate scheduleTemplateForest $
+    dimapCodec ScheduleTemplate unScheduleTemplate $
       entryForestCodec "EntryTemplate" codec
 
 data EntryTemplate = EntryTemplate
@@ -152,7 +152,7 @@ instance HasCodec EntryTemplate where
           else Right et
 
 newtype TimestampTemplate = TimestampTemplate
-  { timestampTemplateText :: Text
+  { unTimestampTemplate :: Text
   }
   deriving stock (Show, Eq, Generic)
   deriving newtype (IsString)
@@ -160,18 +160,18 @@ newtype TimestampTemplate = TimestampTemplate
 instance Validity TimestampTemplate
 
 instance HasCodec TimestampTemplate where
-  codec = dimapCodec TimestampTemplate timestampTemplateText codec
+  codec = dimapCodec TimestampTemplate unTimestampTemplate codec
 
 newtype UTCTimeTemplate = UTCTimeTemplate
-  { utcTimeTemplateText :: Text
+  { unUTCTimeTemplate :: Text
   }
   deriving newtype (IsString)
 
 data Recurrence
   = -- | This much time after the last one
-    HaircutRecurrence !Time
+    RecurrenceHaircut !Time
   | -- | At these times
-    RentRecurrence !CronSchedule
+    RecurrenceRent !CronSchedule
   deriving stock (Show, Eq, Generic)
 
 instance Validity Recurrence
@@ -184,11 +184,11 @@ instance HasCodec Recurrence where
         (codec <?> "Rent recurrence")
     where
       f = \case
-        Left ndc -> HaircutRecurrence ndc
-        Right cs -> RentRecurrence cs
+        Left ndc -> RecurrenceHaircut ndc
+        Right cs -> RecurrenceRent cs
       g = \case
-        HaircutRecurrence ndc -> Left ndc
-        RentRecurrence cs -> Right cs
+        RecurrenceHaircut ndc -> Left ndc
+        RecurrenceRent cs -> Right cs
 
 instance HasCodec CronSchedule where
   codec =

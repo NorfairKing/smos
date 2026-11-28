@@ -60,7 +60,7 @@ makeNextActionEntry rf e =
     }
 
 newtype NextActionReport = NextActionReport
-  { nextActionReportEntries :: [NextActionEntry]
+  { unNextActionReport :: [NextActionEntry]
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec NextActionReport)
@@ -70,7 +70,7 @@ instance Validity NextActionReport
 instance NFData NextActionReport
 
 instance HasCodec NextActionReport where
-  codec = dimapCodec NextActionReport nextActionReportEntries codec
+  codec = dimapCodec NextActionReport unNextActionReport codec
 
 data NextActionEntry = NextActionEntry
   { nextActionEntryTodoState :: !(Maybe TodoState),

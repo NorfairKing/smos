@@ -22,7 +22,7 @@ streamSmosFiles ha = do
 streamAllSmosFiles :: ConduitT i (Path Rel File) Q ()
 streamAllSmosFiles = do
   dc <- lift $ asks envDirectorySettings
-  streamSmosFilesFromWorkflowRel Don'tHideArchive dc
+  streamSmosFilesFromWorkflowRel HideArchiveDon't dc
 
 streamParseSmosProjects :: ConduitT (Path Rel File) (Path Rel File, SmosFile) Q ()
 streamParseSmosProjects = do

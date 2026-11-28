@@ -16,7 +16,7 @@ import Path
 import Smos.Data
 
 newtype ProjectsReport = ProjectsReport
-  { projectsReportEntries :: [ProjectEntry]
+  { unProjectsReport :: [ProjectEntry]
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec ProjectsReport)
@@ -24,7 +24,7 @@ newtype ProjectsReport = ProjectsReport
 instance Validity ProjectsReport
 
 instance HasCodec ProjectsReport where
-  codec = dimapCodec ProjectsReport projectsReportEntries codec
+  codec = dimapCodec ProjectsReport unProjectsReport codec
 
 makeProjectsReport :: [(Path Rel File, SmosFile)] -> ProjectsReport
 makeProjectsReport =
@@ -56,7 +56,7 @@ makeProjectEntry rp sf =
     }
 
 getCurrentEntry :: SmosFile -> Maybe Entry
-getCurrentEntry = goF . smosFileForest
+getCurrentEntry = goF . unSmosFile
   where
     goF :: Forest Entry -> Maybe Entry
     goF = msum . map goT

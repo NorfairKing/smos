@@ -39,5 +39,5 @@ spec = do
                 forAllValid $ \ah ->
                   forAllValid $ \mFilter ->
                     withInterestingStore $ \dc -> do
-                      ar <- produceAgendaReport zt p tb ha DontPrint ah mFilter dc
+                      ar <- produceAgendaReport zt p tb ha ShouldPrintDont ah mFilter dc
                       shouldBeValid ar

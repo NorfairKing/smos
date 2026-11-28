@@ -39,97 +39,97 @@ spec = do
     parsesValidSpec timeP
     it "parses is correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, "s"]) (Seconds i)
+        \i -> parseJust timeP (pack $ concat [show i, "s"]) (TimeSeconds i)
     it "parses i sec correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " sec"]) (Seconds i)
+        \i -> parseJust timeP (pack $ concat [show i, " sec"]) (TimeSeconds i)
     it "parses i secs correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " secs"]) (Seconds i)
+        \i -> parseJust timeP (pack $ concat [show i, " secs"]) (TimeSeconds i)
     it "parses i second correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " second"]) (Seconds i)
+        \i -> parseJust timeP (pack $ concat [show i, " second"]) (TimeSeconds i)
     it "parses i seconds correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " seconds"]) (Seconds i)
+        \i -> parseJust timeP (pack $ concat [show i, " seconds"]) (TimeSeconds i)
     it "parses im correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, "m"]) (Minutes i)
+        \i -> parseJust timeP (pack $ concat [show i, "m"]) (TimeMinutes i)
     it "parses i min correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " min"]) (Minutes i)
+        \i -> parseJust timeP (pack $ concat [show i, " min"]) (TimeMinutes i)
     it "parses i mins correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " mins"]) (Minutes i)
+        \i -> parseJust timeP (pack $ concat [show i, " mins"]) (TimeMinutes i)
     it "parses i minute correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " minute"]) (Minutes i)
+        \i -> parseJust timeP (pack $ concat [show i, " minute"]) (TimeMinutes i)
     it "parses i minutes correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " minutes"]) (Minutes i)
+        \i -> parseJust timeP (pack $ concat [show i, " minutes"]) (TimeMinutes i)
     it "parses ih correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, "h"]) (Hours i)
+        \i -> parseJust timeP (pack $ concat [show i, "h"]) (TimeHours i)
     it "parses i hr correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " hr"]) (Hours i)
+        \i -> parseJust timeP (pack $ concat [show i, " hr"]) (TimeHours i)
     it "parses i hrs correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " hrs"]) (Hours i)
+        \i -> parseJust timeP (pack $ concat [show i, " hrs"]) (TimeHours i)
     it "parses i hour correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " hour"]) (Hours i)
+        \i -> parseJust timeP (pack $ concat [show i, " hour"]) (TimeHours i)
     it "parses i hours correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " hours"]) (Hours i)
+        \i -> parseJust timeP (pack $ concat [show i, " hours"]) (TimeHours i)
     it "parses id correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, "d"]) (Days i)
+        \i -> parseJust timeP (pack $ concat [show i, "d"]) (TimeDays i)
     it "parses i day correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " day"]) (Days i)
+        \i -> parseJust timeP (pack $ concat [show i, " day"]) (TimeDays i)
     it "parses i days correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " days"]) (Days i)
+        \i -> parseJust timeP (pack $ concat [show i, " days"]) (TimeDays i)
     it "parses iw correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, "w"]) (Weeks i)
+        \i -> parseJust timeP (pack $ concat [show i, "w"]) (TimeWeeks i)
     it "parses i wk correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " wk"]) (Weeks i)
+        \i -> parseJust timeP (pack $ concat [show i, " wk"]) (TimeWeeks i)
     it "parses i wks correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " wks"]) (Weeks i)
+        \i -> parseJust timeP (pack $ concat [show i, " wks"]) (TimeWeeks i)
     it "parses i week correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " week"]) (Weeks i)
+        \i -> parseJust timeP (pack $ concat [show i, " week"]) (TimeWeeks i)
     it "parses i weeks correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " weeks"]) (Weeks i)
+        \i -> parseJust timeP (pack $ concat [show i, " weeks"]) (TimeWeeks i)
     it "parses imo correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, "mo"]) (Months i)
+        \i -> parseJust timeP (pack $ concat [show i, "mo"]) (TimeMonths i)
     it "parses i mos correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " mos"]) (Months i)
+        \i -> parseJust timeP (pack $ concat [show i, " mos"]) (TimeMonths i)
     it "parses i month correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " month"]) (Months i)
+        \i -> parseJust timeP (pack $ concat [show i, " month"]) (TimeMonths i)
     it "parses i months correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " months"]) (Months i)
+        \i -> parseJust timeP (pack $ concat [show i, " months"]) (TimeMonths i)
     it "parses iy correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, "y"]) (Years i)
+        \i -> parseJust timeP (pack $ concat [show i, "y"]) (TimeYears i)
     it "parses i ys correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " ys"]) (Years i)
+        \i -> parseJust timeP (pack $ concat [show i, " ys"]) (TimeYears i)
     it "parses i year correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " year"]) (Years i)
+        \i -> parseJust timeP (pack $ concat [show i, " year"]) (TimeYears i)
     it "parses i years correctly" $
       forAllValid $
-        \i -> parseJust timeP (pack $ concat [show i, " years"]) (Years i)
+        \i -> parseJust timeP (pack $ concat [show i, " years"]) (TimeYears i)
   describe "renderTime" $ do
     it "produces valid texts" $ producesValid renderTime
     it "renders times that parse to the same" $ forAllValid $ \s -> parseJust timeP (renderTime s) s

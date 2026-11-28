@@ -22,13 +22,13 @@ parseGitHubUrl url = do
   let segments = pathSegments uri
   let mkN = N . T.pack
   case segments of
-    (owner : repo : "pull" : num : _) -> PullRequestUrl (mkN owner) (mkN repo) <$> (IssueNumber <$> readMaybe num)
-    (owner : repo : "issues" : num : _) -> IssueUrl (mkN owner) (mkN repo) <$> (IssueNumber <$> readMaybe num)
+    (owner : repo : "pull" : num : _) -> GitHubUrlPullRequest (mkN owner) (mkN repo) <$> (IssueNumber <$> readMaybe num)
+    (owner : repo : "issues" : num : _) -> GitHubUrlIssue (mkN owner) (mkN repo) <$> (IssueNumber <$> readMaybe num)
     _ -> Nothing
 
 data GitHubUrl
-  = PullRequestUrl !(Name Owner) !(Name Repo) !IssueNumber
-  | IssueUrl !(Name Owner) !(Name Repo) !IssueNumber
+  = GitHubUrlPullRequest !(Name Owner) !(Name Repo) !IssueNumber
+  | GitHubUrlIssue !(Name Owner) !(Name Repo) !IssueNumber
   deriving (Show, Eq, Generic)
 
 instance Validity GitHubUrl

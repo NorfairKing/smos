@@ -20,8 +20,8 @@ spec = do
         forAllValid $ \sn ->
           forAllValid $ \si ->
             case computeNextRun now M.empty sn si of
-              Left DoNotActivateHaircut -> expectationFailure "should have activated."
-              Right DoNotActivateRent -> expectationFailure "should have activated."
+              Left HaircutNextRunDoNotActivate -> expectationFailure "should have activated."
+              Right RentNextRunDoNotActivate -> expectationFailure "should have activated."
               _ -> pure ()
 
     it "does not crash" $

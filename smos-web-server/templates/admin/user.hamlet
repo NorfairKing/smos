@@ -2,7 +2,7 @@
   <div .container>
     <div .box .content>
       <h3 .title .is-3>
-        Account: #{usernameText $ userInfoUsername user}
+        Account: #{unUsername $ userInfoUsername user}
 
       <p>
         Admin: #{userInfoAdmin user}
@@ -33,11 +33,11 @@
 
       <p>
         $case userInfoSubscribed user
-          $of SubscribedUntil end
+          $of SubscriptionStatusSubscribedUntil end
             Subscribed until #{formatTime defaultTimeLocale "%F" end} (#{prettyTimeAuto now end})
-          $of NoSubscriptionNecessary
+          $of SubscriptionStatusNoSubscriptionNecessary
             No subscription necessary
-          $of NotSubscribed
+          $of SubscriptionStatusNotSubscribed
             Not subscribed
 
 

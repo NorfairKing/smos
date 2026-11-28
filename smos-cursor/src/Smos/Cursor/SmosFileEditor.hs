@@ -23,13 +23,13 @@ import UnliftIO.Resource
 
 -- This represents a SmosFile on disk
 data SmosFileEditorCursor = SmosFileEditorCursor
-  { smosFileEditorPath :: !(Path Abs File),
-    smosFileEditorStartingPoint :: !(Maybe SmosFile), -- Nothing means it was an empty file
+  { smosFileEditorCursorPath :: !(Path Abs File),
+    smosFileEditorCursorStartingPoint :: !(Maybe SmosFile), -- Nothing means it was an empty file
     smosFileEditorCursorHistory :: !(History (Maybe SmosFileCursor)), -- Nothing means an empty smos file, s othe Maybe needs to be in the history.
-    smosFileEditorUnsavedChanges :: !Bool, -- Whether any changes have been made since the 'last saved' or since the beginning
-    smosFileEditorLastSaved :: !UTCTime, -- Starts with the opening of the file
-    smosFileEditorLock :: !FileLock, -- The file lock that proves we have a lock on the file. We also need it to close it at the end but we do that using:
-    smosFileEditorReleaseKey :: !ReleaseKey -- The key to release the file lock early
+    smosFileEditorCursorUnsavedChanges :: !Bool, -- Whether any changes have been made since the 'last saved' or since the beginning
+    smosFileEditorCursorLastSaved :: !UTCTime, -- Starts with the opening of the file
+    smosFileEditorCursorLock :: !FileLock, -- The file lock that proves we have a lock on the file. We also need it to close it at the end but we do that using:
+    smosFileEditorCursorReleaseKey :: !ReleaseKey -- The key to release the file lock early
   }
   deriving (Generic)
 
@@ -46,13 +46,13 @@ startSmosFileEditorCursor p = do
       now <- liftIO getCurrentTime
       pure
         SmosFileEditorCursor
-          { smosFileEditorPath = p,
-            smosFileEditorStartingPoint = startingPoint,
-            smosFileEditorCursorHistory = startingHistory $ smosFileCursorReadyForStartup . makeSmosFileCursor <$> (startingPoint >>= NE.nonEmpty . smosFileForest),
-            smosFileEditorUnsavedChanges = isNothing startingPoint, -- Because we'll be editing an empty file, not a nonexistent file
-            smosFileEditorLastSaved = now,
-            smosFileEditorLock = fl,
-            smosFileEditorReleaseKey = rk
+          { smosFileEditorCursorPath = p,
+            smosFileEditorCursorStartingPoint = startingPoint,
+            smosFileEditorCursorHistory = startingHistory $ smosFileCursorReadyForStartup . makeSmosFileCursor <$> (startingPoint >>= NE.nonEmpty . unSmosFile),
+            smosFileEditorCursorUnsavedChanges = isNothing startingPoint, -- Because we'll be editing an empty file, not a nonexistent file
+            smosFileEditorCursorLastSaved = now,
+            smosFileEditorCursorLock = fl,
+            smosFileEditorCursorReleaseKey = rk
           }
 
 -- Saving overwrites whatever is on disk, also when something other than smos changed it since it was opened.
@@ -64,21 +64,21 @@ startSmosFileEditorCursorWithCursor p msfc = do
     now <- liftIO getCurrentTime
     pure
       SmosFileEditorCursor
-        { smosFileEditorPath = p,
-          smosFileEditorStartingPoint = rebuildSmosFileCursorEntirely <$> msfc,
+        { smosFileEditorCursorPath = p,
+          smosFileEditorCursorStartingPoint = rebuildSmosFileCursorEntirely <$> msfc,
           smosFileEditorCursorHistory = startingHistory msfc,
-          smosFileEditorUnsavedChanges = False,
-          smosFileEditorLastSaved = now,
-          smosFileEditorLock = fl,
-          smosFileEditorReleaseKey = rk
+          smosFileEditorCursorUnsavedChanges = False,
+          smosFileEditorCursorLastSaved = now,
+          smosFileEditorCursorLock = fl,
+          smosFileEditorCursorReleaseKey = rk
         }
 
 resetSmosFileEditorCursor :: Maybe SmosFileCursor -> SmosFileEditorCursor -> SmosFileEditorCursor
 resetSmosFileEditorCursor msfc sfc =
   sfc
-    { smosFileEditorStartingPoint = rebuildSmosFileCursorEntirely <$> msfc,
+    { smosFileEditorCursorStartingPoint = rebuildSmosFileCursorEntirely <$> msfc,
       smosFileEditorCursorHistory = startingHistory msfc,
-      smosFileEditorUnsavedChanges = ((/=) `on` fmap rebuildSmosFileCursorEntirely) msfc (smosFileEditorCursorPresent sfc)
+      smosFileEditorCursorUnsavedChanges = ((/=) `on` fmap rebuildSmosFileCursorEntirely) msfc (smosFileEditorCursorPresent sfc)
     }
 
 tryLockSmosFile :: (MonadResource m) => Path Abs File -> m (ReleaseKey, Maybe FileLock)
@@ -106,18 +106,18 @@ lockFilePathFor p = do
 --
 -- It closes the lock but _does not_ save the file
 smosFileEditorCursorClose :: (MonadResource m) => SmosFileEditorCursor -> m ()
-smosFileEditorCursorClose SmosFileEditorCursor {..} = release smosFileEditorReleaseKey
+smosFileEditorCursorClose SmosFileEditorCursor {..} = release smosFileEditorCursorReleaseKey
 
 smosFileEditorCursorSave :: (MonadIO m) => SmosFileEditorCursor -> m SmosFileEditorCursor
 smosFileEditorCursorSave sfec@SmosFileEditorCursor {..} = do
   let sf' = rebuildSmosFileEditorCursor sfec
-  liftIO $ saveSmosFile sf' smosFileEditorStartingPoint smosFileEditorPath
+  liftIO $ saveSmosFile sf' smosFileEditorCursorStartingPoint smosFileEditorCursorPath
   now <- liftIO getCurrentTime
   pure $
     sfec
-      { smosFileEditorUnsavedChanges = False,
-        smosFileEditorLastSaved = now,
-        smosFileEditorStartingPoint = Just sf'
+      { smosFileEditorCursorUnsavedChanges = False,
+        smosFileEditorCursorLastSaved = now,
+        smosFileEditorCursorStartingPoint = Just sf'
       }
 
 saveSmosFile :: SmosFile -> Maybe SmosFile -> Path Abs File -> IO ()

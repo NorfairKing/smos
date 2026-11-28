@@ -59,25 +59,25 @@ import UnliftIO
 
 syncSmosSyncClient :: Settings -> SyncSettings -> IO ()
 syncSmosSyncClient Settings {..} syncSets@SyncSettings {..} = do
-  ensureDir $ parent syncSetMetadataDB
-  withFileLock (concat [fromAbsFile syncSetMetadataDB, ".lock"]) Exclusive $ \_ ->
-    runFilteredLogger setLogLevel $ do
+  ensureDir $ parent syncSettingsMetadataDB
+  withFileLock (concat [fromAbsFile syncSettingsMetadataDB, ".lock"]) Exclusive $ \_ ->
+    runFilteredLogger settingsLogLevel $ do
       logDebugData "SYNC SETTINGS" syncSets
-      DB.withSqlitePool (T.pack $ fromAbsFile syncSetMetadataDB) 1 $
+      DB.withSqlitePool (T.pack $ fromAbsFile syncSettingsMetadataDB) 1 $
         \pool ->
-          withClientEnv setServerUrl $ \cenv -> withClientVersionCheck cenv $
-            withLogin cenv setSessionPath setUsername setPassword $ \token -> do
+          withClientEnv settingsServerUrl $ \cenv -> withClientVersionCheck cenv $
+            withLogin cenv settingsSessionPath settingsUsername settingsPassword $ \token -> do
               doActualSync
-                syncSetUUIDFile
+                syncSettingsUUIDFile
                 pool
-                syncSetContentsDir
-                syncSetIgnoreFiles
-                syncSetBackupDir
+                syncSettingsContentsDir
+                syncSettingsIgnoreFiles
+                syncSettingsBackupDir
                 cenv
                 token
-              case syncSetEmptyDirs of
-                KeepEmptyDirs -> pure ()
-                RemoveEmptyDirs -> removeEmptyDirs syncSetContentsDir
+              case syncSettingsEmptyDirs of
+                EmptyDirsKeep -> pure ()
+                EmptyDirsRemove -> removeEmptyDirs syncSettingsContentsDir
 
 doActualSync :: Path Abs File -> ConnectionPool -> Path Abs Dir -> IgnoreFiles -> Path Abs Dir -> ClientEnv -> Token -> LoggingT IO ()
 doActualSync uuidFile pool contentsDir ignoreFiles backupDir cenv token = do
@@ -183,7 +183,7 @@ consolidateToSyncRequest clientMetaDataMap contentsMap =
                         rf
                         ( Mergeful.Timed
                             { Mergeful.timedValue =
-                                SyncFile {syncFileContents = contents},
+                                SyncFile {unSyncFile = contents},
                               timedTime = syncFileMetaTime
                             }
                         )
@@ -197,7 +197,7 @@ consolidateToSyncRequest clientMetaDataMap contentsMap =
         ByteString ->
         Mergeful.SyncRequest (Path Rel File) (Path Rel File) SyncFile
       go2 s rf contents =
-        let sf = SyncFile {syncFileContents = contents}
+        let sf = SyncFile {unSyncFile = contents}
          in s {Mergeful.syncRequestNewItems = M.insert rf sf $ Mergeful.syncRequestNewItems s}
    in M.foldlWithKey
         go2
@@ -238,21 +238,21 @@ clientMergeInitialServerAdditions contentsDir backupDir ignoreFiles m = forM_ (M
         insert_
           ClientFile
             { clientFilePath = rf,
-              clientFileSha256 = SHA256.hashBytes syncFileContents,
+              clientFileSha256 = SHA256.hashBytes unSyncFile,
               clientFileTime = st
             }
       case mContents of
         -- We don't have this file yet. Save it.
         Nothing -> do
           logDebugN $ T.pack (concat ["Saving file because we got it from the server and we didn't have it yet: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
-          lift $ writeFileSafely contentsDir backupDir rf syncFileContents
+          lift $ writeFileSafely contentsDir backupDir rf unSyncFile
         -- We already have a file at this path, don't overwrite it. It will be marked as 'changed' in the next sync.
         Just _ -> logDebugN $ T.pack (concat ["Not writing to file that we got from the server because we already have a file at that path: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
     else logDebugN $ T.pack (concat ["Not considering file because it was supposed to be hidden: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
   where
     filePred = case ignoreFiles of
-      IgnoreNothing -> const True
-      IgnoreHiddenFiles -> not . isHidden
+      IgnoreFilesNothing -> const True
+      IgnoreFilesHidden -> not . isHidden
 
 clientMergeSyncResponse :: Path Abs Dir -> Path Abs Dir -> IgnoreFiles -> Mergeful.SyncResponse (Path Rel File) (Path Rel File) SyncFile -> C ()
 clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mergeSyncResponseCustom Mergeful.mergeFromServerStrategy proc
@@ -279,7 +279,7 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
                     if isUnchanged sfm contents
                       then pure Nothing
                       else do
-                        let sf = SyncFile {syncFileContents = contents}
+                        let sf = SyncFile {unSyncFile = contents}
                         let tsf = Mergeful.Timed sf clientFileTime
                         pure $ Just (rf, tsf)
         clientSyncProcessorSyncClientAdded :: Map (Path Rel File) (Mergeful.ClientAddition (Path Rel File)) -> SqlPersistT C ()
@@ -321,11 +321,11 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
         clientSyncProcessorSyncClientDeletedConflictTakeRemoteChanged :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
         clientSyncProcessorSyncClientDeletedConflictTakeRemoteChanged m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
           logInfoN $ T.pack (concat ["Adding a client-deleted-conflict item that needs to be added locally, both on disk and its metadata: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
-          lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
+          lift $ lift $ writeFileSafely contentsDir backupDir rf unSyncFile
           insert_
             ClientFile
               { clientFilePath = rf,
-                clientFileSha256 = SHA256.hashBytes syncFileContents,
+                clientFileSha256 = SHA256.hashBytes unSyncFile,
                 clientFileTime = st
               }
         clientSyncProcessorSyncClientDeletedConflictStayDeleted :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> ReaderT SqlBackend C ()
@@ -351,7 +351,7 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
           logInfoN $ T.pack (concat ["Backing up a change-conflict item locally before merging it: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
           lift $ lift $ backupFile contentsDir backupDir rf
           logInfoN $ T.pack (concat ["Updating a merged change-conflict item locally on disk but not its metadata: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
-          lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
+          lift $ lift $ writeFileSafely contentsDir backupDir rf unSyncFile
           -- Don't update the hashes so the item stays marked as 'changed'
           updateWhere [ClientFilePath ==. rf] [ClientFileTime =. st]
         clientSyncProcessorSyncChangeConflictTakeRemote :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
@@ -359,23 +359,23 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
           logInfoN $ T.pack (concat ["Backing up a change-conflict item locally before taking it from the remote: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
           lift $ lift $ backupFile contentsDir backupDir rf
           logInfoN $ T.pack (concat ["Updating a change-conflict item that will be taken from the remote locally, both on disk and its metadata: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
-          lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
-          updateWhere [ClientFilePath ==. rf] [ClientFileSha256 =. SHA256.hashBytes syncFileContents, ClientFileTime =. st]
+          lift $ lift $ writeFileSafely contentsDir backupDir rf unSyncFile
+          updateWhere [ClientFilePath ==. rf] [ClientFileSha256 =. SHA256.hashBytes unSyncFile, ClientFileTime =. st]
         clientSyncProcessorSyncServerAdded :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
         clientSyncProcessorSyncServerAdded m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
           logInfoN $ T.pack (concat ["Adding a server-added item locally, both on disk and its metadata: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
-          lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
+          lift $ lift $ writeFileSafely contentsDir backupDir rf unSyncFile
           insert_
             ClientFile
               { clientFilePath = rf,
-                clientFileSha256 = SHA256.hashBytes syncFileContents,
+                clientFileSha256 = SHA256.hashBytes unSyncFile,
                 clientFileTime = st
               }
         clientSyncProcessorSyncServerChanged :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
         clientSyncProcessorSyncServerChanged m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
           logInfoN $ T.pack (concat ["Updating a server-changed item locally, both on disk and its metadata: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
-          lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
-          updateWhere [ClientFilePath ==. rf] [ClientFileSha256 =. SHA256.hashBytes syncFileContents, ClientFileTime =. st]
+          lift $ lift $ writeFileSafely contentsDir backupDir rf unSyncFile
+          updateWhere [ClientFilePath ==. rf] [ClientFileSha256 =. SHA256.hashBytes unSyncFile, ClientFileTime =. st]
         clientSyncProcessorSyncServerDeleted :: Set (Path Rel File) -> SqlPersistT C ()
         clientSyncProcessorSyncServerDeleted s = forM_ (S.toList s) $ \rf -> do
           mcf <- getBy (UniquePath rf)
@@ -387,8 +387,8 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
               ignoringAbsence $ removeFile p
               delete cfid
         filePred = case ignoreFiles of
-          IgnoreNothing -> const True
-          IgnoreHiddenFiles -> not . isHidden
+          IgnoreFilesNothing -> const True
+          IgnoreFilesHidden -> not . isHidden
 
 -- |
 --

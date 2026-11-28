@@ -73,22 +73,22 @@ smosAPI = Proxy
 type SmosAPI = ToServantApi APIRoutes
 
 data APIRoutes route = APIRoutes
-  { unprotectedRoutes :: !(route :- ToServantApi UnprotectedRoutes),
-    protectedRoutes :: !(route :- ToServantApi ProtectedRoutes),
-    adminRoutes :: !(route :- "admin" :> ToServantApi AdminRoutes)
+  { apiRoutesUnprotectedRoutes :: !(route :- ToServantApi UnprotectedRoutes),
+    apiRoutesProtectedRoutes :: !(route :- ToServantApi ProtectedRoutes),
+    apiRoutesAdminRoutes :: !(route :- "admin" :> ToServantApi AdminRoutes)
   }
   deriving (Generic)
 
 data UnprotectedRoutes route = UnprotectedRoutes
-  { getApiVersion :: !(route :- GetAPIVersion),
-    getMonetisation :: !(route :- GetMonetisation),
-    postRegister :: !(route :- PostRegister),
-    postLogin :: !(route :- PostLogin),
-    postStripeHook :: !(route :- PostStripeHook),
+  { unprotectedRoutesGetApiVersion :: !(route :- GetAPIVersion),
+    unprotectedRoutesGetMonetisation :: !(route :- GetMonetisation),
+    unprotectedRoutesPostRegister :: !(route :- PostRegister),
+    unprotectedRoutesPostLogin :: !(route :- PostLogin),
+    unprotectedRoutesPostStripeHook :: !(route :- PostStripeHook),
     -- Booking
-    getBookingSettings :: !(route :- GetBookingSettings),
-    getBookingSlots :: !(route :- GetBookingSlots),
-    postBooking :: !(route :- PostBooking)
+    unprotectedRoutesGetBookingSettings :: !(route :- GetBookingSettings),
+    unprotectedRoutesGetBookingSlots :: !(route :- GetBookingSlots),
+    unprotectedRoutesPostBooking :: !(route :- PostBooking)
   }
   deriving (Generic)
 
@@ -115,25 +115,25 @@ instance ToJWT AuthNCookie
 
 data ProtectedRoutes route = ProtectedRoutes
   { -- Account
-    getUserPermissions :: !(route :- ProtectAPI :> GetUserPermissions),
-    getUserSubscription :: !(route :- ProtectAPI :> GetUserSubscription),
-    postInitiateStripeCheckoutSession :: !(route :- ProtectAPI :> PostInitiateStripeCheckoutSession),
-    deleteUser :: !(route :- ProtectAPI :> DeleteUser),
+    protectedRoutesGetUserPermissions :: !(route :- ProtectAPI :> GetUserPermissions),
+    protectedRoutesGetUserSubscription :: !(route :- ProtectAPI :> GetUserSubscription),
+    protectedRoutesPostInitiateStripeCheckoutSession :: !(route :- ProtectAPI :> PostInitiateStripeCheckoutSession),
+    protectedRoutesDeleteUser :: !(route :- ProtectAPI :> DeleteUser),
     -- Sync
-    postSync :: !(route :- ProtectAPI :> PostSync),
+    protectedRoutesPostSync :: !(route :- ProtectAPI :> PostSync),
     -- Backups
-    getListBackups :: !(route :- ProtectAPI :> GetListBackups),
-    postBackup :: !(route :- ProtectAPI :> PostBackup),
-    getBackup :: !(route :- ProtectAPI :> GetBackup),
-    putRestoreBackup :: !(route :- ProtectAPI :> PutRestoreBackup),
-    deleteBackup :: !(route :- ProtectAPI :> DeleteBackup),
+    protectedRoutesGetListBackups :: !(route :- ProtectAPI :> GetListBackups),
+    protectedRoutesPostBackup :: !(route :- ProtectAPI :> PostBackup),
+    protectedRoutesGetBackup :: !(route :- ProtectAPI :> GetBackup),
+    protectedRoutesPutRestoreBackup :: !(route :- ProtectAPI :> PutRestoreBackup),
+    protectedRoutesDeleteBackup :: !(route :- ProtectAPI :> DeleteBackup),
     -- Individual files
-    getListSmosFiles :: !(route :- ProtectAPI :> GetListSmosFiles),
-    getSmosFile :: !(route :- ProtectAPI :> GetSmosFile),
-    putSmosFile :: !(route :- ProtectAPI :> PutSmosFile),
-    deleteSmosFile :: !(route :- ProtectAPI :> DeleteSmosFile),
+    protectedRoutesGetListSmosFiles :: !(route :- ProtectAPI :> GetListSmosFiles),
+    protectedRoutesGetSmosFile :: !(route :- ProtectAPI :> GetSmosFile),
+    protectedRoutesPutSmosFile :: !(route :- ProtectAPI :> PutSmosFile),
+    protectedRoutesDeleteSmosFile :: !(route :- ProtectAPI :> DeleteSmosFile),
     -- Routes
-    reportRoutes :: !(route :- "report" :> ToServantApi ReportRoutes)
+    protectedRoutesReportRoutes :: !(route :- "report" :> ToServantApi ReportRoutes)
   }
   deriving (Generic)
 
@@ -246,9 +246,9 @@ instance HasCodec UserPermissions where
 type GetUserSubscription = "user" :> "subscription" :> Get '[JSON] SubscriptionStatus
 
 data SubscriptionStatus
-  = NoSubscriptionNecessary
-  | SubscribedUntil !UTCTime
-  | NotSubscribed
+  = SubscriptionStatusNoSubscriptionNecessary
+  | SubscriptionStatusSubscribedUntil !UTCTime
+  | SubscriptionStatusNotSubscribed
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec SubscriptionStatus)
 
@@ -264,13 +264,13 @@ instance HasCodec SubscriptionStatus where
           eitherCodec subscribedUntilCodec notSubscribedCodec
     where
       f = \case
-        Left () -> NoSubscriptionNecessary
-        Right (Left u) -> SubscribedUntil u
-        Right (Right ()) -> NotSubscribed
+        Left () -> SubscriptionStatusNoSubscriptionNecessary
+        Right (Left u) -> SubscriptionStatusSubscribedUntil u
+        Right (Right ()) -> SubscriptionStatusNotSubscribed
       g = \case
-        NoSubscriptionNecessary -> Left ()
-        SubscribedUntil u -> Right (Left u)
-        NotSubscribed -> Right (Right ())
+        SubscriptionStatusNoSubscriptionNecessary -> Left ()
+        SubscriptionStatusSubscribedUntil u -> Right (Left u)
+        SubscriptionStatusNotSubscribed -> Right (Right ())
 
       noSubscriptionNecessaryCodec :: JSONObjectCodec ()
       noSubscriptionNecessaryCodec =
@@ -392,7 +392,7 @@ instance PersistFieldSql (UUID a) where
   sqlType Proxy = SqlBlob
 
 newtype SyncFile = SyncFile
-  { syncFileContents :: ByteString
+  { unSyncFile :: ByteString
   }
   deriving stock (Show, Eq, Generic)
 
@@ -412,7 +412,7 @@ instance HasCodec SyncFile where
               codec
           )
           "file contents, base64 encoded"
-          .= syncFileContents
+          .= unSyncFile
 
 data SyncRequest = SyncRequest
   { syncRequestItems :: !(Mergeful.SyncRequest (Path Rel File) (Path Rel File) SyncFile)
@@ -466,15 +466,15 @@ type PutSmosFile = "file" :> QueryParam' '[Required, Strict] "path" (Path Rel Fi
 type DeleteSmosFile = "file" :> QueryParam' '[Required, Strict] "path" (Path Rel File) :> Verb 'DELETE 204 '[JSON] NoContent
 
 data BookingSettings = BookingSettings
-  { bookingSettingName :: !Text,
-    bookingSettingEmailAddress :: !Text,
-    bookingSettingTimeZone :: !TZLabel,
-    bookingSettingAllowedDurations :: !(Set Word8),
-    bookingSettingMinimumDaysAhead :: !Word8,
-    bookingSettingMaximumDaysAhead :: !Word8,
-    bookingSettingEarliestTimeOfDay :: !TimeOfDay,
-    bookingSettingLatestTimeOfDay :: !TimeOfDay,
-    bookingSettingAllowedDays :: !(Set DayOfWeek)
+  { bookingSettingsName :: !Text,
+    bookingSettingsEmailAddress :: !Text,
+    bookingSettingsTimeZone :: !TZLabel,
+    bookingSettingsAllowedDurations :: !(Set Word8),
+    bookingSettingsMinimumDaysAhead :: !Word8,
+    bookingSettingsMaximumDaysAhead :: !Word8,
+    bookingSettingsEarliestTimeOfDay :: !TimeOfDay,
+    bookingSettingsLatestTimeOfDay :: !TimeOfDay,
+    bookingSettingsAllowedDays :: !(Set DayOfWeek)
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec BookingSettings)
@@ -489,30 +489,30 @@ instance HasCodec BookingSettings where
     object "BookingSettings" $
       BookingSettings
         <$> requiredField "name" "user display name"
-          .= bookingSettingName
+          .= bookingSettingsName
         <*> requiredField "email-address" "user email address"
-          .= bookingSettingEmailAddress
+          .= bookingSettingsEmailAddress
         <*> requiredField "time-zone" "user time zone"
-          .= bookingSettingTimeZone
+          .= bookingSettingsTimeZone
         <*> optionalFieldWithDefault
           "allowed-duration"
           (S.fromList [30, 60])
           "Allowed durations, in minutes"
-          .= bookingSettingAllowedDurations
+          .= bookingSettingsAllowedDurations
         <*> optionalFieldWithDefault "minimum-days-ahead" 1 "Minimum days ahead"
-          .= bookingSettingMinimumDaysAhead
+          .= bookingSettingsMinimumDaysAhead
         <*> optionalFieldWithDefault "maximum-days-ahead" 15 "Maximum days ahead"
-          .= bookingSettingMaximumDaysAhead
+          .= bookingSettingsMaximumDaysAhead
         <*> optionalFieldWithDefault "earliest-time-of-day" (TimeOfDay 09 00 00) "Earliest time of day"
-          .= bookingSettingEarliestTimeOfDay
+          .= bookingSettingsEarliestTimeOfDay
         <*> optionalFieldWithDefault "latest-time-of-day" (TimeOfDay 17 00 00) "Latest time of day"
-          .= bookingSettingLatestTimeOfDay
+          .= bookingSettingsLatestTimeOfDay
         <*> optionalFieldWithDefaultWith
           "allowed-days"
           (dimapCodec S.fromList S.toList (listCodec shownBoundedEnumCodec))
           (S.fromList [Monday, Tuesday, Wednesday, Thursday, Friday])
           "allowed days"
-          .= bookingSettingAllowedDays
+          .= bookingSettingsAllowedDays
 
 type GetBookingSettings = "book" :> Capture "username" Username :> "settings" :> Get '[JSON] BookingSettings
 
@@ -581,8 +581,8 @@ instance MimeUnrender ICal [ICal.Calendar] where
   mimeUnrender Proxy = left displayException . fmap fst . ICal.runConform . ICal.parseICalendarByteString . LB.toStrict
 
 data ReportRoutes route = ReportRoutes
-  { getNextActionReport :: !(route :- ProtectAPI :> GetNextActionReport),
-    getAgendaReport :: !(route :- ProtectAPI :> GetAgendaReport)
+  { reportRoutesGetNextActionReport :: !(route :- ProtectAPI :> GetNextActionReport),
+    reportRoutesGetAgendaReport :: !(route :- ProtectAPI :> GetAgendaReport)
   }
   deriving (Generic)
 
@@ -593,10 +593,10 @@ type GetAgendaReport = "agenda" :> Get '[JSON] AgendaReport
 type ProtectAdmin = Auth '[JWT] AuthNCookie
 
 data AdminRoutes route = AdminRoutes
-  { postMigrateFiles :: !(route :- ProtectAPI :> PostMigrateFiles),
-    getUsers :: !(route :- ProtectAdmin :> GetUsers),
-    getUser :: !(route :- ProtectAdmin :> GetUser),
-    putUserSubscription :: !(route :- ProtectAdmin :> PutUserSubscription)
+  { adminRoutesPostMigrateFiles :: !(route :- ProtectAPI :> PostMigrateFiles),
+    adminRoutesGetUsers :: !(route :- ProtectAdmin :> GetUsers),
+    adminRoutesGetUser :: !(route :- ProtectAdmin :> GetUser),
+    adminRoutesPutUserSubscription :: !(route :- ProtectAdmin :> PutUserSubscription)
   }
   deriving (Generic)
 

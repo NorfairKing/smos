@@ -63,9 +63,9 @@ spec = do
       it "has no problem with a file that have weird filenames" $ \cenv -> do
         let store =
               emptyInterestingStore
-                { workflowFiles = DF.singletonFile [relfile|hello\\world|] emptySmosFile,
-                  projectFiles = DF.singletonFile [relfile|foo .bar|] emptySmosFile,
-                  archiveFiles = DF.singletonFile [relfile|example_2021-03-24_10:46:51.smos|] emptySmosFile
+                { interestingStoreWorkflowFiles = DF.singletonFile [relfile|hello\\world|] emptySmosFile,
+                  interestingStoreProjectFiles = DF.singletonFile [relfile|foo .bar|] emptySmosFile,
+                  interestingStoreArchiveFiles = DF.singletonFile [relfile|example_2021-03-24_10:46:51.smos|] emptySmosFile
                 }
         backupIntegrationTestForInterestingStore cenv store
       modifyMaxSize (* 30) $
@@ -74,7 +74,7 @@ spec = do
         modifyMaxSuccess (const 2) $ do
           it "has no problem with a large file" $ \cenv ->
             forAllValid $ \sf -> do
-              let store = emptyInterestingStore {archiveFiles = DF.singletonFile [relfile|dummp.smos|] sf}
+              let store = emptyInterestingStore {interestingStoreArchiveFiles = DF.singletonFile [relfile|dummp.smos|] sf}
               backupIntegrationTestForInterestingStore cenv store
           it "has no problem with a large store" $ \cenv ->
             forAllValid $ \store -> do

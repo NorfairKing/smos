@@ -36,12 +36,12 @@ reportNextActions =
     { actionName = "reportNextActions",
       actionFunc = modifyEditorCursorS $ \ec -> do
         saveCurrentSmosFile
-        dc <- asks $ reportSettingDirectorySettings . configReportSettings
-        narc <- liftIO $ produceNextActionReportCursor Nothing HideArchive DontPrint dc
+        dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
+        narc <- liftIO $ produceNextActionReportCursor Nothing HideArchive ShouldPrintDont dc
         pure $
           ec
-            { editorCursorSelection = ReportSelected,
-              editorCursorReportCursor = Just $ ReportNextActions narc
+            { editorCursorSelection = EditorSelectionReportSelected,
+              editorCursorReportCursor = Just $ ReportCursorNextActions narc
             },
       actionDescription = "Next action report"
     }
@@ -86,17 +86,17 @@ enterNextActionFile =
         ss <- get
         case editorCursorReportCursor $ smosStateCursor ss of
           Just rc -> case rc of
-            ReportNextActions narc -> do
-              dc <- asks $ reportSettingDirectorySettings . configReportSettings
+            ReportCursorNextActions narc -> do
+              dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
               wd <- liftIO $ resolveDirWorkflowDir dc
               case nextActionReportCursorBuildSmosFileCursor wd narc of
                 Nothing -> pure ()
                 Just (fp, sfc) -> void $ switchToCursor fp (Just sfc)
-            ReportWaiting {} -> pure ()
-            ReportOngoing {} -> pure ()
-            ReportTimestamps {} -> pure ()
-            ReportStuck {} -> pure ()
-            ReportWork {} -> pure ()
+            ReportCursorWaiting {} -> pure ()
+            ReportCursorOngoing {} -> pure ()
+            ReportCursorTimestamps {} -> pure ()
+            ReportCursorStuck {} -> pure ()
+            ReportCursorWork {} -> pure ()
           Nothing -> pure (),
       actionDescription = "Enter the currently selected next action"
     }

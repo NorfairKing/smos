@@ -80,11 +80,11 @@ spec = do
     describe "partP" $ do
       parseSuccessSpec partP ":" PartColumn
       parseSuccessSpec partP "file" (PartPiece (Piece "file"))
-      parseSuccessSpec partP "(" (PartParen OpenParen)
-      parseSuccessSpec partP ")" (PartParen ClosedParen)
+      parseSuccessSpec partP "(" (PartParen ParenOpen)
+      parseSuccessSpec partP ")" (PartParen ParenClosed)
       parseSuccessSpec partP " " PartSpace
-      parseSuccessSpec partP "and " (PartBinOp AndOp)
-      parseSuccessSpec partP "or " (PartBinOp OrOp)
+      parseSuccessSpec partP "and " (PartBinOp BinOpAnd)
+      parseSuccessSpec partP "or " (PartBinOp BinOpOr)
       parseSuccessSpec partP "a" (PartPiece (Piece "a"))
       parseSuccessSpec partP "o" (PartPiece (Piece "o"))
       parseSuccessSpec partP "ord" (PartPiece (Piece "ord"))
@@ -104,17 +104,17 @@ spec = do
       parseSuccessSpec
         partsP
         "(file:side and level:3)"
-        [ PartParen OpenParen,
+        [ PartParen ParenOpen,
           PartPiece (Piece "file"),
           PartColumn,
           PartPiece (Piece "side"),
           PartSpace,
-          PartBinOp AndOp,
+          PartBinOp BinOpAnd,
           PartSpace,
           PartPiece (Piece "level"),
           PartColumn,
           PartPiece (Piece "3"),
-          PartParen ClosedParen
+          PartParen ParenClosed
         ]
 
       parseSuccessSpec
@@ -149,21 +149,21 @@ spec = do
         (AstUnOp (Piece "file") (AstPiece (Piece "side")))
       parseSuccessSpec
         astP
-        [ PartParen OpenParen,
+        [ PartParen ParenOpen,
           PartPiece (Piece "file"),
           PartColumn,
           PartPiece (Piece "side"),
           PartSpace,
-          PartBinOp AndOp,
+          PartBinOp BinOpAnd,
           PartSpace,
           PartPiece (Piece "level"),
           PartColumn,
           PartPiece (Piece "3"),
-          PartParen ClosedParen
+          PartParen ParenClosed
         ]
         ( AstBinOp
             (AstUnOp (Piece "file") (AstPiece (Piece "side")))
-            AndOp
+            BinOpAnd
             (AstUnOp (Piece "level") (AstPiece (Piece "3")))
         )
       parsesValidSpec astP
@@ -210,7 +210,7 @@ spec = do
         (tcWithTopLevelBranches tcSub)
         ( AstBinOp
             (AstUnOp (Piece "sub") (AstPiece (Piece "header1")))
-            AndOp
+            BinOpAnd
             (AstUnOp (Piece "sub") (AstPiece (Piece "header2")))
         )
         ( FilterAnd
@@ -221,7 +221,7 @@ spec = do
         (tcWithTopLevelBranches tcSub)
         ( AstBinOp
             (AstUnOp (Piece "sub") (AstPiece (Piece "header1")))
-            OrOp
+            BinOpOr
             (AstUnOp (Piece "sub") (AstPiece (Piece "header2")))
         )
         ( FilterOr
@@ -253,24 +253,24 @@ spec = do
       tcSpec
         tcOrd
         (AstUnOp (Piece "ord") (AstUnOp (Piece "lt") (AstPiece (Piece "5m"))))
-        (FilterOrd LTC (Minutes 5))
+        (FilterOrd ComparisonLTC (TimeMinutes 5))
       tcSpec
         tcOrd
         (AstUnOp (Piece "ord") (AstUnOp (Piece "gt") (AstPiece (Piece "6h"))))
-        (FilterOrd GTC (Hours 6))
+        (FilterOrd ComparisonGTC (TimeHours 6))
       tcSpec
         tcOrd
         (AstUnOp (Piece "le") (AstPiece (Piece "2h")))
-        (FilterOrd LEC (Hours 2))
+        (FilterOrd ComparisonLEC (TimeHours 2))
     describe "tcTimeFilter" $ do
       tcSpec
         tcTimeFilter
         (AstUnOp (Piece "ord") (AstUnOp (Piece "gt") (AstPiece (Piece "6h"))))
-        (FilterOrd GTC (Hours 6))
+        (FilterOrd ComparisonGTC (TimeHours 6))
       tcSpec
         tcTimeFilter
         (AstUnOp (Piece "lt") (AstPiece (Piece "2h")))
-        (FilterOrd LTC (Hours 2))
+        (FilterOrd ComparisonLTC (TimeHours 2))
     describe "tcTagFilter" $ do
       tcSpec
         tcTagFilter
@@ -299,7 +299,7 @@ spec = do
                 (AstUnOp (Piece "ord") (AstUnOp (Piece "gt") (AstPiece (Piece "7s"))))
             )
         )
-        (FilterMaybe False (FilterOrd GTC (Seconds 7)))
+        (FilterMaybe False (FilterOrd ComparisonGTC (TimeSeconds 7)))
     describe "tcPropertyValueFilter" $ do
       tcSpec
         tcPropertyValueFilter
@@ -321,7 +321,7 @@ spec = do
                 )
             )
         )
-        (FilterPropertyTime (FilterMaybe False (FilterOrd GTC (Seconds 7))))
+        (FilterPropertyTime (FilterMaybe False (FilterOrd ComparisonGTC (TimeSeconds 7))))
       tcSpec
         tcPropertyValueFilter
         ( AstUnOp
@@ -333,8 +333,8 @@ spec = do
         )
         ( FilterPropertyTime $
             FilterMaybe False $
-              FilterOrd LTC $
-                Hours 2
+              FilterOrd ComparisonLTC $
+                TimeHours 2
         )
       tcSpec
         tcPropertyValueFilter
@@ -350,8 +350,8 @@ spec = do
         )
         ( FilterPropertyTime $
             FilterMaybe False $
-              FilterOrd LTC $
-                Hours 2
+              FilterOrd ComparisonLTC $
+                TimeHours 2
         )
     describe "tcMapFilter" $
       tcSpec
@@ -406,8 +406,8 @@ spec = do
             FilterMaybe False $
               FilterPropertyTime $
                 FilterMaybe False $
-                  FilterOrd LTC $
-                    Hours 2
+                  FilterOrd ComparisonLTC $
+                    TimeHours 2
         )
       tcSpec
         tcPropertiesFilter
@@ -443,8 +443,8 @@ spec = do
             FilterMaybe False $
               FilterPropertyTime $
                 FilterMaybe False $
-                  FilterOrd LTC $
-                    Hours 2
+                  FilterOrd ComparisonLTC $
+                    TimeHours 2
         )
 
     describe "tcSetFilter" $ do
@@ -540,8 +540,8 @@ spec = do
               FilterMaybe False $
                 FilterPropertyTime $
                   FilterMaybe False $
-                    FilterOrd LTC $
-                      Hours 2
+                    FilterOrd ComparisonLTC $
+                      TimeHours 2
         )
 
     describe "tcForestCursorFilter" $ do
@@ -782,8 +782,8 @@ spec = do
               FilterMaybe False $
                 FilterPropertyTime $
                   FilterMaybe False $
-                    FilterOrd LTC $
-                      Hours 2
+                    FilterOrd ComparisonLTC $
+                      TimeHours 2
     pee "properties:timewindow:time:lt:2h" propertyTimeLt2h
     pee "properties:timewindow:time:ord:lt:2h" propertyTimeLt2h
     pee "properties:timewindow:time:maybe:false:lt:2h" propertyTimeLt2h
@@ -845,8 +845,8 @@ spec = do
         it "roundtrips through parts when rendered explicitly" $
           let rendered = renderAstParts $ renderFilterAstExplicit entryFilter
               parsed = do
-                ast <- left ParsingError $ parseAstParts rendered
-                left TypeCheckingError $ parseEntryFilterAst ast
+                ast <- left FilterParseErrorParsing $ parseAstParts rendered
+                left FilterParseErrorTypeChecking $ parseEntryFilterAst ast
            in context (show rendered) $ case parsed of
                 Left err -> expectationFailure $ T.unpack $ prettyFilterParseError err
                 Right actual -> actual `shouldBe` entryFilter
@@ -855,8 +855,8 @@ spec = do
           let render = renderAstParts . renderFilterAst
               rendered = render entryFilter
               parsed = do
-                ast <- left ParsingError $ parseAstParts rendered
-                left TypeCheckingError $ parseEntryFilterAst ast
+                ast <- left FilterParseErrorParsing $ parseAstParts rendered
+                left FilterParseErrorTypeChecking $ parseEntryFilterAst ast
            in context (show rendered) $ case parsed of
                 Left err -> expectationFailure $ T.unpack $ prettyFilterParseError err
                 Right actual -> render actual `shouldBe` render entryFilter

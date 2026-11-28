@@ -20,20 +20,20 @@ spec = do
       parserConfTest
         parseSorterOptions
         (KeyMap.fromList [("sorter", JSON.String "file")])
-        ByFile
+        SorterByFile
     it "reads a list of sorters from the configuration" $
       parserConfTest
         parseSorterOptions
         (KeyMap.fromList [("sorter", JSON.toJSON ["file", "state" :: String])])
-        (AndThen ByFile ByState)
+        (SorterAndThen SorterByFile SorterByState)
   describe "parseWorkReportSettings" $ do
     it "reads one sorter from the configuration" $
       parserConfTest
-        (workReportSettingSorter <$> parseWorkReportSettings)
+        (workReportSettingsSorter <$> parseWorkReportSettings)
         (KeyMap.fromList [("sorter", JSON.String "file")])
-        (Just ByFile)
+        (Just SorterByFile)
     it "reads a list of sorters from the configuration" $
       parserConfTest
-        (workReportSettingSorter <$> parseWorkReportSettings)
+        (workReportSettingsSorter <$> parseWorkReportSettings)
         (KeyMap.fromList [("sorter", JSON.toJSON ["file", "state" :: String])])
-        (Just (AndThen ByFile ByState))
+        (Just (SorterAndThen SorterByFile SorterByState))

@@ -32,10 +32,10 @@ spec = do
       withSystemTempDir "smos-jobhunt-test" $ \td -> do
         let initSettings =
               InitSettings
-                { initSettingCompany = "CS SYD",
-                  initSettingContactName = Just "Tom Sydney Kerckhove",
-                  initSettingContactEmail = Just "syd@cs-syd.eu",
-                  initSettingUrl = Just "https://cs-syd.eu"
+                { initSettingsCompany = "CS SYD",
+                  initSettingsContactName = Just "Tom Sydney Kerckhove",
+                  initSettingsContactEmail = Just "syd@cs-syd.eu",
+                  initSettingsUrl = Just "https://cs-syd.eu"
                 }
         pf <- runNoLoggingT $ initApplicationProject td Nothing Nothing initSettings
         mSf <- readSmosFile pf

@@ -58,7 +58,7 @@ loginTo username passphrase = do
     setMethod methodPost
     setUrl $ AuthR loginFormPostTargetR
     addToken
-    addPostParam "user" $ usernameText username
+    addPostParam "user" $ unUsername username
     addPostParam "passphrase" passphrase
   statusIs 303
   loc <- getLocation
@@ -91,7 +91,7 @@ registerAccount exampleUsername examplePassphrase = do
     setMethod methodPost
     setUrl $ AuthR registerR
     addToken
-    addPostParam "username" $ usernameText exampleUsername
+    addPostParam "username" $ unUsername exampleUsername
     addPostParam "passphrase" examplePassphrase
     addPostParam "passphrase-confirm" examplePassphrase
   statusIs 303

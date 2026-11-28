@@ -16,19 +16,19 @@ import Smos.Report.Report
 
 smosQueryPreparedReport :: PreparedReportSettings -> Q ()
 smosQueryPreparedReport PreparedReportSettings {..} =
-  case preparedReportSetReportName of
-    Nothing -> liftIO $ T.putStrLn $ availableReportsReport preparedReportSetAvailableReports
+  case preparedReportSettingsName of
+    Nothing -> liftIO $ T.putStrLn $ availableReportsReport preparedReportSettingsAvailableReports
     Just reportName ->
-      case M.lookup reportName preparedReportSetAvailableReports of
+      case M.lookup reportName preparedReportSettingsAvailableReports of
         Nothing -> dieQ $ concat ["No such prepared report configured: ", T.unpack reportName]
         Just PreparedReport {..} ->
           smosQueryEntry
             EntrySettings
-              { entrySetFilter = perparedReportFilter,
-                entrySetProjection = fromMaybe defaultProjection perparedReportProjection,
-                entrySetSorter = preparedReportSorter,
-                entrySetHideArchive = fromMaybe HideArchive preparedReportHideArchive,
-                entrySetOutputFormat = preparedReportSetOutputFormat
+              { entrySettingsFilter = preparedReportPerparedReportFilter,
+                entrySettingsProjection = fromMaybe defaultProjection preparedReportPerparedReportProjection,
+                entrySettingsSorter = preparedReportSorter,
+                entrySettingsHideArchive = fromMaybe HideArchive preparedReportHideArchive,
+                entrySettingsOutputFormat = preparedReportSettingsOutputFormat
               }
 
 availableReportsReport :: Map Text PreparedReport -> Text

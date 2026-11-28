@@ -24,16 +24,16 @@ getInstructions :: SmosConfig -> IO (Maybe StartingPath, SmosConfig)
 getInstructions sc@SmosConfig {..} = do
   Instructions msp Settings {..} <- runSettingsParser version "Smos TUI editor"
   keyMap <-
-    case combineKeymap configKeyMap settingKeybindings of
+    case combineKeymap smosConfigKeyMap settingsKeybindings of
       CombErr errs -> die $ unlines $ map prettyCombError errs
       Combined keyMap -> pure keyMap
   let SmosConfig _ _ _ _ = undefined
   let sc' =
         sc
-          { configKeyMap = keyMap,
-            configReportSettings = settingReportSettings,
-            configExplainerMode = fromMaybe configExplainerMode settingExplainerMode,
-            configSandboxMode = fromMaybe configSandboxMode settingSandboxMode
+          { smosConfigKeyMap = keyMap,
+            smosConfigReportSettings = settingsReportSettings,
+            smosConfigExplainerMode = fromMaybe smosConfigExplainerMode settingsExplainerMode,
+            smosConfigSandboxMode = fromMaybe smosConfigSandboxMode settingSandboxMode
           }
   pure (msp, sc')
 
@@ -43,16 +43,16 @@ combineKeymap km = \case
   (Just kbc) ->
     let KeyMap _ _ _ _ _ = undefined
         startingPoint =
-          case confReset kbc of
+          case keybindingsConfigurationReset kbc of
             Just True -> mempty
             Just False -> km
             Nothing -> km
      in KeyMap
-          <$> combineFileKeymap (keyMapFileKeyMap startingPoint) (confFileKeyConfig kbc)
-          <*> combineBrowserKeyMap (keyMapBrowserKeyMap startingPoint) (confBrowserKeyConfig kbc)
-          <*> combineReportsKeymap (keyMapReportsKeyMap startingPoint) (confReportsKeyConfig kbc)
-          <*> combineHelpKeymap (keyMapHelpKeyMap startingPoint) (confHelpKeyConfig kbc)
-          <*> combineKeyMappings (keyMapAnyKeyMap startingPoint) (confAnyKeyConfig kbc)
+          <$> combineFileKeymap (keyMapFileKeyMap startingPoint) (keybindingsConfigurationFileKeyConfig kbc)
+          <*> combineBrowserKeyMap (keyMapBrowserKeyMap startingPoint) (keybindingsConfigurationBrowserKeyConfig kbc)
+          <*> combineReportsKeymap (keyMapReportsKeyMap startingPoint) (keybindingsConfigurationReportsKeyConfig kbc)
+          <*> combineHelpKeymap (keyMapHelpKeyMap startingPoint) (keybindingsConfigurationHelpKeyConfig kbc)
+          <*> combineKeyMappings (keyMapAnyKeyMap startingPoint) (keybindingsConfigurationAnyKeyConfig kbc)
 
 combineFileKeymap :: FileKeyMap -> Maybe FileKeyConfigs -> Comb FileKeyMap
 combineFileKeymap fkm = \case
@@ -60,16 +60,16 @@ combineFileKeymap fkm = \case
   (Just fkc) ->
     let FileKeyMap _ _ _ _ _ _ _ _ _ _ = undefined
      in FileKeyMap
-          <$> combineKeyMappings (fileKeyMapEmptyMatchers fkm) (emptyKeyConfigs fkc)
-          <*> combineKeyMappings (fileKeyMapEntryMatchers fkm) (entryKeyConfigs fkc)
-          <*> combineKeyMappings (fileKeyMapHeaderMatchers fkm) (headerKeyConfigs fkc)
-          <*> combineKeyMappings (fileKeyMapContentsMatchers fkm) (contentsKeyConfigs fkc)
-          <*> combineKeyMappings (fileKeyMapTimestampsMatchers fkm) (timestampsKeyConfigs fkc)
-          <*> combineKeyMappings (fileKeyMapPropertiesMatchers fkm) (propertiesKeyConfigs fkc)
-          <*> combineKeyMappings (fileKeyMapStateHistoryMatchers fkm) (stateHistoryKeyConfigs fkc)
-          <*> combineKeyMappings (fileKeyMapTagsMatchers fkm) (tagsKeyConfigs fkc)
-          <*> combineKeyMappings (fileKeyMapLogbookMatchers fkm) (logbookKeyConfigs fkc)
-          <*> combineKeyMappings (fileKeyMapAnyMatchers fkm) (anyKeyConfigs fkc)
+          <$> combineKeyMappings (fileKeyMapEmptyMatchers fkm) (fileKeyConfigsEmptyKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapEntryMatchers fkm) (fileKeyConfigsEntryKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapHeaderMatchers fkm) (fileKeyConfigsHeaderKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapContentsMatchers fkm) (fileKeyConfigsContentsKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapTimestampsMatchers fkm) (fileKeyConfigsTimestampsKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapPropertiesMatchers fkm) (fileKeyConfigsPropertiesKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapStateHistoryMatchers fkm) (fileKeyConfigsStateHistoryKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapTagsMatchers fkm) (fileKeyConfigsTagsKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapLogbookMatchers fkm) (fileKeyConfigsLogbookKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapAnyMatchers fkm) (fileKeyConfigsAnyKeyConfigs fkc)
 
 combineBrowserKeyMap :: BrowserKeyMap -> Maybe BrowserKeyConfigs -> Comb BrowserKeyMap
 combineBrowserKeyMap bkm = \case
@@ -77,153 +77,153 @@ combineBrowserKeyMap bkm = \case
   (Just bkc) ->
     let BrowserKeyMap _ _ _ _ _ = undefined
      in BrowserKeyMap
-          <$> combineKeyMappings (browserKeyMapExistentMatchers bkm) (browserExistentKeyConfigs bkc)
-          <*> combineKeyMappings (browserKeyMapInProgressMatchers bkm) (browserInProgressKeyConfigs bkc)
-          <*> combineKeyMappings (browserKeyMapEmptyMatchers bkm) (browserEmptyKeyConfigs bkc)
-          <*> combineKeyMappings (browserKeyMapFilterMatchers bkm) (browserFilterKeyConfigs bkc)
-          <*> combineKeyMappings (browserKeyMapAnyMatchers bkm) (browserAnyKeyConfigs bkc)
+          <$> combineKeyMappings (browserKeyMapExistentMatchers bkm) (browserKeyConfigsExistentKeyConfigs bkc)
+          <*> combineKeyMappings (browserKeyMapInProgressMatchers bkm) (browserKeyConfigsInProgressKeyConfigs bkc)
+          <*> combineKeyMappings (browserKeyMapEmptyMatchers bkm) (browserKeyConfigsEmptyKeyConfigs bkc)
+          <*> combineKeyMappings (browserKeyMapFilterMatchers bkm) (browserKeyConfigsFilterKeyConfigs bkc)
+          <*> combineKeyMappings (browserKeyMapAnyMatchers bkm) (browserKeyConfigsAnyKeyConfigs bkc)
 
 combineReportsKeymap :: ReportsKeyMap -> Maybe ReportsKeyConfigs -> Comb ReportsKeyMap
 combineReportsKeymap rkm = \case
   Nothing -> pure rkm
   (Just rkc) ->
     ReportsKeyMap
-      <$> combineNextActionReportKeyMap (reportsKeymapNextActionReportKeyMap rkm) (nextActionReportKeyConfigs rkc)
-      <*> combineWaitingReportKeyMap (reportsKeymapWaitingReportKeyMap rkm) (waitingReportKeyConfigs rkc)
-      <*> combineOngoingReportKeyMap (reportsKeymapOngoingReportKeyMap rkm) (ongoingReportKeyConfigs rkc)
-      <*> combineTimestampsReportKeyMap (reportsKeymapTimestampsReportKeyMap rkm) (timestampsReportKeyConfigs rkc)
-      <*> combineStuckReportKeyMap (reportsKeymapStuckReportKeyMap rkm) (stuckReportKeyConfigs rkc)
-      <*> combineWorkReportKeyMap (reportsKeymapWorkReportKeyMap rkm) (workReportKeyConfigs rkc)
-      <*> combineKeyMappings (reportsKeymapAnyMatchers rkm) (anyReportKeyConfigs rkc)
+      <$> combineNextActionReportKeyMap (reportsKeymapNextActionReportKeyMap rkm) (reportsKeyConfigsNextActionReportKeyConfigs rkc)
+      <*> combineWaitingReportKeyMap (reportsKeymapWaitingReportKeyMap rkm) (reportsKeyConfigsWaitingReportKeyConfigs rkc)
+      <*> combineOngoingReportKeyMap (reportsKeymapOngoingReportKeyMap rkm) (reportsKeyConfigsOngoingReportKeyConfigs rkc)
+      <*> combineTimestampsReportKeyMap (reportsKeymapTimestampsReportKeyMap rkm) (reportsKeyConfigsTimestampsReportKeyConfigs rkc)
+      <*> combineStuckReportKeyMap (reportsKeymapStuckReportKeyMap rkm) (reportsKeyConfigsStuckReportKeyConfigs rkc)
+      <*> combineWorkReportKeyMap (reportsKeymapWorkReportKeyMap rkm) (reportsKeyConfigsWorkReportKeyConfigs rkc)
+      <*> combineKeyMappings (reportsKeymapAnyMatchers rkm) (reportsKeyConfigsAnyReportKeyConfigs rkc)
 
 combineNextActionReportKeyMap :: NextActionReportKeyMap -> Maybe NextActionReportKeyConfigs -> Comb NextActionReportKeyMap
 combineNextActionReportKeyMap narkm = \case
   Nothing -> pure narkm
   (Just narkc) ->
     NextActionReportKeyMap
-      <$> combineKeyMappings (nextActionReportMatchers narkm) (nextActionReportNormalKeyConfigs narkc)
-      <*> combineKeyMappings (nextActionReportSearchMatchers narkm) (nextActionReportSearchKeyConfigs narkc)
-      <*> combineKeyMappings (nextActionReportAnyMatchers narkm) (nextActionReportAnyKeyConfigs narkc)
+      <$> combineKeyMappings (nextActionReportKeyMapMatchers narkm) (nextActionReportKeyConfigsNormalKeyConfigs narkc)
+      <*> combineKeyMappings (nextActionReportKeyMapSearchMatchers narkm) (nextActionReportKeyConfigsSearchKeyConfigs narkc)
+      <*> combineKeyMappings (nextActionReportKeyMapAnyMatchers narkm) (nextActionReportKeyConfigsAnyKeyConfigs narkc)
 
 combineWaitingReportKeyMap :: WaitingReportKeyMap -> Maybe WaitingReportKeyConfigs -> Comb WaitingReportKeyMap
 combineWaitingReportKeyMap narkm = \case
   Nothing -> pure narkm
   (Just narkc) ->
     WaitingReportKeyMap
-      <$> combineKeyMappings (waitingReportMatchers narkm) (waitingReportNormalKeyConfigs narkc)
-      <*> combineKeyMappings (waitingReportSearchMatchers narkm) (waitingReportSearchKeyConfigs narkc)
-      <*> combineKeyMappings (waitingReportAnyMatchers narkm) (waitingReportAnyKeyConfigs narkc)
+      <$> combineKeyMappings (waitingReportKeyMapMatchers narkm) (waitingReportKeyConfigsNormalKeyConfigs narkc)
+      <*> combineKeyMappings (waitingReportKeyMapSearchMatchers narkm) (waitingReportKeyConfigsSearchKeyConfigs narkc)
+      <*> combineKeyMappings (waitingReportKeyMapAnyMatchers narkm) (waitingReportKeyConfigsAnyKeyConfigs narkc)
 
 combineOngoingReportKeyMap :: OngoingReportKeyMap -> Maybe OngoingReportKeyConfigs -> Comb OngoingReportKeyMap
 combineOngoingReportKeyMap narkm = \case
   Nothing -> pure narkm
   (Just narkc) ->
     OngoingReportKeyMap
-      <$> combineKeyMappings (ongoingReportMatchers narkm) (ongoingReportNormalKeyConfigs narkc)
-      <*> combineKeyMappings (ongoingReportSearchMatchers narkm) (ongoingReportSearchKeyConfigs narkc)
-      <*> combineKeyMappings (ongoingReportAnyMatchers narkm) (ongoingReportAnyKeyConfigs narkc)
+      <$> combineKeyMappings (ongoingReportKeyMapMatchers narkm) (ongoingReportKeyConfigsNormalKeyConfigs narkc)
+      <*> combineKeyMappings (ongoingReportKeyMapSearchMatchers narkm) (ongoingReportKeyConfigsSearchKeyConfigs narkc)
+      <*> combineKeyMappings (ongoingReportKeyMapAnyMatchers narkm) (ongoingReportKeyConfigsAnyKeyConfigs narkc)
 
 combineTimestampsReportKeyMap :: TimestampsReportKeyMap -> Maybe TimestampsReportKeyConfigs -> Comb TimestampsReportKeyMap
 combineTimestampsReportKeyMap narkm = \case
   Nothing -> pure narkm
   (Just narkc) ->
     TimestampsReportKeyMap
-      <$> combineKeyMappings (timestampsReportMatchers narkm) (timestampsReportNormalKeyConfigs narkc)
-      <*> combineKeyMappings (timestampsReportSearchMatchers narkm) (timestampsReportSearchKeyConfigs narkc)
-      <*> combineKeyMappings (timestampsReportAnyMatchers narkm) (timestampsReportAnyKeyConfigs narkc)
+      <$> combineKeyMappings (timestampsReportKeyMapMatchers narkm) (timestampsReportKeyConfigsNormalKeyConfigs narkc)
+      <*> combineKeyMappings (timestampsReportKeyMapSearchMatchers narkm) (timestampsReportKeyConfigsSearchKeyConfigs narkc)
+      <*> combineKeyMappings (timestampsReportKeyMapAnyMatchers narkm) (timestampsReportKeyConfigsAnyKeyConfigs narkc)
 
 combineStuckReportKeyMap :: StuckReportKeyMap -> Maybe StuckReportKeyConfigs -> Comb StuckReportKeyMap
 combineStuckReportKeyMap narkm = \case
   Nothing -> pure narkm
   (Just narkc) ->
     StuckReportKeyMap
-      <$> combineKeyMappings (stuckReportMatchers narkm) (stuckReportNormalKeyConfigs narkc)
-      <*> combineKeyMappings (stuckReportAnyMatchers narkm) (stuckReportAnyKeyConfigs narkc)
+      <$> combineKeyMappings (stuckReportKeyMapMatchers narkm) (stuckReportKeyConfigsNormalKeyConfigs narkc)
+      <*> combineKeyMappings (stuckReportKeyMapAnyMatchers narkm) (stuckReportKeyConfigsAnyKeyConfigs narkc)
 
 combineWorkReportKeyMap :: WorkReportKeyMap -> Maybe WorkReportKeyConfigs -> Comb WorkReportKeyMap
 combineWorkReportKeyMap narkm = \case
   Nothing -> pure narkm
   (Just narkc) ->
     WorkReportKeyMap
-      <$> combineKeyMappings (workReportMatchers narkm) (workReportNormalKeyConfigs narkc)
-      <*> combineKeyMappings (workReportSearchMatchers narkm) (workReportSearchKeyConfigs narkc)
-      <*> combineKeyMappings (workReportAnyMatchers narkm) (workReportAnyKeyConfigs narkc)
+      <$> combineKeyMappings (workReportKeyMapMatchers narkm) (workReportKeyConfigsNormalKeyConfigs narkc)
+      <*> combineKeyMappings (workReportKeyMapSearchMatchers narkm) (workReportKeyConfigsSearchKeyConfigs narkc)
+      <*> combineKeyMappings (workReportKeyMapAnyMatchers narkm) (workReportKeyConfigsAnyKeyConfigs narkc)
 
 combineHelpKeymap :: HelpKeyMap -> Maybe HelpKeyConfigs -> Comb HelpKeyMap
 combineHelpKeymap hkm = \case
   Nothing -> pure hkm
   (Just hkc) ->
     HelpKeyMap
-      <$> combineKeyMappings (helpKeyMapHelpMatchers hkm) (helpHelpKeyConfigs hkc)
-      <*> combineKeyMappings (helpKeyMapSearchMatchers hkm) (helpSearchKeyConfigs hkc)
-      <*> combineKeyMappings (helpKeyMapAnyMatchers hkm) (helpAnyKeyConfigs hkc)
+      <$> combineKeyMappings (helpKeyMapHelpMatchers hkm) (helpKeyConfigsConfigs hkc)
+      <*> combineKeyMappings (helpKeyMapSearchMatchers hkm) (helpKeyConfigsSearchKeyConfigs hkc)
+      <*> combineKeyMappings (helpKeyMapAnyMatchers hkm) (helpKeyConfigsAnyKeyConfigs hkc)
 
 combineKeyMappings :: KeyMappings -> Maybe KeyConfigs -> Comb KeyMappings
 combineKeyMappings kms = \case
   Nothing -> pure kms
-  (Just kcs) -> (++ kms) <$> traverse go (keyConfigs kcs)
+  (Just kcs) -> (++ kms) <$> traverse go (unKeyConfigs kcs)
     where
       go :: KeyConfig -> Comb KeyMapping
       go KeyConfig {..} =
         case keyConfigMatcher of
-          MatchConfKeyPress kp ->
-            MapVtyExactly kp
+          MatcherConfigKeyPress kp ->
+            KeyMappingVtyExactly kp
               <$> case findAction keyConfigAction of
-                Just (PlainAction a) -> pure a
-                Just _ -> CombErr [ActionWrongType keyConfigAction]
-                Nothing -> CombErr [ActionNotFound keyConfigAction]
-          MatchConfCatchAll ->
-            MapCatchAll
+                Just (AnyActionPlain a) -> pure a
+                Just _ -> CombErr [CombineErrorActionWrongType keyConfigAction]
+                Nothing -> CombErr [CombineErrorActionNotFound keyConfigAction]
+          MatcherConfigCatchAll ->
+            KeyMappingCatchAll
               <$> case findAction keyConfigAction of
-                Just (PlainAction a) -> pure a
-                Just _ -> CombErr [ActionWrongType keyConfigAction]
-                Nothing -> CombErr [ActionNotFound keyConfigAction]
-          MatchConfAnyChar ->
-            MapAnyTypeableChar
+                Just (AnyActionPlain a) -> pure a
+                Just _ -> CombErr [CombineErrorActionWrongType keyConfigAction]
+                Nothing -> CombErr [CombineErrorActionNotFound keyConfigAction]
+          MatcherConfigAnyChar ->
+            KeyMappingAnyTypeableChar
               <$> case findAction keyConfigAction of
-                Just (UsingCharAction a) -> pure a
-                Just _ -> CombErr [ActionWrongType keyConfigAction]
-                Nothing -> CombErr [ActionNotFound keyConfigAction]
-          MatchConfCombination kp mc ->
+                Just (AnyActionUsingChar a) -> pure a
+                Just _ -> CombErr [CombineErrorActionWrongType keyConfigAction]
+                Nothing -> CombErr [CombineErrorActionNotFound keyConfigAction]
+          MatcherConfigCombination kp mc ->
             let go' :: MatcherConfig -> Comb KeyMapping
                 go' =
                   \case
-                    MatchConfKeyPress kp_ ->
-                      MapVtyExactly kp_
+                    MatcherConfigKeyPress kp_ ->
+                      KeyMappingVtyExactly kp_
                         <$> case findAction keyConfigAction of
-                          Just (PlainAction a) -> pure a
-                          Just _ -> CombErr [ActionWrongType keyConfigAction]
-                          Nothing -> CombErr [ActionNotFound keyConfigAction]
-                    MatchConfAnyChar ->
-                      MapAnyTypeableChar
+                          Just (AnyActionPlain a) -> pure a
+                          Just _ -> CombErr [CombineErrorActionWrongType keyConfigAction]
+                          Nothing -> CombErr [CombineErrorActionNotFound keyConfigAction]
+                    MatcherConfigAnyChar ->
+                      KeyMappingAnyTypeableChar
                         <$> case findAction keyConfigAction of
-                          Just (UsingCharAction a) -> pure a
-                          Just _ -> CombErr [ActionWrongType keyConfigAction]
-                          Nothing -> CombErr [ActionNotFound keyConfigAction]
-                    MatchConfCatchAll ->
-                      MapCatchAll
+                          Just (AnyActionUsingChar a) -> pure a
+                          Just _ -> CombErr [CombineErrorActionWrongType keyConfigAction]
+                          Nothing -> CombErr [CombineErrorActionNotFound keyConfigAction]
+                    MatcherConfigCatchAll ->
+                      KeyMappingCatchAll
                         <$> case findAction keyConfigAction of
-                          Just (PlainAction a) -> pure a
-                          Just _ -> CombErr [ActionWrongType keyConfigAction]
-                          Nothing -> CombErr [ActionNotFound keyConfigAction]
-                    MatchConfCombination kp_ mc__ -> MapCombination kp_ <$> go' mc__
-             in MapCombination kp <$> go' mc
+                          Just (AnyActionPlain a) -> pure a
+                          Just _ -> CombErr [CombineErrorActionWrongType keyConfigAction]
+                          Nothing -> CombErr [CombineErrorActionNotFound keyConfigAction]
+                    MatcherConfigCombination kp_ mc__ -> KeyMappingCombination kp_ <$> go' mc__
+             in KeyMappingCombination kp <$> go' mc
       findAction :: ActionName -> Maybe AnyAction
       findAction an = find ((== an) . anyActionName) allActions
 
 prettyCombError :: CombineError -> String
 prettyCombError = \case
-  (ActionNotFound a) -> unwords ["Action not found:", T.unpack $ actionNameText a]
-  (ActionWrongType a) ->
-    unwords ["Action found, but of the wrong type:", T.unpack $ actionNameText a]
+  (CombineErrorActionNotFound a) -> unwords ["Action not found:", T.unpack $ unActionName a]
+  (CombineErrorActionWrongType a) ->
+    unwords ["Action found, but of the wrong type:", T.unpack $ unActionName a]
 
 data KeybindingsConfiguration = KeybindingsConfiguration
-  { confReset :: !(Maybe Bool),
-    confFileKeyConfig :: !(Maybe FileKeyConfigs),
-    confBrowserKeyConfig :: !(Maybe BrowserKeyConfigs),
-    confReportsKeyConfig :: !(Maybe ReportsKeyConfigs),
-    confHelpKeyConfig :: !(Maybe HelpKeyConfigs),
-    confAnyKeyConfig :: !(Maybe KeyConfigs)
+  { keybindingsConfigurationReset :: !(Maybe Bool),
+    keybindingsConfigurationFileKeyConfig :: !(Maybe FileKeyConfigs),
+    keybindingsConfigurationBrowserKeyConfig :: !(Maybe BrowserKeyConfigs),
+    keybindingsConfigurationReportsKeyConfig :: !(Maybe ReportsKeyConfigs),
+    keybindingsConfigurationHelpKeyConfig :: !(Maybe HelpKeyConfigs),
+    keybindingsConfigurationAnyKeyConfig :: !(Maybe KeyConfigs)
   }
 
 instance HasParser KeybindingsConfiguration where
@@ -232,32 +232,32 @@ instance HasParser KeybindingsConfiguration where
 {-# ANN parseKeybindingsConfiguration ("NOCOVER" :: String) #-}
 parseKeybindingsConfiguration :: OptEnvConf.Parser KeybindingsConfiguration
 parseKeybindingsConfiguration = do
-  confReset <-
+  keybindingsConfigurationReset <-
     setting
       [ help "Whether to reset all keybindings. Set this to false to add keys, set this to true to replace keys.",
         conf "reset"
       ]
-  confFileKeyConfig <-
+  keybindingsConfigurationFileKeyConfig <-
     setting
       [ help "Keybindings for the file context",
         conf "file"
       ]
-  confBrowserKeyConfig <-
+  keybindingsConfigurationBrowserKeyConfig <-
     setting
       [ help "Keybindings for the file browser context",
         conf "browser"
       ]
-  confReportsKeyConfig <-
+  keybindingsConfigurationReportsKeyConfig <-
     setting
       [ help "Keybindings for the reports context",
         conf "reports"
       ]
-  confHelpKeyConfig <-
+  keybindingsConfigurationHelpKeyConfig <-
     setting
       [ help "Keybindings for the help context",
         conf "help"
       ]
-  confAnyKeyConfig <-
+  keybindingsConfigurationAnyKeyConfig <-
     setting
       [ help "Keybindings for any context",
         conf "any"
@@ -265,16 +265,16 @@ parseKeybindingsConfiguration = do
   pure KeybindingsConfiguration {..}
 
 data FileKeyConfigs = FileKeyConfigs
-  { emptyKeyConfigs :: !(Maybe KeyConfigs),
-    entryKeyConfigs :: !(Maybe KeyConfigs),
-    headerKeyConfigs :: !(Maybe KeyConfigs),
-    contentsKeyConfigs :: !(Maybe KeyConfigs),
-    timestampsKeyConfigs :: !(Maybe KeyConfigs),
-    propertiesKeyConfigs :: !(Maybe KeyConfigs),
-    stateHistoryKeyConfigs :: !(Maybe KeyConfigs),
-    tagsKeyConfigs :: !(Maybe KeyConfigs),
-    logbookKeyConfigs :: !(Maybe KeyConfigs),
-    anyKeyConfigs :: !(Maybe KeyConfigs)
+  { fileKeyConfigsEmptyKeyConfigs :: !(Maybe KeyConfigs),
+    fileKeyConfigsEntryKeyConfigs :: !(Maybe KeyConfigs),
+    fileKeyConfigsHeaderKeyConfigs :: !(Maybe KeyConfigs),
+    fileKeyConfigsContentsKeyConfigs :: !(Maybe KeyConfigs),
+    fileKeyConfigsTimestampsKeyConfigs :: !(Maybe KeyConfigs),
+    fileKeyConfigsPropertiesKeyConfigs :: !(Maybe KeyConfigs),
+    fileKeyConfigsStateHistoryKeyConfigs :: !(Maybe KeyConfigs),
+    fileKeyConfigsTagsKeyConfigs :: !(Maybe KeyConfigs),
+    fileKeyConfigsLogbookKeyConfigs :: !(Maybe KeyConfigs),
+    fileKeyConfigsAnyKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec FileKeyConfigs where
@@ -282,32 +282,32 @@ instance HasCodec FileKeyConfigs where
     object "FileKeyConfigs" $
       FileKeyConfigs
         <$> optionalFieldOrNull "empty" "Keybindings for when the file is empty"
-          .= emptyKeyConfigs
+          .= fileKeyConfigsEmptyKeyConfigs
         <*> optionalFieldOrNull "entry" "Keybindings for when an entry is selected"
-          .= entryKeyConfigs
+          .= fileKeyConfigsEntryKeyConfigs
         <*> optionalFieldOrNull "header" "Keybindings for when an header is selected"
-          .= headerKeyConfigs
+          .= fileKeyConfigsHeaderKeyConfigs
         <*> optionalFieldOrNull "contents" "Keybindings for when an contents is selected"
-          .= contentsKeyConfigs
+          .= fileKeyConfigsContentsKeyConfigs
         <*> optionalFieldOrNull "timestamps" "Keybindings for when a timestamps are selected"
-          .= timestampsKeyConfigs
+          .= fileKeyConfigsTimestampsKeyConfigs
         <*> optionalFieldOrNull "properties" "Keybindings for when a properties are selected"
-          .= propertiesKeyConfigs
+          .= fileKeyConfigsPropertiesKeyConfigs
         <*> optionalFieldOrNull "state-history" "Keybindings for when a state history is selected"
-          .= stateHistoryKeyConfigs
+          .= fileKeyConfigsStateHistoryKeyConfigs
         <*> optionalFieldOrNull "tags" "Keybindings for when a tags are selected"
-          .= tagsKeyConfigs
+          .= fileKeyConfigsTagsKeyConfigs
         <*> optionalFieldOrNull "logbook" "Keybindings for when a logbook is selected"
-          .= logbookKeyConfigs
+          .= fileKeyConfigsLogbookKeyConfigs
         <*> optionalFieldOrNull "any" "Keybindings that match in any file subcontext"
-          .= anyKeyConfigs
+          .= fileKeyConfigsAnyKeyConfigs
 
 data BrowserKeyConfigs = BrowserKeyConfigs
-  { browserExistentKeyConfigs :: !(Maybe KeyConfigs),
-    browserInProgressKeyConfigs :: !(Maybe KeyConfigs),
-    browserEmptyKeyConfigs :: !(Maybe KeyConfigs),
-    browserFilterKeyConfigs :: !(Maybe KeyConfigs),
-    browserAnyKeyConfigs :: !(Maybe KeyConfigs)
+  { browserKeyConfigsExistentKeyConfigs :: !(Maybe KeyConfigs),
+    browserKeyConfigsInProgressKeyConfigs :: !(Maybe KeyConfigs),
+    browserKeyConfigsEmptyKeyConfigs :: !(Maybe KeyConfigs),
+    browserKeyConfigsFilterKeyConfigs :: !(Maybe KeyConfigs),
+    browserKeyConfigsAnyKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec BrowserKeyConfigs where
@@ -315,24 +315,24 @@ instance HasCodec BrowserKeyConfigs where
     object "BrowserKeyConfigs" $
       BrowserKeyConfigs
         <$> optionalFieldOrNull "existent" "Keybindings for when an existing file or directory is selected"
-          .= browserExistentKeyConfigs
+          .= browserKeyConfigsExistentKeyConfigs
         <*> optionalFieldOrNull "in-progress" "Keybindings for when an in-progress file or directory is selected"
-          .= browserInProgressKeyConfigs
+          .= browserKeyConfigsInProgressKeyConfigs
         <*> optionalFieldOrNull "empty" "Keybindings for when the directory being browsed is empty"
-          .= browserEmptyKeyConfigs
+          .= browserKeyConfigsEmptyKeyConfigs
         <*> optionalFieldOrNull "filter" "Keybindings for when file browser's filter bar is selected"
-          .= browserFilterKeyConfigs
+          .= browserKeyConfigsFilterKeyConfigs
         <*> optionalFieldOrNull "any" "Keybindings for any of the other file browser situations"
-          .= browserAnyKeyConfigs
+          .= browserKeyConfigsAnyKeyConfigs
 
 data ReportsKeyConfigs = ReportsKeyConfigs
-  { nextActionReportKeyConfigs :: !(Maybe NextActionReportKeyConfigs),
-    waitingReportKeyConfigs :: !(Maybe WaitingReportKeyConfigs),
-    ongoingReportKeyConfigs :: !(Maybe OngoingReportKeyConfigs),
-    timestampsReportKeyConfigs :: !(Maybe TimestampsReportKeyConfigs),
-    stuckReportKeyConfigs :: !(Maybe StuckReportKeyConfigs),
-    workReportKeyConfigs :: !(Maybe WorkReportKeyConfigs),
-    anyReportKeyConfigs :: !(Maybe KeyConfigs)
+  { reportsKeyConfigsNextActionReportKeyConfigs :: !(Maybe NextActionReportKeyConfigs),
+    reportsKeyConfigsWaitingReportKeyConfigs :: !(Maybe WaitingReportKeyConfigs),
+    reportsKeyConfigsOngoingReportKeyConfigs :: !(Maybe OngoingReportKeyConfigs),
+    reportsKeyConfigsTimestampsReportKeyConfigs :: !(Maybe TimestampsReportKeyConfigs),
+    reportsKeyConfigsStuckReportKeyConfigs :: !(Maybe StuckReportKeyConfigs),
+    reportsKeyConfigsWorkReportKeyConfigs :: !(Maybe WorkReportKeyConfigs),
+    reportsKeyConfigsAnyReportKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec ReportsKeyConfigs where
@@ -340,24 +340,24 @@ instance HasCodec ReportsKeyConfigs where
     object "ReportsKeyConfigs" $
       ReportsKeyConfigs
         <$> optionalFieldOrNull "next-action" "Keybindings for the interactive next action report"
-          .= nextActionReportKeyConfigs
+          .= reportsKeyConfigsNextActionReportKeyConfigs
         <*> optionalFieldOrNull "waiting" "Keybindings for the interactive waiting report"
-          .= waitingReportKeyConfigs
+          .= reportsKeyConfigsWaitingReportKeyConfigs
         <*> optionalFieldOrNull "ongoing" "Keybindings for the interactive ongoing report"
-          .= ongoingReportKeyConfigs
+          .= reportsKeyConfigsOngoingReportKeyConfigs
         <*> optionalFieldOrNull "timestamps" "Keybindings for the interactive timestamps report"
-          .= timestampsReportKeyConfigs
+          .= reportsKeyConfigsTimestampsReportKeyConfigs
         <*> optionalFieldOrNull "stuck" "Keybindings for the interactive stuck projects report"
-          .= stuckReportKeyConfigs
+          .= reportsKeyConfigsStuckReportKeyConfigs
         <*> optionalFieldOrNull "work" "Keybindings for the interactive work report"
-          .= workReportKeyConfigs
+          .= reportsKeyConfigsWorkReportKeyConfigs
         <*> optionalFieldOrNull "any" "Keybindings for at any point in any report"
-          .= anyReportKeyConfigs
+          .= reportsKeyConfigsAnyReportKeyConfigs
 
 data NextActionReportKeyConfigs = NextActionReportKeyConfigs
-  { nextActionReportNormalKeyConfigs :: !(Maybe KeyConfigs),
-    nextActionReportSearchKeyConfigs :: !(Maybe KeyConfigs),
-    nextActionReportAnyKeyConfigs :: !(Maybe KeyConfigs)
+  { nextActionReportKeyConfigsNormalKeyConfigs :: !(Maybe KeyConfigs),
+    nextActionReportKeyConfigsSearchKeyConfigs :: !(Maybe KeyConfigs),
+    nextActionReportKeyConfigsAnyKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec NextActionReportKeyConfigs where
@@ -365,16 +365,16 @@ instance HasCodec NextActionReportKeyConfigs where
     object "NextActionReportKeyConfigs" $
       NextActionReportKeyConfigs
         <$> optionalFieldOrNull "normal" "Keybindings for interacting with the next-action report"
-          .= nextActionReportNormalKeyConfigs
+          .= nextActionReportKeyConfigsNormalKeyConfigs
         <*> optionalFieldOrNull "search" "Keybindings for the search in the next-action report"
-          .= nextActionReportSearchKeyConfigs
+          .= nextActionReportKeyConfigsSearchKeyConfigs
         <*> optionalFieldOrNull "any" "Keybindings for at any point in the next-action report"
-          .= nextActionReportAnyKeyConfigs
+          .= nextActionReportKeyConfigsAnyKeyConfigs
 
 data WaitingReportKeyConfigs = WaitingReportKeyConfigs
-  { waitingReportNormalKeyConfigs :: !(Maybe KeyConfigs),
-    waitingReportSearchKeyConfigs :: !(Maybe KeyConfigs),
-    waitingReportAnyKeyConfigs :: !(Maybe KeyConfigs)
+  { waitingReportKeyConfigsNormalKeyConfigs :: !(Maybe KeyConfigs),
+    waitingReportKeyConfigsSearchKeyConfigs :: !(Maybe KeyConfigs),
+    waitingReportKeyConfigsAnyKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec WaitingReportKeyConfigs where
@@ -382,16 +382,16 @@ instance HasCodec WaitingReportKeyConfigs where
     object "WaitingReportKeyConfigs" $
       WaitingReportKeyConfigs
         <$> optionalFieldOrNull "normal" "Keybindings for interacting with the waiting report"
-          .= waitingReportNormalKeyConfigs
+          .= waitingReportKeyConfigsNormalKeyConfigs
         <*> optionalFieldOrNull "search" "Keybindings for the search in the waiting report"
-          .= waitingReportSearchKeyConfigs
+          .= waitingReportKeyConfigsSearchKeyConfigs
         <*> optionalFieldOrNull "any" "Keybindings for at any point in the waiting report"
-          .= waitingReportAnyKeyConfigs
+          .= waitingReportKeyConfigsAnyKeyConfigs
 
 data OngoingReportKeyConfigs = OngoingReportKeyConfigs
-  { ongoingReportNormalKeyConfigs :: !(Maybe KeyConfigs),
-    ongoingReportSearchKeyConfigs :: !(Maybe KeyConfigs),
-    ongoingReportAnyKeyConfigs :: !(Maybe KeyConfigs)
+  { ongoingReportKeyConfigsNormalKeyConfigs :: !(Maybe KeyConfigs),
+    ongoingReportKeyConfigsSearchKeyConfigs :: !(Maybe KeyConfigs),
+    ongoingReportKeyConfigsAnyKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec OngoingReportKeyConfigs where
@@ -399,16 +399,16 @@ instance HasCodec OngoingReportKeyConfigs where
     object "OngoingReportKeyConfigs" $
       OngoingReportKeyConfigs
         <$> optionalFieldOrNull "normal" "Keybindings for interacting with the ongoing report"
-          .= ongoingReportNormalKeyConfigs
+          .= ongoingReportKeyConfigsNormalKeyConfigs
         <*> optionalFieldOrNull "search" "Keybindings for the search in the ongoing report"
-          .= ongoingReportSearchKeyConfigs
+          .= ongoingReportKeyConfigsSearchKeyConfigs
         <*> optionalFieldOrNull "any" "Keybindings for at any point in the ongoing report"
-          .= ongoingReportAnyKeyConfigs
+          .= ongoingReportKeyConfigsAnyKeyConfigs
 
 data TimestampsReportKeyConfigs = TimestampsReportKeyConfigs
-  { timestampsReportNormalKeyConfigs :: !(Maybe KeyConfigs),
-    timestampsReportSearchKeyConfigs :: !(Maybe KeyConfigs),
-    timestampsReportAnyKeyConfigs :: !(Maybe KeyConfigs)
+  { timestampsReportKeyConfigsNormalKeyConfigs :: !(Maybe KeyConfigs),
+    timestampsReportKeyConfigsSearchKeyConfigs :: !(Maybe KeyConfigs),
+    timestampsReportKeyConfigsAnyKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec TimestampsReportKeyConfigs where
@@ -416,15 +416,15 @@ instance HasCodec TimestampsReportKeyConfigs where
     object "TimestampsReportKeyConfigs" $
       TimestampsReportKeyConfigs
         <$> optionalFieldOrNull "normal" "Keybindings for interacting with the timestamps report"
-          .= timestampsReportNormalKeyConfigs
+          .= timestampsReportKeyConfigsNormalKeyConfigs
         <*> optionalFieldOrNull "search" "Keybindings for the search in the timestamps report"
-          .= timestampsReportSearchKeyConfigs
+          .= timestampsReportKeyConfigsSearchKeyConfigs
         <*> optionalFieldOrNull "any" "Keybindings for at any point in the timestamps report"
-          .= timestampsReportAnyKeyConfigs
+          .= timestampsReportKeyConfigsAnyKeyConfigs
 
 data StuckReportKeyConfigs = StuckReportKeyConfigs
-  { stuckReportNormalKeyConfigs :: !(Maybe KeyConfigs),
-    stuckReportAnyKeyConfigs :: !(Maybe KeyConfigs)
+  { stuckReportKeyConfigsNormalKeyConfigs :: !(Maybe KeyConfigs),
+    stuckReportKeyConfigsAnyKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec StuckReportKeyConfigs where
@@ -432,14 +432,14 @@ instance HasCodec StuckReportKeyConfigs where
     object "StuckReportKeyConfigs" $
       StuckReportKeyConfigs
         <$> optionalFieldOrNull "normal" "Keybindings for interacting with the stuck report"
-          .= stuckReportNormalKeyConfigs
+          .= stuckReportKeyConfigsNormalKeyConfigs
         <*> optionalFieldOrNull "any" "Keybindings for at any point in the stuck report"
-          .= stuckReportAnyKeyConfigs
+          .= stuckReportKeyConfigsAnyKeyConfigs
 
 data WorkReportKeyConfigs = WorkReportKeyConfigs
-  { workReportNormalKeyConfigs :: !(Maybe KeyConfigs),
-    workReportSearchKeyConfigs :: !(Maybe KeyConfigs),
-    workReportAnyKeyConfigs :: !(Maybe KeyConfigs)
+  { workReportKeyConfigsNormalKeyConfigs :: !(Maybe KeyConfigs),
+    workReportKeyConfigsSearchKeyConfigs :: !(Maybe KeyConfigs),
+    workReportKeyConfigsAnyKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec WorkReportKeyConfigs where
@@ -447,16 +447,16 @@ instance HasCodec WorkReportKeyConfigs where
     object "WorkReportKeyConfigs" $
       WorkReportKeyConfigs
         <$> optionalFieldOrNull "normal" "Keybindings for interacting with the work report"
-          .= workReportNormalKeyConfigs
+          .= workReportKeyConfigsNormalKeyConfigs
         <*> optionalFieldOrNull "search" "Keybindings for the search in the work report"
-          .= workReportSearchKeyConfigs
+          .= workReportKeyConfigsSearchKeyConfigs
         <*> optionalFieldOrNull "any" "Keybindings for at any point in the work report"
-          .= workReportAnyKeyConfigs
+          .= workReportKeyConfigsAnyKeyConfigs
 
 data HelpKeyConfigs = HelpKeyConfigs
-  { helpHelpKeyConfigs :: !(Maybe KeyConfigs),
-    helpSearchKeyConfigs :: !(Maybe KeyConfigs),
-    helpAnyKeyConfigs :: !(Maybe KeyConfigs)
+  { helpKeyConfigsConfigs :: !(Maybe KeyConfigs),
+    helpKeyConfigsSearchKeyConfigs :: !(Maybe KeyConfigs),
+    helpKeyConfigsAnyKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec HelpKeyConfigs where
@@ -464,18 +464,18 @@ instance HasCodec HelpKeyConfigs where
     object "HelpKeyConfigs" $
       HelpKeyConfigs
         <$> optionalFieldOrNull "help" "Keybindings for when in the help screen"
-          .= helpHelpKeyConfigs
+          .= helpKeyConfigsConfigs
         <*> optionalFieldOrNull "search" "Keybindings for when the search bar is selected within the help screen"
-          .= helpSearchKeyConfigs
+          .= helpKeyConfigsSearchKeyConfigs
         <*> optionalFieldOrNull "any" "Keybindings for at any time in the help screen"
-          .= helpAnyKeyConfigs
+          .= helpKeyConfigsAnyKeyConfigs
 
 newtype KeyConfigs = KeyConfigs
-  { keyConfigs :: [KeyConfig]
+  { unKeyConfigs :: [KeyConfig]
   }
 
 instance HasCodec KeyConfigs where
-  codec = named "KeyConfigs" $ dimapCodec KeyConfigs keyConfigs codec
+  codec = named "KeyConfigs" $ dimapCodec KeyConfigs unKeyConfigs codec
 
 data KeyConfig = KeyConfig
   { keyConfigMatcher :: !MatcherConfig,
@@ -493,9 +493,9 @@ instance HasCodec KeyConfig where
             .= keyConfigAction
 
 data Settings = Settings
-  { settingKeybindings :: !(Maybe KeybindingsConfiguration),
-    settingReportSettings :: !Report.ReportSettings,
-    settingExplainerMode :: !(Maybe Bool),
+  { settingsKeybindings :: !(Maybe KeybindingsConfiguration),
+    settingsReportSettings :: !Report.ReportSettings,
+    settingsExplainerMode :: !(Maybe Bool),
     settingSandboxMode :: !(Maybe Bool)
   }
 
@@ -505,9 +505,9 @@ instance HasParser Settings where
 {-# ANN parseSettings ("NOCOVER" :: String) #-}
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = do
-  settingKeybindings <- optional settingsParser
-  settingReportSettings <- settingsParser
-  settingExplainerMode <-
+  settingsKeybindings <- optional settingsParser
+  settingsReportSettings <- settingsParser
+  settingsExplainerMode <-
     optional $
       setting
         [ help "Activate explainer mode to show what is happening",
@@ -545,8 +545,8 @@ instance HasParser Instructions where
         <*> settingsParser
 
 data CombineError
-  = ActionNotFound !ActionName
-  | ActionWrongType !ActionName
+  = CombineErrorActionNotFound !ActionName
+  | CombineErrorActionWrongType !ActionName
 
 data Comb a
   = Combined !a

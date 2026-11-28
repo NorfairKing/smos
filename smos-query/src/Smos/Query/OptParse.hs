@@ -122,11 +122,11 @@ instance HasParser Dispatch where
       ]
 
 data EntrySettings = EntrySettings
-  { entrySetFilter :: !(Maybe EntryFilter),
-    entrySetProjection :: !(NonEmpty Projection),
-    entrySetSorter :: !(Maybe Sorter),
-    entrySetHideArchive :: !HideArchive,
-    entrySetOutputFormat :: !OutputFormat
+  { entrySettingsFilter :: !(Maybe EntryFilter),
+    entrySettingsProjection :: !(NonEmpty Projection),
+    entrySettingsSorter :: !(Maybe Sorter),
+    entrySettingsHideArchive :: !HideArchive,
+    entrySettingsOutputFormat :: !OutputFormat
   }
 
 instance HasParser EntrySettings where
@@ -136,17 +136,17 @@ instance HasParser EntrySettings where
 parseEntrySettings :: OptEnvConf.Parser EntrySettings
 parseEntrySettings = subEnv_ "entry" $
   subConfig_ "entry" $ do
-    entrySetFilter <- optional Report.parseFilterArgs
-    entrySetProjection <- Report.parseProjectionOptions
-    entrySetSorter <- optional Report.parseSorterOptions
-    entrySetHideArchive <- withDefault HideArchive settingsParser
-    entrySetOutputFormat <- settingsParser
+    entrySettingsFilter <- optional Report.parseFilterArgs
+    entrySettingsProjection <- Report.parseProjectionOptions
+    entrySettingsSorter <- optional Report.parseSorterOptions
+    entrySettingsHideArchive <- withDefault HideArchive settingsParser
+    entrySettingsOutputFormat <- settingsParser
     pure EntrySettings {..}
 
 data PreparedReportSettings = PreparedReportSettings
-  { preparedReportSetReportName :: !(Maybe Text),
-    preparedReportSetAvailableReports :: !(Map Text PreparedReport),
-    preparedReportSetOutputFormat :: !OutputFormat
+  { preparedReportSettingsName :: !(Maybe Text),
+    preparedReportSettingsAvailableReports :: !(Map Text PreparedReport),
+    preparedReportSettingsOutputFormat :: !OutputFormat
   }
 
 instance HasParser PreparedReportSettings where
@@ -156,7 +156,7 @@ instance HasParser PreparedReportSettings where
 parsePreparedReportSettings :: OptEnvConf.Parser PreparedReportSettings
 parsePreparedReportSettings = subEnv_ "report" $
   subConfig_ "report" $ do
-    preparedReportSetReportName <-
+    preparedReportSettingsName <-
       optional $
         setting
           [ help "name of the report",
@@ -164,19 +164,19 @@ parsePreparedReportSettings = subEnv_ "report" $
             reader str,
             metavar "NAME"
           ]
-    preparedReportSetAvailableReports <-
+    preparedReportSettingsAvailableReports <-
       setting
         [ help "available reports",
           conf "reports",
           value M.empty
         ]
-    preparedReportSetOutputFormat <- settingsParser
+    preparedReportSettingsOutputFormat <- settingsParser
     pure PreparedReportSettings {..}
 
 data WaitingSettings = WaitingSettings
-  { waitingSetFilter :: !(Maybe EntryFilter),
-    waitingSetHideArchive :: !HideArchive,
-    waitingSetThreshold :: !Time
+  { waitingSettingsFilter :: !(Maybe EntryFilter),
+    waitingSettingsHideArchive :: !HideArchive,
+    waitingSettingsThreshold :: !Time
   }
 
 instance HasParser WaitingSettings where
@@ -186,14 +186,14 @@ instance HasParser WaitingSettings where
 parseWaitingSettings :: OptEnvConf.Parser WaitingSettings
 parseWaitingSettings = subEnv_ "waiting" $
   subConfig_ "waiting" $ do
-    waitingSetFilter <- optional Report.parseFilterArgs
-    waitingSetHideArchive <- withDefault HideArchive settingsParser
-    waitingSetThreshold <- parseWaitingThresholdOption
+    waitingSettingsFilter <- optional Report.parseFilterArgs
+    waitingSettingsHideArchive <- withDefault HideArchive settingsParser
+    waitingSettingsThreshold <- parseWaitingThresholdOption
     pure WaitingSettings {..}
 
 data NextSettings = NextSettings
-  { nextSetFilter :: !(Maybe EntryFilter),
-    nextSetHideArchive :: !HideArchive
+  { nextSettingsFilter :: !(Maybe EntryFilter),
+    nextSettingsHideArchive :: !HideArchive
   }
 
 instance HasParser NextSettings where
@@ -203,13 +203,13 @@ instance HasParser NextSettings where
 parseNextSettings :: OptEnvConf.Parser NextSettings
 parseNextSettings = subEnv_ "next" $
   subConfig_ "next" $ do
-    nextSetFilter <- optional Report.parseFilterArgs
-    nextSetHideArchive <- withDefault HideArchive settingsParser
+    nextSettingsFilter <- optional Report.parseFilterArgs
+    nextSettingsHideArchive <- withDefault HideArchive settingsParser
     pure NextSettings {..}
 
 data OngoingSettings = OngoingSettings
-  { ongoingSetFilter :: !(Maybe EntryFilter),
-    ongoingSetHideArchive :: !HideArchive
+  { ongoingSettingsFilter :: !(Maybe EntryFilter),
+    ongoingSettingsHideArchive :: !HideArchive
   }
 
 instance HasParser OngoingSettings where
@@ -219,18 +219,18 @@ instance HasParser OngoingSettings where
 parseOngoingSettings :: OptEnvConf.Parser OngoingSettings
 parseOngoingSettings = subEnv_ "ongoing" $
   subConfig_ "ongoing" $ do
-    ongoingSetFilter <- optional Report.parseFilterArgs
-    ongoingSetHideArchive <- withDefault HideArchive settingsParser
+    ongoingSettingsFilter <- optional Report.parseFilterArgs
+    ongoingSettingsHideArchive <- withDefault HideArchive settingsParser
     pure OngoingSettings {..}
 
 data ClockSettings = ClockSettings
-  { clockSetFilter :: !(Maybe EntryFilter),
-    clockSetPeriod :: !Period,
-    clockSetBlock :: !TimeBlock,
-    clockSetOutputFormat :: !OutputFormat,
-    clockSetClockFormat :: !ClockFormat,
-    clockSetReportStyle :: !ClockReportStyle,
-    clockSetHideArchive :: !HideArchive
+  { clockSettingsFilter :: !(Maybe EntryFilter),
+    clockSettingsPeriod :: !Period,
+    clockSettingsBlock :: !TimeBlock,
+    clockSettingsOutputFormat :: !OutputFormat,
+    clockSettingsFormat :: !ClockFormat,
+    clockSettingsReportStyle :: !ClockReportStyle,
+    clockSettingsHideArchive :: !HideArchive
   }
 
 instance HasParser ClockSettings where
@@ -240,21 +240,21 @@ instance HasParser ClockSettings where
 parseClockSettings :: OptEnvConf.Parser ClockSettings
 parseClockSettings = subEnv_ "clock" $
   subConfig_ "clock" $ do
-    clockSetFilter <- optional Report.parseFilterArgs
-    clockSetPeriod <- withDefault AllTime settingsParser
-    clockSetBlock <- withDefault OneBlock settingsParser
-    clockSetOutputFormat <- settingsParser
-    clockSetClockFormat <- settingsParser
-    clockSetReportStyle <- settingsParser
-    clockSetHideArchive <- withDefault Don'tHideArchive settingsParser
+    clockSettingsFilter <- optional Report.parseFilterArgs
+    clockSettingsPeriod <- withDefault PeriodAllTime settingsParser
+    clockSettingsBlock <- withDefault TimeBlockOne settingsParser
+    clockSettingsOutputFormat <- settingsParser
+    clockSettingsFormat <- settingsParser
+    clockSettingsReportStyle <- settingsParser
+    clockSettingsHideArchive <- withDefault HideArchiveDon't settingsParser
     pure ClockSettings {..}
 
 data AgendaSettings = AgendaSettings
-  { agendaSetFilter :: !(Maybe EntryFilter),
-    agendaSetHistoricity :: !AgendaHistoricity,
-    agendaSetBlock :: !TimeBlock,
-    agendaSetHideArchive :: !HideArchive,
-    agendaSetPeriod :: !Period
+  { agendaSettingsFilter :: !(Maybe EntryFilter),
+    agendaSettingsHistoricity :: !AgendaHistoricity,
+    agendaSettingsBlock :: !TimeBlock,
+    agendaSettingsHideArchive :: !HideArchive,
+    agendaSettingsPeriod :: !Period
   }
 
 instance HasParser AgendaSettings where
@@ -266,38 +266,38 @@ parseAgendaSettings =
   subEnv_ "agenda" $
     subConfig_ "agenda" $
       ( do
-          agendaSetFilter <- optional Report.parseFilterArgs
-          agendaSetHistoricity <- settingsParser
-          agendaSetHideArchive <- withDefault HideArchive settingsParser
-          pure $ \(agendaSetPeriod, agendaSetBlock) ->
+          agendaSettingsFilter <- optional Report.parseFilterArgs
+          agendaSettingsHistoricity <- settingsParser
+          agendaSettingsHideArchive <- withDefault HideArchive settingsParser
+          pure $ \(agendaSettingsPeriod, agendaSettingsBlock) ->
             AgendaSettings {..}
       )
         <*> fmap
           ( \(period, mBlock) ->
               -- See Note [Agenda command defaults]
               let defaultBlock = case period of
-                    AllTime -> OneBlock
-                    LastYear -> MonthBlock
-                    ThisYear -> MonthBlock
-                    NextYear -> MonthBlock
-                    LastMonth -> WeekBlock
-                    ThisMonth -> WeekBlock
-                    NextMonth -> WeekBlock
-                    LastWeek -> DayBlock
-                    ThisWeek -> DayBlock
-                    NextWeek -> DayBlock
-                    Yesterday {} -> OneBlock
-                    Today {} -> OneBlock
-                    Tomorrow {} -> OneBlock
-                    BeginOnly {} -> OneBlock
-                    EndOnly {} -> OneBlock
-                    BeginEnd {} -> OneBlock
-                    PastWeek {} -> OneBlock
-                    ComingWeek {} -> OneBlock
-                    PastMonth {} -> OneBlock
-                    ComingMonth {} -> OneBlock
-                    PastYear {} -> OneBlock
-                    ComingYear {} -> OneBlock
+                    PeriodAllTime -> TimeBlockOne
+                    PeriodLastYear -> TimeBlockMonth
+                    PeriodThisYear -> TimeBlockMonth
+                    PeriodNextYear -> TimeBlockMonth
+                    PeriodLastMonth -> TimeBlockWeek
+                    PeriodThisMonth -> TimeBlockWeek
+                    PeriodNextMonth -> TimeBlockWeek
+                    PeriodLastWeek -> TimeBlockDay
+                    PeriodThisWeek -> TimeBlockDay
+                    PeriodNextWeek -> TimeBlockDay
+                    PeriodYesterday {} -> TimeBlockOne
+                    PeriodToday {} -> TimeBlockOne
+                    PeriodTomorrow {} -> TimeBlockOne
+                    PeriodBeginOnly {} -> TimeBlockOne
+                    PeriodEndOnly {} -> TimeBlockOne
+                    PeriodBeginEnd {} -> TimeBlockOne
+                    PeriodPastWeek {} -> TimeBlockOne
+                    PeriodComingWeek {} -> TimeBlockOne
+                    PeriodPastMonth {} -> TimeBlockOne
+                    PeriodComingMonth {} -> TimeBlockOne
+                    PeriodPastYear {} -> TimeBlockOne
+                    PeriodComingYear {} -> TimeBlockOne
                in (period, fromMaybe defaultBlock mBlock)
           )
           ( (,)
@@ -312,12 +312,12 @@ parseAgendaSettings =
               -- By the time users figure out how to use smos-calendar-import, they will probably
               -- either already use "smos-query work" or have an alias for 'smos-query agenda --today'
               -- if they need it.
-              <$> withShownDefault (const "all") AllTime settingsParser
+              <$> withShownDefault (const "all") PeriodAllTime settingsParser
               <*> optional settingsParser
           )
 
 data ProjectsSettings = ProjectsSettings
-  { projectsSetFilter :: !(Maybe ProjectFilter)
+  { projectsSettingsFilter :: !(Maybe ProjectFilter)
   }
 
 instance HasParser ProjectsSettings where
@@ -327,12 +327,12 @@ instance HasParser ProjectsSettings where
 parseProjectsSettings :: OptEnvConf.Parser ProjectsSettings
 parseProjectsSettings = subEnv_ "projects" $
   subConfig_ "projects" $ do
-    projectsSetFilter <- Report.parseProjectFilterArgs
+    projectsSettingsFilter <- Report.parseProjectFilterArgs
     pure ProjectsSettings {..}
 
 data StuckSettings = StuckSettings
-  { stuckSetFilter :: !(Maybe ProjectFilter),
-    stuckSetThreshold :: !Time
+  { stuckSettingsFilter :: !(Maybe ProjectFilter),
+    stuckSettingsThreshold :: !Time
   }
 
 instance HasParser StuckSettings where
@@ -342,23 +342,23 @@ instance HasParser StuckSettings where
 parseStuckSettings :: OptEnvConf.Parser StuckSettings
 parseStuckSettings = subEnv_ "stuck" $
   subConfig_ "stuck" $ do
-    stuckSetFilter <- Report.parseProjectFilterArgs
-    stuckSetThreshold <- parseStuckThresholdOption
+    stuckSettingsFilter <- Report.parseProjectFilterArgs
+    stuckSettingsThreshold <- parseStuckThresholdOption
     pure StuckSettings {..}
 
 data WorkSettings = WorkSettings
-  { workSetContext :: !(Maybe ContextName),
-    workSetContexts :: !(Map ContextName EntryFilter),
-    workSetChecks :: !(Set EntryFilter),
-    workSetTime :: !(Maybe Time),
-    workSetTimeProperty :: !(Maybe PropertyName),
-    workSetBaseFilter :: !(Maybe EntryFilter),
-    workSetFilter :: !(Maybe EntryFilter),
-    workSetProjection :: !(NonEmpty Projection),
-    workSetSorter :: !(Maybe Sorter),
-    workSetHideArchive :: !HideArchive,
-    workSetWaitingThreshold :: !Time,
-    workSetStuckThreshold :: !Time
+  { workSettingsContext :: !(Maybe ContextName),
+    workSettingsContexts :: !(Map ContextName EntryFilter),
+    workSettingsChecks :: !(Set EntryFilter),
+    workSettingsTime :: !(Maybe Time),
+    workSettingsTimeProperty :: !(Maybe PropertyName),
+    workSettingsBaseFilter :: !(Maybe EntryFilter),
+    workSettingsFilter :: !(Maybe EntryFilter),
+    workSettingsProjection :: !(NonEmpty Projection),
+    workSettingsSorter :: !(Maybe Sorter),
+    workSettingsHideArchive :: !HideArchive,
+    workSettingsWaitingThreshold :: !Time,
+    workSettingsStuckThreshold :: !Time
   }
 
 instance HasParser WorkSettings where
@@ -368,26 +368,26 @@ instance HasParser WorkSettings where
 parseWorkSettings :: OptEnvConf.Parser WorkSettings
 parseWorkSettings = do
   let sub = subEnv_ "work" . subConfig_ "work"
-  workSetContext <- sub $ optional settingsParser
-  workSetContexts <- sub Report.parseWorkContexts
-  workSetChecks <- sub Report.parseWorkChecks
-  workSetTime <- sub $ optional settingsParser
-  workSetTimeProperty <- sub Report.parseWorkTimeProperty
-  workSetBaseFilter <- sub Report.parseWorkBaseFilter
-  workSetFilter <- sub $ optional Report.parseFilterOptions
-  workSetProjection <- sub Report.parseProjectionOptions
-  workSetSorter <- sub $ optional Report.parseSorterOptions
-  workSetHideArchive <- sub $ withDefault HideArchive settingsParser
-  workSetWaitingThreshold <- subAll "waiting" parseWaitingThresholdOption
-  workSetStuckThreshold <- subAll "stuck" parseStuckThresholdOption
+  workSettingsContext <- sub $ optional settingsParser
+  workSettingsContexts <- sub Report.parseWorkContexts
+  workSettingsChecks <- sub Report.parseWorkChecks
+  workSettingsTime <- sub $ optional settingsParser
+  workSettingsTimeProperty <- sub Report.parseWorkTimeProperty
+  workSettingsBaseFilter <- sub Report.parseWorkBaseFilter
+  workSettingsFilter <- sub $ optional Report.parseFilterOptions
+  workSettingsProjection <- sub Report.parseProjectionOptions
+  workSettingsSorter <- sub $ optional Report.parseSorterOptions
+  workSettingsHideArchive <- sub $ withDefault HideArchive settingsParser
+  workSettingsWaitingThreshold <- subAll "waiting" parseWaitingThresholdOption
+  workSettingsStuckThreshold <- subAll "stuck" parseStuckThresholdOption
   pure WorkSettings {..}
 
 data FreeSettings = FreeSettings
-  { freeSetPeriod :: !Period,
-    freeSetMinimumTime :: !(Maybe Time),
-    freeSetHideArchive :: !HideArchive,
-    freeSetEarliestTimeOfDay :: !(Maybe TimeOfDay),
-    freeSetLatestTimeOfDay :: !(Maybe TimeOfDay)
+  { freeSettingsPeriod :: !Period,
+    freeSettingsMinimumTime :: !(Maybe Time),
+    freeSettingsHideArchive :: !HideArchive,
+    freeSettingsEarliestTimeOfDay :: !(Maybe TimeOfDay),
+    freeSettingsLatestTimeOfDay :: !(Maybe TimeOfDay)
   }
 
 instance HasParser FreeSettings where
@@ -397,8 +397,8 @@ instance HasParser FreeSettings where
 parseFreeSettings :: OptEnvConf.Parser FreeSettings
 parseFreeSettings = subEnv_ "free" $
   subConfig_ "free" $ do
-    freeSetPeriod <- withDefault ComingWeek settingsParser
-    freeSetMinimumTime <-
+    freeSettingsPeriod <- withDefault PeriodComingWeek settingsParser
+    freeSettingsMinimumTime <-
       optional $
         setting
           [ help "Minimum amount of free time to show a free time slot",
@@ -406,8 +406,8 @@ parseFreeSettings = subEnv_ "free" $
             reader $ eitherReader $ (left errorBundlePretty . parseTime) . T.pack,
             metavar "TIME"
           ]
-    freeSetHideArchive <- withDefault HideArchive settingsParser
-    freeSetEarliestTimeOfDay <-
+    freeSettingsHideArchive <- withDefault HideArchive settingsParser
+    freeSettingsEarliestTimeOfDay <-
       optional $
         setting
           [ help "Earliest time of day",
@@ -417,7 +417,7 @@ parseFreeSettings = subEnv_ "free" $
             long "earliest",
             metavar "TIME_OF_DAY"
           ]
-    freeSetLatestTimeOfDay <-
+    freeSettingsLatestTimeOfDay <-
       optional $
         setting
           [ help "Latest time of day",
@@ -430,10 +430,10 @@ parseFreeSettings = subEnv_ "free" $
     pure FreeSettings {..}
 
 data LogSettings = LogSettings
-  { logSetFilter :: !(Maybe EntryFilter),
-    logSetPeriod :: !Period,
-    logSetBlock :: !TimeBlock,
-    logSetHideArchive :: !HideArchive
+  { logSettingsFilter :: !(Maybe EntryFilter),
+    logSettingsPeriod :: !Period,
+    logSettingsBlock :: !TimeBlock,
+    logSettingsHideArchive :: !HideArchive
   }
 
 instance HasParser LogSettings where
@@ -443,14 +443,14 @@ instance HasParser LogSettings where
 parseLogSettings :: OptEnvConf.Parser LogSettings
 parseLogSettings = subEnv_ "log" $
   subConfig_ "log" $ do
-    logSetFilter <- optional Report.parseFilterArgs
-    logSetPeriod <- withDefault Today settingsParser
-    logSetBlock <- withDefault DayBlock settingsParser
-    logSetHideArchive <- withDefault Don'tHideArchive settingsParser
+    logSettingsFilter <- optional Report.parseFilterArgs
+    logSettingsPeriod <- withDefault PeriodToday settingsParser
+    logSettingsBlock <- withDefault TimeBlockDay settingsParser
+    logSettingsHideArchive <- withDefault HideArchiveDon't settingsParser
     pure LogSettings {..}
 
 data StatsSettings = StatsSettings
-  { statsSetPeriod :: !Period
+  { statsSettingsPeriod :: !Period
   }
 
 instance HasParser StatsSettings where
@@ -460,12 +460,12 @@ instance HasParser StatsSettings where
 parseStatsSettings :: OptEnvConf.Parser StatsSettings
 parseStatsSettings = subEnv_ "stats" $
   subConfig_ "stats" $ do
-    statsSetPeriod <- withDefault AllTime settingsParser
+    statsSettingsPeriod <- withDefault PeriodAllTime settingsParser
     pure StatsSettings {..}
 
 data TagsSettings = TagsSettings
-  { tagsSetFilter :: !(Maybe EntryFilter),
-    tagsSetHideArchive :: !HideArchive
+  { tagsSettingsFilter :: !(Maybe EntryFilter),
+    tagsSettingsHideArchive :: !HideArchive
   }
 
 instance HasParser TagsSettings where
@@ -475,45 +475,45 @@ instance HasParser TagsSettings where
 parseTagsSettings :: OptEnvConf.Parser TagsSettings
 parseTagsSettings = subEnv_ "tags" $
   subConfig_ "tags" $ do
-    tagsSetFilter <- optional Report.parseFilterArgs
-    tagsSetHideArchive <- withDefault HideArchive settingsParser
+    tagsSettingsFilter <- optional Report.parseFilterArgs
+    tagsSettingsHideArchive <- withDefault HideArchive settingsParser
     pure TagsSettings {..}
 
 data OutputFormat
-  = OutputPretty
-  | OutputYaml
-  | OutputJSON
-  | OutputJSONPretty
+  = OutputFormatPretty
+  | OutputFormatYaml
+  | OutputFormatJSON
+  | OutputFormatJSONPretty
 
 instance HasParser OutputFormat where
   settingsParser =
-    withShownDefault (const "pretty") OutputPretty $
+    withShownDefault (const "pretty") OutputFormatPretty $
       choice
         [ setting
             [ help "pretty text",
-              switch OutputPretty,
+              switch OutputFormatPretty,
               long "pretty"
             ],
           setting
             [ help "Yaml",
-              switch OutputYaml,
+              switch OutputFormatYaml,
               long "yaml"
             ],
           setting
             [ help "single-line JSON",
-              switch OutputJSON,
+              switch OutputFormatJSON,
               long "json"
             ],
           setting
             [ help "pretty JSON",
-              switch OutputJSONPretty,
+              switch OutputFormatJSONPretty,
               long "pretty-json"
             ]
         ]
 
 data Settings = Settings
-  { settingDirectorySettings :: !DirectorySettings,
-    settingColourSettings :: !ColourSettings
+  { settingsDirectorySettings :: !DirectorySettings,
+    settingsColourSettings :: !ColourSettings
   }
 
 instance HasParser Settings where
@@ -522,6 +522,6 @@ instance HasParser Settings where
 {-# ANN parseSettings ("NOCOVER" :: String) #-}
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = do
-  settingDirectorySettings <- settingsParser
-  settingColourSettings <- settingsParser
+  settingsDirectorySettings <- settingsParser
+  settingsColourSettings <- settingsParser
   pure Settings {..}

@@ -136,7 +136,7 @@
         [ nothing
         , hidden
         ]
-    default: [33mIgnoreHiddenFiles[m
+    default: [33mIgnoreFilesHidden[m
   
     [34mRemove empty directories after syncing[m
     switch: [37m--remove-empty-dirs[m
@@ -154,7 +154,7 @@
         [ remove
         , keep
         ]
-    default: [33mKeepEmptyDirs[m
+    default: [33mEmptyDirsKeep[m
   
   
 

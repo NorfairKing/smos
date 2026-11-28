@@ -247,9 +247,9 @@ instance Validity FreeMap where
       ]
 
 data Between a
-  = Free
-  | Before !a
-  | After !a
+  = BetweenFree
+  | BetweenBefore !a
+  | BetweenAfter !a
   | Between !a !a
   deriving (Show, Eq, Generic)
 
@@ -280,11 +280,11 @@ busyMapToFreeMap intervalWeCareAbout mMinimumTime =
     careHi = IGI.upperBound intervalWeCareAbout
     go :: [(Slot, IntervalMap Slot Entry)] -> [(Slot, Between Entry)]
     go = \case
-      [] -> [(intervalWeCareAbout, Free)]
+      [] -> [(intervalWeCareAbout, BetweenFree)]
       (t@(i, es) : ts) ->
         ( let firstLo = IGI.lowerBound i
            in [ ( Slot careLo firstLo,
-                  Before (snd (IM.findMin es))
+                  BetweenBefore (snd (IM.findMin es))
                 )
               | firstLo >= careLo
               ]
@@ -296,7 +296,7 @@ busyMapToFreeMap intervalWeCareAbout mMinimumTime =
       [(i, es)] ->
         let lastHi = IGI.upperBound i
          in [ ( Slot lastHi careHi,
-                After (snd (IM.findLast es))
+                BetweenAfter (snd (IM.findLast es))
               )
             | lastHi <= careHi
             ]
@@ -364,17 +364,17 @@ clampBetween beginClamped endClamped =
 
 clampBetweenBegin :: Between a -> Between a
 clampBetweenBegin = \case
-  Free -> Free
-  Before a -> Before a
-  After _ -> Free
-  Between _ a -> Before a
+  BetweenFree -> BetweenFree
+  BetweenBefore a -> BetweenBefore a
+  BetweenAfter _ -> BetweenFree
+  Between _ a -> BetweenBefore a
 
 clampBetweenEnd :: Between a -> Between a
 clampBetweenEnd = \case
-  Free -> Free
-  Before _ -> Free
-  After a -> After a
-  Between a _ -> After a
+  BetweenFree -> BetweenFree
+  BetweenBefore _ -> BetweenFree
+  BetweenAfter a -> BetweenAfter a
+  Between a _ -> BetweenAfter a
 
 clampLocalTimeToDay :: Day -> LocalTime -> LocalTime
 clampLocalTimeToDay d lt =

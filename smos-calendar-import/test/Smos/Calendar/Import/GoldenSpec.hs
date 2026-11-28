@@ -94,21 +94,21 @@ spec = do
         zp <- liftIO $ replaceExtension ".zones" cp
         it "parses the ical timezones correctly" $ do
           pureGoldenYamlValueFile zp timezones
-        let recurringEvents :: RecurringEvents
-            recurringEvents = pickEvents False cal
+        let unRecurringEvents :: RecurringEvents
+            unRecurringEvents = pickEvents False cal
         rp <- liftIO $ replaceExtension ".recurring" cp
         it "picks the correct recurring events" $
-          pureGoldenYamlValueFile rp recurringEvents
-        (unresolvedEvents, utcEvents) <-
+          pureGoldenYamlValueFile rp unRecurringEvents
+        (unresolvedEventGroupEvents, utcEvents) <-
           liftIO $
             shouldConformLenient $
               ICal.runR processConfLimit timezones $ do
-                unresolvedEvents <- recurRecurringEvents processConfLimit (recurringEvents :: RecurringEvents)
-                utcEvents <- resolveUnresolvedEvents unresolvedEvents
-                pure (unresolvedEvents, utcEvents)
+                unresolvedEventGroupEvents <- recurRecurringEvents processConfLimit (unRecurringEvents :: RecurringEvents)
+                utcEvents <- resolveUnresolvedEvents unresolvedEventGroupEvents
+                pure (unresolvedEventGroupEvents, utcEvents)
         up <- liftIO $ replaceExtension ".unresolved" cp
         it "recurs the correct unresolved events" $
-          pureGoldenYamlValueFile up (unresolvedEvents :: UnresolvedEvents)
+          pureGoldenYamlValueFile up (unresolvedEventGroupEvents :: UnresolvedEvents)
         uep <- liftIO $ replaceExtension ".utcevents" cp
         it "resolves the correct utc events" $
           pureGoldenYamlValueFile uep (utcEvents :: Set UTCEvents)

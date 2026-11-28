@@ -17,8 +17,8 @@ import Smos.Report.Sorter
 
 data PreparedReport = PreparedReport
   { preparedReportDescription :: !(Maybe Text),
-    perparedReportFilter :: !(Maybe EntryFilter),
-    perparedReportProjection :: !(Maybe (NonEmpty Projection)),
+    preparedReportPerparedReportFilter :: !(Maybe EntryFilter),
+    preparedReportPerparedReportProjection :: !(Maybe (NonEmpty Projection)),
     preparedReportSorter :: !(Maybe Sorter),
     preparedReportHideArchive :: !(Maybe HideArchive)
   }
@@ -32,7 +32,7 @@ instance HasCodec PreparedReport where
     object "PreparedReport" $
       PreparedReport
         <$> optionalFieldOrNull "description" "A description of the report" .= preparedReportDescription
-        <*> optionalFieldOrNull "filter" "The entry filter to get the results in the report" .= perparedReportFilter
-        <*> optionalFieldOrNull "columns" "The columns of the report" .= perparedReportProjection
+        <*> optionalFieldOrNull "filter" "The entry filter to get the results in the report" .= preparedReportPerparedReportFilter
+        <*> optionalFieldOrNull "columns" "The columns of the report" .= preparedReportPerparedReportProjection
         <*> optionalFieldOrNull "sorter" "The sorter to sort the rows of the report by" .= preparedReportSorter
         <*> optionalFieldOrNull "hide-archive" "Whether to consider the archive for the report" .= preparedReportHideArchive

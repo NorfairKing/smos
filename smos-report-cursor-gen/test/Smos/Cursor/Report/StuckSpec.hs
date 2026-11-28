@@ -25,5 +25,5 @@ spec = do
       it "produces valid reports for interesting stores" $
         forAllValid $ \tz ->
           withInterestingStore $ \dc -> do
-            wrc <- produceStuckReportCursor tz DontPrint dc
+            wrc <- produceStuckReportCursor tz ShouldPrintDont dc
             shouldBeValid wrc

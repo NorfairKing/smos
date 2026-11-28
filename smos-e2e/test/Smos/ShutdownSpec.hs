@@ -44,15 +44,15 @@ spec = modifyMaxSuccess (`div` 50) . sequential $ do
             writeSmosFile startupFile sf
             let config =
                   defaultConfig
-                    { configReportSettings =
+                    { smosConfigReportSettings =
                         defaultReportSettings
-                          { reportSettingDirectorySettings =
+                          { reportSettingsDirectorySettings =
                               defaultDirectorySettings
-                                { directoryConfigWorkflowFileSpec = AbsoluteWorkflow tdir
+                                { directorySettingsConfigWorkflowFileSpec = WorkflowDirSpecAbsolute tdir
                                 }
                           }
                     }
-            withSmosInstance config (Just $ StartingFile startupFile) $ \smos1 -> do
+            withSmosInstance config (Just $ StartingPathFile startupFile) $ \smos1 -> do
               threadDelay 100_000 -- Wait a bit to be sure that smos definitely tried to take the lock
               let smos1Async = terminalHandleAsync smos1
               mErrOrDone1 <- poll smos1Async
@@ -68,7 +68,7 @@ spec = modifyMaxSuccess (`div` 50) . sequential $ do
                   Nothing -> expectationFailure "Should not have failed differently."
                   Just AsyncCancelled -> pure ()
                 Just (Right ()) -> expectationFailure "Should have been canceled, not exited normally."
-              withSmosInstance config (Just $ StartingFile startupFile) $ \smos2 -> do
+              withSmosInstance config (Just $ StartingPathFile startupFile) $ \smos2 -> do
                 threadDelay 100_000 -- Wait a bit to be sure that smos definitely tried to take the lock and exited
                 let smos2Async = terminalHandleAsync smos2
                 res2 <- poll smos2Async

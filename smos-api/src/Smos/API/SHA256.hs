@@ -111,8 +111,8 @@ data Bytes32 = Bytes32 !Bytes16 !Bytes16
   deriving (Show, Validity, Eq, Ord, Generic, NFData)
 
 data StaticBytesException
-  = NotEnoughBytes
-  | TooManyBytes
+  = StaticBytesExceptionNotEnough
+  | StaticBytesExceptionTooMany
   deriving (Show)
 
 class DynamicBytes dbytes where
@@ -166,8 +166,8 @@ toStaticExact ::
   Either StaticBytesException sbytes
 toStaticExact dbytes =
   case compare (lengthD dbytes) (lengthS (Nothing :: Maybe sbytes)) of
-    LT -> Left NotEnoughBytes
-    GT -> Left TooManyBytes
+    LT -> Left StaticBytesExceptionNotEnough
+    GT -> Left StaticBytesExceptionTooMany
     EQ -> Right (toStaticPadTruncate dbytes)
 
 toStaticPadTruncate ::

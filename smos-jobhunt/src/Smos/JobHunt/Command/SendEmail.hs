@@ -28,16 +28,16 @@ import UnliftIO
 
 smosJobHuntSendEmail :: Settings -> SendEmailSettings -> LoggingT IO ()
 smosJobHuntSendEmail settings SendEmailSettings {..} = withSystemTempDir "smos-jobhunt" $ \tdir -> do
-  let company = case sendEmailSettingCompany of
+  let company = case sendEmailSettingsCompany of
         Just c -> c
-        Nothing -> snd $ T.breakOnEnd "@" sendEmailSettingToAddress
+        Nothing -> snd $ T.breakOnEnd "@" sendEmailSettingsToAddress
 
   let mustacheValue =
         object
-          [ "name" .= sendEmailSettingToName,
+          [ "name" .= sendEmailSettingsToName,
             "company" .= company,
-            "url" .= sendEmailSettingUrl,
-            "no_url" .= isNothing sendEmailSettingUrl
+            "url" .= sendEmailSettingsUrl,
+            "no_url" .= isNothing sendEmailSettingsUrl
           ]
 
   let renderWithoutWarnings :: Path Abs File -> LoggingT IO Text
@@ -49,8 +49,8 @@ smosJobHuntSendEmail settings SendEmailSettings {..} = withSystemTempDir "smos-j
           _ -> liftIO $ die $ unlines $ "Template rendered with warnings:" : map displayMustacheWarning warnings
 
   subject <- renderWithoutWarnings sendEmailSettingSubjectTemplateFile
-  textVersion <- renderWithoutWarnings sendEmailSettingTextTemplateFile
-  htmlVersion <- renderWithoutWarnings sendEmailSettingHTMLTemplateFile
+  textVersion <- renderWithoutWarnings sendEmailSettingsTextTemplateFile
+  htmlVersion <- renderWithoutWarnings sendEmailSettingsHTMLTemplateFile
 
   htmlTempFile <- resolveFile tdir "email.html"
   liftIO $ T.writeFile (fromAbsFile htmlTempFile) htmlVersion
@@ -71,19 +71,19 @@ smosJobHuntSendEmail settings SendEmailSettings {..} = withSystemTempDir "smos-j
 
   let from =
         Address
-          { addressName = sendEmailSettingFromName,
-            addressEmail = sendEmailSettingFromAddress
+          { addressName = sendEmailSettingsFromName,
+            addressEmail = sendEmailSettingsFromAddress
           }
   let to =
         Address
-          { addressName = sendEmailSettingToName,
-            addressEmail = sendEmailSettingToAddress
+          { addressName = sendEmailSettingsToName,
+            addressEmail = sendEmailSettingsToAddress
           }
 
-  yn <- liftIO $ promptYesNo No $ T.pack $ unwords ["Send the above email to", show sendEmailSettingToAddress, "now?"]
+  yn <- liftIO $ promptYesNo YesNoNo $ T.pack $ unwords ["Send the above email to", show sendEmailSettingsToAddress, "now?"]
   case yn of
-    No -> logWarnN "Not sending any email."
-    Yes -> do
+    YesNoNo -> logWarnN "Not sending any email."
+    YesNoYes -> do
       -- Prepare the mail before connecting
       now <- liftIO getCurrentTime
       let mail =
@@ -126,8 +126,8 @@ smosJobHuntSendEmail settings SendEmailSettings {..} = withSystemTempDir "smos-j
           smosJobHuntInit
             settings
             InitSettings
-              { initSettingCompany = company,
-                initSettingContactName = sendEmailSettingToName,
-                initSettingContactEmail = Just sendEmailSettingToAddress,
-                initSettingUrl = sendEmailSettingUrl
+              { initSettingsCompany = company,
+                initSettingsContactName = sendEmailSettingsToName,
+                initSettingsContactEmail = Just sendEmailSettingsToAddress,
+                initSettingsUrl = sendEmailSettingsUrl
               }

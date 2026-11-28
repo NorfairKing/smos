@@ -50,10 +50,10 @@ servePostBooking username booking = withUsernameId username $ \uid -> do
   case mBookingSettings of
     Nothing -> throwError err404
     Just bookingSettings -> do
-      if bookingDuration booking `S.member` bookingSettingAllowedDurations bookingSettings
+      if bookingDuration booking `S.member` bookingSettingsAllowedDurations bookingSettings
         then do
           BookingSlots {..} <- computeBookingSlots uid (bookingDuration booking) bookingSettings
-          let localTime = utcToLocalTimeTZ (tzByLabel (bookingSettingTimeZone bookingSettings)) (bookingUTCTime booking)
+          let localTime = utcToLocalTimeTZ (tzByLabel (bookingSettingsTimeZone bookingSettings)) (bookingUTCTime booking)
           if localTime `M.notMember` bookingSlots
             then throwError $ err400 {errBody = "This time slot is not available."}
             else do
@@ -75,7 +75,7 @@ sendBookingEmail bookingSettings@BookingSettings {..} booking@Booking {..} ical 
             [ "Not sending booking email because no send address has been configured from",
               show bookingClientEmailAddress,
               "to",
-              show bookingSettingEmailAddress
+              show bookingSettingsEmailAddress
             ]
     Just sendEmailAddress -> do
       logInfoN $
@@ -84,7 +84,7 @@ sendBookingEmail bookingSettings@BookingSettings {..} booking@Booking {..} ical 
             [ "Sending booking email from",
               show bookingClientEmailAddress,
               "to",
-              show bookingSettingEmailAddress
+              show bookingSettingsEmailAddress
             ]
 
       let mail = makeBookingEmail sendEmailAddress bookingSettings booking ical
@@ -109,8 +109,8 @@ makeBookingEmail sendEmailAddress bookingSetting@BookingSettings {..} booking@Bo
           }
       userAddress =
         Address
-          { addressName = Just bookingSettingName,
-            addressEmail = bookingSettingEmailAddress
+          { addressName = Just bookingSettingsName,
+            addressEmail = bookingSettingsEmailAddress
           }
       clientAddress =
         Address
@@ -207,7 +207,7 @@ makeEmailSubject BookingSettings {..} Booking {..} =
   T.pack $
     unwords
       [ "[ACTION REQUIRED] Booking for",
-        T.unpack bookingSettingName,
+        T.unpack bookingSettingsName,
         "from",
         T.unpack bookingClientName
       ]
@@ -245,10 +245,10 @@ makeICALEvent ::
   Booking ->
   ICal.Event
 makeICALEvent now uuid BookingSettings {..} Booking {..} =
-  let mUserURI = parseURIReference $ concat ["mailto:", T.unpack bookingSettingEmailAddress]
+  let mUserURI = parseURIReference $ concat ["mailto:", T.unpack bookingSettingsEmailAddress]
       mUserCalAddress = CalAddress <$> mUserURI
 
-      userCommonName = CommonName (QuotedParam bookingSettingName)
+      userCommonName = CommonName (QuotedParam bookingSettingsName)
       mClientURI = parseURIReference $ concat ["mailto:", T.unpack bookingClientEmailAddress]
       mClientCalAddress = CalAddress <$> mClientURI
       clientCommonName = CommonName (QuotedParam bookingClientName)
@@ -266,7 +266,7 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
                 ( concat
                     [ simplifyName (T.unpack bookingClientName),
                       "Meets",
-                      simplifyName (T.unpack bookingSettingName)
+                      simplifyName (T.unpack bookingSettingsName)
                     ]
                 )
             ]
@@ -276,7 +276,7 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
           unwords
             [ T.unpack bookingClientName,
               "<>",
-              T.unpack bookingSettingName
+              T.unpack bookingSettingsName
             ]
 
       description =
@@ -288,14 +288,14 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
                   [ [ unwords
                         [ T.unpack bookingClientName,
                           "meets",
-                          T.unpack bookingSettingName
+                          T.unpack bookingSettingsName
                         ],
                       "",
                       unwords
                         [ "For",
-                          concat [T.unpack bookingSettingName, ":"]
+                          concat [T.unpack bookingSettingsName, ":"]
                         ],
-                      formatTime defaultTimeLocale "%A %F %H:%M" $ utcToLocalTimeTZ (tzByLabel bookingSettingTimeZone) bookingUTCTime,
+                      formatTime defaultTimeLocale "%A %F %H:%M" $ utcToLocalTimeTZ (tzByLabel bookingSettingsTimeZone) bookingUTCTime,
                       "",
                       unwords
                         [ "For",
@@ -355,7 +355,7 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
                 ],
           eventAlarms =
             [ ICal.makeDisplayAlarm
-                (ICal.makeDescription (T.unwords ["Meeting between", bookingSettingName, "and", bookingClientName, "starts in 15 minutes"]))
+                (ICal.makeDescription (T.unwords ["Meeting between", bookingSettingsName, "and", bookingClientName, "starts in 15 minutes"]))
                 ( ICal.TriggerDuration
                     ICal.AlarmTriggerRelationshipStart
                     ( ICal.DurationTime
@@ -369,7 +369,7 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
                     )
                 ),
               ICal.makeDisplayAlarm
-                (ICal.makeDescription (T.unwords ["Meeting between", bookingSettingName, "and", bookingClientName, "starts in 5 minutes!"]))
+                (ICal.makeDescription (T.unwords ["Meeting between", bookingSettingsName, "and", bookingClientName, "starts in 5 minutes!"]))
                 ( ICal.TriggerDuration
                     ICal.AlarmTriggerRelationshipStart
                     ( ICal.DurationTime

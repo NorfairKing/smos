@@ -37,7 +37,7 @@ filterTimestampsEntryCursorByPeriod today period =
    in filterIntervalTimestamp interval . timestampsEntryCursorTimestamp
 
 newtype TimestampsReportCursor = TimestampsReportCursor
-  { timestampsReportCursorEntryReportCursor :: EntryReportCursor TimestampsEntryCursor
+  { unTimestampsReportCursor :: EntryReportCursor TimestampsEntryCursor
   }
   deriving (Show, Eq, Generic)
 
@@ -46,7 +46,7 @@ instance Validity TimestampsReportCursor where
     mconcat
       [ genericValidate tsrc,
         declare "the entries are in order" $
-          let es = timestampsReportCursorEntryReportCursor ^. entryReportCursorEntryReportEntryCursorsL
+          let es = unTimestampsReportCursor ^. entryReportCursorEntryReportEntryCursorsL
            in sortTimestampEntryCursors es == es
       ]
 
@@ -55,14 +55,14 @@ instance NFData TimestampsReportCursor
 emptyTimestampsReportCursor :: TimestampsReportCursor
 emptyTimestampsReportCursor =
   TimestampsReportCursor
-    { timestampsReportCursorEntryReportCursor = emptyEntryReportCursor
+    { unTimestampsReportCursor = emptyEntryReportCursor
     }
 
 finaliseTimestampsReportCursor :: [EntryReportEntryCursor TimestampsEntryCursor] -> TimestampsReportCursor
 finaliseTimestampsReportCursor = TimestampsReportCursor . makeEntryReportCursor . sortTimestampEntryCursors
 
 timestampsReportCursorEntryReportCursorL :: Lens' TimestampsReportCursor (EntryReportCursor TimestampsEntryCursor)
-timestampsReportCursorEntryReportCursorL = lens timestampsReportCursorEntryReportCursor $ \wrc ne -> wrc {timestampsReportCursorEntryReportCursor = ne}
+timestampsReportCursorEntryReportCursorL = lens unTimestampsReportCursor $ \wrc ne -> wrc {unTimestampsReportCursor = ne}
 
 sortTimestampEntryCursors :: [EntryReportEntryCursor TimestampsEntryCursor] -> [EntryReportEntryCursor TimestampsEntryCursor]
 sortTimestampEntryCursors =
@@ -73,7 +73,7 @@ sortTimestampEntryCursors =
       ]
 
 timestampsReportCursorBuildSmosFileCursor :: Path Abs Dir -> TimestampsReportCursor -> Maybe (Path Abs File, SmosFileCursor)
-timestampsReportCursorBuildSmosFileCursor ad = entryReportCursorBuildSmosFileCursor ad . timestampsReportCursorEntryReportCursor
+timestampsReportCursorBuildSmosFileCursor ad = entryReportCursorBuildSmosFileCursor ad . unTimestampsReportCursor
 
 timestampsReportCursorNext :: TimestampsReportCursor -> Maybe TimestampsReportCursor
 timestampsReportCursorNext = timestampsReportCursorEntryReportCursorL entryReportCursorNext

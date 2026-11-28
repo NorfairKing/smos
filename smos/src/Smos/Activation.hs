@@ -32,111 +32,111 @@ import Smos.Types
 
 currentKeyMappings :: KeyMap -> EditorCursor -> [(Precedence, KeyMapping)]
 currentKeyMappings KeyMap {..} EditorCursor {..} =
-  let anys = map ((,) AnyMatcher) keyMapAnyKeyMap
+  let anys = map ((,) PrecedenceAnyMatcher) keyMapAnyKeyMap
    in -- Note that the ordering matters so we need to put the anys at the end.
       (++ anys) $ case editorCursorSelection of
-        HelpSelected ->
+        EditorSelectionHelpSelected ->
           let HelpKeyMap {..} = keyMapHelpKeyMap
-              helpAnys = map ((,) AnyMatcher) helpKeyMapAnyMatchers
+              helpAnys = map ((,) PrecedenceAnyMatcher) helpKeyMapAnyMatchers
            in (++ helpAnys) $ case editorCursorHelpCursor of
                 Nothing -> []
                 Just HelpCursor {..} ->
-                  map ((,) SpecificMatcher) $
+                  map ((,) PrecedenceSpecificMatcher) $
                     case helpCursorSelection of
-                      HelpCursorHelpSelected -> helpKeyMapHelpMatchers
-                      HelpCursorSearchSelected -> helpKeyMapSearchMatchers
-        FileSelected ->
+                      HelpCursorSelectionSelected -> helpKeyMapHelpMatchers
+                      HelpCursorSelectionSearchSelected -> helpKeyMapSearchMatchers
+        EditorSelectionFileSelected ->
           let FileKeyMap {..} = keyMapFileKeyMap
-              fileAnys = map ((,) AnyMatcher) fileKeyMapAnyMatchers
+              fileAnys = map ((,) PrecedenceAnyMatcher) fileKeyMapAnyMatchers
            in (++ fileAnys) $
                 case editorCursorFileCursor of
                   Nothing -> []
                   Just sfec ->
-                    map ((,) SpecificMatcher) $ case smosFileEditorCursorPresent sfec of
+                    map ((,) PrecedenceSpecificMatcher) $ case smosFileEditorCursorPresent sfec of
                       Nothing -> fileKeyMapEmptyMatchers
                       Just sfc ->
                         case sfc ^. smosFileCursorEntrySelectionL of
-                          WholeEntrySelected -> fileKeyMapEntryMatchers
-                          HeaderSelected -> fileKeyMapHeaderMatchers
-                          ContentsSelected -> fileKeyMapContentsMatchers
-                          TimestampsSelected -> fileKeyMapTimestampsMatchers
-                          PropertiesSelected -> fileKeyMapPropertiesMatchers
-                          StateHistorySelected -> fileKeyMapStateHistoryMatchers
-                          TagsSelected -> fileKeyMapTagsMatchers
-                          LogbookSelected -> fileKeyMapLogbookMatchers
-        ReportSelected -> case editorCursorReportCursor of
+                          EntryCursorSelectionWholeEntrySelected -> fileKeyMapEntryMatchers
+                          EntryCursorSelectionHeaderSelected -> fileKeyMapHeaderMatchers
+                          EntryCursorSelectionContentsSelected -> fileKeyMapContentsMatchers
+                          EntryCursorSelectionTimestampsSelected -> fileKeyMapTimestampsMatchers
+                          EntryCursorSelectionPropertiesSelected -> fileKeyMapPropertiesMatchers
+                          EntryCursorSelectionStateHistorySelected -> fileKeyMapStateHistoryMatchers
+                          EntryCursorSelectionTagsSelected -> fileKeyMapTagsMatchers
+                          EntryCursorSelectionLogbookSelected -> fileKeyMapLogbookMatchers
+        EditorSelectionReportSelected -> case editorCursorReportCursor of
           Nothing -> []
           Just rc ->
             let ReportsKeyMap {..} = keyMapReportsKeyMap
-                reportsAnys = map ((,) AnyMatcher) reportsKeymapAnyMatchers
+                reportsAnys = map ((,) PrecedenceAnyMatcher) reportsKeymapAnyMatchers
              in (++ reportsAnys) $ case rc of
-                  ReportNextActions NextActionReportCursor {..} ->
+                  ReportCursorNextActions NextActionReportCursor {..} ->
                     let NextActionReportKeyMap {..} = reportsKeymapNextActionReportKeyMap
                         NextActionReportKeyMap _ _ _ = reportsKeymapNextActionReportKeyMap
-                        nextActionReportAnys = map ((,) AnyMatcher) nextActionReportAnyMatchers
+                        nextActionReportAnys = map ((,) PrecedenceAnyMatcher) nextActionReportKeyMapAnyMatchers
                      in (++ nextActionReportAnys) $
-                          map ((,) SpecificMatcher) $
+                          map ((,) PrecedenceSpecificMatcher) $
                             case entryReportCursorSelection nextActionReportCursorEntryReportCursor of
-                              EntryReportSelected -> nextActionReportMatchers
-                              EntryReportFilterSelected -> nextActionReportSearchMatchers
-                  ReportWaiting WaitingReportCursor {..} ->
+                              EntryReportCursorSelectionSelected -> nextActionReportKeyMapMatchers
+                              EntryReportCursorSelectionFilterSelected -> nextActionReportKeyMapSearchMatchers
+                  ReportCursorWaiting WaitingReportCursor {..} ->
                     let WaitingReportKeyMap {..} = reportsKeymapWaitingReportKeyMap
                         WaitingReportKeyMap _ _ _ = reportsKeymapWaitingReportKeyMap
-                        waitingReportAnys = map ((,) AnyMatcher) waitingReportAnyMatchers
+                        waitingReportAnys = map ((,) PrecedenceAnyMatcher) waitingReportKeyMapAnyMatchers
                      in (++ waitingReportAnys) $
-                          map ((,) SpecificMatcher) $
-                            case entryReportCursorSelection waitingReportCursorEntryReportCursor of
-                              EntryReportSelected -> waitingReportMatchers
-                              EntryReportFilterSelected -> waitingReportSearchMatchers
-                  ReportOngoing OngoingReportCursor {..} ->
+                          map ((,) PrecedenceSpecificMatcher) $
+                            case entryReportCursorSelection unWaitingReportCursor of
+                              EntryReportCursorSelectionSelected -> waitingReportKeyMapMatchers
+                              EntryReportCursorSelectionFilterSelected -> waitingReportKeyMapSearchMatchers
+                  ReportCursorOngoing OngoingReportCursor {..} ->
                     let OngoingReportKeyMap {..} = reportsKeymapOngoingReportKeyMap
                         OngoingReportKeyMap _ _ _ = reportsKeymapOngoingReportKeyMap
-                        ongoingReportAnys = map ((,) AnyMatcher) ongoingReportAnyMatchers
+                        ongoingReportAnys = map ((,) PrecedenceAnyMatcher) ongoingReportKeyMapAnyMatchers
                      in (++ ongoingReportAnys) $
-                          map ((,) SpecificMatcher) $
-                            case entryReportCursorSelection ongoingReportCursorEntryReportCursor of
-                              EntryReportSelected -> ongoingReportMatchers
-                              EntryReportFilterSelected -> ongoingReportSearchMatchers
-                  ReportTimestamps TimestampsReportCursor {..} ->
+                          map ((,) PrecedenceSpecificMatcher) $
+                            case entryReportCursorSelection unOngoingReportCursor of
+                              EntryReportCursorSelectionSelected -> ongoingReportKeyMapMatchers
+                              EntryReportCursorSelectionFilterSelected -> ongoingReportKeyMapSearchMatchers
+                  ReportCursorTimestamps TimestampsReportCursor {..} ->
                     let TimestampsReportKeyMap {..} = reportsKeymapTimestampsReportKeyMap
                         TimestampsReportKeyMap _ _ _ = reportsKeymapTimestampsReportKeyMap
-                        timestampsReportAnys = map ((,) AnyMatcher) timestampsReportAnyMatchers
+                        timestampsReportAnys = map ((,) PrecedenceAnyMatcher) timestampsReportKeyMapAnyMatchers
                      in (++ timestampsReportAnys) $
-                          map ((,) SpecificMatcher) $
-                            case entryReportCursorSelection timestampsReportCursorEntryReportCursor of
-                              EntryReportSelected -> timestampsReportMatchers
-                              EntryReportFilterSelected -> timestampsReportSearchMatchers
-                  ReportStuck _ ->
+                          map ((,) PrecedenceSpecificMatcher) $
+                            case entryReportCursorSelection unTimestampsReportCursor of
+                              EntryReportCursorSelectionSelected -> timestampsReportKeyMapMatchers
+                              EntryReportCursorSelectionFilterSelected -> timestampsReportKeyMapSearchMatchers
+                  ReportCursorStuck _ ->
                     let StuckReportKeyMap {..} = reportsKeymapStuckReportKeyMap
                         StuckReportKeyMap _ _ = reportsKeymapStuckReportKeyMap
-                        stuckReportAnys = map ((,) AnyMatcher) stuckReportAnyMatchers
+                        stuckReportAnys = map ((,) PrecedenceAnyMatcher) stuckReportKeyMapAnyMatchers
                      in (++ stuckReportAnys) $
-                          map ((,) SpecificMatcher) stuckReportMatchers
-                  ReportWork WorkReportCursor {..} ->
+                          map ((,) PrecedenceSpecificMatcher) stuckReportKeyMapMatchers
+                  ReportCursorWork WorkReportCursor {..} ->
                     let WorkReportKeyMap {..} = reportsKeymapWorkReportKeyMap
                         WorkReportKeyMap _ _ _ = reportsKeymapWorkReportKeyMap
-                        workReportAnys = map ((,) AnyMatcher) workReportAnyMatchers
+                        workReportAnys = map ((,) PrecedenceAnyMatcher) workReportKeyMapAnyMatchers
                      in (++ workReportAnys) $
-                          map ((,) SpecificMatcher) $
+                          map ((,) PrecedenceSpecificMatcher) $
                             case entryReportCursorSelection workReportCursorResultEntries of
-                              EntryReportSelected -> workReportMatchers
-                              EntryReportFilterSelected -> workReportSearchMatchers
-        BrowserSelected ->
+                              EntryReportCursorSelectionSelected -> workReportKeyMapMatchers
+                              EntryReportCursorSelectionFilterSelected -> workReportKeyMapSearchMatchers
+        EditorSelectionBrowserSelected ->
           case editorCursorBrowserCursor of
             Nothing -> []
             Just fbc ->
               let BrowserKeyMap {..} = keyMapBrowserKeyMap
                   BrowserKeyMap _ _ _ _ _ = keyMapBrowserKeyMap
-                  browserAnys = map ((,) AnyMatcher) browserKeyMapAnyMatchers
+                  browserAnys = map ((,) PrecedenceAnyMatcher) browserKeyMapAnyMatchers
                in (++ browserAnys) $
-                    map ((,) SpecificMatcher) $
+                    map ((,) PrecedenceSpecificMatcher) $
                       case fileBrowserCursorSelection fbc of
-                        FileBrowserSelected ->
+                        FileBrowserCursorSelectionSelected ->
                           case fileBrowserSelected fbc of
                             Nothing -> browserKeyMapEmptyMatchers
                             Just (_, _, InProgress _) -> browserKeyMapInProgressMatchers
                             Just (_, _, Existent _) -> browserKeyMapExistentMatchers
-                        FileBrowserFilterSelected -> browserKeyMapFilterMatchers
+                        FileBrowserCursorSelectionFilterSelected -> browserKeyMapFilterMatchers
 
 findActivations :: Seq KeyPress -> KeyPress -> [(Precedence, KeyMapping)] -> [Activation]
 findActivations history kp mappings =
@@ -146,7 +146,7 @@ findExactActivations :: [KeyPress] -> [(Precedence, KeyMapping)] -> [Activation]
 findExactActivations history mappings =
   flip mapMaybe mappings $ \(p, m) ->
     case m of
-      MapVtyExactly kp_ a ->
+      KeyMappingVtyExactly kp_ a ->
         case history of
           [kp] ->
             if keyPressMatch kp kp_
@@ -154,14 +154,14 @@ findExactActivations history mappings =
                 Just
                   Activation
                     { activationPrecedence = p,
-                      activationPriority = MatchExact,
+                      activationPriority = PriorityMatchExact,
                       activationMatch = Seq.singleton kp,
                       activationName = actionName a,
                       activationFunc = actionFunc a
                     }
               else Nothing
           _ -> Nothing
-      MapAnyTypeableChar a ->
+      KeyMappingAnyTypeableChar a ->
         case history of
           [kp@(KeyPress k [])] ->
             case k of
@@ -169,26 +169,26 @@ findExactActivations history mappings =
                 Just
                   Activation
                     { activationPrecedence = p,
-                      activationPriority = MatchAnyChar,
+                      activationPriority = PriorityMatchAnyChar,
                       activationMatch = Seq.singleton kp,
                       activationName = actionUsingName a,
                       activationFunc = actionUsingFunc a c
                     }
               _ -> Nothing
           _ -> Nothing
-      MapCatchAll a ->
+      KeyMappingCatchAll a ->
         case history of
           [] -> Nothing
           (kp : _) ->
             Just
               Activation
                 { activationPrecedence = p,
-                  activationPriority = CatchAll,
+                  activationPriority = PriorityCatchAll,
                   activationMatch = Seq.singleton kp,
                   activationName = actionName a,
                   activationFunc = actionFunc a
                 }
-      mc@(MapCombination _ _) ->
+      mc@(KeyMappingCombination _ _) ->
         let go ::
               [KeyPress] -> -- History
               KeyMapping ->
@@ -197,40 +197,40 @@ findExactActivations history mappings =
             go hs km acc =
               case (hs, km) of
                 ([], _) -> Nothing
-                (hkp : _, MapCatchAll a) ->
+                (hkp : _, KeyMappingCatchAll a) ->
                   Just
                     Activation
                       { activationPrecedence = p,
-                        activationPriority = CatchAll,
+                        activationPriority = PriorityCatchAll,
                         activationMatch = acc |> hkp,
                         activationName = actionName a,
                         activationFunc = actionFunc a
                       }
-                ([hkp], MapVtyExactly kp_ a) ->
+                ([hkp], KeyMappingVtyExactly kp_ a) ->
                   if keyPressMatch hkp kp_
                     then
                       Just
                         Activation
                           { activationPrecedence = p,
-                            activationPriority = MatchExact,
+                            activationPriority = PriorityMatchExact,
                             activationMatch = acc |> hkp,
                             activationName = actionName a,
                             activationFunc = actionFunc a
                           }
                     else Nothing
-                ([hkp@(KeyPress hk _)], MapAnyTypeableChar a) ->
+                ([hkp@(KeyPress hk _)], KeyMappingAnyTypeableChar a) ->
                   case hk of
                     Vty.KChar c ->
                       Just
                         Activation
                           { activationPrecedence = p,
-                            activationPriority = MatchAnyChar,
+                            activationPriority = PriorityMatchAnyChar,
                             activationMatch = acc |> hkp,
                             activationName = actionUsingName a,
                             activationFunc = actionUsingFunc a c
                           }
                     _ -> Nothing
-                (hkp : hkps, MapCombination kp_ km_) ->
+                (hkp : hkps, KeyMappingCombination kp_ km_) ->
                   if keyPressMatch hkp kp_
                     then go hkps km_ (acc |> hkp)
                     else Nothing

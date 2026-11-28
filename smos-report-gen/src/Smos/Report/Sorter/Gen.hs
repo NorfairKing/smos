@@ -16,23 +16,23 @@ instance GenValid Sorter where
     sized $ \n ->
       let withoutRecursion =
             oneof
-              [ pure ByFile,
-                pure ByHeader,
-                pure ByState,
-                ByTag <$> genValid,
-                ByProperty <$> genValid,
-                ByPropertyTime <$> genValid
+              [ pure SorterByFile,
+                pure SorterByHeader,
+                pure SorterByState,
+                SorterByTag <$> genValid,
+                SorterByProperty <$> genValid,
+                SorterByPropertyTime <$> genValid
               ]
        in case n of
             0 -> withoutRecursion
             _ ->
               oneof
                 [ withoutRecursion,
-                  Reverse <$> scale pred genValid,
+                  SorterReverse <$> scale pred genValid,
                   do
                     (a, b) <- genSplit n
                     s1 <- resize a genValid
                     s2 <- resize b genValid
-                    pure $ AndThen s1 s2
+                    pure $ SorterAndThen s1 s2
                 ]
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

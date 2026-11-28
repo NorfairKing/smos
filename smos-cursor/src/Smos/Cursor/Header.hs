@@ -36,7 +36,7 @@ import Lens.Micro
 import Smos.Data.Types
 
 newtype HeaderCursor = HeaderCursor
-  { headerCursorTextCursor :: TextCursor
+  { unHeaderCursor :: TextCursor
   }
   deriving (Show, Eq, Generic)
 
@@ -45,7 +45,7 @@ instance Validity HeaderCursor where
     mconcat
       [ genericValidate tc,
         decorate "The resulting Header is valid" $
-          case parseHeader (rebuildTextCursor headerCursorTextCursor) of
+          case parseHeader (rebuildTextCursor unHeaderCursor) of
             Left err -> invalid (renderValidationChains err)
             Right t -> validate t
       ]
@@ -54,17 +54,17 @@ instance NFData HeaderCursor
 
 headerCursorTextCursorL :: Lens' HeaderCursor TextCursor
 headerCursorTextCursorL =
-  lens headerCursorTextCursor $ \headerc textc -> headerc {headerCursorTextCursor = textc}
+  lens unHeaderCursor $ \headerc textc -> headerc {unHeaderCursor = textc}
 
 -- fromJust is safe because makeTextCursor only works with text without newlines,
 -- and that is one of the validity requirements of 'Header'.
 makeHeaderCursor :: Header -> HeaderCursor
-makeHeaderCursor = HeaderCursor . fromJust . makeTextCursor . headerText
+makeHeaderCursor = HeaderCursor . fromJust . makeTextCursor . unHeader
 
 -- fromJust is safe because 'header' only returns Nothing if the text cursor contains
 -- an invalid header and it's one of the validity constraints that it doesn't.
 rebuildHeaderCursor :: HeaderCursor -> Header
-rebuildHeaderCursor = fromJust . header . rebuildTextCursor . headerCursorTextCursor
+rebuildHeaderCursor = fromJust . header . rebuildTextCursor . unHeaderCursor
 
 headerCursorInsert :: Char -> HeaderCursor -> Maybe HeaderCursor
 headerCursorInsert c = headerCursorTextCursorL (textCursorInsert c) >=> constructValid

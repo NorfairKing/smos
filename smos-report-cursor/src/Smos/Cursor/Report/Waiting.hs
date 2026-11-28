@@ -29,7 +29,7 @@ produceWaitingReportCursor mf ha sp dc =
     <$> produceEntryReportCursor makeWaitingEntryCursor' sortWaitingReport mf ha sp dc
 
 newtype WaitingReportCursor = WaitingReportCursor
-  { waitingReportCursorEntryReportCursor :: EntryReportCursor (UTCTime, Maybe Time) -- The time at which the entry became WAITING and the threshold
+  { unWaitingReportCursor :: EntryReportCursor (UTCTime, Maybe Time) -- The time at which the entry became WAITING and the threshold
   }
   deriving (Show, Eq, Generic)
 
@@ -40,19 +40,19 @@ instance Validity WaitingReportCursor where
     mconcat
       [ genericValidate wrc,
         declare "The waiting entries are in order" $
-          let es = waitingReportCursorEntryReportCursor ^. entryReportCursorEntryReportEntryCursorsL
+          let es = unWaitingReportCursor ^. entryReportCursorEntryReportEntryCursorsL
            in sortWaitingReport es == es
       ]
 
 instance NFData WaitingReportCursor
 
 waitingReportCursorEntryReportCursorL :: Lens' WaitingReportCursor (EntryReportCursor (UTCTime, Maybe Time))
-waitingReportCursorEntryReportCursorL = lens waitingReportCursorEntryReportCursor $ \wrc ne -> wrc {waitingReportCursorEntryReportCursor = ne}
+waitingReportCursorEntryReportCursorL = lens unWaitingReportCursor $ \wrc ne -> wrc {unWaitingReportCursor = ne}
 
 emptyWaitingReportCursor :: WaitingReportCursor
 emptyWaitingReportCursor =
   WaitingReportCursor
-    { waitingReportCursorEntryReportCursor = emptyEntryReportCursor
+    { unWaitingReportCursor = emptyEntryReportCursor
     }
 
 finaliseWaitingReportCursor :: [EntryReportEntryCursor (UTCTime, Maybe Time)] -> WaitingReportCursor
@@ -62,7 +62,7 @@ sortWaitingReport :: [EntryReportEntryCursor (UTCTime, Maybe Time)] -> [EntryRep
 sortWaitingReport = sortOn entryReportEntryCursorVal
 
 waitingReportCursorBuildSmosFileCursor :: Path Abs Dir -> WaitingReportCursor -> Maybe (Path Abs File, SmosFileCursor)
-waitingReportCursorBuildSmosFileCursor ad = entryReportCursorBuildSmosFileCursor ad . waitingReportCursorEntryReportCursor
+waitingReportCursorBuildSmosFileCursor ad = entryReportCursorBuildSmosFileCursor ad . unWaitingReportCursor
 
 waitingReportCursorNext :: WaitingReportCursor -> Maybe WaitingReportCursor
 waitingReportCursorNext = waitingReportCursorEntryReportCursorL entryReportCursorNext

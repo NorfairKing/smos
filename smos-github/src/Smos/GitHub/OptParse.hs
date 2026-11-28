@@ -49,9 +49,9 @@ instance HasParser Dispatch where
       ]
 
 data ImportSettings = ImportSettings
-  { importSetUrl :: !String,
-    importSetForce :: !Bool,
-    importSetDestination :: !ImportDestination
+  { importSettingsUrl :: !String,
+    importSettingsForce :: !Bool,
+    importSettingsDestination :: !ImportDestination
   }
 
 instance HasParser ImportSettings where
@@ -60,21 +60,21 @@ instance HasParser ImportSettings where
 {-# ANN parseImportSettings ("NOCOVER" :: String) #-}
 parseImportSettings :: OptEnvConf.Parser ImportSettings
 parseImportSettings = do
-  importSetUrl <-
+  importSettingsUrl <-
     setting
       [ help "The url to the issue to import",
         argument,
         reader str,
         metavar "URL"
       ]
-  importSetForce <-
+  importSettingsForce <-
     setting
       [ help "Overwrite an existing file",
         switch True,
         value False,
         long "force"
       ]
-  importSetDestination <- settingsParser
+  importSettingsDestination <- settingsParser
   pure ImportSettings {..}
 
 data ImportDestination = ImportDestination
@@ -113,9 +113,9 @@ parseImportDestination = do
   pure ImportDestination {..}
 
 data Settings = Settings
-  { setDirectorySettings :: !DirectorySettings,
-    setColourSettings :: !ColourSettings,
-    setGitHubOauthToken :: !(Maybe Text)
+  { settingsDirectorySettings :: !DirectorySettings,
+    settingsColourSettings :: !ColourSettings,
+    settingsGitHubOauthToken :: !(Maybe Text)
   }
 
 instance HasParser Settings where
@@ -124,10 +124,10 @@ instance HasParser Settings where
 {-# ANN parseSettings ("NOCOVER" :: String) #-}
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = do
-  setDirectorySettings <- settingsParser
-  setColourSettings <- settingsParser
+  settingsDirectorySettings <- settingsParser
+  settingsColourSettings <- settingsParser
   let sub = subConfig_ "github" . subEnv_ "github"
-  setGitHubOauthToken <-
+  settingsGitHubOauthToken <-
     optional $
       sub $
         secretTextFileOrBareSetting

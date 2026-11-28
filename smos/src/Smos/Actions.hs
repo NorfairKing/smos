@@ -53,7 +53,7 @@ import Smos.Actions.Utils
 import Smos.Types
 
 allActions :: [AnyAction]
-allActions = map PlainAction allPlainActions ++ map UsingCharAction allUsingCharActions
+allActions = map AnyActionPlain allPlainActions ++ map AnyActionUsingChar allUsingCharActions
 
 allPlainActions :: [Action]
 allPlainActions =
@@ -109,7 +109,7 @@ selectEditor =
       actionFunc = do
         ec <- gets smosStateCursor
         case editorCursorFileCursor ec of
-          Just _ -> modifyEditorCursor $ editorCursorSelect FileSelected
+          Just _ -> modifyEditorCursor $ editorCursorSelect EditorSelectionFileSelected
           Nothing -> mapM_ switchToFile (editorCursorLastOpenedFile ec),
       actionDescription = "Hide the help screen"
     }

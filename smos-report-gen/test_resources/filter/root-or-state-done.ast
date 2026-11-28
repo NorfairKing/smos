@@ -1,4 +1,4 @@
 AstBinOp
   (AstUnOp "level" (AstPiece "0"))
-  OrOp
+  BinOpOr
   (AstUnOp "state" (AstPiece "DONE"))

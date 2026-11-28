@@ -58,7 +58,7 @@ keyHelpCursorsTable khs =
 
 keyHelpCursorRow :: KeyHelpCursor -> Widget
 keyHelpCursorRow KeyHelpCursor {..} =
-  let actionName = actionNameText keyHelpCursorName
+  let actionName = unActionName keyHelpCursorName
    in [whamlet|
     <tr>
       <td>

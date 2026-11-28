@@ -43,7 +43,7 @@ import Lens.Micro
 import Smos.Data.Types
 
 newtype ContentsCursor = ContentsCursor
-  { contentsCursorTextFieldCursor :: TextFieldCursor
+  { unContentsCursor :: TextFieldCursor
   }
   deriving (Show, Eq, Generic)
 
@@ -52,7 +52,7 @@ instance Validity ContentsCursor where
     mconcat
       [ genericValidate cc,
         decorate "The resulting Contents is valid" $
-          case parseContents (rebuildTextFieldCursor contentsCursorTextFieldCursor) of
+          case parseContents (rebuildTextFieldCursor unContentsCursor) of
             Left err -> invalid (renderValidationChains err)
             Right t -> validate t
       ]
@@ -61,27 +61,27 @@ instance NFData ContentsCursor
 
 contentsCursorTextFieldCursorL :: Lens' ContentsCursor TextFieldCursor
 contentsCursorTextFieldCursorL =
-  lens contentsCursorTextFieldCursor $ \contentsc textc ->
-    contentsc {contentsCursorTextFieldCursor = textc}
+  lens unContentsCursor $ \contentsc textc ->
+    contentsc {unContentsCursor = textc}
 
 makeContentsCursor :: Contents -> ContentsCursor
-makeContentsCursor = ContentsCursor . makeTextFieldCursor . contentsText
+makeContentsCursor = ContentsCursor . makeTextFieldCursor . unContents
 
 makeContentsCursorWithSelection :: Int -> Int -> Contents -> Maybe ContentsCursor
 makeContentsCursorWithSelection x y =
-  fmap ContentsCursor . makeTextFieldCursorWithSelection x y . contentsText
+  fmap ContentsCursor . makeTextFieldCursorWithSelection x y . unContents
 
 rebuildContentsCursor :: ContentsCursor -> Contents
-rebuildContentsCursor = Contents . rebuildTextFieldCursor . contentsCursorTextFieldCursor
+rebuildContentsCursor = Contents . rebuildTextFieldCursor . unContentsCursor
 
 emptyContentsCursor :: ContentsCursor
 emptyContentsCursor = ContentsCursor emptyTextFieldCursor
 
 nullContentsCursor :: ContentsCursor -> Bool
-nullContentsCursor = nullTextFieldCursor . contentsCursorTextFieldCursor
+nullContentsCursor = nullTextFieldCursor . unContentsCursor
 
 contentsCursorSelection :: ContentsCursor -> (Int, Int)
-contentsCursorSelection = textFieldCursorSelection . contentsCursorTextFieldCursor
+contentsCursorSelection = textFieldCursorSelection . unContentsCursor
 
 contentsCursorSelectPrevLine :: ContentsCursor -> Maybe ContentsCursor
 contentsCursorSelectPrevLine = contentsCursorTextFieldCursorL textFieldCursorSelectPrevLine
@@ -130,7 +130,7 @@ contentsCursorSelectEndWord :: ContentsCursor -> ContentsCursor
 contentsCursorSelectEndWord = contentsCursorTextFieldCursorL %~ textFieldCursorSelectEndWord
 
 contentsCursorIndexOnLine :: ContentsCursor -> Int
-contentsCursorIndexOnLine = textFieldCursorIndexOnLine . contentsCursorTextFieldCursor
+contentsCursorIndexOnLine = textFieldCursorIndexOnLine . unContentsCursor
 
 contentsCursorSelectIndexOnLine :: Int -> ContentsCursor -> ContentsCursor
 contentsCursorSelectIndexOnLine i =
@@ -139,20 +139,20 @@ contentsCursorSelectIndexOnLine i =
 contentsCursorInsertChar :: Char -> Maybe ContentsCursor -> Maybe ContentsCursor
 contentsCursorInsertChar c mcc =
   constructValid
-    =<< ContentsCursor <$> textFieldCursorInsertChar c (contentsCursorTextFieldCursor <$> mcc)
+    =<< ContentsCursor <$> textFieldCursorInsertChar c (unContentsCursor <$> mcc)
 
 contentsCursorAppendChar :: Char -> Maybe ContentsCursor -> Maybe ContentsCursor
 contentsCursorAppendChar c mcc =
   constructValid
-    =<< ContentsCursor <$> textFieldCursorAppendChar c (contentsCursorTextFieldCursor <$> mcc)
+    =<< ContentsCursor <$> textFieldCursorAppendChar c (unContentsCursor <$> mcc)
 
 contentsCursorInsertNewline :: Maybe ContentsCursor -> ContentsCursor
 contentsCursorInsertNewline cc =
-  ContentsCursor $ textFieldCursorInsertNewline $ contentsCursorTextFieldCursor <$> cc
+  ContentsCursor $ textFieldCursorInsertNewline $ unContentsCursor <$> cc
 
 contentsCursorAppendNewline :: Maybe ContentsCursor -> ContentsCursor
 contentsCursorAppendNewline cc =
-  ContentsCursor $ textFieldCursorAppendNewline $ contentsCursorTextFieldCursor <$> cc
+  ContentsCursor $ textFieldCursorAppendNewline $ unContentsCursor <$> cc
 
 contentsCursorRemove :: ContentsCursor -> Maybe (DeleteOrUpdate ContentsCursor)
 contentsCursorRemove =

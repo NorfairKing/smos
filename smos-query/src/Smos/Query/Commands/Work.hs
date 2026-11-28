@@ -14,9 +14,9 @@ smosQueryWork :: WorkSettings -> Q ()
 smosQueryWork WorkSettings {..} = do
   zone <- liftIO loadLocalTZ
   now <- liftIO getCurrentTime
-  mcf <- forM workSetContext $ \cn ->
-    case M.lookup cn workSetContexts of
-      Nothing -> dieQ $ unwords ["Context not found:", T.unpack $ contextNameText cn]
+  mcf <- forM workSettingsContext $ \cn ->
+    case M.lookup cn workSettingsContexts of
+      Nothing -> dieQ $ unwords ["Context not found:", T.unpack $ unContextName cn]
       Just cf -> pure cf
   dc <- asks envDirectorySettings
   wd <- liftIO $ resolveDirWorkflowDir dc
@@ -27,29 +27,29 @@ smosQueryWork WorkSettings {..} = do
           { workReportContextTimeZone = zone,
             workReportContextNow = now,
             workReportContextProjectsSubdir = mpd,
-            workReportContextBaseFilter = workSetBaseFilter,
+            workReportContextBaseFilter = workSettingsBaseFilter,
             workReportContextCurrentContext = mcf,
-            workReportContextTimeProperty = workSetTimeProperty,
-            workReportContextTime = workSetTime,
-            workReportContextAdditionalFilter = workSetFilter,
-            workReportContextContexts = workSetContexts,
-            workReportContextChecks = workSetChecks,
-            workReportContextSorter = workSetSorter,
-            workReportContextWaitingThreshold = workSetWaitingThreshold,
-            workReportContextStuckThreshold = workSetStuckThreshold
+            workReportContextTimeProperty = workSettingsTimeProperty,
+            workReportContextTime = workSettingsTime,
+            workReportContextAdditionalFilter = workSettingsFilter,
+            workReportContextContexts = workSettingsContexts,
+            workReportContextChecks = workSettingsChecks,
+            workReportContextSorter = workSettingsSorter,
+            workReportContextWaitingThreshold = workSettingsWaitingThreshold,
+            workReportContextStuckThreshold = workSettingsStuckThreshold
           }
   sp <- getShouldPrint
-  wr <- produceWorkReport workSetHideArchive sp dc wrc
+  wr <- produceWorkReport workSettingsHideArchive sp dc wrc
   cc <- asks envColourSettings
   outputChunks $
     renderWorkReport
       cc
       zone
       now
-      workSetContexts
-      workSetWaitingThreshold
-      workSetStuckThreshold
-      workSetProjection
+      workSettingsContexts
+      workSettingsWaitingThreshold
+      workSettingsStuckThreshold
+      workSettingsProjection
       wr
 
 renderWorkReport :: ColourSettings -> TZ -> UTCTime -> Map ContextName EntryFilter -> Time -> Time -> NonEmpty Projection -> WorkReport -> [Chunk]

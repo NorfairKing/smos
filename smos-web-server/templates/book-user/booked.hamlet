@@ -13,7 +13,7 @@
           Until then, the booking will remain unfinished.
 
         <p>
-          Once the booking has been created, #{bookingSettingName} will be able to confirm it by doing the same on their end.
+          Once the booking has been created, #{bookingSettingsName} will be able to confirm it by doing the same on their end.
 
       <h4 .title .is-4>
         Meeting Details
@@ -32,10 +32,10 @@
 
         <br>
         <p>
-          For #{bookingSettingName} (#{bookingSettingEmailAddress}):
+          For #{bookingSettingsName} (#{bookingSettingsEmailAddress}):
         <p>
-          #{formatTime defaultTimeLocale "%A %e %B at %H:%M (%F)" (utcToLocalTimeTZ (tzByLabel bookingSettingTimeZone) bookingUTCTime)}
-          (#{renderTZLabel bookingSettingTimeZone})
+          #{formatTime defaultTimeLocale "%A %e %B at %H:%M (%F)" (utcToLocalTimeTZ (tzByLabel bookingSettingsTimeZone) bookingUTCTime)}
+          (#{renderTZLabel bookingSettingsTimeZone})
 
         $maybe extraInfo <- bookingExtraInfo
           <br>

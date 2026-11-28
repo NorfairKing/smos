@@ -15,9 +15,9 @@ formatAsBicolourTable cc =
   renderTable
     . ( \t ->
           t
-            { tableBackground = case colourSettingBackground cc of
-                UseTableBackground tb -> Just tb
-                NoTableBackground -> Nothing
+            { tableBackground = case colourSettingsBackground cc of
+                TableBackgroundConfigurationUse tb -> Just tb
+                TableBackgroundConfigurationNo -> Nothing
             }
       )
     . table
@@ -50,10 +50,10 @@ mTodoStateChunk :: Maybe TodoState -> Chunk
 mTodoStateChunk = maybe (chunk "(none)") todoStateChunk
 
 todoStateChunk :: TodoState -> Chunk
-todoStateChunk ts = mFore mcolor . chunk . todoStateText $ ts
+todoStateChunk ts = mFore mcolor . chunk . unTodoState $ ts
   where
     mcolor =
-      case todoStateText ts of
+      case unTodoState ts of
         "TODO" -> Just red
         "NEXT" -> Just orange
         "STARTED" -> Just orange
@@ -71,11 +71,11 @@ timestampChunk :: TimestampName -> Timestamp -> Chunk
 timestampChunk tsn = mFore (timestampNameColor tsn) . chunk . timestampText
 
 timestampNameChunk :: TimestampName -> Chunk
-timestampNameChunk tsn = mFore (timestampNameColor tsn) . chunk . timestampNameText $ tsn
+timestampNameChunk tsn = mFore (timestampNameColor tsn) . chunk . unTimestampName $ tsn
 
 timestampNameColor :: TimestampName -> Maybe Colour
 timestampNameColor tsn =
-  case timestampNameText tsn of
+  case unTimestampName tsn of
     "AFTER" -> Just blue
     "BEGIN" -> Just brown
     "DEADLINE" -> Just red
@@ -84,14 +84,14 @@ timestampNameColor tsn =
     _ -> Nothing
 
 headerChunk :: Header -> Chunk
-headerChunk = fore yellow . chunk . headerText
+headerChunk = fore yellow . chunk . unHeader
 
 propertyValueChunk :: PropertyName -> PropertyValue -> Chunk
-propertyValueChunk pn = mFore (propertyNameColor pn) . chunk . propertyValueText
+propertyValueChunk pn = mFore (propertyNameColor pn) . chunk . unPropertyValue
 
 propertyNameColor :: PropertyName -> Maybe Colour
 propertyNameColor pn =
-  case propertyNameText pn of
+  case unPropertyName pn of
     "assignee" -> Just blue
     "brainpower" -> Just brown
     "client" -> Just green
@@ -102,7 +102,7 @@ propertyNameColor pn =
     _ -> Nothing
 
 tagChunk :: Tag -> Chunk
-tagChunk = fore cyan . chunk . tagText
+tagChunk = fore cyan . chunk . unTag
 
 intChunk :: Int -> Chunk
 intChunk = chunk . T.pack . show

@@ -59,10 +59,10 @@ instance HasParser Dispatch where
       ]
 
 data InitSettings = InitSettings
-  { initSettingCompany :: !Text,
-    initSettingContactName :: !(Maybe Text),
-    initSettingContactEmail :: !(Maybe Text),
-    initSettingUrl :: !(Maybe Text)
+  { initSettingsCompany :: !Text,
+    initSettingsContactName :: !(Maybe Text),
+    initSettingsContactEmail :: !(Maybe Text),
+    initSettingsUrl :: !(Maybe Text)
   }
 
 instance HasParser InitSettings where
@@ -71,14 +71,14 @@ instance HasParser InitSettings where
 {-# ANN parseInitSettings ("NOCOVER" :: String) #-}
 parseInitSettings :: OptEnvConf.Parser InitSettings
 parseInitSettings = do
-  initSettingCompany <-
+  initSettingsCompany <-
     setting
       [ help "The company you just applied to",
         argument,
         reader str,
         metavar "COMPANY"
       ]
-  initSettingContactName <-
+  initSettingsContactName <-
     optional $
       setting
         [ help "The name of your contact at the company",
@@ -88,7 +88,7 @@ parseInitSettings = do
           short 'n',
           metavar "NAME"
         ]
-  initSettingContactEmail <-
+  initSettingsContactEmail <-
     optional $
       setting
         [ help "Email address of the contact",
@@ -98,7 +98,7 @@ parseInitSettings = do
           long "email",
           metavar "EMAIL_ADDRESS"
         ]
-  initSettingUrl <-
+  initSettingsUrl <-
     optional $
       setting
         [ help "The url of the job ad",
@@ -111,15 +111,15 @@ parseInitSettings = do
   pure InitSettings {..}
 
 data SendEmailSettings = SendEmailSettings
-  { sendEmailSettingToAddress :: !Text,
-    sendEmailSettingToName :: !(Maybe Text),
-    sendEmailSettingCompany :: !(Maybe Text),
-    sendEmailSettingUrl :: !(Maybe Text),
+  { sendEmailSettingsToAddress :: !Text,
+    sendEmailSettingsToName :: !(Maybe Text),
+    sendEmailSettingsCompany :: !(Maybe Text),
+    sendEmailSettingsUrl :: !(Maybe Text),
     sendEmailSettingSubjectTemplateFile :: !(Path Abs File),
-    sendEmailSettingTextTemplateFile :: !(Path Abs File),
-    sendEmailSettingHTMLTemplateFile :: !(Path Abs File),
-    sendEmailSettingFromName :: !(Maybe Text),
-    sendEmailSettingFromAddress :: !Text,
+    sendEmailSettingsTextTemplateFile :: !(Path Abs File),
+    sendEmailSettingsHTMLTemplateFile :: !(Path Abs File),
+    sendEmailSettingsFromName :: !(Maybe Text),
+    sendEmailSettingsFromAddress :: !Text,
     sendEmailSettingSMTPServer :: !Text,
     sendEmailSettingSMTPPort :: !(Maybe PortNumber),
     sendEmailSettingSMTPUsername :: !Text,
@@ -132,7 +132,7 @@ instance HasParser SendEmailSettings where
 {-# ANN parseSendEmailSettings ("NOCOVER" :: String) #-}
 parseSendEmailSettings :: OptEnvConf.Parser SendEmailSettings
 parseSendEmailSettings = do
-  sendEmailSettingToAddress <-
+  sendEmailSettingsToAddress <-
     setting
       [ help "The email address to send the application email to",
         reader str,
@@ -140,7 +140,7 @@ parseSendEmailSettings = do
         metavar "EMAIL_ADDRESS"
       ]
   let sub = subConfig_ "jobhunt" . subEnv_ "jobhunt"
-  sendEmailSettingToName <-
+  sendEmailSettingsToName <-
     optional $
       sub $
         setting
@@ -152,7 +152,7 @@ parseSendEmailSettings = do
             env "NAME",
             metavar "NAME"
           ]
-  sendEmailSettingCompany <-
+  sendEmailSettingsCompany <-
     optional $
       sub $
         setting
@@ -164,7 +164,7 @@ parseSendEmailSettings = do
             env "COMPANY",
             metavar "COMPANY"
           ]
-  sendEmailSettingUrl <-
+  sendEmailSettingsUrl <-
     optional $
       sub $
         setting
@@ -184,20 +184,20 @@ parseSendEmailSettings = do
         [ help "Template for the subject of the email",
           name "subject"
         ]
-  sendEmailSettingTextTemplateFile <-
+  sendEmailSettingsTextTemplateFile <-
     subTemplate $
       filePathSetting
         [ help "Template for the text version of the email",
           name "text"
         ]
-  sendEmailSettingHTMLTemplateFile <-
+  sendEmailSettingsHTMLTemplateFile <-
     subTemplate $
       filePathSetting
         [ help "Template for the HTML version of the email",
           name "html"
         ]
   let subFrom = subEmail . subAll "from"
-  sendEmailSettingFromName <-
+  sendEmailSettingsFromName <-
     subFrom $
       optional $
         setting
@@ -206,7 +206,7 @@ parseSendEmailSettings = do
             name "name",
             metavar "NAME"
           ]
-  sendEmailSettingFromAddress <-
+  sendEmailSettingsFromAddress <-
     subFrom $
       setting
         [ help "From address",
@@ -260,10 +260,10 @@ parseSendEmailSettings = do
   pure SendEmailSettings {..}
 
 data Settings = Settings
-  { setLogLevel :: !LogLevel,
-    setJobHuntDirectory :: !(Path Abs Dir),
-    setGoal :: !(Maybe PropertyValue),
-    setWaitingThreshold :: !(Maybe Time)
+  { settingsLogLevel :: !LogLevel,
+    settingsJobHuntDirectory :: !(Path Abs Dir),
+    settingsGoal :: !(Maybe PropertyValue),
+    settingsWaitingThreshold :: !(Maybe Time)
   }
 
 instance HasParser Settings where
@@ -273,7 +273,7 @@ instance HasParser Settings where
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = do
   let sub = subConfig_ "jobhunt" . subEnv_ "jobhunt"
-  setJobHuntDirectory <-
+  settingsJobHuntDirectory <-
     mapIO
       ( \(ds, jhd) -> do
           pd <- resolveDirProjectsDir ds
@@ -291,8 +291,8 @@ parseSettings = do
                   metavar "DIRECTORY_PATH"
                 ]
           )
-  setLogLevel <- sub settingsParser
-  setGoal <-
+  settingsLogLevel <- sub settingsParser
+  settingsGoal <-
     optional $
       setting
         [ help "The goal for initialised projects",
@@ -301,7 +301,7 @@ parseSettings = do
           short 'g',
           metavar "PROPERTY_VALUE"
         ]
-  setWaitingThreshold <-
+  settingsWaitingThreshold <-
     optional $
       sub $
         setting

@@ -23,7 +23,7 @@ spec = do
       -- @
       -- ;Default value is OPAQUE
       -- @
-      pickedBusy (eventWith Nothing ICal.TransparencyOpaque) `shouldBe` Busy
+      pickedBusy (eventWith Nothing ICal.TransparencyOpaque) `shouldBe` BusynessBusy
 
     it "is Free when TRANSP is TRANSPARENT" $
       -- [section 3.8.2.7](https://datatracker.ietf.org/doc/html/rfc5545#section-3.8.2.7)
@@ -34,10 +34,10 @@ spec = do
       -- SHOULD be recorded as TRANSPARENT, making them invisible to free/
       -- busy time searches.
       -- @
-      pickedBusy (eventWith Nothing ICal.TransparencyTransparent) `shouldBe` Free
+      pickedBusy (eventWith Nothing ICal.TransparencyTransparent) `shouldBe` BusynessFree
 
     it "is Busy when the event is confirmed" $
-      pickedBusy (eventWith (Just ICal.StatusConfirmed) ICal.TransparencyOpaque) `shouldBe` Busy
+      pickedBusy (eventWith (Just ICal.StatusConfirmed) ICal.TransparencyOpaque) `shouldBe` BusynessBusy
 
     it "is Free when the event is only tentative" $
       -- [section 3.8.1.11](https://datatracker.ietf.org/doc/html/rfc5545#section-3.8.1.11)
@@ -50,10 +50,10 @@ spec = do
       -- TRANSP says whether the event would consume time; STATUS says whether
       -- it is happening at all.  An event that is only tentative has not been
       -- agreed to, so it does not block out time the way a definite one does.
-      pickedBusy (eventWith (Just ICal.StatusTentative) ICal.TransparencyOpaque) `shouldBe` Free
+      pickedBusy (eventWith (Just ICal.StatusTentative) ICal.TransparencyOpaque) `shouldBe` BusynessFree
 
     it "is Free when the event is both tentative and transparent" $
-      pickedBusy (eventWith (Just ICal.StatusTentative) ICal.TransparencyTransparent) `shouldBe` Free
+      pickedBusy (eventWith (Just ICal.StatusTentative) ICal.TransparencyTransparent) `shouldBe` BusynessFree
 
   describe "pickedInclusion" $ do
     -- Neither of these components may be dropped while picking: one with a
@@ -67,20 +67,20 @@ spec = do
             }
 
     it "includes an ordinary component" $
-      pickedInclusion (eventWith Nothing Nothing) `shouldBe` Include
+      pickedInclusion (eventWith Nothing Nothing) `shouldBe` InclusionInclude
 
     it "excludes a cancelled component" $
       -- STATUS:CANCELLED on a component with a RECURRENCE-ID is how "delete this
       -- one instance" is written.
-      pickedInclusion (eventWith (Just ICal.StatusCancelled) Nothing) `shouldBe` Exclude
+      pickedInclusion (eventWith (Just ICal.StatusCancelled) Nothing) `shouldBe` InclusionExclude
 
     it "includes a component with some other status" $
-      pickedInclusion (eventWith (Just ICal.StatusConfirmed) Nothing) `shouldBe` Include
+      pickedInclusion (eventWith (Just ICal.StatusConfirmed) Nothing) `shouldBe` InclusionInclude
 
     it "excludes a component whose description opts out" $
       pickedInclusion (eventWith Nothing (Just (ICal.makeDescription "Foo SMOS_NO_CALENDAR_IMPORT bar")))
-        `shouldBe` Exclude
+        `shouldBe` InclusionExclude
 
     it "includes a component whose description does not mention the opt-out" $
       pickedInclusion (eventWith Nothing (Just (ICal.makeDescription "Foo bar")))
-        `shouldBe` Include
+        `shouldBe` InclusionInclude

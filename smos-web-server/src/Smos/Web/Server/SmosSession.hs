@@ -32,7 +32,7 @@ withPlaygroundSession ::
   m a
 withPlaygroundSession relFile func =
   withPlaygroundDir $ \workflowDir ->
-    withSmosSessionIn workflowDir (StartingFile $ workflowDir </> relFile) func
+    withSmosSessionIn workflowDir (StartingPathFile $ workflowDir </> relFile) func
 
 {-# ANN withPlaygroundDir ("NOCOVER" :: String) #-}
 withPlaygroundDir :: forall m a. (MonadUnliftIO m) => (Path Abs Dir -> m a) -> m a
@@ -54,7 +54,7 @@ withSmosSession ::
   m a
 withSmosSession token func =
   withReadiedDir token $ \workflowDir ->
-    withSmosSessionIn workflowDir (StartingDir workflowDir) func
+    withSmosSessionIn workflowDir (StartingPathDir workflowDir) func
 
 withSmosSessionIn ::
   (MonadUnliftIO m) =>
@@ -66,9 +66,9 @@ withSmosSessionIn workflowDir sp func = do
   let reportConfig = reportConfigFor workflowDir
   let config =
         defaultConfig
-          { configReportSettings = reportConfig,
-            configExplainerMode = True,
-            configSandboxMode = True
+          { smosConfigReportSettings = reportConfig,
+            smosConfigExplainerMode = True,
+            smosConfigSandboxMode = True
           }
   withSmosInstance config (Just sp) func
 
@@ -76,14 +76,14 @@ reportConfigFor ::
   Path Abs Dir -> ReportSettings
 reportConfigFor workflowDir =
   defaultReportSettings
-    { reportSettingDirectorySettings = directoryConfigFor workflowDir
+    { reportSettingsDirectorySettings = directoryConfigFor workflowDir
     }
 
 directoryConfigFor ::
   Path Abs Dir -> DirectorySettings
 directoryConfigFor workflowDir =
   defaultDirectorySettings
-    { directoryConfigWorkflowFileSpec = AbsoluteWorkflow workflowDir
+    { directorySettingsConfigWorkflowFileSpec = WorkflowDirSpecAbsolute workflowDir
     }
 
 {-# ANN withReadiedDir ("NOCOVER" :: String) #-}
@@ -119,5 +119,5 @@ withReadiedDir token func =
         runFilteredLogger LevelWarn $
           DB.withSqlitePool (T.pack $ fromAbsFile dbFile) 1 $ \pool -> do
             ensureDir workflowDir
-            doActualSync uuidFile pool workflowDir IgnoreHiddenFiles backupDir cenv token
+            doActualSync uuidFile pool workflowDir IgnoreFilesHidden backupDir cenv token
       removeEmptyDirs workflowDir

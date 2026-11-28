@@ -28,8 +28,8 @@ saveCurrentSmosFile = modifyMSmosFileEditorCursorMS $ mapM $ liftIO . smosFileEd
 
 switchToFile :: Path Abs File -> SmosM ()
 switchToFile path = modifyEditorCursorS $ \ec -> do
-  if (smosFileEditorPath <$> editorCursorFileCursor ec) == Just path
-    then pure ec {editorCursorSelection = FileSelected} -- Just don't change anything
+  if (smosFileEditorCursorPath <$> editorCursorFileCursor ec) == Just path
+    then pure ec {editorCursorSelection = EditorSelectionFileSelected} -- Just don't change anything
     else do
       mErrOrSmec <- startSmosFileEditorCursor path
       case mErrOrSmec of
@@ -47,7 +47,7 @@ switchToFile path = modifyEditorCursorS $ \ec -> do
               pure $
                 ec
                   { editorCursorLastOpenedFile = Just path,
-                    editorCursorSelection = FileSelected,
+                    editorCursorSelection = EditorSelectionFileSelected,
                     editorCursorFileCursor = Just smec
                   }
 
@@ -56,13 +56,13 @@ switchToCursor path msfc = modifyEditorCursorS $ \ec -> do
   case editorCursorFileCursor ec of
     Nothing -> doSwitchEntirely ec
     Just sfec ->
-      if smosFileEditorPath sfec == path
+      if smosFileEditorCursorPath sfec == path
         then do
           -- Don't close this file and open the same, but keep the same one open and just change the cursor.
           pure
             ec
               { editorCursorFileCursor = Just $ resetSmosFileEditorCursor msfc sfec,
-                editorCursorSelection = FileSelected
+                editorCursorSelection = EditorSelectionFileSelected
               }
         else doSwitchEntirely ec
   where
@@ -78,7 +78,7 @@ switchToCursor path msfc = modifyEditorCursorS $ \ec -> do
           pure $
             ec
               { editorCursorLastOpenedFile = Just path,
-                editorCursorSelection = FileSelected,
+                editorCursorSelection = EditorSelectionFileSelected,
                 editorCursorFileCursor = Just smec
               }
 

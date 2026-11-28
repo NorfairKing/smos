@@ -5,7 +5,7 @@
         Account
 
       <p>
-        Username: #{usernameText un}
+        Username: #{unUsername un}
 
     $maybe _ <- mMonetisation
       <div .box .content>
@@ -13,16 +13,16 @@
           Subscription
 
         $case status
-          $of SubscribedUntil end
+          $of SubscriptionStatusSubscribedUntil end
             <p>
               Your subscription ends on 
               #{formatTime defaultTimeLocale "%F" end}
               (#{prettyTimeAuto now end})
 
-          $of NoSubscriptionNecessary
+          $of SubscriptionStatusNoSubscriptionNecessary
             No subscription necessary
 
-          $of NotSubscribed
+          $of SubscriptionStatusNotSubscribed
             <p>
               Not subscribed
 

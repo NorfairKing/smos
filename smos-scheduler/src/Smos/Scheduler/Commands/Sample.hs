@@ -18,7 +18,7 @@ import Smos.Scheduler.Schedule
 import System.Exit
 
 sample :: Settings -> Path Abs File -> Maybe DestinationPathTemplate -> IO ()
-sample Settings {..} templateFile mdpt = runFilteredLogger setLogLevel $ do
+sample Settings {..} templateFile mdpt = runFilteredLogger settingsLogLevel $ do
   mErrOrTemplate <- liftIO $ readScheduleTemplate templateFile
   case mErrOrTemplate of
     Nothing -> liftIO $ die $ unwords ["Template file not found:", fromAbsFile templateFile]
@@ -42,7 +42,7 @@ sample Settings {..} templateFile mdpt = runFilteredLogger setLogLevel $ do
           Right (rendered, mDestinationPath) -> case mDestinationPath of
             Nothing -> liftIO $ SB.putStr $ smosFileBS rendered
             Just destinationRelativePath -> do
-              workflowDir <- liftIO $ resolveDirWorkflowDir setDirectorySettings
+              workflowDir <- liftIO $ resolveDirWorkflowDir settingsDirectorySettings
               let destinationPath = workflowDir </> destinationRelativePath
               liftIO $ writeSmosFile destinationPath rendered
               logInfoN $ T.pack $ unwords ["Rendered template written to:", fromAbsFile destinationPath]

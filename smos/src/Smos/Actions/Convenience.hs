@@ -181,17 +181,17 @@ convArchiveFile =
         modifyMSmosFileEditorCursorMS $ \case
           Nothing -> pure Nothing
           Just sfec -> do
-            dc <- asks $ reportSettingDirectorySettings . configReportSettings
+            dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
             let runArchiveM =
                   liftIO
                     . flip
                       runReaderT
                       ( Archive.Settings
-                          { Archive.setDirectorySettings = dc,
-                            Archive.setLogLevel = LevelError
+                          { Archive.settingsDirectorySettings = dc,
+                            Archive.settingsLogLevel = LevelError
                           }
                       )
-            let sourceFile = smosFileEditorPath sfec
+            let sourceFile = smosFileEditorCursorPath sfec
             mdf <- runArchiveM $ (Just <$> determineToFile sourceFile) `catch` (\(_ :: NotInWorkflowDir) -> pure Nothing)
             case mdf of
               Nothing -> do
@@ -200,10 +200,10 @@ convArchiveFile =
               Just df -> do
                 result <- moveToArchive sourceFile df (rebuildSmosFileEditorCursor sfec)
                 case result of
-                  MoveDestinationAlreadyExists df' -> do
+                  ArchiveMoveResultDestinationAlreadyExists df' -> do
                     addErrorMessage $ mconcat ["The destination file already exists: ", T.pack (fromAbsFile df')]
                     pure (Just sfec)
-                  ArchivedSuccesfully -> pure Nothing
+                  ArchiveMoveResultArchivedSuccesfully -> pure Nothing
         actionFunc selectBrowserProjects,
       actionDescription = "Archive the current file and switch to the file browser in the projects directory. Note that this action cannot be undone. It will not archive a file outside of the workflow directory but still switch to the projects directory in the browser."
     }
@@ -217,7 +217,7 @@ convOpenUrl =
           let e = rebuildEntryCursor ec
           let murl = do
                 urlPv <- M.lookup "url" $ entryProperties e
-                pure $ propertyValueText urlPv
+                pure $ unPropertyValue urlPv
 
           forM_ murl $ \url -> do
             mXdgOpenExecutable <- findExecutable [relfile|xdg-open|]
@@ -252,7 +252,7 @@ convCopyContentsToClipboard = do
                 exitCode <- liftIO $
                   withSystemTempDir "smos-clipboard" $ \tdir -> do
                     tfile <- resolveFile tdir "contents-file"
-                    SB.writeFile (fromAbsFile tfile) (TE.encodeUtf8 (contentsText cts))
+                    SB.writeFile (fromAbsFile tfile) (TE.encodeUtf8 (unContents cts))
                     rawSystem (fromAbsFile xclipExecutable) ["-in", "-selection", "clipboard", fromAbsFile tfile]
                 case exitCode of
                   ExitFailure c -> addErrorMessage $ T.pack $ unwords ["xclip failed with exit code:", show c]

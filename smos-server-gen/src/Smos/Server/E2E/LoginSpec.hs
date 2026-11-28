@@ -51,8 +51,8 @@ spec serverVersion =
               mMonetisation <- runClientOrDie cenv clientGetMonetisation
               status <- runClientOrDie cenv $ clientGetUserSubscription t
               case mMonetisation of
-                Nothing -> status `shouldBe` NoSubscriptionNecessary
-                Just _ -> status `shouldBe` NotSubscribed
+                Nothing -> status `shouldBe` SubscriptionStatusNoSubscriptionNecessary
+                Just _ -> status `shouldBe` SubscriptionStatusNotSubscribed
       describe "DeleteUser" $ do
         itWithOuter "can delete the test user" $ \cenv -> do
           withTestLogin cenv $ \t -> do

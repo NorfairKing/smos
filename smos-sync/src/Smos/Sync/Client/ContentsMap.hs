@@ -31,7 +31,7 @@ import GHC.Generics (Generic)
 import Path
 
 newtype ContentsMap = ContentsMap
-  { contentsMapDirForest :: DirForest ByteString -- A dirforest where we don't care about the dirs
+  { unContentsMap :: DirForest ByteString -- A dirforest where we don't care about the dirs
   }
   deriving (Show, Eq, Generic)
 
@@ -75,7 +75,7 @@ fromListIgnoringCollisions = ContentsMap . foldl' go DF.empty . sortOn (Down . f
       Right df' -> df'
 
 contentsMapFiles :: ContentsMap -> Map (Path Rel File) ByteString
-contentsMapFiles = DF.toFileMap . contentsMapDirForest
+contentsMapFiles = DF.toFileMap . unContentsMap
 
 singleton :: Path Rel File -> ByteString -> ContentsMap
 singleton k v = ContentsMap $ DF.singletonFile k v

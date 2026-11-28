@@ -40,15 +40,15 @@ schedule settings = do
   scheduleAsIfAt now settings
 
 scheduleAsIfAt :: UTCTime -> Settings -> IO ()
-scheduleAsIfAt now Settings {..} = runFilteredLogger setLogLevel $ do
-  rh <- liftIO $ readReccurrenceHistory setDirectorySettings
-  handleSchedule setDirectorySettings rh now setSchedule
+scheduleAsIfAt now Settings {..} = runFilteredLogger settingsLogLevel $ do
+  rh <- liftIO $ readReccurrenceHistory settingsDirectorySettings
+  handleSchedule settingsDirectorySettings rh now settingsSchedule
 
 handleSchedule :: DirectorySettings -> RecurrenceHistory -> UTCTime -> Schedule -> LoggingT IO ()
 handleSchedule dc rh now sched = do
   zone <- liftIO loadLocalTZ
   let nowLocal = utcToLocalTimeTZ zone now
-  mapM_ (uncurry (handleScheduleItem dc rh nowLocal)) (M.toList (scheduleItems sched))
+  mapM_ (uncurry (handleScheduleItem dc rh nowLocal)) (M.toList (unSchedule sched))
 
 handleScheduleItem ::
   DirectorySettings ->
@@ -61,7 +61,7 @@ handleScheduleItem dc rh nowLocal sn si = do
   let displayName =
         show @Text $
           fromMaybe
-            (propertyValueText sn)
+            (unPropertyValue sn)
             (scheduleItemDescription si)
   let activateAsIfAt :: LocalTime -> LoggingT IO (Maybe LocalTime)
       activateAsIfAt time = do
@@ -77,7 +77,7 @@ handleScheduleItem dc rh nowLocal sn si = do
   let activateImmediately = activateAsIfAt nowLocal
   case computeNextRun nowLocal rh sn si of
     Left hnr -> case hnr of
-      DoNotActivateHaircut -> do
+      HaircutNextRunDoNotActivate -> do
         logInfoN $
           T.pack $
             unwords
@@ -86,8 +86,8 @@ handleScheduleItem dc rh nowLocal sn si = do
                 "because it is still in progress."
               ]
         pure Nothing
-      ActivateHaircutImmediately -> activateImmediately
-      ActivateHaircutNoSoonerThan timeToActivate ->
+      HaircutNextRunActivateHaircutImmediately -> activateImmediately
+      HaircutNextRunActivateHaircutNoSoonerThan timeToActivate ->
         if timeToActivate > nowLocal
           then do
             logInfoN $
@@ -101,7 +101,7 @@ handleScheduleItem dc rh nowLocal sn si = do
             pure Nothing
           else activateImmediately
     Right rnr -> case rnr of
-      DoNotActivateRent -> do
+      RentNextRunDoNotActivate -> do
         logInfoN $
           T.pack $
             unwords
@@ -110,8 +110,8 @@ handleScheduleItem dc rh nowLocal sn si = do
                 "because it will never be activated (again)."
               ]
         pure Nothing
-      ActivateRentImmediatelyAsIfAt next -> activateAsIfAt next
-      ActivateRentNoSoonerThan timeToActivate ->
+      RentNextRunActivateRentImmediatelyAsIfAt next -> activateAsIfAt next
+      RentNextRunActivateRentNoSoonerThan timeToActivate ->
         if timeToActivate > nowLocal
           then do
             logInfoN $

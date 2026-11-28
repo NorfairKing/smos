@@ -26,7 +26,7 @@ smosQueryStats StatsSettings {..} = do
   let src =
         StatsReportContext
           { statsReportContextTimeZone = zone,
-            statsReportContextInterval = periodInterval today statsSetPeriod,
+            statsReportContextInterval = periodInterval today statsSettingsPeriod,
             statsReportContextWorkflowDir = wd,
             statsReportContextArchiveDir = ad,
             statsReportContextProjectsDir = pd,

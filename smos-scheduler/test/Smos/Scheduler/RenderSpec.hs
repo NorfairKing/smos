@@ -47,7 +47,7 @@ spec = do
     it "works for only literal text" $
       forAllValid $ \rc ->
         forAllValid $ \t ->
-          runReaderT (renderTimeTemplateNow (Template [TLit t])) rc `shouldBe` Success t
+          runReaderT (renderTimeTemplateNow (Template [TemplatePieceLit t])) rc `shouldBe` RenderValidationSuccess t
     it "works for any formatting string relative to the exact context" $
       forAllValid $ \fs ->
         forAllValid $ \now ->
@@ -59,7 +59,7 @@ spec = do
                         renderContextPretendTime = pretendTime,
                         renderContextTimeZone = zone
                       }
-               in runRenderRaw ctx (renderTimeTemplateNow (Template [TTime (T.pack fs)]))
+               in runRenderRaw ctx (renderTimeTemplateNow (Template [TemplatePieceTime (T.pack fs)]))
                     `shouldBe` Right (T.pack $ formatTime defaultTimeLocale fs now)
     it "works for this case for relative timestamp templates" $
       forAllValid $ \now -> do
@@ -71,7 +71,7 @@ spec = do
                           renderContextPretendTime = lt,
                           renderContextTimeZone = zone
                         }
-                 in runRenderRaw ctx (renderTimeTemplateNow (Template [TRelTime fs ft]))
+                 in runRenderRaw ctx (renderTimeTemplateNow (Template [TemplatePieceRelTime fs ft]))
                       `shouldBe` Right out
           rel (LocalTime (fromGregorian 2020 7 19) (TimeOfDay 12 0 0)) "%F" "monday" "2020-07-20"
           rel (LocalTime (fromGregorian 2020 7 22) (TimeOfDay 13 0 0)) "%F" "tuesday" "2020-07-28"

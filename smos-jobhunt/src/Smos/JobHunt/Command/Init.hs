@@ -28,17 +28,17 @@ smosJobHuntInit :: (MonadIO m, MonadLogger m) => Settings -> InitSettings -> m (
 smosJobHuntInit Settings {..} initSettings =
   void $
     initApplicationProject
-      setJobHuntDirectory
-      setGoal
-      setWaitingThreshold
+      settingsJobHuntDirectory
+      settingsGoal
+      settingsWaitingThreshold
       initSettings
 
 initApplicationProject :: (MonadIO m, MonadLogger m) => Path Abs Dir -> Maybe PropertyValue -> Maybe Time -> InitSettings -> m (Path Abs File)
 initApplicationProject pd mGoal mWaitingThreshold InitSettings {..} = do
   now <- liftIO getCurrentTime
   case (,)
-    <$> initSmosFilePath initSettingCompany
-    <*> initSmosFile now initSettingCompany initSettingContactEmail initSettingUrl mGoal mWaitingThreshold of
+    <$> initSmosFilePath initSettingsCompany
+    <*> initSmosFile now initSettingsCompany initSettingsContactEmail initSettingsUrl mGoal mWaitingThreshold of
     Nothing -> liftIO $ die "Failed to produce a valid smos file."
     Just (relFile, smosFile) -> do
       let projectFile = pd </> relFile
@@ -82,7 +82,7 @@ initSmosFile now companyName mEmailAddress mUrl mGoalProperty mWaitingThreshold 
   waitingEntry'' <- newEntry <$> header (T.pack (concat ["for a response to my application from ", T.unpack companyName]))
   waitingEntry' <- entrySetState now (Just "WAITING") waitingEntry''
   waitingThresholdPropertyName <- propertyName "waiting_threshold"
-  waitingThresholdProperty <- propertyValue (renderTime (fromMaybe (Weeks 3) mWaitingThreshold))
+  waitingThresholdProperty <- propertyValue (renderTime (fromMaybe (TimeWeeks 3) mWaitingThreshold))
   let waitingEntry = entrySetProperty waitingThresholdPropertyName waitingThresholdProperty waitingEntry'
   pure $
     makeSmosFile

@@ -70,7 +70,7 @@ spec = do
               Mergeful.SyncRequest
                 { syncRequestNewItems =
                     M.fromList
-                      [ ([relfile|example.smos|], SyncFile {syncFileContents = "contents"})
+                      [ ([relfile|example.smos|], SyncFile {unSyncFile = "contents"})
                       ],
                   syncRequestKnownItems =
                     M.fromList
@@ -79,7 +79,7 @@ spec = do
                   syncRequestKnownButChangedItems =
                     M.fromList
                       [ ( [relfile|example3.smos|],
-                          Mergeful.Timed (SyncFile {syncFileContents = "contents3"}) initialServerTime
+                          Mergeful.Timed (SyncFile {unSyncFile = "contents3"}) initialServerTime
                         )
                       ],
                   syncRequestDeletedItems =
@@ -107,26 +107,26 @@ spec = do
             syncResponseServerAdded =
               M.fromList
                 [ ( [relfile|example8.smos|],
-                    Mergeful.Timed (SyncFile {syncFileContents = "contents8"}) initialServerTime
+                    Mergeful.Timed (SyncFile {unSyncFile = "contents8"}) initialServerTime
                   )
                 ],
             syncResponseServerChanged =
               M.fromList
                 [ ( [relfile|example9.smos|],
-                    Mergeful.Timed (SyncFile {syncFileContents = "contents9"}) initialServerTime
+                    Mergeful.Timed (SyncFile {unSyncFile = "contents9"}) initialServerTime
                   )
                 ],
             syncResponseServerDeleted = S.singleton [relfile|example10.smos|],
             syncResponseConflicts =
               M.fromList
                 [ ( [relfile|example11.smos|],
-                    Mergeful.Timed (SyncFile {syncFileContents = "contents11"}) initialServerTime
+                    Mergeful.Timed (SyncFile {unSyncFile = "contents11"}) initialServerTime
                   )
                 ],
             syncResponseConflictsClientDeleted =
               M.fromList
                 [ ( [relfile|example12.smos|],
-                    Mergeful.Timed (SyncFile {syncFileContents = "contents12"}) initialServerTime
+                    Mergeful.Timed (SyncFile {unSyncFile = "contents12"}) initialServerTime
                   )
                 ],
             syncResponseConflictsServerDeleted = S.singleton [relfile|example13.smos|]
@@ -138,7 +138,7 @@ spec = do
   describe "GetNextActionReport" $
     outputGoldenTest [reldir|report/next|] $
       NextActionReport
-        { nextActionReportEntries =
+        { unNextActionReport =
             [ NextActionEntry
                 { nextActionEntryTodoState = Nothing,
                   nextActionEntryHeader = "hello",
@@ -152,7 +152,7 @@ spec = do
         { agendaReportPast = [],
           agendaReportPresent =
             AgendaTodayReport
-              { agendaTodayReportEntries =
+              { unAgendaTodayReport =
                   []
               },
           agendaReportFuture = []

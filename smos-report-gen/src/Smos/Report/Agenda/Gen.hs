@@ -25,7 +25,7 @@ instance GenValid AgendaTodayReport where
           TimestampDay _ -> TimestampDay d
           TimestampLocalTime (LocalTime _ tod) -> TimestampLocalTime (LocalTime d tod)
     let aes' = map (\ae -> ae {agendaEntryTimestamp = tsSetDay (agendaEntryTimestamp ae)}) aes
-    pure AgendaTodayReport {agendaTodayReportEntries = sortAgendaEntries aes'}
+    pure AgendaTodayReport {unAgendaTodayReport = sortAgendaEntries aes'}
 
 instance GenValid AgendaEntry where
   genValid = genValidStructurallyWithoutExtraChecking

@@ -46,14 +46,14 @@ exactString cs a =
   case cs of
     [] -> error "Cannot have an empty key combination"
     [c] -> exactChar c a
-    (c : cs_) -> MapCombination (KeyPress (KChar c) []) $ exactString cs_ a
+    (c : cs_) -> KeyMappingCombination (KeyPress (KChar c) []) $ exactString cs_ a
 
 combo :: [KeyPress] -> Action -> KeyMapping
 combo kps a =
   case kps of
     [] -> error "Cannot have an empty key combination"
     [kp] -> exactKeyPress kp a
-    (kp : kps_) -> MapCombination kp $ combo kps_ a
+    (kp : kps_) -> KeyMappingCombination kp $ combo kps_ a
 
 exactChar :: Char -> Action -> KeyMapping
 exactChar c = exactKey (KChar c)
@@ -65,10 +65,10 @@ exactKey :: Key -> Action -> KeyMapping
 exactKey k = exactKeyPress (KeyPress k [])
 
 exactKeyPress :: KeyPress -> Action -> KeyMapping
-exactKeyPress = MapVtyExactly
+exactKeyPress = KeyMappingVtyExactly
 
 anyChar :: ActionUsing Char -> KeyMapping
-anyChar = MapAnyTypeableChar
+anyChar = KeyMappingAnyTypeableChar
 
 catchAll :: Action -> KeyMapping
-catchAll = MapCatchAll
+catchAll = KeyMappingCatchAll

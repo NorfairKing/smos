@@ -26,11 +26,11 @@ import UnliftIO.IO.File
 
 smosArchiveExport :: ExportSettings -> A ()
 smosArchiveExport ExportSettings {..} = do
-  dc <- asks setDirectorySettings
+  dc <- asks settingsDirectorySettings
   archiveDir <- liftIO $ resolveDirArchiveDir dc
   now <- liftIO getZonedTime
   let today = localDay $ zonedTimeToLocalTime now
-  let period = fromMaybe AllTime exportSetPeriod
+  let period = fromMaybe PeriodAllTime exportSettingsPeriod
   let interval = periodInterval today period
   let exportFile fp = do
         (withoutExtension, _) <- splitExtension (filename fp)
@@ -45,12 +45,12 @@ smosArchiveExport ExportSettings {..} = do
               [ case tryToParseDay lastPieces of
                   Nothing -> True -- Can't parse the day, must include it.
                   Just d -> filterIntervalDay interval d,
-                maybe (const True) filterPredicate exportSetFilter fp
+                maybe (const True) filterPredicate exportSettingsFilter fp
               ]
           )
           $ do
             let from = archiveDir </> fp
-            let to = exportSetExportDir </> fp
+            let to = exportSettingsDir </> fp
             logInfoN "Exporting"
             logInfoN $ T.pack $ fromAbsFile from
             logInfoN "to"
@@ -60,11 +60,11 @@ smosArchiveExport ExportSettings {..} = do
               contents <- SB.readFile (fromAbsFile from)
               writeBinaryFileDurableAtomic (fromAbsFile to) contents
 
-            when exportSetAlsoDeleteOriginals $ do
+            when exportSettingsAlsoDeleteOriginals $ do
               logInfoN "and removing the original"
               liftIO $ removeFile from
 
-  ensureDir exportSetExportDir
+  ensureDir exportSettingsDir
   runConduit $ streamSmosArchiveFiles dc .| C.mapM_ exportFile
 
 tryToParseDay :: String -> Maybe Day

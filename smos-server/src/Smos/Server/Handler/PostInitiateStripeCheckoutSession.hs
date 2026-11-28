@@ -27,7 +27,7 @@ servePostInitiateStripeCheckoutSession ac iscs = do
     Just MonetisationSettings {..} -> do
       let config =
             Stripe.defaultConfiguration
-              { configSecurityScheme = bearerAuthenticationSecurityScheme monetisationSetStripeSecretKey
+              { configSecurityScheme = bearerAuthenticationSecurityScheme monetisationSettingsStripeSecretKey
               }
       withUserId ac $ \uid -> do
         -- Get or create the stripe customer
@@ -42,7 +42,7 @@ servePostInitiateStripeCheckoutSession ac iscs = do
           Nothing -> do
             let postCustomersRequest =
                   mkPostCustomersRequestBody
-                    { postCustomersRequestBodyDescription = Just $ usernameText username,
+                    { postCustomersRequestBodyDescription = Just $ unUsername username,
                       postCustomersRequestBodyMetadata =
                         Just $
                           PostCustomersRequestBodyMetadata'Object metadata
@@ -67,7 +67,7 @@ servePostInitiateStripeCheckoutSession ac iscs = do
         let lineItems =
               [ mkPostCheckoutSessionsRequestBodyLineItems'
                   { postCheckoutSessionsRequestBodyLineItems'Quantity = Just 1,
-                    postCheckoutSessionsRequestBodyLineItems'Price = Just monetisationSetStripePrice
+                    postCheckoutSessionsRequestBodyLineItems'Price = Just monetisationSettingsStripePrice
                   }
               ]
         let successUrl = initiateStripeCheckoutSessionSuccessUrl iscs
@@ -75,7 +75,7 @@ servePostInitiateStripeCheckoutSession ac iscs = do
         let request =
               (mkPostCheckoutSessionsRequestBody cancelUrl successUrl)
                 { postCheckoutSessionsRequestBodyCustomer = Just $ stripeCustomerCustomer stripeCustomer,
-                  postCheckoutSessionsRequestBodyClientReferenceId = Just $ usernameText username,
+                  postCheckoutSessionsRequestBodyClientReferenceId = Just $ unUsername username,
                   postCheckoutSessionsRequestBodyLineItems = Just lineItems,
                   postCheckoutSessionsRequestBodyMode = Just PostCheckoutSessionsRequestBodyMode'EnumSubscription,
                   postCheckoutSessionsRequestBodyMetadata = Just metadata,

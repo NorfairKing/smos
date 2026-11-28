@@ -41,26 +41,26 @@ streamSmosFilesFromWorkflowRel ::
   (MonadIO m) => HideArchive -> DirectorySettings -> ConduitT i (Path Rel File) m ()
 streamSmosFilesFromWorkflowRel ha dc = do
   wd <- liftIO $ resolveDirWorkflowDir dc
-  case directoryConfigArchiveFileSpec dc of
-    ArchiveInWorkflow rf -> do
+  case directorySettingsConfigArchiveFileSpec dc of
+    ArchiveDirSpecInWorkflow rf -> do
       let source =
             case ha of
               HideArchive -> sourceFilesInNonHiddenDirsRecursivelyExceptSubdirRel rf wd
-              Don'tHideArchive -> sourceFilesInNonHiddenDirsRecursivelyRel wd
+              HideArchiveDon't -> sourceFilesInNonHiddenDirsRecursivelyRel wd
       source .| filterSmosFilesRel
-    ArchiveInHome {} -> do
+    ArchiveDirSpecInHome {} -> do
       ad <- liftIO $ resolveDirArchiveDir dc
       let maybeFilterOutArchived =
             case ha of
               HideArchive -> (Conduit.filter (not . isProperPrefixOf ad . (wd </>)) .|)
-              Don'tHideArchive -> id
+              HideArchiveDon't -> id
       sourceFilesInNonHiddenDirsRecursivelyRel wd .| maybeFilterOutArchived filterSmosFilesRel
-    ArchiveAbsolute {} -> do
+    ArchiveDirSpecAbsolute {} -> do
       ad <- liftIO $ resolveDirArchiveDir dc
       let maybeFilterOutArchived =
             case ha of
               HideArchive -> (Conduit.filter (not . isProperPrefixOf ad . (wd </>)) .|)
-              Don'tHideArchive -> id
+              HideArchiveDon't -> id
       sourceFilesInNonHiddenDirsRecursivelyRel wd .| maybeFilterOutArchived filterSmosFilesRel
 
 sourceFilesInNonHiddenDirsRecursivelyRel ::
@@ -127,10 +127,10 @@ parseSmosFilesRel dir =
     mErrOrSmosFile <- liftIO $ readSmosFile af
     let ei =
           case mErrOrSmosFile of
-            Nothing -> Left $ FileDoesntExist af
+            Nothing -> Left $ ParseSmosFileExceptionDoesntExist af
             Just errOrSmosFile ->
               case errOrSmosFile of
-                Left err -> Left $ SmosFileParseError af (renderSmosFileParseError err)
+                Left err -> Left $ ParseSmosFileExceptionParseError af err
                 Right sf -> Right sf
     pure (rf, ei)
 
@@ -145,21 +145,21 @@ printShouldPrint sp =
       Right b -> pure $ Just (a, b)
 
 data ParseSmosFileException
-  = FileDoesntExist !(Path Abs File)
-  | SmosFileParseError !(Path Abs File) !String
+  = ParseSmosFileExceptionDoesntExist !(Path Abs File)
+  | ParseSmosFileExceptionParseError !(Path Abs File) !SmosFileParseError
   deriving (Show)
 
 instance Exception ParseSmosFileException where
   displayException = \case
-    (FileDoesntExist file) -> concat ["The file ", fromAbsFile file, " does not exist."]
-    (SmosFileParseError file errMess) ->
-      concat ["The file ", fromAbsFile file, " cannot be parsed:\n\t", errMess]
+    (ParseSmosFileExceptionDoesntExist file) -> concat ["The file ", fromAbsFile file, " does not exist."]
+    (ParseSmosFileExceptionParseError file err) ->
+      concat ["The file ", fromAbsFile file, " cannot be parsed:\n\t", renderSmosFileParseError err]
 
 smosFileEntries :: (Monad m) => ConduitT (a, SmosFile) (a, Entry) m ()
 smosFileEntries = Conduit.concatMap $ uncurry go
   where
     go :: a -> SmosFile -> [(a, Entry)]
-    go rf = map ((,) rf) . concatMap flatten . smosFileForest
+    go rf = map ((,) rf) . concatMap flatten . unSmosFile
 
 smosFileCursors :: (Monad m) => ConduitT (a, SmosFile) (a, ForestCursor Entry) m ()
 smosFileCursors = Conduit.concatMap $ \(rf, sf) -> (,) rf <$> allCursors sf
@@ -171,7 +171,7 @@ smosCursorCurrent :: (a, ForestCursor Entry) -> (a, Entry)
 smosCursorCurrent (rf, fc) = (rf, fc ^. forestCursorSelectedTreeL . treeCursorCurrentL)
 
 allCursors :: SmosFile -> [ForestCursor Entry]
-allCursors = concatMap flatten . forestCursors . smosFileForest
+allCursors = concatMap flatten . forestCursors . unSmosFile
 
 forestCursors :: Forest a -> Forest (ForestCursor a)
 forestCursors ts =

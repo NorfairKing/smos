@@ -80,20 +80,20 @@ pickedStatic debug e =
 -- of them could not come.
 pickedBusy :: ICal.Event -> Busyness
 pickedBusy e = case ICal.eventTransparency e of
-  ICal.TransparencyTransparent -> Free
+  ICal.TransparencyTransparent -> BusynessFree
   ICal.TransparencyOpaque -> case ICal.eventStatus e of
-    Just ICal.StatusTentative -> Free
-    Just ICal.StatusConfirmed -> Busy
-    Just ICal.StatusCancelled -> Busy
+    Just ICal.StatusTentative -> BusynessFree
+    Just ICal.StatusConfirmed -> BusynessBusy
+    Just ICal.StatusCancelled -> BusynessBusy
     -- Section 3.8.1.11 gives these to a VTODO or a VJOURNAL, so a VEVENT
     -- carrying one is not conforming and says nothing about its time.  They
     -- are enumerated rather than swept into a catch-all so that a new status
     -- has to be considered here.
-    Just ICal.StatusNeedsAction -> Busy
-    Just ICal.StatusInProgress -> Busy
-    Just ICal.StatusDraft -> Busy
-    Just ICal.StatusFinal -> Busy
-    Nothing -> Busy
+    Just ICal.StatusNeedsAction -> BusynessBusy
+    Just ICal.StatusInProgress -> BusynessBusy
+    Just ICal.StatusDraft -> BusynessBusy
+    Just ICal.StatusFinal -> BusynessBusy
+    Nothing -> BusynessBusy
 
 pickedDescription :: ICal.Event -> Maybe Text
 pickedDescription e = case ICal.descriptionContents <$> ICal.eventDescription e of
@@ -107,6 +107,6 @@ pickedDescription e = case ICal.descriptionContents <$> ICal.eventDescription e 
 -- 'Inclusion' for why.
 pickedInclusion :: ICal.Event -> Inclusion
 pickedInclusion e
-  | ICal.eventStatus e == Just ICal.StatusCancelled = Exclude
-  | maybe False ("SMOS_NO_CALENDAR_IMPORT" `T.isInfixOf`) (pickedDescription e) = Exclude
-  | otherwise = Include
+  | ICal.eventStatus e == Just ICal.StatusCancelled = InclusionExclude
+  | maybe False ("SMOS_NO_CALENDAR_IMPORT" `T.isInfixOf`) (pickedDescription e) = InclusionExclude
+  | otherwise = InclusionInclude

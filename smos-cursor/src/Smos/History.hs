@@ -29,7 +29,7 @@ import Lens.Micro
 --
 -- It is unbounded, so it grows with every change for as long as smos runs.
 -- Bound it if that ever shows up in memory use.
-newtype History s = History {historyNonEmptyCursor :: NonEmptyCursor s}
+newtype History s = History {unHistory :: NonEmptyCursor s}
   deriving (Show, Eq, Generic)
 
 instance (Validity s) => Validity (History s)
@@ -40,7 +40,7 @@ instance (NFData s) => NFData (History s)
 --
 -- NOTE: this lens does _NOT_ record history.
 historyNonEmptyCursorL :: Lens' (History s) (NonEmptyCursor s)
-historyNonEmptyCursorL = lens historyNonEmptyCursor $ \h lc -> h {historyNonEmptyCursor = lc}
+historyNonEmptyCursorL = lens unHistory $ \h lc -> h {unHistory = lc}
 
 -- |
 --
@@ -49,16 +49,16 @@ historyPresentL :: Lens' (History s) s
 historyPresentL = historyNonEmptyCursorL . nonEmptyCursorElemL
 
 startingHistory :: s -> History s
-startingHistory s = History {historyNonEmptyCursor = singletonNonEmptyCursor s}
+startingHistory s = History {unHistory = singletonNonEmptyCursor s}
 
 historyPresent :: History s -> s
-historyPresent = nonEmptyCursorCurrent . historyNonEmptyCursor
+historyPresent = nonEmptyCursorCurrent . unHistory
 
 historyPush :: s -> History s -> History s
 historyPush s h =
   h
-    { historyNonEmptyCursor =
-        (nonEmptyCursorAppendAndSelect s (historyNonEmptyCursor h))
+    { unHistory =
+        (nonEmptyCursorAppendAndSelect s (unHistory h))
           { nonEmptyCursorNext = []
           }
     }
@@ -78,10 +78,10 @@ historyRedo :: History s -> Maybe (History s)
 historyRedo = historyNonEmptyCursorL nonEmptyCursorSelectNext
 
 historyUndoLength :: History s -> Word
-historyUndoLength = fromIntegral . length . nonEmptyCursorPrev . historyNonEmptyCursor
+historyUndoLength = fromIntegral . length . nonEmptyCursorPrev . unHistory
 
 historyRedoLength :: History s -> Word
-historyRedoLength = fromIntegral . length . nonEmptyCursorNext . historyNonEmptyCursor
+historyRedoLength = fromIntegral . length . nonEmptyCursorNext . unHistory
 
 -- Nothing if there was nothing to forgot.
 historyForgetLatest :: History s -> Maybe (History s)

@@ -95,15 +95,15 @@ parseSmosFileJSON = parseWithVersionCheck parseSmosDataJSON
 
 data VersionCheck
   = -- | Should fail to parse
-    OlderThanSupportedMajor
+    VersionCheckOlderThanSupportedMajor
   | -- | May succeed in parsing
-    OlderThanSupportedMinor
+    VersionCheckOlderThanSupportedMinor
   | -- | Should succeed in parsing
-    Supported
+    VersionCheckSupported
   | -- | May succeed in parsing
-    NewerThanSupportedMinor
+    VersionCheckNewerThanSupportedMinor
   | -- | Should fail to parse
-    NewerThanSupportedMajor
+    VersionCheckNewerThanSupportedMajor
   deriving (Show, Eq, Generic)
 
 instance NFData VersionCheck
@@ -117,17 +117,17 @@ versionCheck oldestSupported newestSupported versionToCheck =
       oldestMinor = oldestSupported ^. Version.minor
       newestMinor = newestSupported ^. Version.minor
       checkUpper = case compare parsedMajor newestMajor of
-        LT -> Supported
+        LT -> VersionCheckSupported
         EQ -> case compare parsedMinor newestMinor of
-          GT -> NewerThanSupportedMinor
-          _ -> Supported
-        GT -> NewerThanSupportedMajor
+          GT -> VersionCheckNewerThanSupportedMinor
+          _ -> VersionCheckSupported
+        GT -> VersionCheckNewerThanSupportedMajor
    in case compare oldestMajor parsedMajor of
         LT -> checkUpper
         EQ -> case compare parsedMinor oldestMinor of
-          LT -> OlderThanSupportedMinor
+          LT -> VersionCheckOlderThanSupportedMinor
           _ -> checkUpper
-        GT -> OlderThanSupportedMajor
+        GT -> VersionCheckOlderThanSupportedMajor
 
 dataVersionCheck :: Version -> VersionCheck
 dataVersionCheck = versionCheck oldestParsableDataVersion newestParsableDataVersion
@@ -144,16 +144,16 @@ parseWithVersionCheck parseFunc sb =
         Left err -> Left $ SmosFileParseErrorData err
         Right Versioned {..} ->
           case dataVersionCheck versionedVersion of
-            OlderThanSupportedMajor -> Left $ SmosFileParseErrorOlderThanSupportedMajor versionedVersion
-            NewerThanSupportedMajor -> Left $ SmosFileParseErrorNewerThanSupportedMajor versionedVersion
+            VersionCheckOlderThanSupportedMajor -> Left $ SmosFileParseErrorOlderThanSupportedMajor versionedVersion
+            VersionCheckNewerThanSupportedMajor -> Left $ SmosFileParseErrorNewerThanSupportedMajor versionedVersion
             -- MAYBE Allow showing warnings when a minor version is too old or new
-            OlderThanSupportedMinor {} -> case parseEither parseJSON versionedValue of
+            VersionCheckOlderThanSupportedMinor {} -> case parseEither parseJSON versionedValue of
               Left err -> Left $ SmosFileParseErrorValue err
               Right sf -> Right sf
-            Supported {} -> case parseEither parseJSON versionedValue of
+            VersionCheckSupported {} -> case parseEither parseJSON versionedValue of
               Left err -> Left $ SmosFileParseErrorValue err
               Right sf -> Right sf
-            NewerThanSupportedMinor {} -> case parseEither parseJSON versionedValue of
+            VersionCheckNewerThanSupportedMinor {} -> case parseEither parseJSON versionedValue of
               Left err -> Left $ SmosFileParseErrorValue err
               Right sf -> Right sf
 
@@ -265,10 +265,10 @@ emptySmosFile :: SmosFile
 emptySmosFile = makeSmosFile []
 
 makeSmosFile :: Forest Entry -> SmosFile
-makeSmosFile f = SmosFile {smosFileForest = f}
+makeSmosFile f = SmosFile {unSmosFile = f}
 
 smosFileClockOutEverywhere :: UTCTime -> SmosFile -> SmosFile
-smosFileClockOutEverywhere now sf = sf {smosFileForest = goF (smosFileForest sf)}
+smosFileClockOutEverywhere now sf = sf {unSmosFile = goF (unSmosFile sf)}
   where
     goT (Node e f_) = Node (entryClockOut now e) (goF f_)
     goF = map goT
@@ -296,7 +296,7 @@ entryIsDone = mTodoStateIsDone . entryState
 logbookClockIn :: UTCTime -> Logbook -> Maybe Logbook
 logbookClockIn now =
   \case
-    LogClosed es ->
+    LogbookClosed es ->
       let d = mkLogOpen now es
        in case es of
             [] -> d
@@ -304,18 +304,18 @@ logbookClockIn now =
               if logbookEntryEnd == now
                 then mkLogOpen logbookEntryStart rest
                 else d
-    LogOpen {} -> Nothing
+    LogbookOpen {} -> Nothing
 
 logbookClockOut :: UTCTime -> Logbook -> Maybe Logbook
 logbookClockOut now =
   \case
-    LogClosed {} -> Nothing
-    LogOpen start es -> do
+    LogbookClosed {} -> Nothing
+    LogbookOpen start es -> do
       e <- mkLogbookEntry start now
-      constructValid $ LogClosed $ e : es
+      constructValid $ LogbookClosed $ e : es
 
 mkLogOpen :: UTCTime -> [LogbookEntry] -> Maybe Logbook
-mkLogOpen now es = constructValid $ LogOpen (mkImpreciseUTCTime now) es
+mkLogOpen now es = constructValid $ LogbookOpen (mkImpreciseUTCTime now) es
 
 mkLogbookEntry :: UTCTime -> UTCTime -> Maybe LogbookEntry
 mkLogbookEntry start now = constructValid $ LogbookEntry (mkImpreciseUTCTime start) (mkImpreciseUTCTime now)

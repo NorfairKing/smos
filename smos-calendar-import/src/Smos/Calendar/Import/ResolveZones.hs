@@ -9,12 +9,12 @@ import Smos.Calendar.Import.UTCEvent
 import Smos.Calendar.Import.UnresolvedEvent
 
 resolveUnresolvedEvents :: UnresolvedEvents -> ICal.R (Set UTCEvents)
-resolveUnresolvedEvents = fmap S.fromList . mapM resolveUnresolvedEventGroup . S.toList . unresolvedEventGroups
+resolveUnresolvedEvents = fmap S.fromList . mapM resolveUnresolvedEventGroup . S.toList . unUnresolvedEvents
 
 resolveUnresolvedEventGroup :: UnresolvedEventGroup -> ICal.R UTCEvents
 resolveUnresolvedEventGroup UnresolvedEventGroup {..} = do
   let utcEventsStatic = unresolvedEventGroupStatic
-  utcEvents <- S.fromList <$> mapM resolveUTCEvent (S.toList unresolvedEvents)
+  utcEvents <- S.fromList <$> mapM resolveUTCEvent (S.toList unresolvedEventGroupEvents)
   pure UTCEvents {..}
 
 resolveUTCEvent :: ICal.Occurrence () -> ICal.R UTCEvent

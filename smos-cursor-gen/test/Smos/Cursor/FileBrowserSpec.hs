@@ -94,7 +94,7 @@ spec = do
                               fileBrowserCursorUndoStack = emptyUndoStack,
                               fileBrowserCursorDirForest = df,
                               fileBrowserCursorFilterBar = emptyTextCursor,
-                              fileBrowserCursorSelection = FileBrowserSelected
+                              fileBrowserCursorSelection = FileBrowserCursorSelectionSelected
                             }
                     -- Put the file to archive in place
                     ensureDir (parent af)

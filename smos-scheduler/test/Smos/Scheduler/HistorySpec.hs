@@ -61,8 +61,8 @@ spec = do
                                   Right (workflowDF, archiveDF) ->
                                     let is =
                                           emptyInterestingStore
-                                            { workflowFiles = workflowDF,
-                                              archiveFiles = archiveDF
+                                            { interestingStoreWorkflowFiles = workflowDF,
+                                              interestingStoreArchiveFiles = archiveDF
                                             }
                                      in withDirectorySettings is $ \dc -> do
                                           rh <- readReccurrenceHistory dc

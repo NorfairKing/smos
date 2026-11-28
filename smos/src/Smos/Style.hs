@@ -132,22 +132,22 @@ todoStateAttr :: AttrName
 todoStateAttr = attrName "todostate"
 
 todoStateSpecificAttr :: TodoState -> AttrName
-todoStateSpecificAttr tss = attrName $ concat ["todostate-", T.unpack (todoStateText tss)]
+todoStateSpecificAttr tss = attrName $ concat ["todostate-", T.unpack (unTodoState tss)]
 
 todoStateHistoryAttr :: AttrName
 todoStateHistoryAttr = attrName "todostatehistory"
 
 timestampNameSpecificAttr :: TimestampName -> AttrName
-timestampNameSpecificAttr tsn = attrName $ concat ["timestampname-", T.unpack (timestampNameText tsn)]
+timestampNameSpecificAttr tsn = attrName $ concat ["timestampname-", T.unpack (unTimestampName tsn)]
 
 propertyNameSpecificAttr :: PropertyName -> AttrName
-propertyNameSpecificAttr pn = attrName $ concat ["propertyname-", T.unpack (propertyNameText pn)]
+propertyNameSpecificAttr pn = attrName $ concat ["propertyname-", T.unpack (unPropertyName pn)]
 
 tagAttr :: AttrName
 tagAttr = attrName "tag"
 
 tagSpecificAttr :: Tag -> AttrName
-tagSpecificAttr t = attrName $ concat ["tag-", T.unpack (tagText t)]
+tagSpecificAttr t = attrName $ concat ["tag-", T.unpack (unTag t)]
 
 projectionHeaderAttr :: AttrName
 projectionHeaderAttr = attrName "projection-header"
