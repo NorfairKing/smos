@@ -1,4 +1,4 @@
-module Smos.Server.Looper.BackupGarbageCollectorSpec where
+module Smos.Server.Looper.BackupGarbageCollectorSpec (spec) where
 
 import Control.Monad
 import Control.Monad.State.Strict

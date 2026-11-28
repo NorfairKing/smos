@@ -2,7 +2,7 @@
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Report.OngoingSpec where
+module Smos.Report.OngoingSpec (spec) where
 
 import qualified Data.Map as M
 import Data.Time

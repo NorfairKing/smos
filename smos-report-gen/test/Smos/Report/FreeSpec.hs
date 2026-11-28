@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Report.FreeSpec where
+module Smos.Report.FreeSpec (spec) where
 
 import qualified Data.IntervalMap.Generic.Lazy as IM
 import qualified Data.Map as M

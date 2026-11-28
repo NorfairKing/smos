@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.EntrySpec where
+module Smos.Cursor.EntrySpec (spec) where
 
 import Smos.Cursor.Entry
 import Smos.Cursor.Entry.Gen ()

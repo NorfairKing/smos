@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Report.ProjectsSpec where
+module Smos.Report.ProjectsSpec (spec) where
 
 import Data.Tree
 import Smos.Data

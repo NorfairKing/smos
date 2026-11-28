@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Report.TimeBlockSpec where
+module Smos.Report.TimeBlockSpec (spec) where
 
 import Smos.Report.TimeBlock
 import Smos.Report.TimeBlock.Gen ()

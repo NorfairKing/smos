@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.TagsSpec where
+module Smos.Cursor.TagsSpec (spec) where
 
 import Control.Applicative
 import Cursor.Types

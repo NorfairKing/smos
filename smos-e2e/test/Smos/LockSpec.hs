@@ -1,6 +1,6 @@
 {-# LANGUAGE NumericUnderscores #-}
 
-module Smos.LockSpec where
+module Smos.LockSpec (spec) where
 
 import Control.Exception
 import Data.GenValidity.Path ()

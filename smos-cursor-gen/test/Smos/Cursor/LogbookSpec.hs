@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.LogbookSpec where
+module Smos.Cursor.LogbookSpec (spec) where
 
 import Smos.Cursor.Logbook
 import Smos.Cursor.Logbook.Gen ()

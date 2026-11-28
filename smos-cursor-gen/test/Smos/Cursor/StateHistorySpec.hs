@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.StateHistorySpec where
+module Smos.Cursor.StateHistorySpec (spec) where
 
 import Smos.Cursor.StateHistory
 import Smos.Cursor.StateHistory.Gen ()

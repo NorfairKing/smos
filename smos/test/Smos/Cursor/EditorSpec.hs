@@ -1,4 +1,4 @@
-module Smos.Cursor.EditorSpec where
+module Smos.Cursor.EditorSpec (spec) where
 
 import Data.GenValidity.Path ()
 import Path
