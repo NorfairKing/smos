@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Report.EntrySpec where
+module Smos.Report.EntrySpec (spec) where
 
 import Smos.Directory.Archive.Gen ()
 import Smos.Directory.ShouldPrint

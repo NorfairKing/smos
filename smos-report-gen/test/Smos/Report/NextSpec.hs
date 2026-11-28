@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Report.NextSpec where
+module Smos.Report.NextSpec (spec) where
 
 import Smos.Directory.Archive.Gen ()
 import Smos.Directory.ShouldPrint

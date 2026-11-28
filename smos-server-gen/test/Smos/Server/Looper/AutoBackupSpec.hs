@@ -1,4 +1,4 @@
-module Smos.Server.Looper.AutoBackupSpec where
+module Smos.Server.Looper.AutoBackupSpec (spec) where
 
 import Data.Time
 import Data.UUID.Typed

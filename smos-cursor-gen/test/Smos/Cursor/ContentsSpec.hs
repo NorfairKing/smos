@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.ContentsSpec where
+module Smos.Cursor.ContentsSpec (spec) where
 
 import Cursor.Types
 import Smos.Cursor.Contents

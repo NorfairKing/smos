@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Report.WaitingSpec where
+module Smos.Report.WaitingSpec (spec) where
 
 import Smos.Directory.Archive.Gen ()
 import Smos.Directory.ShouldPrint

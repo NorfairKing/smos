@@ -1,6 +1,6 @@
 {-# LANGUAGE RecordWildCards #-}
 
-module Smos.Report.ClockSpec where
+module Smos.Report.ClockSpec (spec) where
 
 import Data.GenValidity.Path ()
 import Smos.Data

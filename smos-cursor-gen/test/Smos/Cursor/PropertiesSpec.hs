@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.PropertiesSpec where
+module Smos.Cursor.PropertiesSpec (spec) where
 
 import Cursor.Types
 import Smos.Cursor.Properties

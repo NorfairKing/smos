@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.KeysSpec where
+module Smos.KeysSpec (spec) where
 
 import Data.Containers.ListUtils
 import qualified Data.Text as T

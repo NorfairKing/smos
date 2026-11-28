@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Report.AgendaSpec where
+module Smos.Report.AgendaSpec (spec) where
 
 import Smos.Directory.Archive.Gen ()
 import Smos.Directory.ShouldPrint

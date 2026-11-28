@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.FileBrowserSpec where
+module Smos.Cursor.FileBrowserSpec (spec) where
 
 import Cursor.Simple.DirForest
 import Cursor.Text

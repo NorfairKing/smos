@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.CollapseSpec where
+module Smos.Cursor.CollapseSpec (spec) where
 
 import Smos.Cursor.Collapse
 import Smos.Cursor.Collapse.Gen ()

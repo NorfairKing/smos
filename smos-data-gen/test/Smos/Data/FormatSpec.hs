@@ -4,7 +4,7 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Data.FormatSpec where
+module Smos.Data.FormatSpec (spec) where
 
 import Control.Monad
 import Data.Aeson

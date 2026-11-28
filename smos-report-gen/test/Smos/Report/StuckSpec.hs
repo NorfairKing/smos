@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Report.StuckSpec where
+module Smos.Report.StuckSpec (spec) where
 
 import Data.GenValidity.Path ()
 import Data.Time.Zones

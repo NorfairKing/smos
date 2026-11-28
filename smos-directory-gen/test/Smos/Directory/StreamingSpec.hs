@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Directory.StreamingSpec where
+module Smos.Directory.StreamingSpec (spec) where
 
 import Cursor.Forest
 import Cursor.List.NonEmpty

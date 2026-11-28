@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.TimestampsSpec where
+module Smos.Cursor.TimestampsSpec (spec) where
 
 import Cursor.FuzzyLocalTime.Gen ()
 import Smos.Cursor.Timestamps

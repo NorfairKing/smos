@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.Report.StuckSpec where
+module Smos.Cursor.Report.StuckSpec (spec) where
 
 import Smos.Cursor.Report.Stuck
 import Smos.Cursor.Report.Stuck.Gen ()
