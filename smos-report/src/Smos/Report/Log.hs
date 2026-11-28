@@ -57,18 +57,36 @@ logEntryDay tz = localDay . utcToLocalTimeTZ tz . logEventTimestamp . logEntryEv
 
 makeLogEntries :: TZ -> Path Rel File -> Entry -> [LogEntry]
 makeLogEntries tz rp e =
-  map (\le -> LogEntry {logEntryHeader = entryHeader e, logEntryFilePath = rp, logEntryEvent = le}) $
-    concat [makeLogbookLogEntries e, makeStateHistoryLogEntries e, makeTimestampLogEntries tz e]
+  map
+    ( \le ->
+        LogEntry
+          { logEntryHeader = entryHeader e,
+            logEntryFilePath = rp,
+            logEntryEvent = le
+          }
+    )
+    $ concat [makeLogbookLogEntries e, makeStateHistoryLogEntries e, makeTimestampLogEntries tz e]
 
 makeLogbookLogEntries :: Entry -> [LogEvent]
 makeLogbookLogEntries e = go (entryLogbook e)
   where
-    go (LogOpen u es) = LogEvent {logEventTimestamp = u, logEventType = ClockIn} : goEs es
+    go (LogOpen u es) =
+      LogEvent
+        { logEventTimestamp = u,
+          logEventType = ClockIn
+        }
+        : goEs es
     go (LogClosed es) = goEs es
     goEs = concatMap goE
     goE LogbookEntry {..} =
-      [ LogEvent {logEventTimestamp = logbookEntryStart, logEventType = ClockIn},
-        LogEvent {logEventTimestamp = logbookEntryEnd, logEventType = ClockOut}
+      [ LogEvent
+          { logEventTimestamp = logbookEntryStart,
+            logEventType = ClockIn
+          },
+        LogEvent
+          { logEventTimestamp = logbookEntryEnd,
+            logEventType = ClockOut
+          }
       ]
 
 makeStateHistoryLogEntries :: Entry -> [LogEvent]

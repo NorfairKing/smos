@@ -51,7 +51,11 @@ zeroOutEntry e = e {entryLogbook = emptyLogbook}
 findFileTimes :: UTCTime -> Path Rel File -> SmosFile -> Maybe FileTimes
 findFileTimes now rp sf = do
   ne <- goF (smosFileForest sf)
-  pure $ FileTimes {clockTimeFile = rp, clockTimeForest = ne}
+  pure $
+    FileTimes
+      { clockTimeFile = rp,
+        clockTimeForest = ne
+      }
   where
     goF :: Forest Entry -> Maybe (TForest HeaderTimes)
     goF = NE.nonEmpty . mapMaybe goT
@@ -66,10 +70,21 @@ findFileTimes now rp sf = do
 findHeaderTimes :: UTCTime -> Entry -> HeaderTimes []
 findHeaderTimes now Entry {..} =
   case entryLogbook of
-    LogOpen s es -> ht $ (LogbookEntry {logbookEntryStart = s, logbookEntryEnd = now}) : es
+    LogOpen s es ->
+      ht $
+        ( LogbookEntry
+            { logbookEntryStart = s,
+              logbookEntryEnd = now
+            }
+        )
+          : es
     LogClosed es -> ht es
   where
-    ht es = HeaderTimes {headerTimesHeader = entryHeader, headerTimesEntries = es}
+    ht es =
+      HeaderTimes
+        { headerTimesHeader = entryHeader,
+          headerTimesEntries = es
+        }
 
 headerTimesList :: HeaderTimes NonEmpty -> HeaderTimes []
 headerTimesList hts =
@@ -81,7 +96,11 @@ headerTimesList hts =
 headerTimesNonEmpty :: HeaderTimes [] -> Maybe (HeaderTimes NonEmpty)
 headerTimesNonEmpty hts = do
   ne <- NE.nonEmpty $ headerTimesEntries hts
-  pure $ HeaderTimes {headerTimesHeader = headerTimesHeader hts, headerTimesEntries = ne}
+  pure $
+    HeaderTimes
+      { headerTimesHeader = headerTimesHeader hts,
+        headerTimesEntries = ne
+      }
 
 trimHeaderTimes :: TZ -> Interval -> HeaderTimes [] -> HeaderTimes []
 trimHeaderTimes zone interval ht =
@@ -115,7 +134,12 @@ trimLogbookEntryToInterval zone interval LogbookEntry {..} =
 divideIntoClockTimeBlocks :: TZ -> TimeBlock -> [FileTimes] -> [ClockTimeBlock Text]
 divideIntoClockTimeBlocks zone cb cts =
   case cb of
-    OneBlock -> [Block {blockTitle = "All Time", blockEntries = cts}]
+    OneBlock ->
+      [ Block
+          { blockTitle = "All Time",
+            blockEntries = cts
+          }
+      ]
     YearBlock -> divideClockTimeIntoTimeBlocks formatYearTitle dayYear yearInterval
     MonthBlock -> divideClockTimeIntoTimeBlocks formatMonthTitle dayMonth monthInterval
     WeekBlock -> divideClockTimeIntoTimeBlocks formatWeekTitle dayWeek weekInterval
@@ -146,7 +170,11 @@ divideClockTimeIntoBlocks zone func toInterval =
   map (uncurry makeClockTimeBlock) . sortAndGroupCombineOrd . divideFileTimes
   where
     makeClockTimeBlock :: a -> [FileTimes] -> ClockTimeBlock a
-    makeClockTimeBlock n cts = Block {blockTitle = n, blockEntries = cts}
+    makeClockTimeBlock n cts =
+      Block
+        { blockTitle = n,
+          blockEntries = cts
+        }
     divideFileTimes :: FileTimes -> [(t, FileTimes)]
     divideFileTimes fts =
       mapMaybe
@@ -181,11 +209,17 @@ makeClockTable = map makeClockTableBlock
 
 makeClockTableBlock :: ClockTimeBlock Text -> ClockTableBlock
 makeClockTableBlock Block {..} =
-  Block {blockTitle = blockTitle, blockEntries = map makeClockTableFile blockEntries}
+  Block
+    { blockTitle = blockTitle,
+      blockEntries = map makeClockTableFile blockEntries
+    }
 
 makeClockTableFile :: FileTimes -> ClockTableFile
 makeClockTableFile FileTimes {..} =
-  ClockTableFile {clockTableFile = clockTimeFile, clockTableForest = unTForest clockTimeForest}
+  ClockTableFile
+    { clockTableFile = clockTimeFile,
+      clockTableForest = unTForest clockTimeForest
+    }
 
 unTForest :: TForest HeaderTimes -> Forest ClockTableHeaderEntry
 unTForest = map unTTree . NE.toList

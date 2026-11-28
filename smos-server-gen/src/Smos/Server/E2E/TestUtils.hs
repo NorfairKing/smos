@@ -14,7 +14,11 @@ testPassword :: Text
 testPassword = "test-password"
 
 testLogin :: Login
-testLogin = Login {loginUsername = testUsername, loginPassword = testPassword}
+testLogin =
+  Login
+    { loginUsername = testUsername,
+      loginPassword = testPassword
+    }
 
 cleanupTestUser :: ClientEnv -> IO ClientEnv
 cleanupTestUser cenv = do

@@ -135,7 +135,12 @@ setupBookingSettings username password bookingSettings = do
           }
   _ <- liftIO $
     testClient cenv $ do
-      errOrToken <- clientLogin Login {loginUsername = username, loginPassword = password}
+      errOrToken <-
+        clientLogin
+          Login
+            { loginUsername = username,
+              loginPassword = password
+            }
       case errOrToken of
         Left err -> liftIO $ expectationFailure $ show err
         Right token -> clientPostSync token syncRequest

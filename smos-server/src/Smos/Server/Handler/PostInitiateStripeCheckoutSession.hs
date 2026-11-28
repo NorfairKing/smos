@@ -56,7 +56,11 @@ servePostInitiateStripeCheckoutSession ac iscs = do
                 runDB $
                   upsertBy
                     (UniqueStripeCustomer uid customerId)
-                    (StripeCustomer {stripeCustomerUser = uid, stripeCustomerCustomer = customerId})
+                    ( StripeCustomer
+                        { stripeCustomerUser = uid,
+                          stripeCustomerCustomer = customerId
+                        }
+                    )
                     [StripeCustomerCustomer =. customerId]
 
         -- Make the request to create a checkout session

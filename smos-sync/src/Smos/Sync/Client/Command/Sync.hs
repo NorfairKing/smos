@@ -83,7 +83,10 @@ doActualSync :: Path Abs File -> ConnectionPool -> Path Abs Dir -> IgnoreFiles -
 doActualSync uuidFile pool contentsDir ignoreFiles backupDir cenv token = do
   logDebugN "CLIENT START"
   let env =
-        SyncClientEnv {syncClientEnvServantClientEnv = cenv, syncClientEnvConnection = pool}
+        SyncClientEnv
+          { syncClientEnvServantClientEnv = cenv,
+            syncClientEnvConnection = pool
+          }
   flip runReaderT env $ do
     void $ runDB $ runMigrationQuiet syncClientAutoMigration
     mServerUUID <- liftIO $ readServerUUID uuidFile
@@ -268,7 +271,11 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
                 case mContents of
                   Nothing -> pure Nothing
                   Just contents -> do
-                    let sfm = SyncFileMeta {syncFileMetaHash = clientFileSha256, syncFileMetaTime = clientFileTime}
+                    let sfm =
+                          SyncFileMeta
+                            { syncFileMetaHash = clientFileSha256,
+                              syncFileMetaTime = clientFileTime
+                            }
                     if isUnchanged sfm contents
                       then pure Nothing
                       else do
@@ -283,7 +290,12 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
             Nothing -> pure ()
             Just contents -> do
               logInfoN $ "Adding a client-added item locally, not on disk (because it's already there) but only its metadata: " <> T.pack (fromAbsFile p)
-              insert_ ClientFile {clientFilePath = path, clientFileSha256 = SHA256.hashBytes contents, clientFileTime = clientAdditionServerTime}
+              insert_
+                ClientFile
+                  { clientFilePath = path,
+                    clientFileSha256 = SHA256.hashBytes contents,
+                    clientFileTime = clientAdditionServerTime
+                  }
         clientSyncProcessorSyncClientChanged :: Map (Path Rel File) Mergeful.ServerTime -> SqlPersistT C ()
         clientSyncProcessorSyncClientChanged m = forM_ (M.toList m) $ \(rf, st) -> do
           mcf <- getBy (UniquePath rf)
@@ -310,7 +322,12 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
         clientSyncProcessorSyncClientDeletedConflictTakeRemoteChanged m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
           logInfoN $ "Adding a client-deleted-conflict item that needs to be added locally, both on disk and its metadata: " <> T.pack (fromAbsFile (contentsDir </> rf))
           lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
-          insert_ ClientFile {clientFilePath = rf, clientFileSha256 = SHA256.hashBytes syncFileContents, clientFileTime = st}
+          insert_
+            ClientFile
+              { clientFilePath = rf,
+                clientFileSha256 = SHA256.hashBytes syncFileContents,
+                clientFileTime = st
+              }
         clientSyncProcessorSyncClientDeletedConflictStayDeleted :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> ReaderT SqlBackend C ()
         clientSyncProcessorSyncClientDeletedConflictStayDeleted _ = pure ()
         clientSyncProcessorSyncServerDeletedConflictKeepLocalChange :: Set (Path Rel File) -> ReaderT SqlBackend C ()
@@ -348,7 +365,12 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
         clientSyncProcessorSyncServerAdded m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
           logInfoN $ "Adding a server-added item locally, both on disk and its metadata: " <> T.pack (fromAbsFile (contentsDir </> rf))
           lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
-          insert_ ClientFile {clientFilePath = rf, clientFileSha256 = SHA256.hashBytes syncFileContents, clientFileTime = st}
+          insert_
+            ClientFile
+              { clientFilePath = rf,
+                clientFileSha256 = SHA256.hashBytes syncFileContents,
+                clientFileTime = st
+              }
         clientSyncProcessorSyncServerChanged :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
         clientSyncProcessorSyncServerChanged m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
           logInfoN $ "Updating a server-changed item locally, both on disk and its metadata: " <> T.pack (fromAbsFile (contentsDir </> rf))
