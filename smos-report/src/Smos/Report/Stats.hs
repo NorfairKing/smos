@@ -85,12 +85,12 @@ stateHistoryEntriesInPeriod zone interval = concatMap go
     go = mapMaybe (stateHistoryEntryInPeriod zone interval) . unStateHistory . entryStateHistory
 
 data ProjectStatsReport = ProjectStatsReport
-  { projectStatsReportCurrentProjects :: Int,
-    projectStatsReportArchivedProjects :: Int,
-    projectStatsReportTotalProjects :: Int,
-    projectStatsReportCurrentFiles :: Int,
-    projectStatsReportArchivedFiles :: Int,
-    projectStatsReportTotalFiles :: Int
+  { projectStatsReportCurrentProjects :: !Int,
+    projectStatsReportArchivedProjects :: !Int,
+    projectStatsReportTotalProjects :: !Int,
+    projectStatsReportCurrentFiles :: !Int,
+    projectStatsReportArchivedFiles :: !Int,
+    projectStatsReportTotalFiles :: !Int
   }
 
 instance Semigroup ProjectStatsReport where

@@ -71,7 +71,7 @@ composePops func1 func2 a = do
   (_, e) <- func2 c
   pure e
 
-data IntAction = Add Int | Sub Int
+data IntAction = Add !Int | Sub !Int
   deriving (Show, Generic)
 
 instance Validity IntAction

@@ -1,5 +1,4 @@
 disabled-rules:
   - HsNoStringError
   - HsPrefixNaming
-  - HsStrictFields
   - TestNoTestHelpers

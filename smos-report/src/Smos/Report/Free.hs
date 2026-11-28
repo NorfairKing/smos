@@ -248,9 +248,9 @@ instance Validity FreeMap where
 
 data Between a
   = Free
-  | Before a
-  | After a
-  | Between a a
+  | Before !a
+  | After !a
+  | Between !a !a
   deriving (Show, Eq, Generic)
 
 instance (Validity a) => Validity (Between a)

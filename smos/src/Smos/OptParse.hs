@@ -303,11 +303,11 @@ instance HasCodec FileKeyConfigs where
           .= anyKeyConfigs
 
 data BrowserKeyConfigs = BrowserKeyConfigs
-  { browserExistentKeyConfigs :: Maybe KeyConfigs,
-    browserInProgressKeyConfigs :: Maybe KeyConfigs,
-    browserEmptyKeyConfigs :: Maybe KeyConfigs,
-    browserFilterKeyConfigs :: Maybe KeyConfigs,
-    browserAnyKeyConfigs :: Maybe KeyConfigs
+  { browserExistentKeyConfigs :: !(Maybe KeyConfigs),
+    browserInProgressKeyConfigs :: !(Maybe KeyConfigs),
+    browserEmptyKeyConfigs :: !(Maybe KeyConfigs),
+    browserFilterKeyConfigs :: !(Maybe KeyConfigs),
+    browserAnyKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec BrowserKeyConfigs where
@@ -326,13 +326,13 @@ instance HasCodec BrowserKeyConfigs where
           .= browserAnyKeyConfigs
 
 data ReportsKeyConfigs = ReportsKeyConfigs
-  { nextActionReportKeyConfigs :: Maybe NextActionReportKeyConfigs,
-    waitingReportKeyConfigs :: Maybe WaitingReportKeyConfigs,
-    ongoingReportKeyConfigs :: Maybe OngoingReportKeyConfigs,
-    timestampsReportKeyConfigs :: Maybe TimestampsReportKeyConfigs,
-    stuckReportKeyConfigs :: Maybe StuckReportKeyConfigs,
-    workReportKeyConfigs :: Maybe WorkReportKeyConfigs,
-    anyReportKeyConfigs :: Maybe KeyConfigs
+  { nextActionReportKeyConfigs :: !(Maybe NextActionReportKeyConfigs),
+    waitingReportKeyConfigs :: !(Maybe WaitingReportKeyConfigs),
+    ongoingReportKeyConfigs :: !(Maybe OngoingReportKeyConfigs),
+    timestampsReportKeyConfigs :: !(Maybe TimestampsReportKeyConfigs),
+    stuckReportKeyConfigs :: !(Maybe StuckReportKeyConfigs),
+    workReportKeyConfigs :: !(Maybe WorkReportKeyConfigs),
+    anyReportKeyConfigs :: !(Maybe KeyConfigs)
   }
 
 instance HasCodec ReportsKeyConfigs where
@@ -493,7 +493,7 @@ instance HasCodec KeyConfig where
             .= keyConfigAction
 
 data Settings = Settings
-  { settingKeybindings :: Maybe KeybindingsConfiguration,
+  { settingKeybindings :: !(Maybe KeybindingsConfiguration),
     settingReportSettings :: !Report.ReportSettings,
     settingExplainerMode :: !(Maybe Bool),
     settingSandboxMode :: !(Maybe Bool)
@@ -535,7 +535,7 @@ parseSettings = do
   pure Settings {..}
 
 data Instructions
-  = Instructions (Maybe StartingPath) Settings
+  = Instructions !(Maybe StartingPath) !Settings
 
 instance HasParser Instructions where
   settingsParser =
@@ -545,12 +545,12 @@ instance HasParser Instructions where
         <*> settingsParser
 
 data CombineError
-  = ActionNotFound ActionName
-  | ActionWrongType ActionName
+  = ActionNotFound !ActionName
+  | ActionWrongType !ActionName
 
 data Comb a
-  = Combined a
-  | CombErr [CombineError]
+  = Combined !a
+  | CombErr ![CombineError]
 
 instance Functor Comb where
   fmap f (Combined a) = Combined (f a)

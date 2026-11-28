@@ -77,7 +77,7 @@ forAllHidden = forAllShrink (genProbablyHidden `suchThat` isHidden) (filter isHi
           pure $ base </> f
 
 data SyncClientSettings
-  = SyncClientSettings SyncSettings Settings
+  = SyncClientSettings !SyncSettings !Settings
 
 withSyncClient :: ClientEnv -> Register -> (SyncClientSettings -> IO a) -> IO a
 withSyncClient cenv reg func =

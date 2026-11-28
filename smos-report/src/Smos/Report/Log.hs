@@ -22,14 +22,14 @@ type LogReport = [LogTableBlock Text]
 type LogTableBlock a = Block a LogEntry
 
 data LogEntry = LogEntry
-  { logEntryFilePath :: Path Rel File,
-    logEntryHeader :: Header,
-    logEntryEvent :: LogEvent
+  { logEntryFilePath :: !(Path Rel File),
+    logEntryHeader :: !Header,
+    logEntryEvent :: !LogEvent
   }
 
 data LogEvent = LogEvent
-  { logEventTimestamp :: UTCTime,
-    logEventType :: LogEventType
+  { logEventTimestamp :: !UTCTime,
+    logEventType :: !LogEventType
   }
   deriving (Show, Eq, Ord, Generic)
 
@@ -37,10 +37,10 @@ instance Validity LogEvent
 
 -- The order of these constructors matters because ClockOut should happen before ClockIn
 data LogEventType
-  = StateChange (Maybe TodoState) (Maybe TodoState)
+  = StateChange !(Maybe TodoState) !(Maybe TodoState)
   | ClockOut
   | ClockIn
-  | TimestampEvent TimestampName
+  | TimestampEvent !TimestampName
   deriving (Show, Eq, Ord, Generic)
 
 instance Validity LogEventType

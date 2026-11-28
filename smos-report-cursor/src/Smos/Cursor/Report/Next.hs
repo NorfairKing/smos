@@ -26,7 +26,7 @@ produceNextActionReportCursor mf ha sp dc =
   NextActionReportCursor <$> produceEntryReportCursor makeNextActionEntryCursor' id mf ha sp dc
 
 data NextActionReportCursor = NextActionReportCursor
-  { nextActionReportCursorEntryReportCursor :: EntryReportCursor (TodoState, UTCTime) -- The time at which the entry became a next action
+  { nextActionReportCursorEntryReportCursor :: !(EntryReportCursor (TodoState, UTCTime)) -- The time at which the entry became a next action
   }
   deriving (Show, Eq, Generic)
 

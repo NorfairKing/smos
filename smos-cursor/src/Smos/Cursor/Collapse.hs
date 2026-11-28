@@ -23,12 +23,12 @@ import GHC.Generics (Generic)
 import Lens.Micro
 
 data CollapseEntry a = CollapseEntry
-  { collapseEntryValue :: a,
-    collapseEntryShowContents :: Bool,
-    collapseEntryShowHistory :: Bool,
-    collapseEntryShowLogbook :: Bool,
-    collapseEntryShowTimestamps :: Bool,
-    collapseEntryShowProperties :: Bool
+  { collapseEntryValue :: !a,
+    collapseEntryShowContents :: !Bool,
+    collapseEntryShowHistory :: !Bool,
+    collapseEntryShowLogbook :: !Bool,
+    collapseEntryShowTimestamps :: !Bool,
+    collapseEntryShowProperties :: !Bool
   }
   deriving (Show, Eq, Generic, Functor)
 

@@ -121,11 +121,11 @@ validateExtraRestrictedChar c =
 instance NFData Piece
 
 data Part
-  = PartParen Paren
+  = PartParen !Paren
   | PartSpace
   | PartColumn
-  | PartPiece Piece
-  | PartBinOp BinOp
+  | PartPiece !Piece
+  | PartBinOp !BinOp
   deriving (Show, Eq, Generic)
 
 instance Validity Part
@@ -330,9 +330,9 @@ renderKeyWord =
     KeyWordNot -> "not"
 
 data Ast
-  = AstBinOp Ast BinOp Ast
-  | AstUnOp Piece Ast
-  | AstPiece Piece
+  = AstBinOp !Ast !BinOp !Ast
+  | AstUnOp !Piece !Ast
+  | AstPiece !Piece
   deriving (Show, Eq, Generic)
 
 instance Validity Ast
@@ -458,50 +458,50 @@ forestCursorLevel fc = go' $ fc ^. forestCursorSelectedTreeL
         Just ta' -> 1 + goA' ta'
 
 data Filter a where
-  FilterFile :: Path Rel File -> Filter (Path Rel File)
+  FilterFile :: !(Path Rel File) -> Filter (Path Rel File)
   -- Parsing filters
-  FilterPropertyTime :: Filter (Maybe Time) -> Filter PropertyValue
+  FilterPropertyTime :: !(Filter (Maybe Time)) -> Filter PropertyValue
   -- Entry mapping filters
-  FilterEntryHeader :: Filter Header -> Filter Entry
-  FilterEntryTodoState :: Filter (Maybe TodoState) -> Filter Entry
-  FilterEntryProperties :: Filter (Map PropertyName PropertyValue) -> Filter Entry
-  FilterEntryTags :: Filter (Set Tag) -> Filter Entry
+  FilterEntryHeader :: !(Filter Header) -> Filter Entry
+  FilterEntryTodoState :: !(Filter (Maybe TodoState)) -> Filter Entry
+  FilterEntryProperties :: !(Filter (Map PropertyName PropertyValue)) -> Filter Entry
+  FilterEntryTags :: !(Filter (Set Tag)) -> Filter Entry
   -- Cursor-related filters
-  FilterWithinCursor :: Filter a -> Filter (ForestCursor a)
-  FilterLevel :: Word -> Filter (ForestCursor a)
-  FilterParent :: Filter (ForestCursor a) -> Filter (ForestCursor a)
-  FilterAncestor :: Filter (ForestCursor a) -> Filter (ForestCursor a)
-  FilterChild :: Filter (ForestCursor a) -> Filter (ForestCursor a)
-  FilterLegacy :: Filter (ForestCursor a) -> Filter (ForestCursor a)
+  FilterWithinCursor :: !(Filter a) -> Filter (ForestCursor a)
+  FilterLevel :: !Word -> Filter (ForestCursor a)
+  FilterParent :: !(Filter (ForestCursor a)) -> Filter (ForestCursor a)
+  FilterAncestor :: !(Filter (ForestCursor a)) -> Filter (ForestCursor a)
+  FilterChild :: !(Filter (ForestCursor a)) -> Filter (ForestCursor a)
+  FilterLegacy :: !(Filter (ForestCursor a)) -> Filter (ForestCursor a)
   -- List filters
-  FilterAny :: Filter a -> Filter (Set a)
-  FilterAll :: Filter a -> Filter (Set a)
+  FilterAny :: !(Filter a) -> Filter (Set a)
+  FilterAll :: !(Filter a) -> Filter (Set a)
   -- Map filters
-  FilterMapHas :: (Validity k, NFData k, Show k, Ord k, FilterArgument k) => k -> Filter (Map k v)
+  FilterMapHas :: (Validity k, NFData k, Show k, Ord k, FilterArgument k) => !k -> Filter (Map k v)
   FilterMapVal ::
     (Validity k, NFData k, Show k, Ord k, FilterArgument k) =>
-    k ->
-    Filter (Maybe v) ->
+    !k ->
+    !(Filter (Maybe v)) ->
     Filter (Map k v)
   -- Tuple filters
-  FilterFst :: Filter a -> Filter (a, b)
-  FilterSnd :: Filter b -> Filter (a, b)
+  FilterFst :: !(Filter a) -> Filter (a, b)
+  FilterSnd :: !(Filter b) -> Filter (a, b)
   -- Maybe filters
-  FilterMaybe :: Bool -> Filter a -> Filter (Maybe a)
+  FilterMaybe :: !Bool -> !(Filter a) -> Filter (Maybe a)
   -- Comparison filters
   FilterSub ::
     (Validity a, NFData a, Show a, Ord a, FilterArgument a, FilterSubString a) =>
-    a ->
+    !a ->
     Filter a
   FilterOrd ::
     (Validity a, NFData a, Show a, Ord a, FilterArgument a, FilterOrd a) =>
-    Comparison ->
-    a ->
+    !Comparison ->
+    !a ->
     Filter a
   -- Boolean filters
-  FilterNot :: Filter a -> Filter a
-  FilterAnd :: Filter a -> Filter a -> Filter a
-  FilterOr :: Filter a -> Filter a -> Filter a
+  FilterNot :: !(Filter a) -> Filter a
+  FilterAnd :: !(Filter a) -> !(Filter a) -> Filter a
+  FilterOr :: !(Filter a) -> !(Filter a) -> Filter a
 
 instance NFData (Filter a) where
   rnf =
@@ -929,9 +929,9 @@ renderFilterAstExplicit = go
             FilterAnd f1 f2 -> kwb f1 AndOp f2
 
 data FilterParseError
-  = TokenisationError ParseError
-  | ParsingError ParseError
-  | TypeCheckingError FilterTypeError
+  = TokenisationError !ParseError
+  | ParsingError !ParseError
+  | TypeCheckingError !FilterTypeError
   deriving (Show)
 
 prettyFilterParseError :: FilterParseError -> Text
@@ -954,11 +954,11 @@ parseTextFilter tc t = do
   left TypeCheckingError $ tc ast
 
 data FilterTypeError
-  = FTEPieceExpected Ast
-  | FTEUnOpExpected Ast
-  | FTEKeyWordExpected Piece
-  | FTEThisKeyWordExpected [KeyWord] KeyWord -- Expected, actual
-  | FTEArgumentExpected Piece String
+  = FTEPieceExpected !Ast
+  | FTEUnOpExpected !Ast
+  | FTEKeyWordExpected !Piece
+  | FTEThisKeyWordExpected ![KeyWord] !KeyWord -- Expected, actual
+  | FTEArgumentExpected !Piece !String
   | FTENoChoices
   deriving (Show)
 

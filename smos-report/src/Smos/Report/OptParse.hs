@@ -176,7 +176,7 @@ defaultReportSettings =
     }
 
 data WaitingReportSettings = WaitingReportSettings
-  { waitingReportSettingThreshold :: Time
+  { waitingReportSettingThreshold :: !Time
   }
 
 instance HasParser WaitingReportSettings where
@@ -205,7 +205,7 @@ defaultWaitingThreshold :: Time
 defaultWaitingThreshold = Days 7
 
 data StuckReportSettings = StuckReportSettings
-  { stuckReportSettingThreshold :: Time
+  { stuckReportSettingThreshold :: !Time
   }
 
 instance HasParser StuckReportSettings where
@@ -234,12 +234,12 @@ defaultStuckThreshold :: Time
 defaultStuckThreshold = Weeks 3
 
 data WorkReportSettings = WorkReportSettings
-  { workReportSettingBaseFilter :: Maybe EntryFilter,
-    workReportSettingChecks :: Set EntryFilter,
-    workReportSettingContexts :: Map ContextName EntryFilter,
-    workReportSettingTimeProperty :: Maybe PropertyName,
-    workReportSettingProjection :: NonEmpty Projection,
-    workReportSettingSorter :: Maybe Sorter
+  { workReportSettingBaseFilter :: !(Maybe EntryFilter),
+    workReportSettingChecks :: !(Set EntryFilter),
+    workReportSettingContexts :: !(Map ContextName EntryFilter),
+    workReportSettingTimeProperty :: !(Maybe PropertyName),
+    workReportSettingProjection :: !(NonEmpty Projection),
+    workReportSettingSorter :: !(Maybe Sorter)
   }
 
 instance HasParser WorkReportSettings where

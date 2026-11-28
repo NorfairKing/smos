@@ -49,8 +49,8 @@ instance HasParser TimeBlock where
       ]
 
 data Block a b = Block
-  { blockTitle :: a,
-    blockEntries :: [b]
+  { blockTitle :: !a,
+    blockEntries :: ![b]
   }
   deriving (Show, Eq, Generic)
 
@@ -109,8 +109,8 @@ formatMonthTitle (YearMonth y m) =
   T.pack $ concat [printf "%04d" y, "-", printf "%02d" m]
 
 data WeekNumber = WeekNumber
-  { weekNumberYear :: Integer,
-    weekNumberWeek :: Int
+  { weekNumberYear :: !Integer,
+    weekNumberWeek :: !Int
   }
   deriving (Eq, Ord)
 

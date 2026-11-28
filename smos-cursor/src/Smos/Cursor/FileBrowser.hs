@@ -26,7 +26,7 @@ import Smos.Data
 import Smos.Undo
 
 data FileBrowserCursor = FileBrowserCursor
-  { fileBrowserCursorBase :: Path Abs Dir,
+  { fileBrowserCursorBase :: !(Path Abs Dir),
     fileBrowserCursorDirForest :: !(DirForest ()),
     fileBrowserCursorDirForestCursor :: !(Maybe (DirForestCursor ())), -- Nothing means there are no files to display
     fileBrowserCursorUndoStack :: !(UndoStack FileBrowserCursorAction),
@@ -441,20 +441,20 @@ undoFileCreation = removeFile
 
 data FileBrowserCursorAction
   = -- | The previous version, to reset to
-    Movement (Maybe (DirForestCursor ()))
+    Movement !(Maybe (DirForestCursor ()))
   | -- | The directory that was removed and the previous version to reset to
-    RmEmptyDir (Path Abs Dir) (DirForestCursor ())
+    RmEmptyDir !(Path Abs Dir) !(DirForestCursor ())
   | -- The source path,
     -- The destination path
     -- The contents of the file that was archived
     -- The dirforest cursor from before
     ArchiveSmosFile
-      (Path Abs File)
-      (Path Abs File)
-      SmosFile
-      (DirForestCursor ())
-  | DirCreation (Path Abs Dir) (DirForestCursor ())
-  | FileCreation (Path Abs File) (DirForestCursor ())
+      !(Path Abs File)
+      !(Path Abs File)
+      !SmosFile
+      !(DirForestCursor ())
+  | DirCreation !(Path Abs Dir) !(DirForestCursor ())
+  | FileCreation !(Path Abs File) !(DirForestCursor ())
   deriving (Show, Eq, Generic)
 
 instance Validity FileBrowserCursorAction

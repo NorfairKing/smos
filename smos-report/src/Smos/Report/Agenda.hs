@@ -83,9 +83,9 @@ agendaReportConduit today p tb h mf =
         )
 
 data AgendaReport = AgendaReport
-  { agendaReportPast :: [AgendaTableBlock Text],
-    agendaReportPresent :: AgendaTodayReport,
-    agendaReportFuture :: [AgendaTableBlock Text]
+  { agendaReportPast :: ![AgendaTableBlock Text],
+    agendaReportPresent :: !AgendaTodayReport,
+    agendaReportFuture :: ![AgendaTableBlock Text]
   }
   deriving (Show, Eq, Generic)
 
@@ -211,11 +211,11 @@ agendaQuadrupleSortingProjection ::
 agendaQuadrupleSortingProjection = agendaEntrySortingProjection `on` agendaQuadrupleToAgendaEntry
 
 data AgendaEntry = AgendaEntry
-  { agendaEntryFilePath :: Path Rel File,
-    agendaEntryHeader :: Header,
-    agendaEntryTodoState :: Maybe TodoState,
-    agendaEntryTimestampName :: TimestampName,
-    agendaEntryTimestamp :: Timestamp
+  { agendaEntryFilePath :: !(Path Rel File),
+    agendaEntryHeader :: !Header,
+    agendaEntryTodoState :: !(Maybe TodoState),
+    agendaEntryTimestampName :: !TimestampName,
+    agendaEntryTimestamp :: !Timestamp
   }
   deriving (Show, Eq, Generic)
 

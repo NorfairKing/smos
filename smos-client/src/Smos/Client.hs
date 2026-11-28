@@ -276,7 +276,7 @@ sessionToToken = Token . setCookieValue
 
 data HeaderProblem
   = ProblemMissingHeader
-  | ProblemUndecodableHeader ByteString
+  | ProblemUndecodableHeader !ByteString
   | ProblemMissingJWTCookie
   deriving (Show, Eq, Generic)
 
@@ -294,8 +294,8 @@ login cenv lf = do
       Right (Right t) -> Right t
 
 data LoginError
-  = LoginServantError ClientError
-  | LoginHeaderProblem HeaderProblem
+  = LoginServantError !ClientError
+  | LoginHeaderProblem !HeaderProblem
   deriving (Show, Eq, Generic)
 
 runClient :: (NFData a) => ClientEnv -> ClientM a -> IO (Either ClientError a)

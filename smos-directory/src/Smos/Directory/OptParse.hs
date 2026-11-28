@@ -39,8 +39,8 @@ defaultDirectorySettings =
     }
 
 data WorkflowDirSpec
-  = WorkflowInHome (Path Rel Dir)
-  | AbsoluteWorkflow (Path Abs Dir)
+  = WorkflowInHome !(Path Rel Dir)
+  | AbsoluteWorkflow !(Path Abs Dir)
 
 instance HasParser WorkflowDirSpec where
   settingsParser =
@@ -57,9 +57,9 @@ defaultWorkflowDirSpec :: WorkflowDirSpec
 defaultWorkflowDirSpec = WorkflowInHome [reldir|workflow|]
 
 data ArchiveDirSpec
-  = ArchiveInWorkflow (Path Rel Dir)
-  | ArchiveInHome (Path Rel Dir)
-  | ArchiveAbsolute (Path Abs Dir)
+  = ArchiveInWorkflow !(Path Rel Dir)
+  | ArchiveInHome !(Path Rel Dir)
+  | ArchiveAbsolute !(Path Abs Dir)
 
 instance HasParser ArchiveDirSpec where
   settingsParser =
@@ -76,9 +76,9 @@ defaultArchiveDirSpec :: ArchiveDirSpec
 defaultArchiveDirSpec = ArchiveInWorkflow [reldir|archive|]
 
 data ProjectsDirSpec
-  = ProjectsInWorkflow (Path Rel Dir)
-  | ProjectsInHome (Path Rel Dir)
-  | ProjectsAbsolute (Path Abs Dir)
+  = ProjectsInWorkflow !(Path Rel Dir)
+  | ProjectsInHome !(Path Rel Dir)
+  | ProjectsAbsolute !(Path Abs Dir)
 
 instance HasParser ProjectsDirSpec where
   settingsParser =
@@ -95,9 +95,9 @@ defaultProjectsDirSpec :: ProjectsDirSpec
 defaultProjectsDirSpec = ProjectsInWorkflow [reldir|projects|]
 
 data ArchivedProjectsDirSpec
-  = ArchivedProjectsInArchive (Path Rel Dir)
-  | ArchivedProjectsInHome (Path Rel Dir)
-  | ArchivedProjectsAbsolute (Path Abs Dir)
+  = ArchivedProjectsInArchive !(Path Rel Dir)
+  | ArchivedProjectsInHome !(Path Rel Dir)
+  | ArchivedProjectsAbsolute !(Path Abs Dir)
 
 instance HasParser ArchivedProjectsDirSpec where
   settingsParser =

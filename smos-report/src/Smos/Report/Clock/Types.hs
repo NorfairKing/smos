@@ -46,7 +46,7 @@ instance HasParser TemporalClockResolution where
 data DecimalClockResolution
   = DecimalHoursResolution
   | DecimalQuarterResolution
-  | DecimalResolution Word -- Number of significant digits
+  | DecimalResolution !Word -- Number of significant digits
 
 instance HasParser DecimalClockResolution where
   settingsParser =
@@ -71,8 +71,8 @@ instance HasParser DecimalClockResolution where
       ]
 
 data ClockFormat
-  = ClockFormatTemporal TemporalClockResolution
-  | ClockFormatDecimal DecimalClockResolution
+  = ClockFormatTemporal !TemporalClockResolution
+  | ClockFormatDecimal !DecimalClockResolution
 
 instance HasParser ClockFormat where
   settingsParser =
@@ -117,8 +117,8 @@ type ClockTable = [ClockTableBlock]
 type ClockTableBlock = Block Text ClockTableFile
 
 data ClockTableFile = ClockTableFile
-  { clockTableFile :: Path Rel File,
-    clockTableForest :: Forest ClockTableHeaderEntry
+  { clockTableFile :: !(Path Rel File),
+    clockTableForest :: !(Forest ClockTableHeaderEntry)
   }
   deriving (ToJSON) via (Autodocodec ClockTableFile)
   deriving (ToYaml) via (AutodocodecYaml ClockTableFile)
@@ -131,8 +131,8 @@ instance HasCodec ClockTableFile where
         <*> optionalFieldOrNullWithOmittedDefaultWith "forest" (entryForestCodec "ClockTableHeaderEntry" codec) [] "clock table forest" .= clockTableForest
 
 data ClockTableHeaderEntry = ClockTableHeaderEntry
-  { clockTableHeaderEntryHeader :: Header,
-    clockTableHeaderEntryTime :: NominalDiffTime
+  { clockTableHeaderEntryHeader :: !Header,
+    clockTableHeaderEntryTime :: !NominalDiffTime
   }
   deriving stock (Eq)
 
@@ -147,17 +147,17 @@ instance HasCodec ClockTableHeaderEntry where
 type ClockTimeBlock a = Block a FileTimes
 
 data FileTimes = FileTimes
-  { clockTimeFile :: Path Rel File,
-    clockTimeForest :: TForest HeaderTimes
+  { clockTimeFile :: !(Path Rel File),
+    clockTimeForest :: !(TForest HeaderTimes)
   }
 
 data HeaderTimes f = HeaderTimes
-  { headerTimesHeader :: Header,
-    headerTimesEntries :: f LogbookEntry
+  { headerTimesHeader :: !Header,
+    headerTimesEntries :: !(f LogbookEntry)
   }
 
 type TForest a = NonEmpty (TTree a)
 
 data TTree a
-  = TLeaf (a NonEmpty)
-  | TBranch (a []) (TForest a)
+  = TLeaf !(a NonEmpty)
+  | TBranch !(a []) !(TForest a)
