@@ -63,13 +63,14 @@ parseSettings = withSmosConfig $ do
               conf "sources"
             ]
   settingsDebug <-
-    sub $
-      setting
-        [ switch True,
-          long "debug",
-          help "Turn on debug output",
-          value False
-        ]
+    sub
+      ( setting
+          [ switch True,
+            long "debug",
+            help "Turn on debug output"
+          ]
+          <|> pure False
+      )
 
   pure Settings {..}
 

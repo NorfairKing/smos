@@ -136,7 +136,7 @@
         [ nothing
         , hidden
         ]
-    default: [33mIgnoreFilesHidden[m
+    default: [33mhidden[m
   
     [34mRemove empty directories after syncing[m
     switch: [37m--remove-empty-dirs[m
@@ -154,7 +154,7 @@
         [ remove
         , keep
         ]
-    default: [33mEmptyDirsKeep[m
+    default: [33mkeep[m
   
   
 
@@ -230,6 +230,7 @@
     # [32mor null[m
     [33m<string>[m
   [34mWhich files to ignore[m
+  default: [33mhidden[m
   [37msync.ignore-files[m:
     # [32mor null[m
     # nothing: Don't ignore any files
@@ -239,6 +240,7 @@
     , hidden
     ]
   [34mWhat to do with empty directories after syncing[m
+  default: [33mkeep[m
   [37msync.empty-directories[m:
     # [32mor null[m
     # remove: Remove empty directories after syncing
