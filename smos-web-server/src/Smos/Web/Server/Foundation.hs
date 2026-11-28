@@ -25,6 +25,7 @@ import qualified Network.HTTP.Types as Http
 import Path
 import Servant.Auth.Client (Token (..))
 import Smos.Client
+import Smos.Data (renderValidationChains)
 import Smos.Web.Assets
 import Smos.Web.Server.Constants
 import Smos.Web.Server.Static
@@ -121,7 +122,7 @@ usernameField ::
   (Monad m) =>
   (RenderMessage (HandlerSite m) FormMessage) =>
   Field m Username
-usernameField = checkMMap (pure . left T.pack . parseUsernameWithError) usernameText textField
+usernameField = checkMMap (pure . left (T.pack . renderValidationChains) . parseUsernameWithError) usernameText textField
 
 {-# ANN postLoginR ("NOCOVER" :: String) #-}
 postLoginR :: AuthHandler App TypedContent
@@ -161,7 +162,7 @@ postNewAccountR = do
                 ( \t ->
                     pure $
                       case parseUsernameWithError t of
-                        Left err -> Left (T.pack $ unwords ["Invalid username:", concat [show t, ";"], err])
+                        Left err -> Left (T.pack $ unwords ["Invalid username:", concat [show t, ";"], renderValidationChains err])
                         Right un -> Right un
                 )
                 usernameText

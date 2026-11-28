@@ -17,7 +17,7 @@ goldenSmosFile absFile produceSmosFile =
     { goldenTestRead = do
         mErrOrRes <- readSmosFile absFile
         forM mErrOrRes $ \case
-          Left err -> expectationFailure err
+          Left err -> expectationFailure (renderSmosFileParseError err)
           Right smosFile -> pure smosFile,
       goldenTestProduce = produceSmosFile,
       goldenTestWrite = writeSmosFile absFile,

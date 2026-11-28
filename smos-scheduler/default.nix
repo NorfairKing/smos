@@ -31,7 +31,7 @@ mkDerivation {
     genvalidity-sydtest-aeson genvalidity-text genvalidity-time
     monad-logger mtl opt-env-conf-test path path-io QuickCheck
     smos-archive smos-cli smos-data smos-directory smos-directory-gen
-    smos-report smos-report-gen sydtest text time tz
+    smos-report smos-report-gen sydtest text time tz yaml
   ];
   testToolDepends = [ sydtest-discover ];
   license = lib.licenses.mit;

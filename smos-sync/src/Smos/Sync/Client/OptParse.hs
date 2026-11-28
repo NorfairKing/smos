@@ -17,6 +17,7 @@ module Smos.Sync.Client.OptParse
 where
 
 import Autodocodec
+import Control.Arrow (left)
 import Control.Monad.Logger
 import qualified Data.Text as T
 import OptEnvConf
@@ -27,6 +28,7 @@ import Servant.Client as Servant
 import Smos.API
 import Smos.CLI.OptParse
 import Smos.Client
+import Smos.Data (renderValidationChains)
 import Smos.Directory.Resolution
 
 getInstructions :: IO Instructions
@@ -283,7 +285,7 @@ parseSettings = do
       sub $
         setting
           [ help "The username to login to the sync server",
-            reader $ eitherReader $ parseUsernameWithError . T.pack,
+            reader $ eitherReader $ (left renderValidationChains . parseUsernameWithError) . T.pack,
             name "username",
             metavar "USERNAME"
           ]

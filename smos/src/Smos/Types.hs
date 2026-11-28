@@ -55,6 +55,7 @@ import Smos.Cursor.Report.Waiting
 import Smos.Cursor.Report.Work
 import Smos.Cursor.SmosFile
 import Smos.Cursor.SmosFileEditor
+import Smos.Data (SmosFileParseError)
 import Smos.Keys
 import Smos.Monad hiding (reader)
 import Smos.Report.OptParse
@@ -895,7 +896,7 @@ resolveStartingPath curDir fp = do
         Nothing -> replaceExtension ".smos" p
         Just _ -> pure p
 
-startEditorCursor :: (MonadResource m) => StartingPath -> m (Maybe (Either String EditorCursor))
+startEditorCursor :: (MonadResource m) => StartingPath -> m (Maybe (Either SmosFileParseError EditorCursor))
 startEditorCursor = \case
   StartingFile fp -> do
     mErrOrCursor <- startSmosFileEditorCursor fp

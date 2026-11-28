@@ -20,6 +20,7 @@ import qualified Graphics.Vty as Vty
 import Path
 import Smos.Actions.File
 import Smos.Activation
+import Smos.Data (renderSmosFileParseError)
 import Smos.Draw
 import Smos.Keys
 import Smos.Style
@@ -124,7 +125,7 @@ buildInitialState p = do
   case mErrOrEC of
     Nothing -> liftIO $ die "Failed to lock. Has this file already been opened in another instance of smos?"
     Just errOrEC -> case errOrEC of
-      Left err -> liftIO $ die err
+      Left err -> liftIO $ die (renderSmosFileParseError err)
       Right ec -> do
         zone <- liftIO loadLocalTZ
         now <- liftIO getCurrentTime

@@ -17,6 +17,7 @@ library:
   ghc-options: -Wall
   build-tools: autoexporter
   dependencies:
+  - megaparsec
   - IntervalMap
   - aeson
   - aeson-pretty

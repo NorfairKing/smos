@@ -39,7 +39,7 @@ instance Validity TagCursor where
       [ genericValidate tc,
         decorate "The resulting Tag is valid" $
           case parseTag (rebuildTextCursor tagCursorTextCursor) of
-            Left err -> invalid err
+            Left err -> invalid (renderValidationChains err)
             Right t -> validate t
       ]
 

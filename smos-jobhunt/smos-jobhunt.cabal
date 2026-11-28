@@ -36,6 +36,7 @@ library
     , aeson
     , base
     , containers
+    , megaparsec
     , mime-mail
     , monad-logger
     , network

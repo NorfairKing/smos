@@ -25,5 +25,5 @@ spec =
                   errOrCursor <- startEditorCursor (StartingFile p)
                   case errOrCursor of
                     Nothing -> liftIO $ expectationFailure "Locking should have been possible"
-                    Just (Left err) -> liftIO $ expectationFailure err
+                    Just (Left err) -> liftIO $ expectationFailure (renderSmosFileParseError err)
                     Just (Right _) -> pure ()

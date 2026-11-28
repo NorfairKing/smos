@@ -10,6 +10,7 @@ module Smos.Server.OptParse
 where
 
 import Autodocodec
+import Control.Arrow (left)
 import Control.Monad.Logger
 import Crypto.JOSE.JWK (JWK)
 import Data.Aeson as JSON (eitherDecode)
@@ -163,7 +164,7 @@ parseSettings = subEnv_ "smos-server" $ withLocalYamlConfig $ do
     optional $
       setting
         [ help "The user that will have admin rights",
-          reader $ eitherReader $ parseUsernameWithError . T.pack,
+          reader $ eitherReader $ (left renderValidationChains . parseUsernameWithError) . T.pack,
           name "admin",
           metavar "USERNAMES"
         ]
@@ -215,7 +216,7 @@ parseMonetisationSettings = do
   monetisationSetFreeloaders <-
     setting
       [ help "The usernames of users that will not have to pay, comma separated",
-        reader $ commaSeparatedSet $ eitherReader $ parseUsernameWithError . T.strip . T.pack,
+        reader $ commaSeparatedSet $ eitherReader $ (left renderValidationChains . parseUsernameWithError) . T.strip . T.pack,
         name "freeloaders",
         metavar "USERNAME"
       ]

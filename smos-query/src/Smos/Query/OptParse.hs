@@ -13,6 +13,7 @@ module Smos.Query.OptParse
   )
 where
 
+import Control.Arrow (left)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map (Map)
 import qualified Data.Map as M
@@ -40,6 +41,7 @@ import Smos.Report.Report
 import Smos.Report.Sorter
 import Smos.Report.Time
 import Smos.Report.TimeBlock
+import Text.Megaparsec (errorBundlePretty)
 
 getInstructions :: IO Instructions
 getInstructions =
@@ -57,7 +59,7 @@ parseWaitingThresholdOption =
   setting
     [ help "The threshold at which to color waiting entries red",
       option,
-      reader $ eitherReader $ parseTime . T.pack,
+      reader $ eitherReader $ (left errorBundlePretty . parseTime) . T.pack,
       name "threshold",
       metavar "TIME",
       value Report.defaultWaitingThreshold
@@ -68,7 +70,7 @@ parseStuckThresholdOption =
   setting
     [ help "The threshold at which to color stuck projects red",
       option,
-      reader $ eitherReader $ parseTime . T.pack,
+      reader $ eitherReader $ (left errorBundlePretty . parseTime) . T.pack,
       name "threshold",
       metavar "TIME",
       value Report.defaultStuckThreshold
@@ -401,7 +403,7 @@ parseFreeSettings = subEnv_ "free" $
         setting
           [ help "Minimum amount of free time to show a free time slot",
             argument,
-            reader $ eitherReader $ parseTime . T.pack,
+            reader $ eitherReader $ (left errorBundlePretty . parseTime) . T.pack,
             metavar "TIME"
           ]
     freeSetHideArchive <- withDefault HideArchive settingsParser

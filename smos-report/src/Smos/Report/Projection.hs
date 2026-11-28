@@ -41,7 +41,7 @@ data Projection
 instance Validity Projection
 
 instance HasCodec Projection where
-  codec = named "Projection" (bimapCodec parseProjection renderProjection codec <??> projectionDocs)
+  codec = named "Projection" (bimapCodec (left errorBundlePretty . parseProjection) renderProjection codec <??> projectionDocs)
 
 projectionDocs :: [Text]
 projectionDocs =
@@ -134,8 +134,8 @@ performProjection p rp fc =
 
 type P = Parsec Void Text
 
-parseProjection :: Text -> Either String Projection
-parseProjection = left errorBundlePretty . parse projectionP ""
+parseProjection :: Text -> Either (ParseErrorBundle Text Void) Projection
+parseProjection = parse projectionP ""
 
 projectionP :: P Projection
 projectionP =
@@ -185,17 +185,17 @@ ontoAncestorP = do
 tagP :: P Tag
 tagP = do
   s <- many (satisfy validTagChar)
-  either fail pure $ parseTag $ T.pack s
+  either fail pure $ (left renderValidationChains . parseTag) $ T.pack s
 
 propertyNameP :: P PropertyName
 propertyNameP = do
   s <- many (satisfy validPropertyNameChar)
-  either fail pure $ parsePropertyName $ T.pack s
+  either fail pure $ (left renderValidationChains . parsePropertyName) $ T.pack s
 
 timestampNameP :: P TimestampName
 timestampNameP = do
   s <- many (satisfy validTimestampNameChar)
-  either fail pure $ parseTimestampName $ T.pack s
+  either fail pure $ (left renderValidationChains . parseTimestampName) $ T.pack s
 
 renderProjection :: Projection -> Text
 renderProjection =

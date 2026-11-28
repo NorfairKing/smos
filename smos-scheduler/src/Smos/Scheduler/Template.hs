@@ -8,6 +8,8 @@ module Smos.Scheduler.Template
     normaliseTemplate,
     renderTimeTemplate,
     parseTimeTemplate,
+    TimeTemplateParseError (..),
+    renderTimeTemplateParseError,
     renderTimeTemplatePiece,
   )
 where
@@ -73,10 +75,19 @@ renderTimeTemplatePiece = \case
   TTime t -> T.pack (concat ["[ ", T.unpack t, " ]"])
   TRelTime t1 t2 -> T.pack (concat ["[ ", T.unpack t1, " | ", T.unpack t2, " ]"])
 
-parseTimeTemplate :: Text -> Either String Template
+data TimeTemplateParseError = TimeTemplateParseErrorUnmatchedBracket
+  deriving (Show, Eq, Generic)
+
+instance Validity TimeTemplateParseError
+
+renderTimeTemplateParseError :: TimeTemplateParseError -> String
+renderTimeTemplateParseError = \case
+  TimeTemplateParseErrorUnmatchedBracket -> "Unmatched ["
+
+parseTimeTemplate :: Text -> Either TimeTemplateParseError Template
 parseTimeTemplate = fmap Template . go . T.unpack
   where
-    go :: String -> Either String [TemplatePiece]
+    go :: String -> Either TimeTemplateParseError [TemplatePiece]
     go cs = case break (== '[') cs of
       (l, cs') -> do
         let h = [TLit (T.pack l) | not (null l)]
@@ -85,13 +96,13 @@ parseTimeTemplate = fmap Template . go . T.unpack
             then pure [] -- the string does not contain '['
             else goVar (drop 1 cs') -- The first character is '['
         pure $ h ++ t
-    goVar :: String -> Either String [TemplatePiece]
+    goVar :: String -> Either TimeTemplateParseError [TemplatePiece]
     goVar cs = case break (== ']') cs of
       (l, cs') -> do
         let h = goRelVar l
         t <-
           if null cs'
-            then Left "Unmatched [" -- the string does not contain ']'
+            then Left TimeTemplateParseErrorUnmatchedBracket -- the string does not contain ']'
             else go (drop 1 cs') -- The first character is ']'
         pure $ h : t
     goRelVar :: String -> TemplatePiece

@@ -54,6 +54,7 @@ library
     , bytestring
     , conduit
     , containers
+    , megaparsec
     , mtl
     , opt-env-conf
     , path

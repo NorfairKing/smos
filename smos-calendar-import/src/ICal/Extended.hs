@@ -114,12 +114,11 @@ instance HasCodec ICal.Duration where
   codec = propertyCodec
 
 propertyCodec :: forall property. (ICal.IsProperty property) => JSONCodec property
-propertyCodec = bimapCodec from to codec
-  where
-    from :: Text -> Either String property
-    from = left displayException . fmap fst . ICal.runConform . ICal.parsePropertyFromText
-    to :: property -> Text
-    to = ICal.renderPropertyText
+propertyCodec =
+  bimapCodec
+    (left displayException . fmap fst . ICal.runConform . ICal.parsePropertyFromText)
+    (ICal.renderPropertyText :: property -> Text)
+    codec
 
 -- | An instance of a recurrence set, without the component it came from
 --

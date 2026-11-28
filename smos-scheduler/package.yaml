@@ -71,6 +71,7 @@ tests:
     - -with-rtsopts=-N
     - -Wall
     dependencies:
+    - yaml
     - QuickCheck
     - autodocodec
     - autodocodec-yaml
