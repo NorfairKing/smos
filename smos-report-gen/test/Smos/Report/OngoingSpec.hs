@@ -49,13 +49,13 @@ spec = do
                   ongoingEntryHeader `shouldBe` entryHeader e
 
     let zone = tzByLabel Europe__Zurich
-        now = UTCTime (fromGregorian 2023 09 11) (timeOfDayToTime (TimeOfDay 12 14 00))
+    let now = UTCTime (fromGregorian 2023 09 11) (timeOfDayToTime (TimeOfDay 12 14 00))
 
     it "can parse a OnlyBegin" $
       forAllValid $ \rf ->
         forAllValid $ \h -> do
           let begin = TimestampDay (fromGregorian 2023 09 10)
-              e = (newEntry h) {entryTimestamps = M.fromList [("BEGIN", begin)]}
+          let e = (newEntry h) {entryTimestamps = M.fromList [("BEGIN", begin)]}
           case parseOngoingEntry zone now rf e of
             Nothing -> expectationFailure "Should have found an OngoingEntry"
             Just OngoingEntry {..} -> ongoingEntryBeginEnd `shouldBe` OnlyBegin begin
@@ -64,7 +64,7 @@ spec = do
       forAllValid $ \rf ->
         forAllValid $ \h -> do
           let end = TimestampDay (fromGregorian 2023 09 15)
-              e = (newEntry h) {entryTimestamps = M.fromList [("END", end)]}
+          let e = (newEntry h) {entryTimestamps = M.fromList [("END", end)]}
           case parseOngoingEntry zone now rf e of
             Nothing -> expectationFailure "Should have found an OngoingEntry"
             Just OngoingEntry {..} -> ongoingEntryBeginEnd `shouldBe` OnlyEnd end
@@ -73,7 +73,7 @@ spec = do
       forAllValid $ \rf ->
         forAllValid $ \h -> do
           let end = TimestampDay (fromGregorian 2023 09 11)
-              e = (newEntry h) {entryTimestamps = M.fromList [("END", end)]}
+          let e = (newEntry h) {entryTimestamps = M.fromList [("END", end)]}
           case parseOngoingEntry zone now rf e of
             Nothing -> pure ()
             Just _ -> expectationFailure "Failed to consider the end date exclusive"
@@ -82,8 +82,8 @@ spec = do
       forAllValid $ \rf ->
         forAllValid $ \h -> do
           let begin = TimestampDay (fromGregorian 2023 09 09)
-              end = TimestampDay (fromGregorian 2023 09 16)
-              e = (newEntry h) {entryTimestamps = M.fromList [("BEGIN", begin), ("END", end)]}
+          let end = TimestampDay (fromGregorian 2023 09 16)
+          let e = (newEntry h) {entryTimestamps = M.fromList [("BEGIN", begin), ("END", end)]}
           case parseOngoingEntry zone now rf e of
             Nothing -> expectationFailure "Should have found an OngoingEntry"
             Just OngoingEntry {..} -> ongoingEntryBeginEnd `shouldBe` BeginEnd begin end

@@ -30,13 +30,13 @@ spec = do
           Just gtc -> pure gtc
 
         let pretendNow = utcToLocalTime utc goldenTestNow
-            ctx =
+        let ctx =
               RenderContext
                 { renderContextNow = goldenTestNow,
                   renderContextPretendTime = pretendNow,
                   renderContextTimeZone = utcTZ
                 }
-            actualValidation = addScheduleMetadata pretendNow "test" <$> runReaderT (renderTemplate goldenTestTemplate) ctx
+        let actualValidation = addScheduleMetadata pretendNow "test" <$> runReaderT (renderTemplate goldenTestTemplate) ctx
         case actualValidation of
           Success actual -> pure $ smosFileYamlBS actual
           Failure res -> expectationFailure $ show res

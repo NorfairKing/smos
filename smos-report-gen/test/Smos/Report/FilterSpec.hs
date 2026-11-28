@@ -681,7 +681,7 @@ spec = do
             case parseEntryFilter input of
               Left err -> expectationFailure $ T.unpack $ prettyFilterParseError err
               Right actual -> actual `shouldBe` expected
-        pee input expected = pe input (FilterSnd $ FilterWithinCursor expected)
+    let pee input expected = pe input (FilterSnd $ FilterWithinCursor expected)
 
     let fileFilter = FilterFst $ FilterFile [relfile|side|]
     pe "fst:file:side" fileFilter

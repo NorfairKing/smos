@@ -411,13 +411,13 @@ writeFileSafely :: Path Abs Dir -> Path Abs Dir -> Path Rel File -> ByteString -
 writeFileSafely contentsDir backupDir rf bs = do
   let af = contentsDir </> rf
   let afp = fromAbsFile af
-      writeUncarefully = liftIO $ do
+  let writeUncarefully = liftIO $ do
         ensureDir (parent af)
         SB.writeFile afp bs
-      writeOverDir = forM_ (parseAbsDir afp :: Maybe (Path Abs Dir)) $ \ad -> do
+  let writeOverDir = forM_ (parseAbsDir afp :: Maybe (Path Abs Dir)) $ \ad -> do
         ignoringAbsence $ removeDirRecur ad
         writeUncarefully
-      removeFilesUpwards = do
+  let removeFilesUpwards = do
         go (parent rf)
         writeOverDir
         where

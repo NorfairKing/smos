@@ -71,7 +71,7 @@ spec = modifyMaxShrinks (const 0) $
                 defaultDirectorySettings
                   { directoryConfigWorkflowFileSpec = AbsoluteWorkflow workflowDir
                   }
-              settings =
+          let settings =
                 Settings
                   { setDirectorySettings = dc,
                     setLogLevel = LevelWarn
