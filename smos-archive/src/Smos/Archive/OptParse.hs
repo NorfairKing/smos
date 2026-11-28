@@ -79,9 +79,9 @@ parseExportSettings = do
     setting
       [ help "Also delete the originals from the archive",
         switch True,
-        long "also-delete-originals",
-        value False
+        long "also-delete-originals"
       ]
+      <|> pure False
   pure ExportSettings {..}
 
 data Settings = Settings

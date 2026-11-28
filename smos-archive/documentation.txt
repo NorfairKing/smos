@@ -131,7 +131,6 @@
     
     [34mAlso delete the originals from the archive[m
     switch: [37m--also-delete-originals[m
-    default: [33mFalse[m
     
   
 
@@ -142,30 +141,30 @@
   [35mfile[m (default) [34mArchive a single file[m
       [33mFILE_PATH[m [34mThe file to archive[m
   [35mexport[m [34mExport (a portion of) an archive[m
-      [33mDIRECTORY_PATH[m          [34mThe directory to export the archive to[m                   
-      [37m--begin[m                 [34mstart date (inclusive)[m                                   
-      [37m--end[m                   [34mend time (inclusive)[m                                     
-      [37m--yesterday[m             [34myesterday[m                                                
-      [37m--today[m                 [34mtoday[m                                                    
-      [37m--tomorrow[m              [34mtomorrow[m                                                 
-      [37m--last-week[m             [34mlast week[m                                                
-      [37m--past-week[m             [34mthe past week[m                                            
-      [37m--this-week[m             [34mthis week[m                                                
-      [37m--coming-week[m           [34mthe coming week[m                                          
-      [37m--next-week[m             [34mnext week[m                                                
-      [37m--last-month[m            [34mlast month[m                                               
-      [37m--past-month[m            [34mthe past month[m                                           
-      [37m--this-month[m            [34mthis month[m                                               
-      [37m--coming-month[m          [34mthe coming month[m                                         
-      [37m--next-month[m            [34mnext month[m                                               
-      [37m--last-year[m             [34mlast year[m                                                
-      [37m--past-year[m             [34mthe past year[m                                            
-      [37m--this-year[m             [34mthis year[m                                                
-      [37m--coming-year[m           [34mthe coming year[m                                          
-      [37m--next-year[m             [34mnext year[m                                                
-      [37m--all-time[m              [34mall time[m                                                 
-      [33mFILTER[m                  [34mA filter to smos files by[m                                
-      [37m--also-delete-originals[m [34mAlso delete the originals from the archive[m default: [33mFalse[m
+      [33mDIRECTORY_PATH[m          [34mThe directory to export the archive to[m    
+      [37m--begin[m                 [34mstart date (inclusive)[m                    
+      [37m--end[m                   [34mend time (inclusive)[m                      
+      [37m--yesterday[m             [34myesterday[m                                 
+      [37m--today[m                 [34mtoday[m                                     
+      [37m--tomorrow[m              [34mtomorrow[m                                  
+      [37m--last-week[m             [34mlast week[m                                 
+      [37m--past-week[m             [34mthe past week[m                             
+      [37m--this-week[m             [34mthis week[m                                 
+      [37m--coming-week[m           [34mthe coming week[m                           
+      [37m--next-week[m             [34mnext week[m                                 
+      [37m--last-month[m            [34mlast month[m                                
+      [37m--past-month[m            [34mthe past month[m                            
+      [37m--this-month[m            [34mthis month[m                                
+      [37m--coming-month[m          [34mthe coming month[m                          
+      [37m--next-month[m            [34mnext month[m                                
+      [37m--last-year[m             [34mlast year[m                                 
+      [37m--past-year[m             [34mthe past year[m                             
+      [37m--this-year[m             [34mthis year[m                                 
+      [37m--coming-year[m           [34mthe coming year[m                           
+      [37m--next-year[m             [34mnext year[m                                 
+      [37m--all-time[m              [34mall time[m                                  
+      [33mFILTER[m                  [34mA filter to smos files by[m                 
+      [37m--also-delete-originals[m [34mAlso delete the originals from the archive[m
   [37m--workflow-dir[m [34mThe workflow directory[m
   [37m--archive-dir[m [34mThe archive directory[m
   [37m--projects-dir[m [34mThe projects directory[m

@@ -71,9 +71,9 @@ parseImportSettings = do
     setting
       [ help "Overwrite an existing file",
         switch True,
-        value False,
         long "force"
       ]
+      <|> pure False
   importSettingsDestination <- settingsParser
   pure ImportSettings {..}
 

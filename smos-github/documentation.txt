@@ -98,7 +98,6 @@
     
     [34mOverwrite an existing file[m
     switch: [37m--force[m
-    default: [33mFalse[m
     
     [34mFile to put the resulting project in[m
     option: [37m--file[m[36m|[m[37m-f[m [33mFILE_PATH[m
@@ -114,10 +113,10 @@
   [37m--config-file[m [34mPath to the configuration file[m
   [35mlist[m [34mList relevant GitHub issues[m
   [35mimport[m [34mImport a GitHub issue as a smos project[m
-      [33mURL[m            [34mThe url to the issue to import[m                          
-      [37m--force[m        [34mOverwrite an existing file[m                default: [33mFalse[m
-      [37m--file[m[36m|[m[37m-f[m      [34mFile to put the resulting project in[m                    
-      [37m--directory[m[36m|[m[37m-d[m [34mDirectory to put the resulting project in[m               
+      [33mURL[m            [34mThe url to the issue to import[m           
+      [37m--force[m        [34mOverwrite an existing file[m               
+      [37m--file[m[36m|[m[37m-f[m      [34mFile to put the resulting project in[m     
+      [37m--directory[m[36m|[m[37m-d[m [34mDirectory to put the resulting project in[m
   [37m--workflow-dir[m [34mThe workflow directory[m
   [37m--archive-dir[m [34mThe archive directory[m
   [37m--projects-dir[m [34mThe projects directory[m
