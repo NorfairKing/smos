@@ -14,7 +14,6 @@ instance GenValid Busyness where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid Static where
-  shrinkValid = shrinkValidStructurally
   genValid =
     ( do
         staticSummary <- oneof [Just <$> genSingleLineText, pure Nothing]

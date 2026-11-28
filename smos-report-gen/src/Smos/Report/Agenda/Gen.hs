@@ -18,7 +18,6 @@ instance GenValid AgendaReport where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid AgendaTodayReport where
-  shrinkValid = shrinkValidStructurally
   genValid = do
     d <- genValid
     aes <- genValid

@@ -13,4 +13,3 @@ instance GenValid TimestampsCursor where
   genValid =
     let tsnc = textCursorWithGen genTimestampNameChar
      in TimestampsCursor <$> genMapCursorBy tsnc genValid genValid genValid
-  shrinkValid = shrinkValidStructurally

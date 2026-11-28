@@ -8,9 +8,7 @@ import Smos.Calendar.Import.Static.Gen ()
 import Smos.Data.Gen ()
 
 instance GenValid Events where
-  shrinkValid = shrinkValidStructurally
-  genValid = genValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
-instance GenValid Event where
-  shrinkValid = shrinkValidStructurally
-  genValid = genValidStructurally
+instance GenValid Event

@@ -13,4 +13,3 @@ instance GenValid PropertiesCursor where
     let pnc = textCursorWithGen genPropertyNameChar
         pvc = textCursorWithGen genPropertyValueChar
      in PropertiesCursor <$> genMapCursorBy pnc pvc genValid genValid
-  shrinkValid = shrinkValidStructurally

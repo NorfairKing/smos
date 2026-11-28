@@ -12,4 +12,3 @@ instance GenValid StateHistoryCursor where
   -- This only makes cursors with the selection that the smart constructor picks, so no test sees another selection.
   -- Generate the selection too when a test needs one.
   genValid = genValid `suchThatMap` makeStateHistoryCursor
-  shrinkValid = shrinkValidStructurally
