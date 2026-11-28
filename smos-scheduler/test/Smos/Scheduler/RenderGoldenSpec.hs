@@ -23,7 +23,7 @@ spec = do
   scenarioDir resourcesDir $ \scenarioFile -> do
     let rf = resourcesDir </> scenarioFile
     when (fileExtension rf == Just ".yaml") $ do
-      it ("passes the golden case in " <> fromRelFile rf) $ goldenByteStringFile (fromRelFile rf <> ".result") $ do
+      it (concat ["passes the golden case in ", fromRelFile rf]) $ goldenByteStringFile (concat [fromRelFile rf, ".result"]) $ do
         mgtc <- liftIO $ readYamlConfigFile rf
         GoldenTestCase {..} <- case mgtc of
           Nothing -> expectationFailure "should exist."

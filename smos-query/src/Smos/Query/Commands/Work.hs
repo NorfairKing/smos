@@ -76,7 +76,7 @@ renderWorkReport cc zone now ctxs waitingThreshold stuckThreshold ne WorkReport 
               workReportCheckViolations
               ( flip concatMap (M.toList workReportCheckViolations) $
                   \(f, violations) ->
-                    unlessNull violations [warningHeading ("Check violation for " <> renderFilter f), [entryTable violations]]
+                    unlessNull violations [warningHeading (T.pack (concat ["Check violation for ", T.unpack (renderFilter f)])), [entryTable violations]]
               ),
             unlessNull
               workReportOngoingEntries
@@ -115,7 +115,7 @@ renderWorkReport cc zone now ctxs waitingThreshold stuckThreshold ne WorkReport 
         then []
         else r
     sectionHeading t = heading $ underline $ fore white $ chunk t
-    warningHeading t = heading $ underline $ fore red $ chunk ("WARNING: " <> t)
+    warningHeading t = heading $ underline $ fore red $ chunk (T.pack (concat ["WARNING: ", T.unpack t]))
     heading c = [formatAsBicolourTable cc [[c]]]
     spacer = [formatAsBicolourTable cc [[chunk " "]]]
     entryTable = renderEntryReport cc . makeEntryReport ne

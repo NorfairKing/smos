@@ -99,7 +99,7 @@ resolveSource SourceConfiguration {..} = do
       sourceOrigin <- case parseURI originURIString of
         Just uri -> pure $ WebOrigin uri
         Nothing -> do
-          putStrLn $ "Couldn't parse into an URI, assuming it's a file: " <> originURIString
+          putStrLn $ concat ["Couldn't parse into an URI, assuming it's a file: ", originURIString]
           FileOrigin <$> resolveFile' originURIString
       pure (Right Source {..})
 

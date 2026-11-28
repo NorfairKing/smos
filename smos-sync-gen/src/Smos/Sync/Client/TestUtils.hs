@@ -70,7 +70,7 @@ forAllHidden = forAllShrink (genProbablyHidden `suchThat` isHidden) (filter isHi
   where
     genProbablyHidden = do
       hiddenThing <- genValid
-      case parseRelFile $ "." ++ fromRelFile hiddenThing of
+      case parseRelFile $ concat [".", fromRelFile hiddenThing] of
         Nothing -> genProbablyHidden
         Just f -> do
           base <- genValid

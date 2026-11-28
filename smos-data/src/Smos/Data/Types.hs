@@ -208,7 +208,7 @@ instance HasCodec SmosFile where
 
 entryTreeCodec :: (Eq a) => Text -> JSONCodec a -> JSONCodec (Tree a)
 entryTreeCodec n c =
-  named ("Tree " <> n) $
+  named (T.pack (concat ["Tree ", T.unpack n])) $
     dimapCodec f g $
       eitherCodec
         -- We must use the object codec here as the left side, because whether
@@ -233,7 +233,7 @@ entryTreeCodec n c =
       _ -> Left tree
 
 entryForestCodec :: (Eq a) => Text -> JSONCodec a -> JSONCodec (Forest a)
-entryForestCodec n c = named ("Forest " <> n) $ listCodec $ entryTreeCodec n c
+entryForestCodec n c = named (T.pack (concat ["Forest ", T.unpack n])) $ listCodec $ entryTreeCodec n c
 
 data Entry = Entry
   { entryHeader :: !Header,
@@ -439,7 +439,7 @@ instance HasCodec PropertyName where
 parseJSONPropertyName :: (MonadFail m) => Text -> m PropertyName
 parseJSONPropertyName t =
   case propertyName t of
-    Nothing -> fail $ "Invalid property name: " <> T.unpack t
+    Nothing -> fail $ concat ["Invalid property name: ", T.unpack t]
     Just h -> pure h
 
 emptyPropertyName :: PropertyName
@@ -529,7 +529,7 @@ instance HasCodec TimestampName where
 parseJSONTimestampName :: (MonadFail m) => Text -> m TimestampName
 parseJSONTimestampName t =
   case timestampName t of
-    Nothing -> fail $ "Invalid timestamp name: " <> T.unpack t
+    Nothing -> fail $ concat ["Invalid timestamp name: ", T.unpack t]
     Just h -> pure h
 
 emptyTimestampName :: TimestampName
@@ -970,7 +970,7 @@ renderLocalTimeString = formatTime defaultTimeLocale localTimeFormat
 
 parseTimeEither :: (ParseTime a) => TimeLocale -> String -> String -> Either String a
 parseTimeEither locale format string = case parseTimeM True locale format string of
-  Nothing -> Left $ "Failed to parse time value: " <> string <> " via " <> format
+  Nothing -> Left $ concat ["Failed to parse time value: ", string, " via ", format]
   Just r -> Right r
 
 instance HasCodec (Path Rel File) where
@@ -1017,7 +1017,7 @@ instance HasCodec TZLabel where
 
 parseTZLabel :: Text -> Either String TZLabel
 parseTZLabel t = case fromTZName (TE.encodeUtf8 t) of
-  Nothing -> Left $ "Unknown TZ Label: " <> show t
+  Nothing -> Left $ concat ["Unknown TZ Label: ", show t]
   Just l -> Right l
 
 renderTZLabel :: TZLabel -> Text

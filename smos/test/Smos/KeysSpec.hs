@@ -248,7 +248,7 @@ keyText =
           ]
       functionKey = do
         i <- abs <$> genValid
-        pure $ T.pack $ "<F" <> show (i :: Int) <> ">"
+        pure $ T.pack $ concat ["<F", show (i :: Int), ">"]
       normal = T.singleton <$> genValid
    in frequency [(2, special), (1, functionKey), (2, normal)]
 

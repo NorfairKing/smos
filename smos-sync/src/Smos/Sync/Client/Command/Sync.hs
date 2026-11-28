@@ -60,7 +60,7 @@ import UnliftIO
 syncSmosSyncClient :: Settings -> SyncSettings -> IO ()
 syncSmosSyncClient Settings {..} syncSets@SyncSettings {..} = do
   ensureDir $ parent syncSetMetadataDB
-  withFileLock (fromAbsFile syncSetMetadataDB <> ".lock") Exclusive $ \_ ->
+  withFileLock (concat [fromAbsFile syncSetMetadataDB, ".lock"]) Exclusive $ \_ ->
     runFilteredLogger setLogLevel $ do
       logDebugData "SYNC SETTINGS" syncSets
       DB.withSqlitePool (T.pack $ fromAbsFile syncSetMetadataDB) 1 $
@@ -231,7 +231,7 @@ clientMergeInitialServerAdditions ::
 clientMergeInitialServerAdditions contentsDir backupDir ignoreFiles m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) ->
   if filePred rf
     then do
-      logDebugN $ "Reading: " <> T.pack (fromAbsFile (contentsDir </> rf))
+      logDebugN $ T.pack (concat ["Reading: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
       mContents <- readFileSafely $ contentsDir </> rf
       -- Insert the metadata in any case
       runDB $
@@ -244,11 +244,11 @@ clientMergeInitialServerAdditions contentsDir backupDir ignoreFiles m = forM_ (M
       case mContents of
         -- We don't have this file yet. Save it.
         Nothing -> do
-          logDebugN $ "Saving file because we got it from the server and we didn't have it yet: " <> T.pack (fromAbsFile (contentsDir </> rf))
+          logDebugN $ T.pack (concat ["Saving file because we got it from the server and we didn't have it yet: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
           lift $ writeFileSafely contentsDir backupDir rf syncFileContents
         -- We already have a file at this path, don't overwrite it. It will be marked as 'changed' in the next sync.
-        Just _ -> logDebugN $ "Not writing to file that we got from the server because we already have a file at that path: " <> T.pack (fromAbsFile (contentsDir </> rf))
-    else logDebugN $ "Not considering file because it was supposed to be hidden: " <> T.pack (fromAbsFile (contentsDir </> rf))
+        Just _ -> logDebugN $ T.pack (concat ["Not writing to file that we got from the server because we already have a file at that path: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
+    else logDebugN $ T.pack (concat ["Not considering file because it was supposed to be hidden: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
   where
     filePred = case ignoreFiles of
       IgnoreNothing -> const True
@@ -289,7 +289,7 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
           case mContents of
             Nothing -> pure ()
             Just contents -> do
-              logInfoN $ "Adding a client-added item locally, not on disk (because it's already there) but only its metadata: " <> T.pack (fromAbsFile p)
+              logInfoN $ T.pack (concat ["Adding a client-added item locally, not on disk (because it's already there) but only its metadata: ", T.unpack (T.pack (fromAbsFile p))])
               insert_
                 ClientFile
                   { clientFilePath = path,
@@ -307,7 +307,7 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
               case mContents of
                 Nothing -> pure ()
                 Just contents -> do
-                  logInfoN $ "Updating a client-changed item locally, not on disk (because it's already been changed there) but only its metadata: " <> T.pack (fromAbsFile p)
+                  logInfoN $ T.pack (concat ["Updating a client-changed item locally, not on disk (because it's already been changed there) but only its metadata: ", T.unpack (T.pack (fromAbsFile p))])
                   updateWhere [ClientFilePath ==. rf] [ClientFileTime =. st, ClientFileSha256 =. SHA256.hashBytes contents]
         clientSyncProcessorSyncClientDeleted :: Set (Path Rel File) -> SqlPersistT C ()
         clientSyncProcessorSyncClientDeleted s = forM_ (S.toList s) $ \rf -> do
@@ -316,11 +316,11 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
             Nothing -> pure ()
             Just (Entity cfid ClientFile {..}) -> do
               let p = contentsDir </> clientFilePath
-              logInfoN $ "Deleting a client-deleted item locally, not on disk (because it's already gone there) but only its metadata: " <> T.pack (fromAbsFile p)
+              logInfoN $ T.pack (concat ["Deleting a client-deleted item locally, not on disk (because it's already gone there) but only its metadata: ", T.unpack (T.pack (fromAbsFile p))])
               delete cfid
         clientSyncProcessorSyncClientDeletedConflictTakeRemoteChanged :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
         clientSyncProcessorSyncClientDeletedConflictTakeRemoteChanged m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
-          logInfoN $ "Adding a client-deleted-conflict item that needs to be added locally, both on disk and its metadata: " <> T.pack (fromAbsFile (contentsDir </> rf))
+          logInfoN $ T.pack (concat ["Adding a client-deleted-conflict item that needs to be added locally, both on disk and its metadata: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
           lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
           insert_
             ClientFile
@@ -339,31 +339,31 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
             Nothing -> pure ()
             Just (Entity cfid ClientFile {..}) -> do
               let p = contentsDir </> clientFilePath
-              logInfoN $ "Backing up a server-deleted-conflict item locally before deleting it: " <> T.pack (fromAbsFile p)
+              logInfoN $ T.pack (concat ["Backing up a server-deleted-conflict item locally before deleting it: ", T.unpack (T.pack (fromAbsFile p))])
               lift $ lift $ backupFile contentsDir backupDir rf
-              logInfoN $ "Deleting a server-deleted-conflict item that has to be deleted locally, both on disk and its metadata: " <> T.pack (fromAbsFile p)
+              logInfoN $ T.pack (concat ["Deleting a server-deleted-conflict item that has to be deleted locally, both on disk and its metadata: ", T.unpack (T.pack (fromAbsFile p))])
               ignoringAbsence $ removeFile p
               delete cfid
         clientSyncProcessorSyncChangeConflictKeepLocal :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
         clientSyncProcessorSyncChangeConflictKeepLocal _ = pure ()
         clientSyncProcessorSyncChangeConflictMerged :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
         clientSyncProcessorSyncChangeConflictMerged m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
-          logInfoN $ "Backing up a change-conflict item locally before merging it: " <> T.pack (fromAbsFile (contentsDir </> rf))
+          logInfoN $ T.pack (concat ["Backing up a change-conflict item locally before merging it: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
           lift $ lift $ backupFile contentsDir backupDir rf
-          logInfoN $ "Updating a merged change-conflict item locally on disk but not its metadata: " <> T.pack (fromAbsFile (contentsDir </> rf))
+          logInfoN $ T.pack (concat ["Updating a merged change-conflict item locally on disk but not its metadata: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
           lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
           -- Don't update the hashes so the item stays marked as 'changed'
           updateWhere [ClientFilePath ==. rf] [ClientFileTime =. st]
         clientSyncProcessorSyncChangeConflictTakeRemote :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
         clientSyncProcessorSyncChangeConflictTakeRemote m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
-          logInfoN $ "Backing up a change-conflict item locally before taking it from the remote: " <> T.pack (fromAbsFile (contentsDir </> rf))
+          logInfoN $ T.pack (concat ["Backing up a change-conflict item locally before taking it from the remote: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
           lift $ lift $ backupFile contentsDir backupDir rf
-          logInfoN $ "Updating a change-conflict item that will be taken from the remote locally, both on disk and its metadata: " <> T.pack (fromAbsFile (contentsDir </> rf))
+          logInfoN $ T.pack (concat ["Updating a change-conflict item that will be taken from the remote locally, both on disk and its metadata: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
           lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
           updateWhere [ClientFilePath ==. rf] [ClientFileSha256 =. SHA256.hashBytes syncFileContents, ClientFileTime =. st]
         clientSyncProcessorSyncServerAdded :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
         clientSyncProcessorSyncServerAdded m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
-          logInfoN $ "Adding a server-added item locally, both on disk and its metadata: " <> T.pack (fromAbsFile (contentsDir </> rf))
+          logInfoN $ T.pack (concat ["Adding a server-added item locally, both on disk and its metadata: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
           lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
           insert_
             ClientFile
@@ -373,7 +373,7 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
               }
         clientSyncProcessorSyncServerChanged :: Map (Path Rel File) (Mergeful.Timed SyncFile) -> SqlPersistT C ()
         clientSyncProcessorSyncServerChanged m = forM_ (M.toList m) $ \(rf, Mergeful.Timed SyncFile {..} st) -> when (filePred rf) $ do
-          logInfoN $ "Updating a server-changed item locally, both on disk and its metadata: " <> T.pack (fromAbsFile (contentsDir </> rf))
+          logInfoN $ T.pack (concat ["Updating a server-changed item locally, both on disk and its metadata: ", T.unpack (T.pack (fromAbsFile (contentsDir </> rf)))])
           lift $ lift $ writeFileSafely contentsDir backupDir rf syncFileContents
           updateWhere [ClientFilePath ==. rf] [ClientFileSha256 =. SHA256.hashBytes syncFileContents, ClientFileTime =. st]
         clientSyncProcessorSyncServerDeleted :: Set (Path Rel File) -> SqlPersistT C ()
@@ -383,7 +383,7 @@ clientMergeSyncResponse contentsDir backupDir ignoreFiles = runDB . Mergeful.mer
             Nothing -> pure ()
             Just (Entity cfid ClientFile {..}) -> do
               let p = contentsDir </> clientFilePath
-              logInfoN $ "Deleting a server-deleted item locally, both on disk and its metadata: " <> T.pack (fromAbsFile p)
+              logInfoN $ T.pack (concat ["Deleting a server-deleted item locally, both on disk and its metadata: ", T.unpack (T.pack (fromAbsFile p))])
               ignoringAbsence $ removeFile p
               delete cfid
         filePred = case ignoreFiles of
@@ -443,10 +443,10 @@ writeFileSafely contentsDir backupDir rf bs = do
 
 logDebugJsonData :: (ToJSON a) => Text -> a -> C ()
 logDebugJsonData name a =
-  logDebugN $ T.unwords [name <> ":", TE.decodeUtf8 $ LB.toStrict $ encodePretty a]
+  logDebugN $ T.unwords [T.pack (concat [T.unpack name, ":"]), TE.decodeUtf8 $ LB.toStrict $ encodePretty a]
 
 logDebugData :: (Show a, MonadLogger m) => Text -> a -> m ()
-logDebugData name a = logDebugN $ T.unwords [name <> ":", T.pack $ ppShow a]
+logDebugData name a = logDebugN $ T.unwords [T.pack (concat [T.unpack name, ":"]), T.pack $ ppShow a]
 
 readServerUUID :: Path Abs File -> IO (Maybe ServerUUID)
 readServerUUID p = do
@@ -476,9 +476,9 @@ backupFile contentsDir backupDir sourceFile = do
   me <- forgivingAbsence $ doesFileExist destination
   case me of
     Just True ->
-      logErrorN $ "Failed to back up " <> T.pack (fromAbsFile source) <> " because the destination was already taken: " <> T.pack (fromAbsFile destination)
+      logErrorN $ T.pack (concat ["Failed to back up ", T.unpack (T.pack (fromAbsFile source)), " because the destination was already taken: ", T.unpack (T.pack (fromAbsFile destination))])
     _ -> do
-      logInfoN $ "Backing up " <> T.pack (fromAbsFile source) <> " to " <> T.pack (fromAbsFile destination)
+      logInfoN $ T.pack (concat ["Backing up ", T.unpack (T.pack (fromAbsFile source)), " to ", T.unpack (T.pack (fromAbsFile destination))])
       ensureDir $ parent destination
       copyFile source destination
 

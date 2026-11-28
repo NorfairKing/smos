@@ -38,7 +38,7 @@ smosArchiveExport ExportSettings {..} = do
               [] -> "" -- Should not happen, but fine
               [x] -> x
               [x, _] -> x
-              (x : y : _) -> y <> "_" <> x
+              (x : y : _) -> concat [y, "_", x]
 
         when
           ( and

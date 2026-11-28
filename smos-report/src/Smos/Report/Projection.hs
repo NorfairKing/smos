@@ -203,7 +203,7 @@ renderProjection =
     OntoFile -> "file"
     OntoHeader -> "header"
     OntoState -> "state"
-    OntoTag t -> "tag:" <> tagText t
-    OntoProperty pn -> "property:" <> propertyNameText pn
-    OntoAncestor p -> "ancestor:" <> renderProjection p
-    OntoTimestamp p -> "timestamp:" <> timestampNameText p
+    OntoTag t -> T.pack (concat ["tag:", T.unpack (tagText t)])
+    OntoProperty pn -> T.pack (concat ["property:", T.unpack (propertyNameText pn)])
+    OntoAncestor p -> T.pack (concat ["ancestor:", T.unpack (renderProjection p)])
+    OntoTimestamp p -> T.pack (concat ["timestamp:", T.unpack (timestampNameText p)])

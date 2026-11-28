@@ -65,6 +65,6 @@ getChangelogReleaseR day = do
     Nothing -> notFound
     Just release -> do
       defaultLayout $ do
-        setSmosTitle $ "Changelog for the " <> toHtml (showReleaseDay day) <> " release"
-        setDescriptionIdemp $ "The changelog for the " <> showReleaseDay day <> " release of all of the Smos tools and libraries"
+        setSmosTitle $ mconcat ["Changelog for the ", toHtml (showReleaseDay day), " release"]
+        setDescriptionIdemp $ T.pack (concat ["The changelog for the ", T.unpack (showReleaseDay day), " release of all of the Smos tools and libraries"])
         $(widgetFile "changelog/release")

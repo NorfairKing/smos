@@ -30,7 +30,7 @@ githubImport Settings {..} ImportSettings {..} = do
     Nothing -> putStrLn "WARNING: No OAUTH token configured. Some functionality may not work without it."
     Just _ -> pure ()
   case parseGitHubUrl importSetUrl of
-    Nothing -> die $ "Could not parse as a URL of a github issue or pull request:" <> importSetUrl
+    Nothing -> die $ concat ["Could not parse as a URL of a github issue or pull request:", importSetUrl]
     Just gitHubUrl -> do
       projectsDir <- resolveDirProjectsDir setDirectorySettings
       let mAuth = GitHub.OAuth . TE.encodeUtf8 <$> setGitHubOauthToken
@@ -45,7 +45,7 @@ githubImport Settings {..} ImportSettings {..} = do
         Nothing -> die "Failed to render this issue/pr as a smos project."
         Just (path, smosFile) -> do
           exists <- doesFileExist path
-          when (exists && not importSetForce) $ die $ "File already exists, not overwriting: " <> show path
+          when (exists && not importSetForce) $ die $ concat ["File already exists, not overwriting: ", show path]
           putStrLn $ unwords ["Importing to", fromAbsFile path]
           writeSmosFile path smosFile
 

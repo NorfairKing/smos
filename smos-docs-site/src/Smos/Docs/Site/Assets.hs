@@ -9,7 +9,7 @@ import Yesod.EmbeddedStatic.Remote
 mkEmbeddedStatic
   development
   "assets"
-  ( let remoteStatic fp = embedRemoteFileAt fp ("static/" ++ fp)
+  ( let remoteStatic fp = embedRemoteFileAt fp (concat ["static/", fp])
      in [ embedDir "content/assets",
           remoteStatic "asciinema-player.js" "https://cdn.jsdelivr.net/npm/asciinema-player@3.7.1/dist/bundle/asciinema-player.min.js",
           remoteStatic "asciinema-player.css" "https://cdn.jsdelivr.net/npm/asciinema-player@3.7.1/dist/bundle/asciinema-player.css",

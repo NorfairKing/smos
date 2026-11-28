@@ -40,7 +40,7 @@ getSettings =
       concat
         [ [ "Smos' API server",
             "",
-            "Server API version: " <> Version.toString apiVersion,
+            concat ["Server API version: ", Version.toString apiVersion],
             ""
           ],
           readDataVersionsHelpMessage

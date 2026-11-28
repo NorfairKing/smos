@@ -19,7 +19,7 @@ import Test.Syd.Validity
 spec :: Spec
 spec = do
   forMatchingFilesIn [reldir|test_resources/success/file|] $ \tf ->
-    it (fromAbsFile tf ++ " succesfully parses as .smos") $
+    it (concat [fromAbsFile tf, " succesfully parses as .smos"]) $
       shouldSucceedInParsingAsSmosFile tf
   successAndFailureTests @SmosFile [reldir|file|]
   successAndFailureTests @Entry [reldir|entry|]
@@ -37,7 +37,7 @@ spec = do
   describe "golden" $ do
     forMatchingFilesIn [reldir|test_resources/golden|] $ \tf -> do
       ext <- runIO $ fileExtension tf
-      it (fromAbsFile tf ++ " still succesfully parses as " ++ ext) $
+      it (concat [fromAbsFile tf, " still succesfully parses as ", ext]) $
         shouldSucceedInParsingByExtension @SmosFile tf
 
 successAndFailureTests ::
@@ -49,10 +49,10 @@ successAndFailureTests d =
   describe (fromRelDir d) $ do
     forMatchingFilesIn ([reldir|test_resources/format|] </> d </> [reldir|success|]) $ \tf -> do
       ext <- runIO $ fileExtension tf
-      it (fromAbsFile tf ++ " succesfully parses as " ++ ext) $
+      it (concat [fromAbsFile tf, " succesfully parses as ", ext]) $
         shouldSucceedInParsingByExtension @a tf
     forMatchingFilesIn ([reldir|test_resources/format|] </> d </> [reldir|failure|]) $ \tf ->
-      it (fromAbsFile tf ++ " successfully fails to parse") $ shouldFailToParse @a tf
+      it (concat [fromAbsFile tf, " successfully fails to parse"]) $ shouldFailToParse @a tf
 
 shouldSucceedInParsingAsSmosFile ::
   Path Abs File ->

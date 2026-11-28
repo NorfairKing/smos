@@ -70,8 +70,8 @@ renderTimeTemplate = T.concat . map renderTimeTemplatePiece . templatePieces
 renderTimeTemplatePiece :: TemplatePiece -> Text
 renderTimeTemplatePiece = \case
   TLit t -> t
-  TTime t -> "[ " <> t <> " ]"
-  TRelTime t1 t2 -> "[ " <> t1 <> " | " <> t2 <> " ]"
+  TTime t -> T.pack (concat ["[ ", T.unpack t, " ]"])
+  TRelTime t1 t2 -> T.pack (concat ["[ ", T.unpack t1, " | ", T.unpack t2, " ]"])
 
 parseTimeTemplate :: Text -> Either String Template
 parseTimeTemplate = fmap Template . go . T.unpack

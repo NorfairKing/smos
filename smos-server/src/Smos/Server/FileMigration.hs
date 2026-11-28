@@ -16,16 +16,16 @@ import Smos.Server.DB
 
 runFileMigrationForUser :: (MonadUnliftIO m, MonadLogger m) => UserId -> SqlPersistT m ()
 runFileMigrationForUser uid = do
-  logInfoNS "file-migration" $ "Starting server file format migration for user: " <> T.pack (show (fromSqlKey uid))
+  logInfoNS "file-migration" $ mconcat ["Starting server file format migration for user: ", T.pack (show (fromSqlKey uid))]
   runConduit $
     streamEntities [ServerFileUser ==. uid] ServerFileId (PageSize 256) Ascend (Range Nothing Nothing)
       .| C.mapM_ refreshServerFile
 
-  logInfoNS "file-migration" $ "Server file format migration done for user: " <> T.pack (show (fromSqlKey uid))
+  logInfoNS "file-migration" $ mconcat ["Server file format migration done for user: ", T.pack (show (fromSqlKey uid))]
 
 refreshServerFile :: (MonadIO m, MonadLogger m) => Entity ServerFile -> SqlPersistT m ()
 refreshServerFile (Entity sfid ServerFile {..}) = do
-  logInfoNS "file-migration" $ "Starting file migration for file: " <> T.pack (show serverFilePath)
+  logInfoNS "file-migration" $ mconcat ["Starting file migration for file: ", T.pack (show serverFilePath)]
   case fileExtension serverFilePath of
     Just ".smos" ->
       case parseSmosFile serverFileContents of

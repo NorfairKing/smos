@@ -33,7 +33,7 @@ nixosModuleDocs =
             runIO $ putStrLn "WARNING: Building without nixos module docs, set SMOS_DOCS_NIXOS_MODULE_DOCS to build them during development."
             examineCode [||BakedIn []||]
           Just mdf -> do
-            runIO $ putStrLn $ "Building with nixos module documentation at " <> mdf
+            runIO $ putStrLn $ concat ["Building with nixos module documentation at ", mdf]
             let rf = Path mdf -- Very hacky because it's not necessarily relative
             examineCode $ embedWith rf
     )
@@ -48,7 +48,7 @@ homeManagerModuleDocs =
             runIO $ putStrLn "WARNING: Building without home manager module docs, set SMOS_DOCS_HOME_MANAGER_MODULE_DOCS to build them during development."
             examineCode [||BakedIn []||]
           Just mdf -> do
-            runIO $ putStrLn $ "Building with home manager module documentation at " <> mdf
+            runIO $ putStrLn $ concat ["Building with home manager module documentation at ", mdf]
             let rf = Path mdf -- Very hacky because it's not necessarily relative
             examineCode $ embedWith rf
     )

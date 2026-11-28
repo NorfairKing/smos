@@ -159,7 +159,7 @@ testLogin :: ClientEnv -> Login -> IO Token
 testLogin cenv lf = do
   errOrRes <- login cenv lf
   case errOrRes of
-    Left err -> expectationFailure $ "Failed to login: " <> show err
+    Left err -> expectationFailure $ concat ["Failed to login: ", show err]
     Right t -> pure t
 
 withAdminUser :: (MonadIO m) => ClientEnv -> (Token -> m ()) -> m ()

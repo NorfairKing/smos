@@ -21,17 +21,17 @@ servePostStripeHook value = do
         TE.decodeUtf8 $ LB.toStrict $ JSON.encodePretty value
       ]
   case JSON.parseEither parseJSON value of
-    Left err -> throwError $ err400 {errBody = LB.fromStrict $ TE.encodeUtf8 $ "Failed to parse event value from stripe: " <> T.pack err}
+    Left err -> throwError $ err400 {errBody = LB.fromStrict $ TE.encodeUtf8 $ T.pack (concat ["Failed to parse event value from stripe: ", T.unpack (T.pack err)])}
     Right event -> do
       let fullfillWith :: (FromJSON a) => (a -> ServerHandler ()) -> ServerHandler ()
           fullfillWith func = case parseEither parseJSON (toJSON (notificationEventDataObject (eventData event))) of
-            Left err -> throwError $ err400 {errBody = LB.fromStrict $ TE.encodeUtf8 $ "Failed to parse event data in event with id " <> eventId event <> ": " <> T.pack err}
+            Left err -> throwError $ err400 {errBody = LB.fromStrict $ TE.encodeUtf8 $ T.pack (concat ["Failed to parse event data in event with id ", T.unpack (eventId event), ": ", T.unpack (T.pack err)])}
             Right r -> func r
       case eventType event of
         "customer.subscription.created" -> fullfillWith fullfillSubscription
         "customer.subscription.updated" -> fullfillWith fullfillSubscription
         "customer.subscription.deleted" -> fullfillWith fullfillSubscription
-        t -> logInfoNS "stripe-hook" $ "Not handling event of type: " <> T.pack (show t)
+        t -> logInfoNS "stripe-hook" $ T.pack (concat ["Not handling event of type: ", T.unpack (T.pack (show t))])
   pure NoContent
 
 -- | Update the subscription date when the subscription has been updated
@@ -50,7 +50,7 @@ fullfillSubscription subscription = do
       -- Try to find the corresponding stripe customer so that we can figure out the user that this subscription belongs to
       mStripeCustomer <- runDB $ selectFirst [StripeCustomerCustomer ==. customerId_] [Desc StripeCustomerId]
       uid <- case mStripeCustomer of
-        Nothing -> throwError err404 {errBody = LB.fromStrict $ TE.encodeUtf8 $ "No stripe customer with this id found in the database: " <> customerId_}
+        Nothing -> throwError err404 {errBody = LB.fromStrict $ TE.encodeUtf8 $ T.pack (concat ["No stripe customer with this id found in the database: ", T.unpack customerId_])}
         Just (Entity _ sc) -> pure $ stripeCustomerUser sc
 
       -- If the subscription has ended, use that date instead.
@@ -70,4 +70,4 @@ fullfillSubscription subscription = do
             )
             [ SubscriptionEnd =. end
             ]
-    Just otherProduct -> logInfoNS "stripe-hook" $ "Not fulfilling subscription for other product: " <> TE.decodeUtf8 (LB.toStrict (JSON.encodePretty otherProduct))
+    Just otherProduct -> logInfoNS "stripe-hook" $ T.pack (concat ["Not fulfilling subscription for other product: ", T.unpack (TE.decodeUtf8 (LB.toStrict (JSON.encodePretty otherProduct)))])

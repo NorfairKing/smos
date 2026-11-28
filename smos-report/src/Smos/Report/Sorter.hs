@@ -189,9 +189,9 @@ renderSorter =
     ByFile -> "file"
     ByHeader -> "header"
     ByState -> "state"
-    ByTag t -> "tag:" <> tagText t
-    ByProperty pn -> "property:" <> propertyNameText pn
-    ByPropertyTime pn -> "property-as-time:" <> propertyNameText pn
-    ByTimestamp tn -> "timestamp:" <> timestampNameText tn
-    Reverse s' -> "reverse:" <> renderSorter s'
+    ByTag t -> T.pack (concat ["tag:", T.unpack (tagText t)])
+    ByProperty pn -> T.pack (concat ["property:", T.unpack (propertyNameText pn)])
+    ByPropertyTime pn -> T.pack (concat ["property-as-time:", T.unpack (propertyNameText pn)])
+    ByTimestamp tn -> T.pack (concat ["timestamp:", T.unpack (timestampNameText tn)])
+    Reverse s' -> T.pack (concat ["reverse:", T.unpack (renderSorter s')])
     AndThen s1 s2 -> T.concat ["(", renderSorter s1, " then ", renderSorter s2, ")"]

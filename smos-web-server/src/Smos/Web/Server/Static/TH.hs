@@ -10,7 +10,7 @@ import Yesod.EmbeddedStatic.Remote
 
 mkStatic :: Q [Dec]
 mkStatic = do
-  let remoteStatic fp = embedRemoteFileAt fp ("static/" ++ fp)
+  let remoteStatic fp = embedRemoteFileAt fp (concat ["static/", fp])
   mkEmbeddedStatic
     development
     "smosWebServerStatic"

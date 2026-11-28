@@ -20,7 +20,7 @@ smosQueryPreparedReport PreparedReportSettings {..} =
     Nothing -> liftIO $ T.putStrLn $ availableReportsReport preparedReportSetAvailableReports
     Just reportName ->
       case M.lookup reportName preparedReportSetAvailableReports of
-        Nothing -> dieQ $ "No such prepared report configured: " <> T.unpack reportName
+        Nothing -> dieQ $ concat ["No such prepared report configured: ", T.unpack reportName]
         Just PreparedReport {..} ->
           smosQueryEntry
             EntrySettings
@@ -40,6 +40,6 @@ availableReportsReport m =
         "Available reports:"
           : map
             ( \(n, PreparedReport {..}) ->
-                T.unwords [n <> ":", fromMaybe "No description" preparedReportDescription]
+                T.unwords [T.pack (concat [T.unpack n, ":"]), fromMaybe "No description" preparedReportDescription]
             )
             (M.toList m)

@@ -116,7 +116,7 @@ goldenFormatsSpec name f sf = do
         ".yaml" -> smosFileYamlBS
         ".json" -> LB.toStrict . smosFileJSONBS
         ".pretty-json" -> LB.toStrict . smosFileJSONPrettyBS
-        s -> error $ "unknown format:" <> s
+        s -> error $ concat ["unknown format:", s]
   forM_ formats $ \format ->
     it (unwords ["outputs the", show name, "as", format, "the same as before"]) $ do
       versionDir <- parseRelDir (concat ["v", Version.toString currentDataVersion])
