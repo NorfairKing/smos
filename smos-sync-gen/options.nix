@@ -56,7 +56,7 @@ definedSubmodule [] {
         type = lib.types.nullOr lib.types.str;
       };
       empty-directories = lib.mkOption {
-        defaultText = lib.literalMD "Unspecified";
+        defaultText = lib.literalMD "Unspecified, interpreted as `\"keep\"`";
         description = "What to do with empty directories after syncing\nremove: Remove empty directories after syncing\nkeep: Keep empty directories after syncing";
         type = lib.types.nullOr (lib.types.enum [
           "remove"
@@ -64,7 +64,7 @@ definedSubmodule [] {
         ]);
       };
       ignore-files = lib.mkOption {
-        defaultText = lib.literalMD "Unspecified";
+        defaultText = lib.literalMD "Unspecified, interpreted as `\"hidden\"`";
         description = "Which files to ignore\nnothing: Don't ignore any files\nhidden: Ignore hidden files";
         type = lib.types.nullOr (lib.types.enum [
           "nothing"

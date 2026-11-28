@@ -190,7 +190,7 @@ instance HasParser IgnoreFiles where
                     "nothing" -> pure IgnoreFilesNothing
                     "no" -> pure IgnoreFilesNothing
                     "hidden" -> pure IgnoreFilesHidden
-                    s -> Left $ unwords ["Unknown 'IgnoreFiles' value:", s],
+                    s -> Left $ unwords ["Unknown value for which files to ignore:", show s, "Expected one of: no, nothing, hidden."],
                 env "IGNORE_FILES",
                 metavar "IGNORE_FILES",
                 example "no",
@@ -199,11 +199,8 @@ instance HasParser IgnoreFiles where
               ],
             setting
               [ h,
-                conf "ignore-files"
-              ],
-            setting
-              [ h,
-                value IgnoreFilesHidden
+                conf "ignore-files",
+                valueWithShown (const "hidden") IgnoreFilesHidden
               ]
           ]
 
@@ -241,17 +238,14 @@ instance HasParser EmptyDirs where
               eitherReader $ \case
                 "remove" -> pure EmptyDirsRemove
                 "keep" -> pure EmptyDirsKeep
-                s -> Left $ unwords ["Unknown 'EmptyDirs' value:", s],
+                s -> Left $ unwords ["Unknown value for what to do with empty directories:", show s, "Expected one of: remove, keep."],
             env "EMPTY_DIRS",
             metavar "EMPTY_DIR"
           ],
         setting
           [ help "What to do with empty directories after syncing",
-            conf "empty-directories"
-          ],
-        setting
-          [ help "What to do with empty directories after syncing",
-            value EmptyDirsKeep
+            conf "empty-directories",
+            valueWithShown (const "keep") EmptyDirsKeep
           ]
       ]
 
