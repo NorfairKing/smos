@@ -87,17 +87,19 @@ instance HasCodec KeyPress where
 type P = Parsec Void Text
 
 renderKey :: Key -> Text
-renderKey (KChar '\t') = "<tab>"
-renderKey (KChar ' ') = "<space>"
-renderKey (KFun i) = "<F" <> T.pack (show i) <> ">"
-renderKey (KChar c) = T.singleton c
-renderKey k = T.pack $ go $ show k
-  where
-    -- Because these constructors all start with 'K'
+renderKey = \case
+  (KChar '\t') -> "<tab>"
+  (KChar ' ') -> "<space>"
+  (KFun i) -> "<F" <> T.pack (show i) <> ">"
+  (KChar c) -> T.singleton c
+  k -> T.pack $ go $ show k
+    where
+      -- Because these constructors all start with 'K'
 
-    go [] = []
-    go ('K' : s) = "<" <> s <> ">"
-    go s = "<" <> s <> ">"
+      go = \case
+        [] -> []
+        ('K' : s) -> "<" <> s <> ">"
+        s -> "<" <> s <> ">"
 
 keyP :: P Key
 keyP =
@@ -187,8 +189,8 @@ instance HasCodec MatcherConfig where
   codec = bimapCodec (left errorBundlePretty . parse (matcherConfigP <* eof) "yaml text") renderMatcherConfig codec
 
 renderMatcherConfig :: MatcherConfig -> Text
-renderMatcherConfig mc =
-  case mc of
+renderMatcherConfig =
+  \case
     MatchConfAnyChar -> "<char>"
     MatchConfCatchAll -> "<any>"
     MatchConfKeyPress kp -> renderKeyPress kp
@@ -240,6 +242,7 @@ multipleMatchersP = go
               pure $ foldl (flip MatchConfCombination) l' rest'
 
 choice' :: [P a] -> P a
-choice' [] = empty
-choice' [a] = a
-choice' (a : as) = try a <|> choice' as
+choice' = \case
+  [] -> empty
+  [a] -> a
+  (a : as) -> try a <|> choice' as

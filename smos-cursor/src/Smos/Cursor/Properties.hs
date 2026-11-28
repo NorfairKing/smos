@@ -201,8 +201,8 @@ propertiesCursorAddOrSelect pn mpc =
                 emptyTextCursor
 
 propertiesCursorSet :: PropertyName -> PropertyValue -> Maybe PropertiesCursor -> PropertiesCursor
-propertiesCursorSet pn pv mpc =
-  case mpc of
+propertiesCursorSet pn pv =
+  \case
     Nothing -> singletonPropertiesCursor pn pv
     Just pc ->
       case pc

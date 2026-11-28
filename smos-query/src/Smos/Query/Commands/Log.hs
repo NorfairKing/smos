@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 
@@ -53,8 +54,8 @@ renderLogEntry zone LogEntry {..} =
         <> logEventTypeChunk logEventType
 
 logEventTypeChunk :: LogEventType -> [Chunk]
-logEventTypeChunk typ =
-  case typ of
+logEventTypeChunk =
+  \case
     StateChange from to -> [mTodoStateChunk from, chunk " -> ", mTodoStateChunk to]
     ClockIn -> [chunk "clock in"]
     ClockOut -> [chunk "clock out"]

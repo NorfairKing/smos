@@ -43,8 +43,8 @@ makeStateHistoryCursor sh = do
   pure $ StateHistoryCursor $ makeNonEmptyCursor ne
 
 rebuildStateHistoryCursor :: Maybe StateHistoryCursor -> StateHistory
-rebuildStateHistoryCursor mshc =
-  case mshc of
+rebuildStateHistoryCursor =
+  \case
     Nothing -> emptyStateHistory
     Just shc ->
       StateHistory $ NE.toList . rebuildNonEmptyCursor $ stateHistoryCursorNonEmptyCursor shc

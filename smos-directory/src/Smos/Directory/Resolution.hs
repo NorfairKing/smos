@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE RecordWildCards #-}
 
 module Smos.Directory.Resolution where
@@ -7,28 +8,28 @@ import Path.IO
 import Smos.Directory.OptParse
 
 resolveWorkflowDir :: WorkflowDirSpec -> IO (Path Abs Dir)
-resolveWorkflowDir afs =
-  case afs of
+resolveWorkflowDir =
+  \case
     WorkflowInHome rp -> getHomeDir >>= (`resolveDir` fromRelDir rp)
     AbsoluteWorkflow ad -> pure ad
 
 resolveArchiveDir :: Path Abs Dir -> ArchiveDirSpec -> IO (Path Abs Dir)
-resolveArchiveDir wd as =
-  case as of
+resolveArchiveDir wd =
+  \case
     ArchiveInWorkflow ard -> pure $ wd </> ard
     ArchiveInHome ard -> (</> ard) <$> getHomeDir
     ArchiveAbsolute aad -> pure aad
 
 resolveProjectsDir :: Path Abs Dir -> ProjectsDirSpec -> IO (Path Abs Dir)
-resolveProjectsDir wd as =
-  case as of
+resolveProjectsDir wd =
+  \case
     ProjectsInWorkflow ard -> pure $ wd </> ard
     ProjectsInHome ard -> (</> ard) <$> getHomeDir
     ProjectsAbsolute aad -> pure aad
 
 resolveArchivedProjectsDir :: Path Abs Dir -> ArchivedProjectsDirSpec -> IO (Path Abs Dir)
-resolveArchivedProjectsDir ad as =
-  case as of
+resolveArchivedProjectsDir ad =
+  \case
     ArchivedProjectsInArchive ard -> pure $ ad </> ard
     ArchivedProjectsInHome ard -> (</> ard) <$> getHomeDir
     ArchivedProjectsAbsolute aad -> pure aad

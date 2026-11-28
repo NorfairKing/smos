@@ -1,5 +1,6 @@
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DerivingVia #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 module Smos.Report.Projects where
@@ -65,6 +66,7 @@ getCurrentEntry = goF . smosFileForest
         then Just e
         else goF f
     isCurrent :: Maybe TodoState -> Bool
-    isCurrent Nothing = False
-    isCurrent (Just "TODO") = False
-    isCurrent (Just ts) = not $ todoStateIsDone ts
+    isCurrent = \case
+      Nothing -> False
+      (Just "TODO") -> False
+      (Just ts) -> not $ todoStateIsDone ts

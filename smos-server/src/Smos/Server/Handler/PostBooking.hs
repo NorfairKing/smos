@@ -168,7 +168,7 @@ awsRetryPolicy :: RetryPolicy
 awsRetryPolicy = exponentialBackoff 1_000_000 <> limitRetries 5
 
 shouldRetryHttpException :: HttpException -> Bool
-shouldRetryHttpException exception = case exception of
+shouldRetryHttpException = \case
   InvalidUrlException _ _ -> False
   HttpExceptionRequest _ exceptionContent ->
     case exceptionContent of

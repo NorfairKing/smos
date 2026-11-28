@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 
@@ -94,8 +95,8 @@ renderClockTable :: ColourSettings -> ClockReportStyle -> ClockFormat -> [ClockT
 renderClockTable colourSettings crs fmt = formatAsBicolourTable colourSettings . concatMap renderRows
   where
     renderRows :: ClockTableRow -> [[Chunk]]
-    renderRows ctr =
-      case ctr of
+    renderRows =
+      \case
         BlockTitleRow t -> [[blockTitleChunk t]]
         FileRow rp ndt ->
           [ [ fore green $ pathChunk rp,

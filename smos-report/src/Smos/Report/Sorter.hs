@@ -184,8 +184,8 @@ timestampNameP = do
   either fail pure $ parseTimestampName $ T.pack s
 
 renderSorter :: Sorter -> Text
-renderSorter f =
-  case f of
+renderSorter =
+  \case
     ByFile -> "file"
     ByHeader -> "header"
     ByState -> "state"

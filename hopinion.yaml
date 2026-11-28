@@ -1,5 +1,4 @@
 disabled-rules:
-  - HsLambdaCase
   - HsNoCatchAllOwnSum
   - HsNoSemigroupOnText
   - HsNoStringError

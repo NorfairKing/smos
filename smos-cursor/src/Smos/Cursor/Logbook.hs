@@ -1,4 +1,5 @@
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE LambdaCase #-}
 
 module Smos.Cursor.Logbook
   ( LogbookCursor (..),
@@ -33,26 +34,26 @@ instance Validity LogbookCursor where
 instance NFData LogbookCursor
 
 makeLogbookCursor :: Logbook -> LogbookCursor
-makeLogbookCursor l =
-  case l of
+makeLogbookCursor =
+  \case
     (LogOpen ut es) -> LogbookCursorOpen ut $ makeNonEmptyCursor <$> NE.nonEmpty es
     (LogClosed es) -> LogbookCursorClosed $ makeNonEmptyCursor <$> NE.nonEmpty es
 
 rebuildLogbookCursor :: LogbookCursor -> Logbook
-rebuildLogbookCursor lc =
-  case lc of
+rebuildLogbookCursor =
+  \case
     LogbookCursorOpen ut mnec -> LogOpen ut $ maybe [] (NE.toList . rebuildNonEmptyCursor) mnec
     LogbookCursorClosed mnec -> LogClosed $ maybe [] (NE.toList . rebuildNonEmptyCursor) mnec
 
 logbookCursorClockIn :: UTCTime -> LogbookCursor -> Maybe LogbookCursor
-logbookCursorClockIn utct lbc =
-  case lbc of
+logbookCursorClockIn utct =
+  \case
     LogbookCursorClosed lbes -> constructValid $ LogbookCursorOpen (mkImpreciseUTCTime utct) lbes
     LogbookCursorOpen _ _ -> Nothing
 
 logbookCursorClockOut :: UTCTime -> LogbookCursor -> Maybe LogbookCursor
-logbookCursorClockOut utct lbc =
-  case lbc of
+logbookCursorClockOut utct =
+  \case
     LogbookCursorOpen u lbes -> do
       e <- mkLogbookEntry u utct
       constructValid $

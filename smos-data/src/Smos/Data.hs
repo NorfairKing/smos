@@ -253,8 +253,8 @@ entryIsDone :: Entry -> Bool
 entryIsDone = mTodoStateIsDone . entryState
 
 logbookClockIn :: UTCTime -> Logbook -> Maybe Logbook
-logbookClockIn now lb =
-  case lb of
+logbookClockIn now =
+  \case
     LogClosed es ->
       let d = mkLogOpen now es
        in case es of
@@ -266,8 +266,8 @@ logbookClockIn now lb =
     LogOpen {} -> Nothing
 
 logbookClockOut :: UTCTime -> Logbook -> Maybe Logbook
-logbookClockOut now lb =
-  case lb of
+logbookClockOut now =
+  \case
     LogClosed {} -> Nothing
     LogOpen start es -> do
       e <- mkLogbookEntry start now

@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 
@@ -39,8 +40,9 @@ deriveFileName :: Header -> IO (Path Rel File)
 deriveFileName h = parseRelFile $ (++ ".smos") $ map go $ T.unpack $ headerText h
   where
     go :: Char -> Char
-    go ' ' = '-'
-    go c = Char.toLower c
+    go = \case
+      ' ' -> '-'
+      c -> Char.toLower c
 
 makeSingleSmosFile :: UTCTime -> Header -> SmosFile
 makeSingleSmosFile now h = makeSmosFile [Node e []]

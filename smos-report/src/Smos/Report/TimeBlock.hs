@@ -1,6 +1,7 @@
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DerivingStrategies #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE ScopedTypeVariables #-}
@@ -150,9 +151,10 @@ combineBlocksByName :: (Ord a) => [Block a b] -> [Block a b]
 combineBlocksByName = map comb . groupBy ((==) `on` blockTitle) . sortOn blockTitle
   where
     comb :: [Block a b] -> Block a b
-    comb [] = error "cannot happen due to 'groupBy' above"
-    comb bs@(b : _) =
-      Block
-        { blockTitle = blockTitle b,
-          blockEntries = concatMap blockEntries bs
-        }
+    comb = \case
+      [] -> error "cannot happen due to 'groupBy' above"
+      bs@(b : _) ->
+        Block
+          { blockTitle = blockTitle b,
+            blockEntries = concatMap blockEntries bs
+          }
