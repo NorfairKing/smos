@@ -41,7 +41,7 @@ roundtripSpec name func =
                 Right sf' ->
                   let ctx =
                         unlines
-                          [ name ++ " should have roundtripped with parseSmosFile",
+                          [ concat [name, " should have roundtripped with parseSmosFile"],
                             "started with:",
                             ppShow sf,
                             "encoding produced the following value:",

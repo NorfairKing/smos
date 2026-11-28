@@ -145,7 +145,7 @@ timeP = do
     "ys" -> pure $ Years i
     "year" -> pure $ Years i
     "years" -> pure $ Years i
-    _ -> fail $ "Unknown unit of time: " <> show c
+    _ -> fail $ concat ["Unknown unit of time: ", show c]
 
 renderTime :: Time -> Text
 renderTime = T.pack . renderTimeString

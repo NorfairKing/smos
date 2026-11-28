@@ -107,7 +107,7 @@ spec = do
                     case afs of
                       [] -> expectationFailure "The file was archived incorrectly, we didn't find any files in the archive."
                       [_] -> pure ()
-                      _ -> expectationFailure $ unlines $ ("The file was archived incorrectly, we didn't find exactly one file but " <> show (length afs) <> " instead:") : map fromAbsFile afs
+                      _ -> expectationFailure $ unlines $ concat ["The file was archived incorrectly, we didn't find exactly one file but ", show (length afs), " instead:"] : map fromAbsFile afs
                     DF.toFileList (rebuildFileBrowserCursor fbc') `shouldBe` []
       it "correctly archives a file" $ forAllValid $ \rf -> archiveTest rf
       it "correctly archives a file in a subdir" $ forAllValid $ \rd -> forAllValid $ \rf -> archiveTest (rd </> rf)

@@ -44,7 +44,7 @@ initApplicationProject pd mGoal mWaitingThreshold InitSettings {..} = do
       let projectFile = pd </> relFile
       exists <- doesFileExist projectFile
       if exists
-        then liftIO $ die $ "ERROR: not overriding existing smos file: " <> fromAbsFile projectFile
+        then liftIO $ die $ concat ["ERROR: not overriding existing smos file: ", fromAbsFile projectFile]
         else do
           logInfoN $ T.pack $ unwords ["Writing job application project to", fromAbsFile projectFile]
           liftIO $ writeSmosFile projectFile smosFile
@@ -60,10 +60,10 @@ initSmosFilePath companyName =
 
 initSmosFile :: UTCTime -> Text -> Maybe Text -> Maybe Text -> Maybe PropertyValue -> Maybe Time -> Maybe SmosFile
 initSmosFile now companyName mEmailAddress mUrl mGoalProperty mWaitingThreshold = do
-  titleEntry'' <- newEntry <$> header (companyName <> " Application")
+  titleEntry'' <- newEntry <$> header (T.pack (concat [T.unpack companyName, " Application"]))
   titleEntry' <- entrySetState now (Just "TODO") titleEntry''
   goalProperty <- case mGoalProperty of
-    Nothing -> propertyValue $ "Apply at " <> companyName
+    Nothing -> propertyValue $ T.pack (concat ["Apply at ", T.unpack companyName])
     Just gp -> pure gp
   mEmailAddressProperty <- mapM propertyValue mEmailAddress
   mUrlProperty <- mapM propertyValue mUrl
@@ -79,7 +79,7 @@ initSmosFile now companyName mEmailAddress mUrl mGoalProperty mWaitingThreshold 
           }
   applyEntry' <- newEntry <$> header "Apply"
   applyEntry <- entrySetState now (Just "DONE") applyEntry'
-  waitingEntry'' <- newEntry <$> header ("for a response to my application from " <> companyName)
+  waitingEntry'' <- newEntry <$> header (T.pack (concat ["for a response to my application from ", T.unpack companyName]))
   waitingEntry' <- entrySetState now (Just "WAITING") waitingEntry''
   waitingThresholdPropertyName <- propertyName "waiting_threshold"
   waitingThresholdProperty <- propertyValue (renderTime (fromMaybe (Weeks 3) mWaitingThreshold))

@@ -201,7 +201,7 @@ convArchiveFile =
                 result <- moveToArchive sourceFile df (rebuildSmosFileEditorCursor sfec)
                 case result of
                   MoveDestinationAlreadyExists df' -> do
-                    addErrorMessage $ "The destination file already exists: " <> T.pack (fromAbsFile df')
+                    addErrorMessage $ mconcat ["The destination file already exists: ", T.pack (fromAbsFile df')]
                     pure (Just sfec)
                   ArchivedSuccesfully -> pure Nothing
         actionFunc selectBrowserProjects,

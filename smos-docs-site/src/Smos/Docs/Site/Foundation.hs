@@ -112,7 +112,7 @@ lookupPage' url = do
     Just dp -> pure dp
 
 setSmosTitle :: (MonadWidget m) => Html -> m ()
-setSmosTitle t = setTitle $ "Smos Documentation - " <> t
+setSmosTitle t = setTitle $ mconcat ["Smos Documentation - ", t]
 
 loadDocPages :: (MonadHandler m) => m (Map [Text] DocPage)
 loadDocPages = loadIO docPages

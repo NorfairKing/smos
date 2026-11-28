@@ -28,7 +28,7 @@ unreleasedFunc contents =
     else Just $ rawChangelogFunc contents
 
 changelogKeyFunc :: Path Rel File -> Day
-changelogKeyFunc rf = fromMaybe (error $ "not a valid day: " <> fromRelFile rf) $ parseTimeM True defaultTimeLocale "%F" $ FP.dropExtension $ fromRelFile rf
+changelogKeyFunc rf = fromMaybe (error $ concat ["not a valid day: ", fromRelFile rf]) $ parseTimeM True defaultTimeLocale "%F" $ FP.dropExtension $ fromRelFile rf
 
 changelogValFunc :: Day -> Text -> Changelog
 changelogValFunc _ = rawChangelogFunc

@@ -159,7 +159,7 @@ propertiesAppendNewProperty =
 propertiesEditProperty :: PropertyName -> Action
 propertiesEditProperty pn =
   Action
-    { actionName = "propertiesEditProperty_" <> ActionName (propertyNameText pn),
+    { actionName = mconcat ["propertiesEditProperty_", ActionName (propertyNameText pn)],
       actionFunc = do
         modifyMPropertiesCursorM $ Just . propertiesCursorAddOrSelect pn
         modifyEntryCursor entryCursorSelectProperties

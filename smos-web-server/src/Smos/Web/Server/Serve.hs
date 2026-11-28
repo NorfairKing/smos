@@ -37,7 +37,7 @@ runSmosWebServer ss@Settings {..} = do
             { Http.managerModifyRequest = \request -> do
                 let headers =
                       ( "User-Agent",
-                        TE.encodeUtf8 $ T.pack $ "smos-web-server-" <> showVersion version
+                        TE.encodeUtf8 $ T.pack $ concat ["smos-web-server-", showVersion version]
                       )
                         :
                         -- TODO: Do this via yesod's 'getCurrentRoute' on a case-by-case basis

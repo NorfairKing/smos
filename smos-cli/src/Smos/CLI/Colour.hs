@@ -74,14 +74,14 @@ instance HasCodec Colour where
                     "magenta" -> Right Magenta
                     "cyan" -> Right Cyan
                     "white" -> Right White
-                    s -> Left $ "Unknown colour: " <> s
+                    s -> Left $ concat ["Unknown colour: ", s]
               case words t of
                 [colourStr] -> (,) Dull <$> colourCase colourStr
                 [intensityStr, colourStr] -> do
                   intensity <- case intensityStr of
                     "bright" -> Right Bright
                     "dull" -> Right Dull
-                    _ -> Left $ "Unknown colour intensity: " <> intensityStr
+                    _ -> Left $ concat ["Unknown colour intensity: ", intensityStr]
                   (,) intensity <$> colourCase colourStr
                 _ -> Left "Specify a terminal colour as two words, e. g. 'dull red' or 'bright blue'."
           )

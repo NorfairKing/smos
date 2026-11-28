@@ -386,7 +386,7 @@ instance PersistField (UUID a) where
       case UUID.fromByteString $ LB.fromStrict bs of
         Nothing -> Left "Invalidy Bytestring to convert to UUID"
         Just uuid -> Right $ UUID uuid
-    pv -> Left $ "Invalid Persist value to parse to UUID: " <> T.pack (show pv)
+    pv -> Left $ T.pack (concat ["Invalid Persist value to parse to UUID: ", T.unpack (T.pack (show pv))])
 
 instance PersistFieldSql (UUID a) where
   sqlType Proxy = SqlBlob

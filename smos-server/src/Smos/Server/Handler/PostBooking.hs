@@ -245,11 +245,11 @@ makeICALEvent ::
   Booking ->
   ICal.Event
 makeICALEvent now uuid BookingSettings {..} Booking {..} =
-  let mUserURI = parseURIReference $ "mailto:" <> T.unpack bookingSettingEmailAddress
+  let mUserURI = parseURIReference $ concat ["mailto:", T.unpack bookingSettingEmailAddress]
       mUserCalAddress = CalAddress <$> mUserURI
 
       userCommonName = CommonName (QuotedParam bookingSettingName)
-      mClientURI = parseURIReference $ "mailto:" <> T.unpack bookingClientEmailAddress
+      mClientURI = parseURIReference $ concat ["mailto:", T.unpack bookingClientEmailAddress]
       mClientCalAddress = CalAddress <$> mClientURI
       clientCommonName = CommonName (QuotedParam bookingClientName)
 
@@ -259,15 +259,17 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
 
       mJitsiLink =
         parseURIReference $
-          "https://meet.jit.si/"
-            <> escapeURIString
-              isUnescapedInURIComponent
-              ( concat
-                  [ simplifyName (T.unpack bookingClientName),
-                    "Meets",
-                    simplifyName (T.unpack bookingSettingName)
-                  ]
-              )
+          concat
+            [ "https://meet.jit.si/",
+              escapeURIString
+                isUnescapedInURIComponent
+                ( concat
+                    [ simplifyName (T.unpack bookingClientName),
+                      "Meets",
+                      simplifyName (T.unpack bookingSettingName)
+                    ]
+                )
+            ]
 
       summary =
         T.pack $
@@ -291,13 +293,13 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
                       "",
                       unwords
                         [ "For",
-                          T.unpack bookingSettingName <> ":"
+                          concat [T.unpack bookingSettingName, ":"]
                         ],
                       formatTime defaultTimeLocale "%A %F %H:%M" $ utcToLocalTimeTZ (tzByLabel bookingSettingTimeZone) bookingUTCTime,
                       "",
                       unwords
                         [ "For",
-                          T.unpack bookingClientName <> ":"
+                          concat [T.unpack bookingClientName, ":"]
                         ],
                       formatTime defaultTimeLocale "%A %F %H:%M" $ utcToLocalTimeTZ (tzByLabel bookingClientTimeZone) bookingUTCTime
                     ],

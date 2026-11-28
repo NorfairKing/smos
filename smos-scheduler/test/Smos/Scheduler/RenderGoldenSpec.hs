@@ -21,7 +21,7 @@ spec = do
   scenarioDir "test_resources" $ \fp -> do
     rf <- liftIO $ parseRelFile fp
     when (fileExtension rf == Just ".yaml") $ do
-      it ("passes the golden case in " <> fromRelFile rf) $ goldenByteStringFile (fp <> ".result") $ do
+      it (concat ["passes the golden case in ", fromRelFile rf]) $ goldenByteStringFile (concat [fp, ".result"]) $ do
         mgtc <- liftIO $ readYamlConfigFile rf
         GoldenTestCase {..} <- case mgtc of
           Nothing -> expectationFailure "should exist."

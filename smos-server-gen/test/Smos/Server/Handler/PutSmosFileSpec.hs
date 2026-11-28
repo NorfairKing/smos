@@ -38,5 +38,5 @@ spec =
                 NoContent <- serverEnvClientOrErr $ clientPutSmosFile t path sf2
                 mServerFile <- serverEnvDB $ selectFirst [ServerFilePath ==. path] []
                 liftIO $ case mServerFile of
-                  Nothing -> expectationFailure $ "We expected a server file at: " <> fromRelFile path
+                  Nothing -> expectationFailure $ concat ["We expected a server file at: ", fromRelFile path]
                   Just (Entity _ ServerFile {..}) -> serverFileTime `shouldBe` Mergeful.ServerTime 1

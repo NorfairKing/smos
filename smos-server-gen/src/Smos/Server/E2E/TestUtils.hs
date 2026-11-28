@@ -25,13 +25,13 @@ cleanupTestUser cenv = do
   errOrToken <- login cenv testLogin
   case errOrToken of
     Left err -> case err of
-      LoginHeaderProblem err' -> expectationFailure $ "Unable to login for cleanup: " <> show err'
+      LoginHeaderProblem err' -> expectationFailure $ concat ["Unable to login for cleanup: ", show err']
       LoginServantError ce -> case ce of
         FailureResponse _ resp ->
           if responseStatusCode resp == HTTP.unauthorized401
             then pure () -- We assume that it's because the account didn't exist
-            else expectationFailure $ "Unable to login for cleanup: " <> show err
-        _ -> expectationFailure $ "Unable to login for cleanup: " <> show err
+            else expectationFailure $ concat ["Unable to login for cleanup: ", show err]
+        _ -> expectationFailure $ concat ["Unable to login for cleanup: ", show err]
     Right t -> runClientOrDie cenv $ do
       NoContent <- clientDeleteUser t
       pure ()

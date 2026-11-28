@@ -24,7 +24,7 @@ spec = do
               ids = S.fromList $ map fst backups
            in shouldSatisfyNamed
                 backupsToDelete
-                ("`S.isSubsetOf` " <> show ids)
+                (concat ["`S.isSubsetOf` ", show ids])
                 (`S.isSubsetOf` ids)
 
     it "works with this single interval where a backup falls outside the interval" $

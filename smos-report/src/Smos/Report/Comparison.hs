@@ -49,7 +49,7 @@ parseComparison c =
     "eq" -> Right EQC
     "ge" -> Right GEC
     "gt" -> Right GTC
-    _ -> Left $ "Unknown comparison: " <> T.unpack c
+    _ -> Left $ concat ["Unknown comparison: ", T.unpack c]
 
 renderComparison :: Comparison -> Text
 renderComparison =

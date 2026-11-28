@@ -44,8 +44,8 @@ logLevelOptions :: [LogLevel]
 logLevelOptions = [LevelDebug, LevelInfo, LevelWarn, LevelError]
 
 parseLogLevel :: String -> Either String LogLevel
-parseLogLevel s = case readMaybe $ "Level" <> s of
-  Nothing -> Left $ unwords ["Unknown log level: " <> show s]
+parseLogLevel s = case readMaybe $ concat ["Level", s] of
+  Nothing -> Left $ unwords [concat ["Unknown log level: ", show s]]
   Just ll -> Right ll
 
 renderLogLevel :: LogLevel -> String

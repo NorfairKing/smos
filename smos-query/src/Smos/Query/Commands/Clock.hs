@@ -163,7 +163,7 @@ renderNominalDiffTime fmt ndt =
       case res of
         DecimalHoursResolution -> T.pack $ printf "%5.0f" fractionalHours
         DecimalQuarterResolution -> T.pack $ printf "%5.2f" quarters
-        DecimalResolution w -> T.pack $ printf ("%5." ++ show w ++ "f") fractionalHours
+        DecimalResolution w -> T.pack $ printf (concat ["%5.", show w, "f"]) fractionalHours
   where
     fractionalHours = realToFrac ndt / (60 * 60) :: Double
     quarters = fromIntegral (round (fractionalHours * 4) :: Int) / 4 :: Double

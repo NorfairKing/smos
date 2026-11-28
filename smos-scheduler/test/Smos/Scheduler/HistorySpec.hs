@@ -51,7 +51,7 @@ spec = do
                                 errOrArchiveDF =
                                   DF.fromMap $
                                     M.fromList $
-                                      let mkTup s n t = (s <> "_" <> formatTime defaultTimeLocale archiveTimeFormat t <> ".smos", DF.F (mkSF n t))
+                                      let mkTup s n t = (concat [s, "_", formatTime defaultTimeLocale archiveTimeFormat t, ".smos"], DF.F (mkSF n t))
                                        in [ mkTup "b-1" shB tB1,
                                             mkTup "b-2" shB tB2,
                                             mkTup "c-1" shC tC1

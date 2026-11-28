@@ -49,7 +49,7 @@ withClientEnv burl func = do
           { managerModifyRequest = \request -> do
               let headers =
                     ( "User-Agent",
-                      TE.encodeUtf8 $ T.pack $ "smos-sync-" <> showVersion version
+                      TE.encodeUtf8 $ T.pack $ concat ["smos-sync-", showVersion version]
                     )
                       : ( "Referer",
                           TE.encodeUtf8 $ T.pack $ concat [username, "@", hostname]

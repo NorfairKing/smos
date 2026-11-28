@@ -99,7 +99,7 @@ lockFilePathFor p = do
   p' <- addExtension ".lock" p
   let par = parent p'
   let fn = filename p'
-  fn' <- parseRelFile $ "." <> fromRelFile fn
+  fn' <- parseRelFile $ concat [".", fromRelFile fn]
   pure $ par </> fn'
 
 -- | The cursor should be considered invalidated after this

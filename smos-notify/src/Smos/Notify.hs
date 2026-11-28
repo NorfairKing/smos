@@ -116,9 +116,9 @@ renderNotification now = \case
               T.unlines
                 [ T.unwords
                     [ timestampNameText tsn,
-                      T.pack (prettyTimeAuto nowUTC tsUTC) <> ",",
+                      T.pack (concat [T.unpack (T.pack (prettyTimeAuto nowUTC tsUTC)), ","]),
                       "at",
-                      T.pack (formatTime defaultTimeLocale "%H:%M" tsLocalTime <> ":")
+                      T.pack (concat [formatTime defaultTimeLocale "%H:%M" tsLocalTime, ":"])
                     ],
                   headerText h
                 ],
@@ -167,12 +167,12 @@ findPlay = do
 displayNotification :: (MonadLogger m, MonadIO m) => Path Abs File -> Notification -> m ()
 displayNotification e Notification {..} = do
   dd <- liftIO getDataDir
-  let logoFile = dd ++ "/assets/logo.png"
+  let logoFile = concat [dd, "/assets/logo.png"]
   logDebugN $ T.pack $ unwords ["Displaying", fromAbsFile e, T.unpack notificationSummary]
   let args =
         [ "--urgency=critical",
           "--app-name=smos",
-          "--icon=" ++ logoFile,
+          concat ["--icon=", logoFile],
           -- We must use '--' here so that any summary or body beginning with
           -- '-' chars is not interpreted as a flag.
           "--",
@@ -185,7 +185,7 @@ displayNotification e Notification {..} = do
 playDing :: (MonadLogger m, MonadIO m) => Path Abs File -> m ()
 playDing e = do
   dd <- liftIO getDataDir
-  let soundFile = dd ++ "/assets/ting.wav"
+  let soundFile = concat [dd, "/assets/ting.wav"]
   logDebugN $ T.pack $ unwords ["Playing", fromAbsFile e, soundFile]
   liftIO $
     callProcess

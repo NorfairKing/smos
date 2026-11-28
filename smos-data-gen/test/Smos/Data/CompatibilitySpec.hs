@@ -47,7 +47,7 @@ parseFunction = \case
   ".yaml" -> parseSmosFileYaml
   ".json" -> parseSmosFileJSON
   ".pretty-json" -> parseSmosFileJSON
-  e -> pure $ Left $ "unknown file format: " <> e
+  e -> pure $ Left $ concat ["unknown file format: ", e]
 
 versionParsesSuccesfullySpec :: Version -> Spec
 versionParsesSuccesfullySpec v =

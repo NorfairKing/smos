@@ -72,4 +72,4 @@ splitContents cs =
               contents = T.intercalate threeDashes rest
            in (tags, contents)
         [contents] -> ([], contents)
-        _ -> error $ "Failed to parse attributes in" <> T.unpack cs
+        _ -> error $ concat ["Failed to parse attributes in", T.unpack cs]
