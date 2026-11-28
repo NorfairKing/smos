@@ -153,7 +153,7 @@ exampleLogbook =
           { utctDay = fromGregorian 2020 5 9,
             utctDayTime = 5500
           }
-   in LogOpen
+   in LogbookOpen
         t5
         [ LogbookEntry
             { logbookEntryStart = t3,
@@ -209,7 +209,7 @@ exampleEntry =
               },
           entryTags = S.fromList ["code", "online"],
           entryLogbook =
-            LogOpen
+            LogbookOpen
               t5
               [ LogbookEntry
                   { logbookEntryStart = t3,

@@ -26,29 +26,29 @@ serveGetBookingSlots username slotSize = withUsernameId username $ \uid -> do
   case mBookingSettings of
     Nothing -> throwError err404
     Just bookingSettings ->
-      if slotSize `S.member` bookingSettingAllowedDurations bookingSettings
+      if slotSize `S.member` bookingSettingsAllowedDurations bookingSettings
         then computeBookingSlots uid slotSize bookingSettings
         else throwError $ err400 {errBody = "This duration is not allowed."}
 
 computeBookingSlots :: UserId -> Word8 -> BookingSettings -> ServerHandler BookingSlots
 computeBookingSlots uid slotSize BookingSettings {..} = do
-  userToday <- liftIO $ localDay . utcToLocalTimeTZ (tzByLabel bookingSettingTimeZone) <$> getCurrentTime
-  let userBegin = LocalTime (addDays (toInteger bookingSettingMinimumDaysAhead) userToday) midnight
-  let userEnd = LocalTime (addDays (toInteger bookingSettingMaximumDaysAhead) userToday) midnight
+  userToday <- liftIO $ localDay . utcToLocalTimeTZ (tzByLabel bookingSettingsTimeZone) <$> getCurrentTime
+  let userBegin = LocalTime (addDays (toInteger bookingSettingsMinimumDaysAhead) userToday) midnight
+  let userEnd = LocalTime (addDays (toInteger bookingSettingsMaximumDaysAhead) userToday) midnight
   let careSlot =
         Slot
           { slotBegin = userBegin,
             slotEnd = userEnd
           }
-  freeReportToBookingSlots slotSize . filterFreeReportByAllowedDays bookingSettingAllowedDays
+  freeReportToBookingSlots slotSize . filterFreeReportByAllowedDays bookingSettingsAllowedDays
     <$> streamSmosFiles
       uid
       HideArchive
       ( freeReportConduit
           careSlot
-          (Just (Minutes ((fromIntegral :: Word8 -> Word) slotSize)))
-          (Just bookingSettingEarliestTimeOfDay)
-          (Just bookingSettingLatestTimeOfDay)
+          (Just (TimeMinutes ((fromIntegral :: Word8 -> Word) slotSize)))
+          (Just bookingSettingsEarliestTimeOfDay)
+          (Just bookingSettingsLatestTimeOfDay)
       )
 
 filterFreeReportByAllowedDays :: Set DayOfWeek -> FreeReport -> FreeReport

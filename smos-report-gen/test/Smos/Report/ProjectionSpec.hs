@@ -49,10 +49,10 @@ spec = do
   describe "ontoStateP" $ parsesValidSpec ontoStateP
   describe "projectionP" $ do
     parsesValidSpec projectionP
-    parseJustSpec projectionP "file" OntoFile
-    parseJustSpec projectionP "property:effort" $ OntoProperty "effort"
-    parseJustSpec projectionP "header" OntoHeader
-    parseJustSpec projectionP "state" OntoState
+    parseJustSpec projectionP "file" ProjectionOntoFile
+    parseJustSpec projectionP "property:effort" $ ProjectionOntoProperty "effort"
+    parseJustSpec projectionP "header" ProjectionOntoHeader
+    parseJustSpec projectionP "state" ProjectionOntoState
   describe "renderProjection" $ do
     it "produces valid texts" $ producesValid renderProjection
     it "renders bys that parse to the same" $

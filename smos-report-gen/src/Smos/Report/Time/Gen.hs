@@ -13,10 +13,10 @@ import Smos.Report.Time
 instance GenValid Time where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = \case
-    Seconds i -> Seconds <$> shrinkValid i
-    Minutes i -> Seconds (60 * i) : (Minutes <$> shrinkValid i)
-    Hours i -> Minutes (60 * i) : (Hours <$> shrinkValid i)
-    Days i -> Hours (24 * i) : (Days <$> shrinkValid i)
-    Weeks i -> Days (7 * i) : (Weeks <$> shrinkValid i)
-    Months i -> Days (30 * i) : (Days <$> shrinkValid i)
-    Years i -> Months (12 * i) : (Years <$> shrinkValid i)
+    TimeSeconds i -> TimeSeconds <$> shrinkValid i
+    TimeMinutes i -> TimeSeconds (60 * i) : (TimeMinutes <$> shrinkValid i)
+    TimeHours i -> TimeMinutes (60 * i) : (TimeHours <$> shrinkValid i)
+    TimeDays i -> TimeHours (24 * i) : (TimeDays <$> shrinkValid i)
+    TimeWeeks i -> TimeDays (7 * i) : (TimeWeeks <$> shrinkValid i)
+    TimeMonths i -> TimeDays (30 * i) : (TimeDays <$> shrinkValid i)
+    TimeYears i -> TimeMonths (12 * i) : (TimeYears <$> shrinkValid i)

@@ -36,21 +36,21 @@ import Text.Time.Pretty
 smosNotify :: IO ()
 smosNotify = do
   Settings {..} <- getSettings
-  runFilteredLogger setLogLevel $ do
+  runFilteredLogger settingsLogLevel $ do
     mPlayExecutable <- findPlay
     now <- liftIO getZonedTime
-    wd <- liftIO $ resolveDirWorkflowDir setDirectorySettings
-    logDebugN $ T.pack $ unwords ["Opening database at", fromAbsFile setDatabase]
-    ensureDir $ parent setDatabase
-    withSqlitePool (T.pack (fromAbsFile setDatabase)) 1 $ \pool ->
+    wd <- liftIO $ resolveDirWorkflowDir settingsDirectorySettings
+    logDebugN $ T.pack $ unwords ["Opening database at", fromAbsFile settingsDatabase]
+    ensureDir $ parent settingsDatabase
+    withSqlitePool (T.pack (fromAbsFile settingsDatabase)) 1 $ \pool ->
       flip runSqlPool pool $ do
         runMigration notifyMigration
         notificationEvents <-
           liftIO $ do
             runConduit $
-              streamSmosFilesFromWorkflowRel HideArchive setDirectorySettings
+              streamSmosFilesFromWorkflowRel HideArchive settingsDirectorySettings
                 .| parseSmosFilesRel wd
-                .| printShouldPrint (PrintWarning stderr)
+                .| printShouldPrint (ShouldPrintWarning stderr)
                 .| smosFileEntries
                 .| C.concatMap (uncurry (parseNotificationEvent now))
                 .| sinkList
@@ -68,7 +68,7 @@ smosNotify = do
           logDebugN $ T.pack $ unwords ["Sending", show (length notificationsToSend), "notifications."]
           forM_ notificationsToSend $ \ne -> do
             logInfoN $ T.pack $ unlines ["Sending notification:", ppShow ne]
-            displayNotification setNotifySend (renderNotification now ne)
+            displayNotification settingsNotifySend (renderNotification now ne)
             let h = hash ne
             logDebugN $ T.pack $ unwords ["Inserting notification with hash", show h]
             let nowUTC = zonedTimeToUTC now
@@ -85,7 +85,7 @@ smosNotify = do
           mapM_ playDing mPlayExecutable
 
 data NotificationEvent
-  = NotifyTimestamp
+  = NotificationEventNotifyTimestamp
       !(Path Rel File)
       !Header
       !(Maybe Contents)
@@ -95,19 +95,19 @@ data NotificationEvent
 
 instance Hashable NotificationEvent where
   hashWithSalt salt = \case
-    NotifyTimestamp rf h mc tsn ts ->
+    NotificationEventNotifyTimestamp rf h mc tsn ts ->
       hashWithSalt salt $
         T.concat
           [ T.pack $ fromRelFile rf,
-            headerText h,
-            maybe T.empty contentsText mc,
-            timestampNameText tsn,
+            unHeader h,
+            maybe T.empty unContents mc,
+            unTimestampName tsn,
             timestampText ts
           ]
 
 renderNotification :: ZonedTime -> NotificationEvent -> Notification
 renderNotification now = \case
-  NotifyTimestamp rp h mc tsn ts ->
+  NotificationEventNotifyTimestamp rp h mc tsn ts ->
     let nowUTC = zonedTimeToUTC now
         tsLocalTime = timestampLocalTime ts
         tsUTC = localTimeToUTC (zonedTimeZone now) tsLocalTime
@@ -115,19 +115,19 @@ renderNotification now = \case
           { notificationSummary =
               T.unlines
                 [ T.unwords
-                    [ timestampNameText tsn,
+                    [ unTimestampName tsn,
                       T.pack (concat [T.unpack (T.pack (prettyTimeAuto nowUTC tsUTC)), ","]),
                       "at",
                       T.pack (concat [formatTime defaultTimeLocale "%H:%M" tsLocalTime, ":"])
                     ],
-                  headerText h
+                  unHeader h
                 ],
             notificationBody =
               Just $
                 T.unlines $
                   concat
                     [ [T.pack $ dropExtension $ fromRelFile rp],
-                      maybeToList $ contentsText <$> mc
+                      maybeToList $ unContents <$> mc
                     ]
           }
 
@@ -153,8 +153,8 @@ parseNotificationEvent now rf e = do
   guard timestampIsSoon
   guard $ case entryContents e of
     Nothing -> True
-    Just cts -> not $ "SMOS_NO_NOTIFY" `T.isInfixOf` contentsText cts
-  pure $ NotifyTimestamp rf (entryHeader e) (entryContents e) tsn ts
+    Just cts -> not $ "SMOS_NO_NOTIFY" `T.isInfixOf` unContents cts
+  pure $ NotificationEventNotifyTimestamp rf (entryHeader e) (entryContents e) tsn ts
 
 findPlay :: (MonadLogger m, MonadIO m) => m (Maybe (Path Abs File))
 findPlay = do

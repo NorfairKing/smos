@@ -28,16 +28,16 @@ spec = do
           Right r -> expectationFailure $ concat ["Should have failed to parse, but succeeded and parsed ", show r]
     -- Literal
     s "" []
-    s "hello" [TLit "hello"]
-    s "hello world" [TLit "hello world"]
+    s "hello" [TemplatePieceLit "hello"]
+    s "hello world" [TemplatePieceLit "hello world"]
     -- Time
-    s "[]" [TTime ""]
-    s "hello[world]" [TLit "hello", TTime "world"]
-    s "hello[ world ]" [TLit "hello", TTime "world"]
+    s "[]" [TemplatePieceTime ""]
+    s "hello[world]" [TemplatePieceLit "hello", TemplatePieceTime "world"]
+    s "hello[ world ]" [TemplatePieceLit "hello", TemplatePieceTime "world"]
     f "hello["
     f "hello[world"
     f "hello[ world"
     -- Relative Time
-    s "[|]" [TRelTime "" ""]
-    s "foo[bar|quux]" [TLit "foo", TRelTime "bar" "quux"]
-    s "foo[ bar | quux ]" [TLit "foo", TRelTime "bar" "quux"]
+    s "[|]" [TemplatePieceRelTime "" ""]
+    s "foo[bar|quux]" [TemplatePieceLit "foo", TemplatePieceRelTime "bar" "quux"]
+    s "foo[ bar | quux ]" [TemplatePieceLit "foo", TemplatePieceRelTime "bar" "quux"]

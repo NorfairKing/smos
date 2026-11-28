@@ -26,4 +26,4 @@ spec = do
     describe "compressByteString" $
       forM_ levels $ \i ->
         it (concat ["still outputs the compressed version of 'hello world' the same way on compression level ", show i]) $
-          pureGoldenByteStringFile (goldenFile i) (compressedByteString (compressByteString i "hello world"))
+          pureGoldenByteStringFile (goldenFile i) (unCompressed (compressByteString i "hello world"))

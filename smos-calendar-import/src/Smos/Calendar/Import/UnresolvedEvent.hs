@@ -15,18 +15,18 @@ import ICal.Extended ()
 import qualified ICal.Recurrence as ICal
 import Smos.Calendar.Import.Static
 
-newtype UnresolvedEvents = UnresolvedEvents {unresolvedEventGroups :: Set UnresolvedEventGroup}
+newtype UnresolvedEvents = UnresolvedEvents {unUnresolvedEvents :: Set UnresolvedEventGroup}
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec UnresolvedEvents)
 
 instance Validity UnresolvedEvents
 
 instance HasCodec UnresolvedEvents where
-  codec = dimapCodec UnresolvedEvents unresolvedEventGroups codec
+  codec = dimapCodec UnresolvedEvents unUnresolvedEvents codec
 
 data UnresolvedEventGroup = UnresolvedEventGroup
   { unresolvedEventGroupStatic :: !Static,
-    unresolvedEvents :: !(Set (ICal.Occurrence ()))
+    unresolvedEventGroupEvents :: !(Set (ICal.Occurrence ()))
   }
   deriving stock (Show, Eq, Ord, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec UnresolvedEventGroup)
@@ -40,7 +40,7 @@ instance HasCodec UnresolvedEventGroup where
         ( object "UnresolvedEventGroup" $
             UnresolvedEventGroup
               <$> objectCodec .= unresolvedEventGroupStatic
-              <*> optionalFieldWithOmittedDefault' "events" S.empty .= unresolvedEvents
+              <*> optionalFieldWithOmittedDefault' "events" S.empty .= unresolvedEventGroupEvents
         )
         codec
     where
@@ -49,5 +49,5 @@ instance HasCodec UnresolvedEventGroup where
         Right s -> UnresolvedEventGroup emptyStatic s
       g ueg =
         if unresolvedEventGroupStatic ueg == emptyStatic
-          then Right (unresolvedEvents ueg)
+          then Right (unresolvedEventGroupEvents ueg)
           else Left ueg

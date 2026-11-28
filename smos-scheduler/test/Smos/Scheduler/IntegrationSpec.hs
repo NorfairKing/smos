@@ -38,9 +38,9 @@ spec =
 
         let sets =
               Settings
-                { setDirectorySettings = dc,
-                  setLogLevel = LevelError,
-                  setSchedule =
+                { settingsDirectorySettings = dc,
+                  settingsLogLevel = LevelError,
+                  settingsSchedule =
                     Schedule $
                       M.fromList
                         [ ( "rent",
@@ -48,7 +48,7 @@ spec =
                               { scheduleItemDescription = Just "Rent example",
                                 scheduleItemTemplateFile = T.pack $ fromRelFile templatePathRent,
                                 scheduleItemDestination = DestinationPathTemplate destinationPathRent,
-                                scheduleItemRecurrence = RentRecurrence daily -- Should definitely get activated
+                                scheduleItemRecurrence = RecurrenceRent daily -- Should definitely get activated
                               }
                           ),
                           ( "haircut",
@@ -56,11 +56,11 @@ spec =
                               { scheduleItemDescription = Just "Haircut example",
                                 scheduleItemTemplateFile = T.pack $ fromRelFile templatePathHaircut,
                                 scheduleItemDestination = DestinationPathTemplate destinationPathHaircut,
-                                scheduleItemRecurrence = HaircutRecurrence $ Days 1
+                                scheduleItemRecurrence = RecurrenceHaircut $ TimeDays 1
                               }
                           )
                         ],
-                  setColourSettings = defaultColourSettings
+                  settingsColourSettings = defaultColourSettings
                 }
 
         let destinationRent = wd </> destinationPathRent
@@ -81,8 +81,8 @@ spec =
                 runReaderT
                   (smosArchiveFile f)
                   ( Archive.Settings
-                      { Archive.setDirectorySettings = dc,
-                        Archive.setLogLevel = LevelError
+                      { Archive.settingsDirectorySettings = dc,
+                        Archive.settingsLogLevel = LevelError
                       }
                   )
         context "archive rent" $ archiveFile destinationRent

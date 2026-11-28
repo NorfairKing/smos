@@ -59,10 +59,10 @@ readReccurrenceHistory dc = do
         Just (sn, la) -> M.singleton sn la
 
   runConduit $
-    streamSmosFilesFromWorkflowRel Don'tHideArchive dc
+    streamSmosFilesFromWorkflowRel HideArchiveDon't dc
       .| parseSmosFilesRel workflowDir
       -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
-      .| printShouldPrint DontPrint -- TODO make this configurable
+      .| printShouldPrint ShouldPrintDont -- TODO make this configurable
       .| C.map (uncurry go)
       .| C.foldl (M.unionWith (<>)) M.empty
 
@@ -81,7 +81,7 @@ parseSmosFileLatestActivation workflowDir archiveDir rf sf = do
   pure (sn, LatestActivation {..})
 
 parseSmosFileScheduleMetadata :: SmosFile -> Maybe (ScheduleItemName, Maybe LocalTime)
-parseSmosFileScheduleMetadata sf = case smosFileForest sf of
+parseSmosFileScheduleMetadata sf = case unSmosFile sf of
   [] -> Nothing
   (Node e _ : _) -> parseEntryScheduleMetadata e
 
@@ -95,7 +95,7 @@ parseEntryScheduleMetadata e = do
   pure (name, mActivated)
 
 addScheduleMetadata :: LocalTime -> ScheduleItemName -> SmosFile -> SmosFile
-addScheduleMetadata lt n sf = makeSmosFile $ goF (smosFileForest sf)
+addScheduleMetadata lt n sf = makeSmosFile $ goF (unSmosFile sf)
   where
     goF :: Forest Entry -> Forest Entry
     goF = \case
@@ -118,7 +118,7 @@ localTimePropertyValue :: LocalTime -> PropertyValue
 localTimePropertyValue = PropertyValue . T.pack . formatTime defaultTimeLocale localTimeFormat
 
 parseLocalTimePropertyValue :: PropertyValue -> Maybe LocalTime
-parseLocalTimePropertyValue = parseTimeM False defaultTimeLocale localTimeFormat . T.unpack . propertyValueText
+parseLocalTimePropertyValue = parseTimeM False defaultTimeLocale localTimeFormat . T.unpack . unPropertyValue
 
 localTimeFormat :: String
 localTimeFormat = "%F %T"

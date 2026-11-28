@@ -39,24 +39,24 @@ mkSmosApp res workflowDir sc =
     }
 
 smosChooseCursor :: s -> [CursorLocation ResourceName] -> Maybe (CursorLocation ResourceName)
-smosChooseCursor _ = showCursorNamed ResourceTextCursor
+smosChooseCursor _ = showCursorNamed ResourceNameTextCursor
 
 smosHandleEvent :: Resource.InternalState -> SmosConfig -> Event -> EventM ResourceName SmosState ()
 smosHandleEvent res cf e = do
   s <- get :: EventM ResourceName SmosState SmosState
   let func =
-        case keyMapFunc s e (configKeyMap cf) of
-          NothingActivated ->
+        case keyMapFunc s e (smosConfigKeyMap cf) of
+          EventResultNothingActivated ->
             case e of
               B.VtyEvent (Vty.EvKey ek mods) ->
                 let kp = KeyPress ek mods
                  in recordKeyPress kp
               _ -> pure ()
-          KeyActivated func_ -> do
+          EventResultKeyActivated func_ -> do
             modify (\s_ -> s_ {smosStateErrorMessages = []}) -- Clear error messages only on an activated keypress
             func_
             clearKeyHistory
-          EventActivated func_ -> func_
+          EventResultActivated func_ -> func_
   (a, errs) <- runSmosM res cf func
   modify (\s_ -> s_ {smosStateErrorMessages = smosStateErrorMessages s_ ++ errs})
   pure a
@@ -76,9 +76,9 @@ keyMapFunc s e km = handleRaw $ currentKeyMappings km $ smosStateCursor s
           case vtye of
             Vty.EvKey k mods ->
               case NE.nonEmpty $ findActivations (smosStateKeyHistory s) (KeyPress k mods) m of
-                Nothing -> NothingActivated
+                Nothing -> EventResultNothingActivated
                 Just nems@(a :| _) ->
-                  KeyActivated $ do
+                  EventResultKeyActivated $ do
                     modify
                       ( \ss ->
                           let dbi = smosStateDebugInfo ss
@@ -86,11 +86,11 @@ keyMapFunc s e km = handleRaw $ currentKeyMappings km $ smosStateCursor s
                            in ss {smosStateDebugInfo = dbi'}
                       )
                     activationFunc a
-            _ -> NothingActivated
+            _ -> EventResultNothingActivated
         AppEvent se ->
           case se of
-            SmosUpdateTime ->
-              EventActivated $ do
+            SmosEventUpdateTime ->
+              EventResultActivated $ do
                 now <- liftIO getCurrentTime
                 modify
                   ( \s_ ->
@@ -99,13 +99,13 @@ keyMapFunc s e km = handleRaw $ currentKeyMappings km $ smosStateCursor s
                           smosStateCursor = editorCursorUpdateTime (smosStateTimeZone s_) now $ smosStateCursor s_
                         }
                   )
-            SmosSaveFile -> EventActivated saveCurrentSmosFile
-        _ -> NothingActivated
+            SmosEventSaveFile -> EventResultActivated saveCurrentSmosFile
+        _ -> EventResultNothingActivated
 
 data EventResult
-  = KeyActivated !(SmosM ())
-  | EventActivated !(SmosM ())
-  | NothingActivated
+  = EventResultKeyActivated !(SmosM ())
+  | EventResultActivated !(SmosM ())
+  | EventResultNothingActivated
 
 activationDebug :: Activation -> ActivationDebug
 activationDebug Activation {..} =

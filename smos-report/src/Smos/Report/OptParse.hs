@@ -99,7 +99,7 @@ parseProjectFilterArgs =
 parseSorterOptions :: Parser Sorter
 parseSorterOptions =
   let h = help "A sorter to sort entries by"
-   in foldl1 AndThen
+   in foldl1 SorterAndThen
         <$> choice
           [ someNonEmpty
               ( setting
@@ -123,14 +123,14 @@ parseSorterOptions =
           ]
 
 newtype ContextName = ContextName
-  { contextNameText :: Text
+  { unContextName :: Text
   }
   deriving (Show, Eq, Ord, Generic, FromJSONKey, ToJSONKey)
 
 instance Validity ContextName
 
 instance HasCodec ContextName where
-  codec = dimapCodec ContextName contextNameText codec
+  codec = dimapCodec ContextName unContextName codec
 
 instance HasParser ContextName where
   settingsParser =
@@ -144,11 +144,11 @@ instance HasParser ContextName where
       ]
 
 data ReportSettings = ReportSettings
-  { reportSettingDirectorySettings :: !DirectorySettings,
-    reportSettingWaitingSettings :: !WaitingReportSettings,
+  { reportSettingsDirectorySettings :: !DirectorySettings,
+    reportSettingsWaitingSettings :: !WaitingReportSettings,
     reportSettingStuckSettings :: !StuckReportSettings,
-    reportSettingWorkSettings :: !WorkReportSettings,
-    reportSettingFreeSettings :: !FreeReportSettings
+    reportSettingsWorkSettings :: !WorkReportSettings,
+    reportSettingsFreeSettings :: !FreeReportSettings
   }
 
 instance HasParser ReportSettings where
@@ -157,25 +157,25 @@ instance HasParser ReportSettings where
 {-# ANN parseReportSettings ("NOCOVER" :: String) #-}
 parseReportSettings :: Parser ReportSettings
 parseReportSettings = do
-  reportSettingDirectorySettings <- settingsParser
-  reportSettingWaitingSettings <- subSettings "waiting"
+  reportSettingsDirectorySettings <- settingsParser
+  reportSettingsWaitingSettings <- subSettings "waiting"
   reportSettingStuckSettings <- subSettings "stuck"
-  reportSettingWorkSettings <- subSettings "work"
-  reportSettingFreeSettings <- subSettings "free"
+  reportSettingsWorkSettings <- subSettings "work"
+  reportSettingsFreeSettings <- subSettings "free"
   pure ReportSettings {..}
 
 defaultReportSettings :: ReportSettings
 defaultReportSettings =
   ReportSettings
-    { reportSettingDirectorySettings = defaultDirectorySettings,
-      reportSettingWaitingSettings = defaultWaitingReportSettings,
+    { reportSettingsDirectorySettings = defaultDirectorySettings,
+      reportSettingsWaitingSettings = defaultWaitingReportSettings,
       reportSettingStuckSettings = defaultStuckReportSettings,
-      reportSettingWorkSettings = defaultWorkReportSettings,
-      reportSettingFreeSettings = defaultFreeReportSettings
+      reportSettingsWorkSettings = defaultWorkReportSettings,
+      reportSettingsFreeSettings = defaultFreeReportSettings
     }
 
 data WaitingReportSettings = WaitingReportSettings
-  { waitingReportSettingThreshold :: !Time
+  { waitingReportSettingsThreshold :: !Time
   }
 
 instance HasParser WaitingReportSettings where
@@ -184,7 +184,7 @@ instance HasParser WaitingReportSettings where
 {-# ANN parseWaitingReportSettings ("NOCOVER" :: String) #-}
 parseWaitingReportSettings :: Parser WaitingReportSettings
 parseWaitingReportSettings = do
-  waitingReportSettingThreshold <-
+  waitingReportSettingsThreshold <-
     setting
       [ help "waiting report threshold to consider waiting entries 'overdue'",
         reader $ eitherReader $ (left errorBundlePretty . parseTime) . T.pack,
@@ -197,14 +197,14 @@ parseWaitingReportSettings = do
 defaultWaitingReportSettings :: WaitingReportSettings
 defaultWaitingReportSettings =
   WaitingReportSettings
-    { waitingReportSettingThreshold = defaultWaitingThreshold
+    { waitingReportSettingsThreshold = defaultWaitingThreshold
     }
 
 defaultWaitingThreshold :: Time
-defaultWaitingThreshold = Days 7
+defaultWaitingThreshold = TimeDays 7
 
 data StuckReportSettings = StuckReportSettings
-  { stuckReportSettingThreshold :: !Time
+  { stuckReportSettingsThreshold :: !Time
   }
 
 instance HasParser StuckReportSettings where
@@ -213,7 +213,7 @@ instance HasParser StuckReportSettings where
 {-# ANN parseStuckReportSettings ("NOCOVER" :: String) #-}
 parseStuckReportSettings :: Parser StuckReportSettings
 parseStuckReportSettings = do
-  stuckReportSettingThreshold <-
+  stuckReportSettingsThreshold <-
     setting
       [ help "stuck report threshold to consider stuck projects 'overdue'",
         reader $ eitherReader $ (left errorBundlePretty . parseTime) . T.pack,
@@ -226,18 +226,18 @@ parseStuckReportSettings = do
 defaultStuckReportSettings :: StuckReportSettings
 defaultStuckReportSettings =
   StuckReportSettings
-    { stuckReportSettingThreshold = defaultStuckThreshold
+    { stuckReportSettingsThreshold = defaultStuckThreshold
     }
 
 defaultStuckThreshold :: Time
-defaultStuckThreshold = Weeks 3
+defaultStuckThreshold = TimeWeeks 3
 
 data WorkReportSettings = WorkReportSettings
-  { workReportSettingBaseFilter :: !(Maybe EntryFilter),
-    workReportSettingChecks :: !(Set EntryFilter),
-    workReportSettingContexts :: !(Map ContextName EntryFilter),
-    workReportSettingTimeProperty :: !(Maybe PropertyName),
-    workReportSettingProjection :: !(NonEmpty Projection),
+  { workReportSettingsBaseFilter :: !(Maybe EntryFilter),
+    workReportSettingsChecks :: !(Set EntryFilter),
+    workReportSettingsContexts :: !(Map ContextName EntryFilter),
+    workReportSettingsTimeProperty :: !(Maybe PropertyName),
+    workReportSettingsProjection :: !(NonEmpty Projection),
     workReportSettingSorter :: !(Maybe Sorter)
   }
 
@@ -247,11 +247,11 @@ instance HasParser WorkReportSettings where
 {-# ANN parseWorkReportSettings ("NOCOVER" :: String) #-}
 parseWorkReportSettings :: Parser WorkReportSettings
 parseWorkReportSettings = do
-  workReportSettingBaseFilter <- parseWorkBaseFilter
-  workReportSettingChecks <- parseWorkChecks
-  workReportSettingContexts <- parseWorkContexts
-  workReportSettingTimeProperty <- parseWorkTimeProperty
-  workReportSettingProjection <- parseProjectionOptions
+  workReportSettingsBaseFilter <- parseWorkBaseFilter
+  workReportSettingsChecks <- parseWorkChecks
+  workReportSettingsContexts <- parseWorkContexts
+  workReportSettingsTimeProperty <- parseWorkTimeProperty
+  workReportSettingsProjection <- parseProjectionOptions
   workReportSettingSorter <-
     optional $
       setting
@@ -265,11 +265,11 @@ parseWorkReportSettings = do
 defaultWorkReportSettings :: WorkReportSettings
 defaultWorkReportSettings =
   WorkReportSettings
-    { workReportSettingBaseFilter = Just defaultWorkBaseFilter,
-      workReportSettingChecks = S.empty,
-      workReportSettingContexts = M.empty,
-      workReportSettingTimeProperty = Nothing,
-      workReportSettingProjection = defaultProjection,
+    { workReportSettingsBaseFilter = Just defaultWorkBaseFilter,
+      workReportSettingsChecks = S.empty,
+      workReportSettingsContexts = M.empty,
+      workReportSettingsTimeProperty = Nothing,
+      workReportSettingsProjection = defaultProjection,
       workReportSettingSorter = Nothing
     }
 
@@ -319,7 +319,7 @@ parseProjectionOptions =
     ]
 
 defaultProjection :: NonEmpty Projection
-defaultProjection = OntoFile :| [OntoState, OntoHeader]
+defaultProjection = ProjectionOntoFile :| [ProjectionOntoState, ProjectionOntoHeader]
 
 parseWorkTimeProperty :: Parser (Maybe PropertyName)
 parseWorkTimeProperty =
@@ -332,8 +332,8 @@ parseWorkTimeProperty =
       ]
 
 data FreeReportSettings = FreeReportSettings
-  { freeReportSettingEarliestTimeOfDay :: !(Maybe TimeOfDay),
-    freeReportSettingLatestTimeOfDay :: !(Maybe TimeOfDay)
+  { freeReportSettingsEarliestTimeOfDay :: !(Maybe TimeOfDay),
+    freeReportSettingsLatestTimeOfDay :: !(Maybe TimeOfDay)
   }
 
 instance HasParser FreeReportSettings where
@@ -342,7 +342,7 @@ instance HasParser FreeReportSettings where
 {-# ANN parseFreeReportSettings ("NOCOVER" :: String) #-}
 parseFreeReportSettings :: Parser FreeReportSettings
 parseFreeReportSettings = do
-  freeReportSettingEarliestTimeOfDay <-
+  freeReportSettingsEarliestTimeOfDay <-
     optional $
       setting
         [ help "the earliest time of day to consider free",
@@ -350,7 +350,7 @@ parseFreeReportSettings = do
           name "earliest",
           metavar "TIME_OF_DAY"
         ]
-  freeReportSettingLatestTimeOfDay <-
+  freeReportSettingsLatestTimeOfDay <-
     optional $
       setting
         [ help "the latest time of day to consider free",
@@ -363,8 +363,8 @@ parseFreeReportSettings = do
 defaultFreeReportSettings :: FreeReportSettings
 defaultFreeReportSettings =
   FreeReportSettings
-    { freeReportSettingEarliestTimeOfDay = Just defaultEarliestFreeTimeOfDay,
-      freeReportSettingLatestTimeOfDay = Just defaultLatestFreeTimeOfDay
+    { freeReportSettingsEarliestTimeOfDay = Just defaultEarliestFreeTimeOfDay,
+      freeReportSettingsLatestTimeOfDay = Just defaultLatestFreeTimeOfDay
     }
 
 defaultEarliestFreeTimeOfDay :: TimeOfDay

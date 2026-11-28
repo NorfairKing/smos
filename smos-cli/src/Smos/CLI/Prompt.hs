@@ -30,8 +30,8 @@ promptYesNo def p = do
   pure $ fromMaybe def $ parseYesNo rs
 
 data YesNo
-  = Yes
-  | No
+  = YesNoYes
+  | YesNoNo
   deriving (Show, Generic)
 
 instance Validity YesNo
@@ -39,16 +39,16 @@ instance Validity YesNo
 yesNoPromptText :: YesNo -> Text
 yesNoPromptText =
   \case
-    Yes -> "[Y/n]"
-    No -> "[y/N]"
+    YesNoYes -> "[Y/n]"
+    YesNoNo -> "[y/N]"
 
 parseYesNo :: Text -> Maybe YesNo
 parseYesNo =
   \case
-    "yes" -> pure Yes
-    "y" -> pure Yes
-    "no" -> pure No
-    "n" -> pure No
+    "yes" -> pure YesNoYes
+    "y" -> pure YesNoYes
+    "no" -> pure YesNoNo
+    "n" -> pure YesNoNo
     _ -> Nothing
 
 promptUntil :: Text -> (Text -> Maybe a) -> IO a

@@ -18,14 +18,14 @@ import System.Metrics.Prometheus.Wai.Middleware as Prometheus
 smosDocsSite :: IO ()
 smosDocsSite = do
   Settings {..} <- getSettings
-  runFilteredLogger settingLogLevel $ do
+  runFilteredLogger settingsLogLevel $ do
     let app =
           App
             { appAssets = assets,
               appWebAssets = smosWebAssets,
-              appWebserverUrl = settingWebServerUrl,
-              appGoogleAnalyticsTracking = settingGoogleAnalyticsTracking,
-              appGoogleSearchConsoleVerification = settingGoogleSearchConsoleVerification
+              appWebserverUrl = settingsWebServerUrl,
+              appGoogleAnalyticsTracking = settingsGoogleAnalyticsTracking,
+              appGoogleSearchConsoleVerification = settingsGoogleSearchConsoleVerification
             }
 
     logFunc <- askLoggerIO
@@ -54,4 +54,4 @@ smosDocsSite = do
             . defaultMiddlewaresNoLogging
 
     plainApp <- liftIO $ toWaiAppPlain app
-    liftIO $ Warp.run settingPort $ middlewares plainApp
+    liftIO $ Warp.run settingsPort $ middlewares plainApp

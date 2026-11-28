@@ -30,7 +30,7 @@ import Yesod
 
 runSmosWebServer :: Settings -> IO ()
 runSmosWebServer ss@Settings {..} = do
-  runFilteredLogger settingLogLevel $ do
+  runFilteredLogger settingsLogLevel $ do
     logDebugN $ T.pack $ ppShow ss
     let managerSets =
           Http.tlsManagerSettings
@@ -44,22 +44,22 @@ runSmosWebServer ss@Settings {..} = do
                         -- so that we have the exact path as well when we get `servant-client >=0.17`.
                         -- We can then also add the username to it.
                         -- http://hackage.haskell.org/package/yesod-core-1.6.19.0/docs/Yesod-Core-Handler.html#v:getCurrentRoute
-                        ("Referer", TE.encodeUtf8 $ T.pack $ showBaseUrl settingWebUrl)
+                        ("Referer", TE.encodeUtf8 $ T.pack $ showBaseUrl settingsWebUrl)
                         : Http.requestHeaders request
                 pure $ request {Http.requestHeaders = headers}
             }
     man <- liftIO $ Http.newManager managerSets
-    let cenv = mkClientEnv man settingAPIUrl
+    let cenv = mkClientEnv man settingsAPIUrl
     sessionKeyFile <- liftIO $ resolveFile' "client_session_key.aes"
     let app =
           App
-            { appLogLevel = settingLogLevel,
+            { appLogLevel = settingsLogLevel,
               appWebAssets = smosWebAssets,
               appStatic = smosWebServerStatic,
               appAPIClientEnv = cenv,
-              appDocsBaseUrl = settingDocsUrl,
-              appGoogleAnalyticsTracking = settingGoogleAnalyticsTracking,
-              appGoogleSearchConsoleVerification = settingGoogleSearchConsoleVerification,
+              appDocsBaseUrl = settingsDocsUrl,
+              appGoogleAnalyticsTracking = settingsGoogleAnalyticsTracking,
+              appGoogleSearchConsoleVerification = settingsGoogleSearchConsoleVerification,
               appSessionKeyFile = sessionKeyFile
             }
 
@@ -89,7 +89,7 @@ runSmosWebServer ss@Settings {..} = do
             . defaultMiddlewaresNoLogging
 
     plainApp <- liftIO $ toWaiAppPlain app
-    liftIO $ withServerVersionCheck app $ Warp.run settingPort $ middlewares plainApp
+    liftIO $ withServerVersionCheck app $ Warp.run settingsPort $ middlewares plainApp
 
 -- | Check whether the smos-server version is supported.
 --

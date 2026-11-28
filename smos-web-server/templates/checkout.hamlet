@@ -5,16 +5,16 @@
         Subscribe
 
       $case status
-        $of SubscribedUntil end
+        $of SubscriptionStatusSubscribedUntil end
           <p>
             Already subscribed until
             #{formatTime defaultTimeLocale "%F" end}
             (#{prettyTimeAuto now end})
 
-        $of NoSubscriptionNecessary
+        $of SubscriptionStatusNoSubscriptionNecessary
           No subscription necessary
 
-        $of NotSubscribed
+        $of SubscriptionStatusNotSubscribed
           <p>
             Not subscribed
 

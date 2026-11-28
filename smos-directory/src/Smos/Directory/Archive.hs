@@ -14,7 +14,7 @@ import OptEnvConf
 
 data HideArchive
   = HideArchive
-  | Don'tHideArchive
+  | HideArchiveDon't
   deriving (Show, Eq, Generic)
 
 instance Validity HideArchive
@@ -24,11 +24,11 @@ instance HasCodec HideArchive where
     dimapCodec
       ( \case
           True -> HideArchive
-          False -> Don'tHideArchive
+          False -> HideArchiveDon't
       )
       ( \case
           HideArchive -> True
-          Don'tHideArchive -> False
+          HideArchiveDon't -> False
       )
       codec
 
@@ -42,7 +42,7 @@ instance HasParser HideArchive where
           ],
         setting
           [ help "Do not hide archived files",
-            switch Don'tHideArchive,
+            switch HideArchiveDon't,
             long "show-archive",
             short 'a'
           ],
@@ -52,7 +52,7 @@ instance HasParser HideArchive where
               eitherReader $
                 \case
                   "True" -> Right HideArchive
-                  "False" -> Right Don'tHideArchive
+                  "False" -> Right HideArchiveDon't
                   _ -> Left "Must be 'True' or 'False' if set",
             env "IGNORE_ARCHIVE",
             conf "hide-archive",

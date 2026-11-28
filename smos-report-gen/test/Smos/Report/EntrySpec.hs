@@ -24,5 +24,5 @@ spec = do
               forAllValid $ \mSorter ->
                 forAllValid $ \ha ->
                   withInterestingStore $ \dc -> do
-                    er <- produceEntryReport mFilter ha DontPrint proj mSorter dc
+                    er <- produceEntryReport mFilter ha ShouldPrintDont proj mSorter dc
                     shouldBeValid er

@@ -6,8 +6,8 @@ import Smos.Data
 import Smos.Report.Stats
 
 newtype TagsReport = TagsReport
-  { tagsReportMap :: Map Tag Int
+  { unTagsReport :: Map Tag Int
   }
 
 makeTagsReport :: [Entry] -> TagsReport
-makeTagsReport e = TagsReport {tagsReportMap = getCount $ concatMap (S.toList . entryTags) e}
+makeTagsReport e = TagsReport {unTagsReport = getCount $ concatMap (S.toList . entryTags) e}

@@ -24,12 +24,12 @@ spec = do
         pure e
   let applyIntRedo :: IntAction -> Int -> Int
       applyIntRedo = \case
-        Add i -> (\x -> x + i)
-        Sub i -> (\x -> x - i)
+        IntActionAdd i -> (\x -> x + i)
+        IntActionSub i -> (\x -> x - i)
   let applyIntUndo :: IntAction -> Int -> Int
       applyIntUndo = \case
-        Add i -> (\x -> x - i)
-        Sub i -> (\x -> x + i)
+        IntActionAdd i -> (\x -> x - i)
+        IntActionSub i -> (\x -> x + i)
   genValidSpec @(UndoStack Int)
   describe "emptyUndoStack" $ it "is valid" $ shouldBeValid (emptyUndoStack @Int)
   describe "undoStackPush" $ do
@@ -78,7 +78,7 @@ spec = do
               Nothing -> pure () -- Stack too shont to check anything.
               Just (ra, _) -> applyIntRedo ra (applyIntUndo ua is) `shouldBe` is
 
-data IntAction = Add !Int | Sub !Int
+data IntAction = IntActionAdd !Int | IntActionSub !Int
   deriving (Show, Generic)
 
 instance Validity IntAction

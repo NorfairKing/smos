@@ -7,24 +7,24 @@ import GHC.Generics (Generic)
 import OptEnvConf
 
 data AgendaHistoricity
-  = HistoricalAgenda
-  | FutureAgenda
+  = AgendaHistoricityHistorical
+  | AgendaHistoricityFuture
   deriving (Show, Generic)
 
 instance Validity AgendaHistoricity
 
 instance HasParser AgendaHistoricity where
   settingsParser =
-    withDefault HistoricalAgenda $
+    withDefault AgendaHistoricityHistorical $
       choice
         [ setting
             [ help "Select all entries",
-              switch HistoricalAgenda,
+              switch AgendaHistoricityHistorical,
               long "historical"
             ],
           setting
             [ help "Select only entries in the future",
-              switch FutureAgenda,
+              switch AgendaHistoricityFuture,
               long "future"
             ]
         ]

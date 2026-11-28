@@ -37,10 +37,10 @@ clientConnectionPoolSetupFunc :: SetupFunc ConnectionPool
 clientConnectionPoolSetupFunc = connectionPoolSetupFunc syncClientAutoMigration
 
 readClientContents :: SyncClientSettings -> IO ContentsMap
-readClientContents (SyncClientSettings ss _) = readContents (syncSetContentsDir ss)
+readClientContents (SyncClientSettings ss _) = readContents (syncSettingsContentsDir ss)
 
 assertClientContents :: SyncClientSettings -> ContentsMap -> IO ()
-assertClientContents (SyncClientSettings ss _) = assertContents (syncSetContentsDir ss)
+assertClientContents (SyncClientSettings ss _) = assertContents (syncSettingsContentsDir ss)
 
 assertContents :: Path Abs Dir -> ContentsMap -> IO ()
 assertContents dir m = do
@@ -53,7 +53,7 @@ readContents dir = do
   fmap CM.fromListIgnoringCollisions $ forM fs $ \f -> (,) f <$> SB.readFile (fromAbsFile $ dir </> f)
 
 setupClientContents :: SyncClientSettings -> ContentsMap -> IO ()
-setupClientContents (SyncClientSettings ss _) = setupContents (syncSetContentsDir ss)
+setupClientContents (SyncClientSettings ss _) = setupContents (syncSettingsContentsDir ss)
 
 setupContents :: Path Abs Dir -> ContentsMap -> IO ()
 setupContents dir (ContentsMap df) = do
@@ -89,20 +89,20 @@ withSyncClient cenv reg func =
       bd <- resolveDir tmpDir2 "backup"
       let ss =
             SyncSettings
-              { syncSetContentsDir = tmpDir1,
-                syncSetMetadataDB = mp,
-                syncSetUUIDFile = up,
-                syncSetIgnoreFiles = IgnoreNothing,
-                syncSetEmptyDirs = RemoveEmptyDirs,
-                syncSetBackupDir = bd
+              { syncSettingsContentsDir = tmpDir1,
+                syncSettingsMetadataDB = mp,
+                syncSettingsUUIDFile = up,
+                syncSettingsIgnoreFiles = IgnoreFilesNothing,
+                syncSettingsEmptyDirs = EmptyDirsRemove,
+                syncSettingsBackupDir = bd
               }
       let s =
             Settings
-              { setServerUrl = baseUrl cenv,
-                setLogLevel = LevelWarn,
-                setUsername = Just $ registerUsername reg,
-                setPassword = Just $ mkPassword $ registerPassword reg,
-                setSessionPath = sp
+              { settingsServerUrl = baseUrl cenv,
+                settingsLogLevel = LevelWarn,
+                settingsUsername = Just $ registerUsername reg,
+                settingsPassword = Just $ mkPassword $ registerPassword reg,
+                settingsSessionPath = sp
               }
       let scs = SyncClientSettings ss s
       func scs
@@ -110,7 +110,7 @@ withSyncClient cenv reg func =
 withHiddenFilesClient :: ClientEnv -> Register -> (SyncClientSettings -> IO a) -> IO a
 withHiddenFilesClient cenv reg func =
   withSyncClient cenv reg $ \(SyncClientSettings ss s) ->
-    let scs' = SyncClientSettings (ss {syncSetIgnoreFiles = IgnoreHiddenFiles}) s
+    let scs' = SyncClientSettings (ss {syncSettingsIgnoreFiles = IgnoreFilesHidden}) s
      in func scs'
 
 testSyncSmosClient :: SyncClientSettings -> IO ()

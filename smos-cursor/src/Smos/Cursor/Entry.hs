@@ -74,7 +74,7 @@ makeEntryCursor Entry {..} =
       entryCursorTagsCursor = makeTagsCursor <$> NE.nonEmpty (S.toList entryTags),
       entryCursorStateHistoryCursor = makeStateHistoryCursor entryStateHistory,
       entryCursorLogbookCursor = makeLogbookCursor entryLogbook,
-      entryCursorSelected = WholeEntrySelected
+      entryCursorSelected = EntryCursorSelectionWholeEntrySelected
     }
 
 emptyEntryCursor :: EntryCursor
@@ -128,52 +128,52 @@ entryCursorSelect :: EntryCursorSelection -> EntryCursor -> EntryCursor
 entryCursorSelect ecl ec = ec & entryCursorSelectionL .~ ecl
 
 entryCursorSelectWhole :: EntryCursor -> EntryCursor
-entryCursorSelectWhole = entryCursorSelect WholeEntrySelected
+entryCursorSelectWhole = entryCursorSelect EntryCursorSelectionWholeEntrySelected
 
 entryCursorSelectHeaderAtStart :: EntryCursor -> EntryCursor
 entryCursorSelectHeaderAtStart =
-  (entryCursorHeaderCursorL %~ headerCursorSelectStart) . entryCursorSelect HeaderSelected
+  (entryCursorHeaderCursorL %~ headerCursorSelectStart) . entryCursorSelect EntryCursorSelectionHeaderSelected
 
 entryCursorSelectHeaderAtEnd :: EntryCursor -> EntryCursor
 entryCursorSelectHeaderAtEnd =
-  (entryCursorHeaderCursorL %~ headerCursorSelectEnd) . entryCursorSelect HeaderSelected
+  (entryCursorHeaderCursorL %~ headerCursorSelectEnd) . entryCursorSelect EntryCursorSelectionHeaderSelected
 
 entryCursorSelectContentsAtStart :: EntryCursor -> EntryCursor
 entryCursorSelectContentsAtStart =
   (entryCursorContentsCursorL %~ (fmap (contentsCursorSelectStartOfLine . contentsCursorSelectFirstLine) . maybe (Just emptyContentsCursor) Just))
-    . entryCursorSelect ContentsSelected
+    . entryCursorSelect EntryCursorSelectionContentsSelected
 
 entryCursorSelectContentsAtEnd :: EntryCursor -> EntryCursor
 entryCursorSelectContentsAtEnd =
   (entryCursorContentsCursorL %~ (fmap (contentsCursorSelectEndOfLine . contentsCursorSelectLastLine) . maybe (Just emptyContentsCursor) Just))
-    . entryCursorSelect ContentsSelected
+    . entryCursorSelect EntryCursorSelectionContentsSelected
 
 entryCursorSelectTimestamps :: EntryCursor -> EntryCursor
-entryCursorSelectTimestamps = entryCursorSelect TimestampsSelected
+entryCursorSelectTimestamps = entryCursorSelect EntryCursorSelectionTimestampsSelected
 
 entryCursorSelectProperties :: EntryCursor -> EntryCursor
 entryCursorSelectProperties =
   (entryCursorPropertiesCursorL %~ maybe (Just emptyPropertiesCursor) Just)
-    . entryCursorSelect PropertiesSelected
+    . entryCursorSelect EntryCursorSelectionPropertiesSelected
 
 entryCursorSelectStateHistory :: EntryCursor -> EntryCursor
-entryCursorSelectStateHistory = entryCursorSelect StateHistorySelected
+entryCursorSelectStateHistory = entryCursorSelect EntryCursorSelectionStateHistorySelected
 
 entryCursorSelectTags :: EntryCursor -> EntryCursor
-entryCursorSelectTags = entryCursorSelect TagsSelected
+entryCursorSelectTags = entryCursorSelect EntryCursorSelectionTagsSelected
 
 entryCursorSelectLogbook :: EntryCursor -> EntryCursor
-entryCursorSelectLogbook = entryCursorSelect LogbookSelected
+entryCursorSelectLogbook = entryCursorSelect EntryCursorSelectionLogbookSelected
 
 data EntryCursorSelection
-  = WholeEntrySelected
-  | HeaderSelected
-  | ContentsSelected
-  | TimestampsSelected
-  | PropertiesSelected
-  | StateHistorySelected
-  | TagsSelected
-  | LogbookSelected
+  = EntryCursorSelectionWholeEntrySelected
+  | EntryCursorSelectionHeaderSelected
+  | EntryCursorSelectionContentsSelected
+  | EntryCursorSelectionTimestampsSelected
+  | EntryCursorSelectionPropertiesSelected
+  | EntryCursorSelectionStateHistorySelected
+  | EntryCursorSelectionTagsSelected
+  | EntryCursorSelectionLogbookSelected
   deriving (Show, Eq, Generic)
 
 instance Validity EntryCursorSelection

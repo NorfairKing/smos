@@ -10,45 +10,45 @@ import Smos.Directory.OptParse
 resolveWorkflowDir :: WorkflowDirSpec -> IO (Path Abs Dir)
 resolveWorkflowDir =
   \case
-    WorkflowInHome rp -> getHomeDir >>= (`resolveDir` fromRelDir rp)
-    AbsoluteWorkflow ad -> pure ad
+    WorkflowDirSpecInHome rp -> getHomeDir >>= (`resolveDir` fromRelDir rp)
+    WorkflowDirSpecAbsolute ad -> pure ad
 
 resolveArchiveDir :: Path Abs Dir -> ArchiveDirSpec -> IO (Path Abs Dir)
 resolveArchiveDir wd =
   \case
-    ArchiveInWorkflow ard -> pure $ wd </> ard
-    ArchiveInHome ard -> (</> ard) <$> getHomeDir
-    ArchiveAbsolute aad -> pure aad
+    ArchiveDirSpecInWorkflow ard -> pure $ wd </> ard
+    ArchiveDirSpecInHome ard -> (</> ard) <$> getHomeDir
+    ArchiveDirSpecAbsolute aad -> pure aad
 
 resolveProjectsDir :: Path Abs Dir -> ProjectsDirSpec -> IO (Path Abs Dir)
 resolveProjectsDir wd =
   \case
-    ProjectsInWorkflow ard -> pure $ wd </> ard
-    ProjectsInHome ard -> (</> ard) <$> getHomeDir
-    ProjectsAbsolute aad -> pure aad
+    ProjectsDirSpecInWorkflow ard -> pure $ wd </> ard
+    ProjectsDirSpecInHome ard -> (</> ard) <$> getHomeDir
+    ProjectsDirSpecAbsolute aad -> pure aad
 
 resolveArchivedProjectsDir :: Path Abs Dir -> ArchivedProjectsDirSpec -> IO (Path Abs Dir)
 resolveArchivedProjectsDir ad =
   \case
-    ArchivedProjectsInArchive ard -> pure $ ad </> ard
-    ArchivedProjectsInHome ard -> (</> ard) <$> getHomeDir
-    ArchivedProjectsAbsolute aad -> pure aad
+    ArchivedProjectsDirSpecInArchive ard -> pure $ ad </> ard
+    ArchivedProjectsDirSpecInHome ard -> (</> ard) <$> getHomeDir
+    ArchivedProjectsDirSpecAbsolute aad -> pure aad
 
 resolveDirWorkflowDir :: DirectorySettings -> IO (Path Abs Dir)
-resolveDirWorkflowDir DirectorySettings {..} = resolveWorkflowDir directoryConfigWorkflowFileSpec
+resolveDirWorkflowDir DirectorySettings {..} = resolveWorkflowDir directorySettingsConfigWorkflowFileSpec
 
 resolveDirArchiveDir :: DirectorySettings -> IO (Path Abs Dir)
 resolveDirArchiveDir DirectorySettings {..} = do
-  wd <- resolveWorkflowDir directoryConfigWorkflowFileSpec
-  resolveArchiveDir wd directoryConfigArchiveFileSpec
+  wd <- resolveWorkflowDir directorySettingsConfigWorkflowFileSpec
+  resolveArchiveDir wd directorySettingsConfigArchiveFileSpec
 
 resolveDirProjectsDir :: DirectorySettings -> IO (Path Abs Dir)
 resolveDirProjectsDir DirectorySettings {..} = do
-  wd <- resolveWorkflowDir directoryConfigWorkflowFileSpec
-  resolveProjectsDir wd directoryConfigProjectsFileSpec
+  wd <- resolveWorkflowDir directorySettingsConfigWorkflowFileSpec
+  resolveProjectsDir wd directorySettingsConfigProjectsFileSpec
 
 resolveDirArchivedProjectsDir :: DirectorySettings -> IO (Path Abs Dir)
 resolveDirArchivedProjectsDir DirectorySettings {..} = do
-  wd <- resolveWorkflowDir directoryConfigWorkflowFileSpec
-  ad <- resolveArchiveDir wd directoryConfigArchiveFileSpec
-  resolveArchivedProjectsDir ad directoryConfigArchivedProjectsFileSpec
+  wd <- resolveWorkflowDir directorySettingsConfigWorkflowFileSpec
+  ad <- resolveArchiveDir wd directorySettingsConfigArchiveFileSpec
+  resolveArchivedProjectsDir ad directorySettingsConfigArchivedProjectsFileSpec

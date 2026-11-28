@@ -56,15 +56,15 @@ spec = do
   describe "andThenP" $ parsesValidSpec andThenP
   describe "sorterP" $ do
     parsesValidSpec sorterP
-    parseJustSpec sorterP "file" ByFile
-    parseJustSpec sorterP "header" ByHeader
-    parseJustSpec sorterP "state" ByState
-    parseJustSpec sorterP "tag:home" $ ByTag "home"
-    parseJustSpec sorterP "property:effort" $ ByProperty "effort"
-    parseJustSpec sorterP "property-as-time:timewindow" $ ByPropertyTime "timewindow"
-    parseJustSpec sorterP "timestamp:BEGIN" $ ByTimestamp "BEGIN"
-    parseJustSpec sorterP "reverse:property:effort" $ Reverse (ByProperty "effort")
-    parseJustSpec sorterP "(property:effort then file)" $ AndThen (ByProperty "effort") ByFile
+    parseJustSpec sorterP "file" SorterByFile
+    parseJustSpec sorterP "header" SorterByHeader
+    parseJustSpec sorterP "state" SorterByState
+    parseJustSpec sorterP "tag:home" $ SorterByTag "home"
+    parseJustSpec sorterP "property:effort" $ SorterByProperty "effort"
+    parseJustSpec sorterP "property-as-time:timewindow" $ SorterByPropertyTime "timewindow"
+    parseJustSpec sorterP "timestamp:BEGIN" $ SorterByTimestamp "BEGIN"
+    parseJustSpec sorterP "reverse:property:effort" $ SorterReverse (SorterByProperty "effort")
+    parseJustSpec sorterP "(property:effort then file)" $ SorterAndThen (SorterByProperty "effort") SorterByFile
   describe "renderSorter" $ do
     it "produces valid texts" $ producesValid renderSorter
     it "renders sorters that parse to the same" $

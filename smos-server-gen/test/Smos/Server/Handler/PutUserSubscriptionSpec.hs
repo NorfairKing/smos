@@ -22,4 +22,4 @@ spec =
               NoContent <- testClient cenv $ clientPutUserSubscription adminT registerUsername utct
               status <- testClient cenv $ clientGetUserSubscription t
               -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
-              status `shouldBe` NoSubscriptionNecessary -- TODO run this test for a monetised server
+              status `shouldBe` SubscriptionStatusNoSubscriptionNecessary -- TODO run this test for a monetised server

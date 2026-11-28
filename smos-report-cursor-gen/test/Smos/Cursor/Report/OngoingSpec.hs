@@ -42,5 +42,5 @@ spec = do
             forAllValid $ \mf ->
               forAllValid $ \ha ->
                 withInterestingStore $ \dc -> do
-                  wrc <- produceOngoingReportCursor zone now mf ha DontPrint dc
+                  wrc <- produceOngoingReportCursor zone now mf ha ShouldPrintDont dc
                   shouldBeValid wrc

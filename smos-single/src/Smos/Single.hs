@@ -22,22 +22,22 @@ smosSingle = getSettings >>= single
 
 single :: Settings -> IO ()
 single Settings {..} = do
-  wd <- resolveWorkflowDir setWorkflowDirSpec
+  wd <- resolveWorkflowDir settingsWorkflowDirSpec
   path <-
     (wd </>)
-      <$> case setTaskFile of
+      <$> case settingsTaskFile of
         Just rp -> pure rp
-        Nothing -> deriveFileName setTask
+        Nothing -> deriveFileName settingsTask
   exists <- doesFileExist path
   if exists
     then die $ unwords ["There already exists a file at", fromAbsFile path, "not overwriting"]
     else do
       now <- getCurrentTime
-      let smosFile = makeSingleSmosFile now setTask
+      let smosFile = makeSingleSmosFile now settingsTask
       writeSmosFile path smosFile
 
 deriveFileName :: Header -> IO (Path Rel File)
-deriveFileName h = parseRelFile $ (++ ".smos") $ map go $ T.unpack $ headerText h
+deriveFileName h = parseRelFile $ (++ ".smos") $ map go $ T.unpack $ unHeader h
   where
     go :: Char -> Char
     go = \case

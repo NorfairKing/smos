@@ -23,11 +23,11 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 
 data Comparison
-  = LTC
-  | LEC
-  | EQC
-  | GEC
-  | GTC
+  = ComparisonLTC
+  | ComparisonLEC
+  | ComparisonEQC
+  | ComparisonGEC
+  | ComparisonGTC
   deriving stock (Show, Eq, Ord, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec Comparison)
 
@@ -39,11 +39,11 @@ instance HasCodec Comparison where
 comparisonFunc :: (Ord a) => Comparison -> (a -> a -> Bool)
 comparisonFunc =
   \case
-    LTC -> (<)
-    LEC -> (<=)
-    EQC -> (==)
-    GEC -> (>=)
-    GTC -> (<)
+    ComparisonLTC -> (<)
+    ComparisonLEC -> (<=)
+    ComparisonEQC -> (==)
+    ComparisonGEC -> (>=)
+    ComparisonGTC -> (<)
 
 newtype ComparisonParseError = ComparisonParseErrorUnknown Text
   deriving (Show, Eq, Generic)
@@ -57,18 +57,18 @@ renderComparisonParseError = \case
 parseComparison :: Text -> Either ComparisonParseError Comparison
 parseComparison c =
   case c of
-    "lt" -> Right LTC
-    "le" -> Right LEC
-    "eq" -> Right EQC
-    "ge" -> Right GEC
-    "gt" -> Right GTC
+    "lt" -> Right ComparisonLTC
+    "le" -> Right ComparisonLEC
+    "eq" -> Right ComparisonEQC
+    "ge" -> Right ComparisonGEC
+    "gt" -> Right ComparisonGTC
     _ -> Left $ ComparisonParseErrorUnknown c
 
 renderComparison :: Comparison -> Text
 renderComparison =
   \case
-    LTC -> "lt"
-    LEC -> "le"
-    EQC -> "eq"
-    GEC -> "ge"
-    GTC -> "gt"
+    ComparisonLTC -> "lt"
+    ComparisonLEC -> "le"
+    ComparisonEQC -> "eq"
+    ComparisonGEC -> "ge"
+    ComparisonGTC -> "gt"

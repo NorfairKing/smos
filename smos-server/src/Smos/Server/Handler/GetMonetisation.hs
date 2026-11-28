@@ -26,7 +26,7 @@ serveGetMonetisation = do
     pure
       -- We don't send over the secret key, on purpose.
       Monetisation
-        { monetisationStripePublishableKey = monetisationSetStripePublishableKey,
+        { monetisationStripePublishableKey = monetisationSettingsStripePublishableKey,
           monetisationStripePriceCurrency = Stripe.priceCurrency price,
           monetisationStripePricePerYear = amount
         }
@@ -53,9 +53,9 @@ getStripePriceFromStripe :: MonetisationSettings -> ServerHandler Price
 getStripePriceFromStripe MonetisationSettings {..} = do
   let config =
         Stripe.defaultConfiguration
-          { configSecurityScheme = bearerAuthenticationSecurityScheme monetisationSetStripeSecretKey
+          { configSecurityScheme = bearerAuthenticationSecurityScheme monetisationSettingsStripeSecretKey
           }
-  let req = mkGetPricesPriceParameters monetisationSetStripePrice
+  let req = mkGetPricesPriceParameters monetisationSettingsStripePrice
   resp <- liftIO $ runWithConfiguration config $ getPricesPrice req
   case HTTP.responseBody resp of
     GetPricesPriceResponseError err -> throwError err500 {errBody = LB.fromStrict $ TE.encodeUtf8 $ T.pack (concat ["Something went wrong while parsing stripe's response:\n", T.unpack (T.pack err)])}

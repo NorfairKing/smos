@@ -38,12 +38,12 @@ reportOngoing =
         saveCurrentSmosFile
         now <- gets smosStateNow
         zone <- gets smosStateTimeZone
-        dc <- asks $ reportSettingDirectorySettings . configReportSettings
-        narc <- liftIO $ produceOngoingReportCursor zone now Nothing HideArchive DontPrint dc
+        dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
+        narc <- liftIO $ produceOngoingReportCursor zone now Nothing HideArchive ShouldPrintDont dc
         pure $
           ec
-            { editorCursorSelection = ReportSelected,
-              editorCursorReportCursor = Just $ ReportOngoing narc
+            { editorCursorSelection = EditorSelectionReportSelected,
+              editorCursorReportCursor = Just $ ReportCursorOngoing narc
             },
       actionDescription = "Ongoing report"
     }
@@ -88,17 +88,17 @@ enterOngoingFile =
         ss <- get
         case editorCursorReportCursor $ smosStateCursor ss of
           Just rc -> case rc of
-            ReportOngoing wrc -> do
-              dc <- asks $ reportSettingDirectorySettings . configReportSettings
+            ReportCursorOngoing wrc -> do
+              dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
               wd <- liftIO $ resolveDirWorkflowDir dc
               case ongoingReportCursorBuildSmosFileCursor wd wrc of
                 Nothing -> pure ()
                 Just (fp, sfc) -> void $ switchToCursor fp (Just sfc)
-            ReportNextActions {} -> pure ()
-            ReportWaiting {} -> pure ()
-            ReportTimestamps {} -> pure ()
-            ReportStuck {} -> pure ()
-            ReportWork {} -> pure ()
+            ReportCursorNextActions {} -> pure ()
+            ReportCursorWaiting {} -> pure ()
+            ReportCursorTimestamps {} -> pure ()
+            ReportCursorStuck {} -> pure ()
+            ReportCursorWork {} -> pure ()
           Nothing -> pure (),
       actionDescription = "Enter the currently selected ongoing entry"
     }

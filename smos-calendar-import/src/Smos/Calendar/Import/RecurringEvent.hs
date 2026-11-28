@@ -23,7 +23,7 @@ import qualified ICal.Recurrence as ICal
 import Smos.Calendar.Import.Static
 import Text.Read
 
-newtype RecurringEvents = RecurringEvents {recurringEvents :: Map ICal.UID (Set RecurringEvent)}
+newtype RecurringEvents = RecurringEvents {unRecurringEvents :: Map ICal.UID (Set RecurringEvent)}
   deriving (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec RecurringEvents)
 
@@ -33,7 +33,7 @@ instance Validity RecurringEvents
 -- TODO validity constraints on timezone ids
 
 instance HasCodec RecurringEvents where
-  codec = dimapCodec RecurringEvents recurringEvents eventsCodec
+  codec = dimapCodec RecurringEvents unRecurringEvents eventsCodec
     where
       eventsCodec :: JSONCodec (Map ICal.UID (Set RecurringEvent))
       eventsCodec = dimapCodec f2 g2 $ eitherCodec codec codec
@@ -71,7 +71,7 @@ instance HasCodec RecurringEvents where
 -- disappearing.  SMOS_NO_CALENDAR_IMPORT is a per-component opt-out and an
 -- overriding component has a description of its own, so it has the same
 -- problem.
-data Inclusion = Include | Exclude
+data Inclusion = InclusionInclude | InclusionExclude
   deriving (Show, Eq, Ord, Generic)
 
 instance Validity Inclusion
@@ -80,11 +80,11 @@ instance HasCodec Inclusion where
   codec = dimapCodec f g codec
     where
       f = \case
-        True -> Include
-        False -> Exclude
+        True -> InclusionInclude
+        False -> InclusionExclude
       g = \case
-        Include -> True
-        Exclude -> False
+        InclusionInclude -> True
+        InclusionExclude -> False
 
 -- | One picked component of a recurrence set
 --
@@ -111,7 +111,7 @@ instance HasCodec RecurringEvent where
       object "RecurringEvent" $
         RecurringEvent
           <$> objectCodec .= recurringEventStatic
-          <*> optionalFieldWithOmittedDefault "include" Include "whether to import this component's instances"
+          <*> optionalFieldWithOmittedDefault "include" InclusionInclude "whether to import this component's instances"
             .= recurringEventInclusion
           <*> optionalFieldWithOmittedDefault "sequence" ICal.defaultSequenceNumber "which revision of this component this is"
             .= recurringEventSequenceNumber
@@ -142,6 +142,6 @@ recurringOf RecurringEvents {..} =
         ICal.recurringEnd = recurringEventEndOrDuration re,
         ICal.recurringRecurrence = recurringEventRecurrence re
       }
-  | (uid, res) <- M.toList recurringEvents,
+  | (uid, res) <- M.toList unRecurringEvents,
     re <- S.toList res
   ]

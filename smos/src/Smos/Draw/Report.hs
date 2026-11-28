@@ -39,12 +39,12 @@ import Text.Printf
 
 drawReportCursor :: Select -> ReportCursor -> Drawer
 drawReportCursor s = \case
-  ReportNextActions narc -> drawNextActionReportCursor s narc
-  ReportWaiting wrc -> drawWaitingReportCursor s wrc
-  ReportOngoing wrc -> drawOngoingReportCursor s wrc
-  ReportTimestamps tsrc -> drawTimestampsReportCursor s tsrc
-  ReportStuck src -> drawStuckReportCursor s src
-  ReportWork wrc -> drawWorkReportCursor s wrc
+  ReportCursorNextActions narc -> drawNextActionReportCursor s narc
+  ReportCursorWaiting wrc -> drawWaitingReportCursor s wrc
+  ReportCursorOngoing wrc -> drawOngoingReportCursor s wrc
+  ReportCursorTimestamps tsrc -> drawTimestampsReportCursor s tsrc
+  ReportCursorStuck src -> drawStuckReportCursor s src
+  ReportCursorWork wrc -> drawWorkReportCursor s wrc
 
 drawNextActionReportCursor :: Select -> NextActionReportCursor -> Drawer
 drawNextActionReportCursor s NextActionReportCursor {..} = do
@@ -72,7 +72,7 @@ drawWaitingReportCursor s WaitingReportCursor {..} = do
       ]
       drawWaitingEntryCursor
       s
-      waitingReportCursorEntryReportCursor
+      unWaitingReportCursor
   pure $ withHeading (str "Waiting Report") $ padAll 1 ercw
 
 drawWaitingEntryCursor :: Select -> EntryReportEntryCursor (UTCTime, Maybe Time) -> Drawer' [Widget ResourceName]
@@ -113,7 +113,7 @@ drawOngoingReportCursor s OngoingReportCursor {..} = do
     drawEntryReportCursorSimple
       drawOngoingEntryCursor
       s
-      ongoingReportCursorEntryReportCursor
+      unOngoingReportCursor
   pure $ withHeading (str "Ongoing Report") $ padAll 1 ercw
 
 drawEntryReportCursorWithHeader ::
@@ -123,9 +123,9 @@ drawEntryReportCursorWithHeader h go = drawEntryReportCursor $ \s mnec ->
     Nothing -> pure $ txtWrap "Empty report"
     Just wecs ->
       verticalNonEmptyCursorTableWithHeaderM
-        (go NotSelected)
+        (go SelectNotSelected)
         (go s)
-        (go NotSelected)
+        (go SelectNotSelected)
         (map (withDefAttr projectionHeaderAttr) h)
         wecs
 
@@ -136,9 +136,9 @@ drawEntryReportCursorSimple go = drawEntryReportCursor $ \s mnec ->
     Nothing -> pure $ txtWrap "Empty report"
     Just wecs ->
       verticalNonEmptyCursorTableM
-        (go NotSelected)
+        (go SelectNotSelected)
         (go s)
-        (go NotSelected)
+        (go SelectNotSelected)
         wecs
 
 drawEntryReportCursor :: (Select -> Maybe (NonEmptyCursor (EntryReportEntryCursor a)) -> Drawer) -> Select -> EntryReportCursor a -> Drawer
@@ -147,8 +147,8 @@ drawEntryReportCursor func s erc = do
   pure $
     vBox
       [ ( case s of
-            MaybeSelected -> viewport ResourceViewport Vertical
-            NotSelected -> id
+            SelectMaybeSelected -> viewport ResourceNameViewport Vertical
+            SelectNotSelected -> id
         )
           tableW,
         drawEntryReportCursorFilter s erc
@@ -158,26 +158,26 @@ drawEntryReportCursorTable :: (Select -> Maybe (NonEmptyCursor (EntryReportEntry
 drawEntryReportCursorTable func s EntryReportCursor {..} = do
   func
     ( case entryReportCursorSelection of
-        EntryReportFilterSelected -> NotSelected
-        EntryReportSelected -> s
+        EntryReportCursorSelectionFilterSelected -> SelectNotSelected
+        EntryReportCursorSelectionSelected -> s
     )
     entryReportCursorSelectedEntryReportEntryCursors
 
 drawEntryReportCursorTableSimple :: (Select -> EntryReportEntryCursor a -> Drawer' [Widget ResourceName]) -> Select -> EntryReportCursor a -> Drawer
 drawEntryReportCursorTableSimple go s EntryReportCursor {..} = case entryReportCursorSelectedEntryReportEntryCursors of
   Nothing -> pure $ txtWrap "Empty report"
-  Just ercs -> verticalNonEmptyCursorTableM (go NotSelected) (go s) (go NotSelected) ercs
+  Just ercs -> verticalNonEmptyCursorTableM (go SelectNotSelected) (go s) (go SelectNotSelected) ercs
 
 drawEntryReportCursorFilter :: Select -> EntryReportCursor a -> Widget ResourceName
 drawEntryReportCursorFilter s EntryReportCursor {..} =
   ( case entryReportCursorSelection of
-      EntryReportFilterSelected -> withAttr selectedAttr
-      EntryReportSelected -> id
+      EntryReportCursorSelectionFilterSelected -> withAttr selectedAttr
+      EntryReportCursorSelectionSelected -> id
   )
     $ let ms =
             case entryReportCursorSelection of
-              EntryReportFilterSelected -> s
-              EntryReportSelected -> NotSelected
+              EntryReportCursorSelectionFilterSelected -> s
+              EntryReportCursorSelectionSelected -> SelectNotSelected
        in hBox [textLineWidget "Filter:", txt " ", drawTextCursor ms entryReportCursorFilterBar]
 
 drawTimestampsReportCursor :: Select -> TimestampsReportCursor -> Drawer
@@ -193,26 +193,26 @@ drawTimestampsReportCursor s TimestampsReportCursor {..} = do
               pure $ tableWidget ws
       )
       s
-      timestampsReportCursorEntryReportCursor
+      unTimestampsReportCursor
   pure $
     withHeading (str "Agenda Report: Today") $
       padAll 1 tsrw
 
 data TimestampsReportLine
-  = ReportSelectedEntryLine !(EntryReportEntryCursor TimestampsEntryCursor)
-  | ReportEntryLine !(EntryReportEntryCursor TimestampsEntryCursor)
-  | ReportNowLine !LocalTime
-  | ReportHourLine !Int
+  = TimestampsReportLineSelectedEntry !(EntryReportEntryCursor TimestampsEntryCursor)
+  | TimestampsReportLineEntry !(EntryReportEntryCursor TimestampsEntryCursor)
+  | TimestampsReportLineNow !LocalTime
+  | TimestampsReportLineHour !Int
 
 makeTimestampReportLines :: LocalTime -> NonEmptyCursor (EntryReportEntryCursor TimestampsEntryCursor) -> [TimestampsReportLine]
 makeTimestampReportLines lt = foldNonEmptyCursor $ \befores current afters ->
-  insertReportNowLine lt $ insertReportHourLines lt $ concat [map ReportEntryLine befores, [ReportSelectedEntryLine current], map ReportEntryLine afters]
+  insertReportNowLine lt $ insertReportHourLines lt $ concat [map TimestampsReportLineEntry befores, [TimestampsReportLineSelectedEntry current], map TimestampsReportLineEntry afters]
 
 drawTimestampReportLine :: Select -> TimestampsReportLine -> Drawer' [Widget ResourceName]
 drawTimestampReportLine s = \case
-  ReportSelectedEntryLine tsec -> drawTimestampsEntryCursor s tsec
-  ReportEntryLine tsec -> drawTimestampsEntryCursor NotSelected tsec
-  ReportNowLine now ->
+  TimestampsReportLineSelectedEntry tsec -> drawTimestampsEntryCursor s tsec
+  TimestampsReportLineEntry tsec -> drawTimestampsEntryCursor SelectNotSelected tsec
+  TimestampsReportLineNow now ->
     pure $
       map
         (withAttr agendaReportNowLineAttr)
@@ -223,7 +223,7 @@ drawTimestampReportLine s = \case
           str "------------",
           str "---"
         ]
-  ReportHourLine i ->
+  TimestampsReportLineHour i ->
     pure
       [ str (printf "%02d:00   " i),
         empty,
@@ -239,21 +239,21 @@ insertReportHourLines :: LocalTime -> [TimestampsReportLine] -> [TimestampsRepor
 insertReportHourLines lt = go [8 .. 18]
   where
     today = localDay lt
-    go hs [] = map ReportHourLine hs
+    go hs [] = map TimestampsReportLineHour hs
     go [] es = es
     go (h : hs) (e : es) =
       let alt = timestampsReportLineLocalTime lt e
           hlt = hourLineLocalTime today h
        in if alt < hlt
             then e : go (h : hs) es
-            else ReportHourLine h : go hs (e : es)
+            else TimestampsReportLineHour h : go hs (e : es)
 
 timestampsReportLineLocalTime :: LocalTime -> TimestampsReportLine -> LocalTime
 timestampsReportLineLocalTime nowLocal = \case
-  ReportSelectedEntryLine tec -> timestampLocalTime $ timestampsEntryCursorTimestamp $ entryReportEntryCursorVal tec
-  ReportEntryLine tec -> timestampLocalTime $ timestampsEntryCursorTimestamp $ entryReportEntryCursorVal tec
-  ReportNowLine lt -> lt
-  ReportHourLine h -> hourLineLocalTime (localDay nowLocal) h
+  TimestampsReportLineSelectedEntry tec -> timestampLocalTime $ timestampsEntryCursorTimestamp $ entryReportEntryCursorVal tec
+  TimestampsReportLineEntry tec -> timestampLocalTime $ timestampsEntryCursorTimestamp $ entryReportEntryCursorVal tec
+  TimestampsReportLineNow lt -> lt
+  TimestampsReportLineHour h -> hourLineLocalTime (localDay nowLocal) h
 
 hourLineLocalTime :: Day -> Int -> LocalTime
 hourLineLocalTime d h = LocalTime d (TimeOfDay h 0 0)
@@ -261,7 +261,7 @@ hourLineLocalTime d h = LocalTime d (TimeOfDay h 0 0)
 insertReportNowLine :: LocalTime -> [TimestampsReportLine] -> [TimestampsReportLine]
 insertReportNowLine lt = go
   where
-    nowL = ReportNowLine lt
+    nowL = TimestampsReportLineNow lt
     go = \case
       [] -> [nowL]
       (x : xs) ->
@@ -289,9 +289,9 @@ drawTimestampsEntryCursor s EntryReportEntryCursor {..} = do
 
 drawStuckReportCursor :: Select -> StuckReportCursor -> Drawer
 drawStuckReportCursor s StuckReportCursor {..} = do
-  sprw <- case stuckReportCursorNonEmptyCursor of
+  sprw <- case unStuckReportCursor of
     Nothing -> pure $ str "Empty stuck projects report"
-    Just wecs -> verticalNonEmptyCursorTableM (drawStuckReportEntry NotSelected) (drawStuckReportEntry s) (drawStuckReportEntry NotSelected) wecs
+    Just wecs -> verticalNonEmptyCursorTableM (drawStuckReportEntry SelectNotSelected) (drawStuckReportEntry s) (drawStuckReportEntry SelectNotSelected) wecs
   pure $ withHeading (str "Stuck Projects Report") $ padAll 1 sprw
 
 drawStuckReportEntry :: Select -> StuckReportEntry -> Drawer' [Widget ResourceName]
@@ -317,7 +317,7 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
       selectIf sel =
         if workReportCursorSelection == sel
           then s
-          else NotSelected
+          else SelectNotSelected
   let warningSection title mkW = do
         w <- mkW
         pure $
@@ -338,13 +338,13 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
           [ -- Helpful for debugging:
             -- [titleSection "Selection" $ pure $ str $ show workReportCursorSelection],
             [ titleSection "Next meeting" $
-                drawNextMeetingEntryCursor (selectIf NextBeginSelected) erec
+                drawNextMeetingEntryCursor (selectIf WorkReportCursorSelectionNextBeginSelected) erec
             | erec <- maybeToList workReportCursorNextBeginCursor
             ],
             [ warningSection "Entries without context" $
                 drawEntryReportCursorTableSimple
                   drawWorkReportResultEntryCursor
-                  (selectIf WithoutContextSelected)
+                  (selectIf WorkReportCursorSelectionWithoutContextSelected)
                   workReportCursorEntriesWithoutContext
             | not $ workReportWithoutContextEmpty wrc
             ],
@@ -353,14 +353,14 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
                     filterSection f $
                       drawEntryReportCursorTableSimple
                         drawWorkReportResultEntryCursor
-                        NotSelected
+                        SelectNotSelected
                         erc
                   goKVC kvc =
                     let (f, erc) = rebuildKeyValueCursor kvc
                      in filterSection f $
                           drawEntryReportCursorTableSimple
                             drawWorkReportResultEntryCursor
-                            (selectIf CheckViolationsSelected)
+                            (selectIf WorkReportCursorSelectionCheckViolationsSelected)
                             erc
                in verticalMapCursorWidgetM go goKVC go mc
             | mc <- maybeToList workReportCursorCheckViolations
@@ -368,38 +368,38 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
             [ titleSection "Ongoing" $
                 drawEntryReportCursorTableSimple
                   drawOngoingEntryCursor
-                  (selectIf OngoingSelected)
-                  (ongoingReportCursorEntryReportCursor workReportCursorOngoingEntries)
+                  (selectIf WorkReportCursorSelectionOngoingSelected)
+                  (unOngoingReportCursor workReportCursorOngoingEntries)
             | not $ workReportOngoingEmpty wrc
             ],
             [ titleSection "Upcoming" $
                 drawEntryReportCursorTableSimple
                   drawTimestampsEntryCursor
-                  (selectIf DeadlinesSelected)
-                  (timestampsReportCursorEntryReportCursor workReportCursorDeadlinesCursor)
+                  (selectIf WorkReportCursorSelectionDeadlinesSelected)
+                  (unTimestampsReportCursor workReportCursorDeadlinesCursor)
             | not $ workReportDeadlinesEmpty wrc
             ],
             [ warningSection "Overdue Waiting Entries" $
                 drawEntryReportCursorTableSimple
                   drawWaitingEntryCursor
-                  (selectIf WaitingSelected)
-                  (waitingReportCursorEntryReportCursor workReportCursorOverdueWaiting)
+                  (selectIf WorkReportCursorSelectionWaitingSelected)
+                  (unWaitingReportCursor workReportCursorOverdueWaiting)
             | not $ workReportOverdueWaitingEmpty wrc
             ],
             [ warningSection "Overdue Stuck Entries" $
                 verticalNonEmptyCursorTableM
-                  (drawStuckReportEntry NotSelected)
-                  (drawStuckReportEntry (selectIf StuckSelected))
-                  (drawStuckReportEntry NotSelected)
+                  (drawStuckReportEntry SelectNotSelected)
+                  (drawStuckReportEntry (selectIf WorkReportCursorSelectionStuckSelected))
+                  (drawStuckReportEntry SelectNotSelected)
                   sres
-            | sres <- maybeToList (stuckReportCursorNonEmptyCursor workReportCursorOverdueStuck)
+            | sres <- maybeToList (unStuckReportCursor workReportCursorOverdueStuck)
             ],
             [ warningSection "Projects without a next action" $
                 pure $
                   verticalNonEmptyCursorTable
                     ((: []) . drawFilePathInReport)
                     -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
-                    ((: []) . withVisibleSelected (selectIf LimboSelected) . drawFilePathInReport) -- TODO selection
+                    ((: []) . withVisibleSelected (selectIf WorkReportCursorSelectionLimboSelected) . drawFilePathInReport) -- TODO selection
                     ((: []) . drawFilePathInReport)
                     nec
             | nec <- maybeToList workReportCursorLimboProjects
@@ -409,9 +409,9 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
                 Just recs -> do
                   let go = drawWorkReportResultEntryCursor
                   verticalNonEmptyCursorTableWithHeaderM
-                    (go NotSelected)
-                    (go (selectIf ResultsSelected))
-                    (go NotSelected)
+                    (go SelectNotSelected)
+                    (go (selectIf WorkReportCursorSelectionResultsSelected))
+                    (go SelectNotSelected)
                     (toList (drawProjectionHeaderNE drawWorkEnvProjection))
                     recs
             ]
@@ -421,7 +421,7 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
     withHeading (str "Work Report") $
       padAll 1 $
         vBox
-          [ viewport ResourceViewport Vertical $
+          [ viewport ResourceNameViewport Vertical $
               vBox $
                 intersperse (str " ") sections,
             drawEntryReportCursorFilter s workReportCursorResultEntries
@@ -484,22 +484,22 @@ drawProjectionHeaderNE = NE.map drawProjectionHeader
 drawProjectionHeader :: Projection -> Widget n
 drawProjectionHeader =
   withDefAttr projectionHeaderAttr . \case
-    OntoFile -> str "file"
-    OntoHeader -> withAttr headerAttr $ str "header"
-    OntoProperty pn -> drawPropertyName pn
-    OntoTag t -> drawTag t
-    OntoState -> withAttr todoStateAttr $ str "state"
-    OntoTimestamp tn -> drawTimestampName tn
-    OntoAncestor p' -> drawProjectionHeader p'
+    ProjectionOntoFile -> str "file"
+    ProjectionOntoHeader -> withAttr headerAttr $ str "header"
+    ProjectionOntoProperty pn -> drawPropertyName pn
+    ProjectionOntoTag t -> drawTag t
+    ProjectionOntoState -> withAttr todoStateAttr $ str "state"
+    ProjectionOntoTimestamp tn -> drawTimestampName tn
+    ProjectionOntoAncestor p' -> drawProjectionHeader p'
 
 drawProjecteeNE :: Select -> NonEmpty Projectee -> Drawer' (NonEmpty (Widget ResourceName))
 drawProjecteeNE s = traverse (drawProjectee s)
 
 drawProjectee :: Select -> Projectee -> Drawer
 drawProjectee s = \case
-  FileProjection rf -> pure $ drawFilePathInReport rf
-  HeaderProjection h -> pure $ withSelPointer s $ drawHeader h
-  StateProjection ms -> pure $ maybe (str " ") drawTodoState ms
-  TagProjection mt -> pure $ maybe (str " ") drawTag mt
-  PropertyProjection pn mpv -> pure $ maybe (str " ") (drawPropertyValue pn) mpv
-  TimestampProjection _ mts -> maybe (pure $ str " ") drawTimestampWithPrettyRelative mts
+  ProjecteeFileProjection rf -> pure $ drawFilePathInReport rf
+  ProjecteeHeaderProjection h -> pure $ withSelPointer s $ drawHeader h
+  ProjecteeStateProjection ms -> pure $ maybe (str " ") drawTodoState ms
+  ProjecteeTagProjection mt -> pure $ maybe (str " ") drawTag mt
+  ProjecteePropertyProjection pn mpv -> pure $ maybe (str " ") (drawPropertyValue pn) mpv
+  ProjecteeTimestampProjection _ mts -> maybe (pure $ str " ") drawTimestampWithPrettyRelative mts

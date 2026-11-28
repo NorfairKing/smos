@@ -32,7 +32,7 @@ import Smos.Web.Server.Handler.Import
 getBookingR :: Handler Html
 getBookingR = withLogin' $ \username t -> do
   status <- runClientOrErr $ clientGetUserSubscription t
-  let showBookingPage = status /= NotSubscribed
+  let showBookingPage = status /= SubscriptionStatusNotSubscribed
 
   mBookingSettings <- runClientOrErr $ clientGetBookingSettingsMaybe username
   let bookingSettingsSchema = renderPlainSchemaViaCodec @BookingSettings
@@ -82,10 +82,10 @@ getBookUserSlotR :: Username -> Handler Html
 getBookUserSlotR username = do
   BookingSettings {..} <- runClientOrErr $ clientGetBookingSettings username
 
-  let userTimeZoneLabel = bookingSettingTimeZone
+  let userTimeZoneLabel = bookingSettingsTimeZone
   let userTimeZone = tzByLabel userTimeZoneLabel
 
-  ClientForm {..} <- runInputGet $ clientForm bookingSettingAllowedDurations
+  ClientForm {..} <- runInputGet $ clientForm bookingSettingsAllowedDurations
 
   let clientTimeZoneLabel = clientFormTimeZone
   let clientTimeZone = tzByLabel clientTimeZoneLabel
@@ -126,7 +126,7 @@ getBookUserSlotR username = do
       untilDay =
         localDay $
           utcToLocalTimeTZ userTimeZone $
-            addUTCTime (fromIntegral bookingSettingMaximumDaysAhead * nominalDay) now
+            addUTCTime (fromIntegral bookingSettingsMaximumDaysAhead * nominalDay) now
 
   withNavBar $ do
     token <- genToken

@@ -29,9 +29,9 @@ getSettings =
         ]
 
 data Settings = Settings
-  { setTask :: !Header,
-    setTaskFile :: !(Maybe (Path Rel File)),
-    setWorkflowDirSpec :: !WorkflowDirSpec
+  { settingsTask :: !Header,
+    settingsTaskFile :: !(Maybe (Path Rel File)),
+    settingsWorkflowDirSpec :: !WorkflowDirSpec
   }
 
 instance HasParser Settings where
@@ -40,14 +40,14 @@ instance HasParser Settings where
 {-# ANN parseSettings ("NOCOVER" :: String) #-}
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = withSmosConfig $ do
-  setTask <-
+  settingsTask <-
     setting
       [ help "The task. Pass any number of arguments and they will be interpreted as the task together.",
         argument,
         reader $ eitherReader $ (left renderValidationChains . parseHeader) . T.pack,
         metavar "TASK"
       ]
-  setTaskFile <-
+  settingsTaskFile <-
     optional $
       setting
         [ help "The file to put the task in",
@@ -56,5 +56,5 @@ parseSettings = withSmosConfig $ do
           long "file",
           metavar "FILE_PATH"
         ]
-  setWorkflowDirSpec <- settingsParser
+  settingsWorkflowDirSpec <- settingsParser
   pure Settings {..}

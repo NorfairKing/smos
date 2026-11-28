@@ -22,7 +22,7 @@ import GHC.Generics (Generic)
 import Smos.Data
 
 newtype StateHistoryCursor = StateHistoryCursor
-  { stateHistoryCursorNonEmptyCursor :: NonEmptyCursor StateHistoryEntry
+  { unStateHistoryCursor :: NonEmptyCursor StateHistoryEntry
   }
   deriving (Show, Eq, Generic)
 
@@ -47,7 +47,7 @@ rebuildStateHistoryCursor =
   \case
     Nothing -> emptyStateHistory
     Just shc ->
-      StateHistory $ NE.toList . rebuildNonEmptyCursor $ stateHistoryCursorNonEmptyCursor shc
+      StateHistory $ NE.toList . rebuildNonEmptyCursor $ unStateHistoryCursor shc
 
 stateHistoryCursorModTodoState ::
   UTCTime ->
@@ -58,13 +58,13 @@ stateHistoryCursorModTodoState now func mshc = do
   case mshc of
     Nothing -> do
       let e = mkStateHistoryEntry now (func Nothing)
-      constructValid $ StateHistoryCursor {stateHistoryCursorNonEmptyCursor = singletonNonEmptyCursor e}
+      constructValid $ StateHistoryCursor {unStateHistoryCursor = singletonNonEmptyCursor e}
     Just shc ->
-      case rebuildNonEmptyCursor $ stateHistoryCursorNonEmptyCursor shc of
+      case rebuildNonEmptyCursor $ unStateHistoryCursor shc of
         StateHistoryEntry mts _ :| _ -> do
           let e = mkStateHistoryEntry now (func mts)
-          nec <- constructValid $ nonEmptyCursorInsertAtStart e $ stateHistoryCursorNonEmptyCursor shc
-          constructValid $ shc {stateHistoryCursorNonEmptyCursor = nec}
+          nec <- constructValid $ nonEmptyCursorInsertAtStart e $ unStateHistoryCursor shc
+          constructValid $ shc {unStateHistoryCursor = nec}
 
 stateHistoryCursorSetTodoState ::
   UTCTime -> TodoState -> Maybe StateHistoryCursor -> Maybe StateHistoryCursor

@@ -22,11 +22,11 @@ servePostLogin Login {..} = do
       case checkPassword (mkPassword loginPassword) (userHashedPassword user) of
         PasswordCheckSuccess -> setLoggedIn e
         PasswordCheckFail -> do
-          logInfoN $ T.unwords ["Login for username", T.pack (show (usernameText loginUsername)), "failed"]
+          logInfoN $ T.unwords ["Login for username", T.pack (show (unUsername loginUsername)), "failed"]
           throwError err401
   where
     setLoggedIn (Entity uid User {..}) = do
-      logInfoN $ T.unwords ["Login from user", T.pack (show (usernameText userName)), "succeeded"]
+      logInfoN $ T.unwords ["Login from user", T.pack (show (unUsername userName)), "succeeded"]
       let cookie = AuthNCookie {authNCookieUsername = userName}
       ServerEnv {..} <- ask
       mCookie <- liftIO $ makeSessionCookieBS serverEnvCookieSettings serverEnvJWTSettings cookie

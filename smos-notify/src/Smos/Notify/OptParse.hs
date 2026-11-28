@@ -22,10 +22,10 @@ getSettings :: IO Settings
 getSettings = runSettingsParser version "Smos' notification tool"
 
 data Settings = Settings
-  { setDirectorySettings :: !DirectorySettings,
-    setDatabase :: !(Path Abs File),
-    setNotifySend :: !(Path Abs File),
-    setLogLevel :: !LogLevel
+  { settingsDirectorySettings :: !DirectorySettings,
+    settingsDatabase :: !(Path Abs File),
+    settingsNotifySend :: !(Path Abs File),
+    settingsLogLevel :: !LogLevel
   }
 
 instance HasParser Settings where
@@ -34,9 +34,9 @@ instance HasParser Settings where
 {-# ANN parseSettings ("NOCOVER" :: String) #-}
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = withSmosConfig $ do
-  setDirectorySettings <- settingsParser
+  settingsDirectorySettings <- settingsParser
   let sub = subConfig_ "notify" . subEnv_ "notify"
-  setDatabase <-
+  settingsDatabase <-
     sub $
       choice
         [ filePathSetting
@@ -47,7 +47,7 @@ parseSettings = withSmosConfig $ do
             dataDir <- getXdgDir XdgData (Just [reldir|smos|])
             resolveFile dataDir "notify.sqlite3"
         ]
-  setNotifySend <-
+  settingsNotifySend <-
     sub $
       choice
         [ filePathSetting
@@ -60,5 +60,5 @@ parseSettings = withSmosConfig $ do
               Nothing -> die "could not find a notify-send executable."
               Just e -> pure e
         ]
-  setLogLevel <- sub settingsParser
+  settingsLogLevel <- sub settingsParser
   pure Settings {..}

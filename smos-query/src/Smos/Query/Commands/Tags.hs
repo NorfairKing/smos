@@ -15,10 +15,10 @@ smosQueryTags :: TagsSettings -> Q ()
 smosQueryTags TagsSettings {..} = do
   es <-
     sourceToList $
-      streamSmosFiles tagsSetHideArchive
+      streamSmosFiles tagsSettingsHideArchive
         .| streamParseSmosFiles
         .| smosFileCursors
-        .| mFilterConduit tagsSetFilter
+        .| mFilterConduit tagsSettingsFilter
         .| smosCursorCurrents
         .| C.map snd
   let tagsReport = makeTagsReport es
@@ -27,7 +27,7 @@ smosQueryTags TagsSettings {..} = do
 
 renderTagsReport :: ColourSettings -> TagsReport -> [Chunk]
 renderTagsReport colourSettings TagsReport {..} =
-  formatAsBicolourTable colourSettings $ map (uncurry go) $ sortOn (Down . snd) $ M.toList tagsReportMap
+  formatAsBicolourTable colourSettings $ map (uncurry go) $ sortOn (Down . snd) $ M.toList unTagsReport
   where
     go :: Tag -> Int -> [Chunk]
     go t n = [tagChunk t, intChunk n]

@@ -15,15 +15,15 @@ smosQueryWaiting :: WaitingSettings -> Q ()
 smosQueryWaiting WaitingSettings {..} = do
   dc <- asks envDirectorySettings
   sp <- getShouldPrint
-  report <- produceWaitingReport waitingSetFilter waitingSetHideArchive sp dc
+  report <- produceWaitingReport waitingSettingsFilter waitingSettingsHideArchive sp dc
 
   now <- liftIO getCurrentTime
   colourSettings <- asks envColourSettings
 
-  outputChunks $ renderWaitingReport colourSettings waitingSetThreshold now report
+  outputChunks $ renderWaitingReport colourSettings waitingSettingsThreshold now report
 
 renderWaitingReport :: ColourSettings -> Time -> UTCTime -> WaitingReport -> [Chunk]
 renderWaitingReport colourSettings threshold now WaitingReport {..} =
   formatAsBicolourTable colourSettings $
     map underline [chunk "file", headerChunk "header", fore blue $ chunk "waiting", chunk "threshold"]
-      : map (formatWaitingEntry threshold now) waitingReportEntries
+      : map (formatWaitingEntry threshold now) unWaitingReport

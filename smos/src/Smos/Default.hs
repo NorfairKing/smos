@@ -10,10 +10,10 @@ defaultSmos = smos defaultConfig
 defaultConfig :: SmosConfig
 defaultConfig =
   SmosConfig
-    { configKeyMap = defaultKeyMap,
-      configReportSettings = defaultReportSettings,
-      configExplainerMode = True,
-      configSandboxMode = False
+    { smosConfigKeyMap = defaultKeyMap,
+      smosConfigReportSettings = defaultReportSettings,
+      smosConfigExplainerMode = True,
+      smosConfigSandboxMode = False
     }
 
 defaultKeyMap :: KeyMap
@@ -324,7 +324,7 @@ defaultReportsKeyMap =
 defaultNextActionReportKeyMap :: NextActionReportKeyMap
 defaultNextActionReportKeyMap =
   NextActionReportKeyMap
-    { nextActionReportMatchers =
+    { nextActionReportKeyMapMatchers =
         listMatchers
           [ exactKey KUp prevNextAction,
             exactChar 'k' prevNextAction,
@@ -337,7 +337,7 @@ defaultNextActionReportKeyMap =
             exactKey KEnter enterNextActionFile,
             exactChar '/' selectNextActionFilter
           ],
-      nextActionReportSearchMatchers =
+      nextActionReportKeyMapSearchMatchers =
         listMatchers
           [ anyChar insertNextActionFilter,
             exactKey KEnter selectNextActionReport,
@@ -345,13 +345,13 @@ defaultNextActionReportKeyMap =
             exactKey KBS removeNextActionFilter,
             exactKey KDel deleteNextActionFilter
           ],
-      nextActionReportAnyMatchers = []
+      nextActionReportKeyMapAnyMatchers = []
     }
 
 defaultWaitingReportKeyMap :: WaitingReportKeyMap
 defaultWaitingReportKeyMap =
   WaitingReportKeyMap
-    { waitingReportMatchers =
+    { waitingReportKeyMapMatchers =
         listMatchers
           [ exactKey KUp prevWaiting,
             exactChar 'k' prevWaiting,
@@ -364,7 +364,7 @@ defaultWaitingReportKeyMap =
             exactKey KEnter enterWaitingFile,
             exactChar '/' selectWaitingFilter
           ],
-      waitingReportSearchMatchers =
+      waitingReportKeyMapSearchMatchers =
         listMatchers
           [ anyChar insertWaitingFilter,
             exactKey KEnter selectWaitingReport,
@@ -372,13 +372,13 @@ defaultWaitingReportKeyMap =
             exactKey KBS removeWaitingFilter,
             exactKey KDel deleteWaitingFilter
           ],
-      waitingReportAnyMatchers = listMatchers []
+      waitingReportKeyMapAnyMatchers = listMatchers []
     }
 
 defaultOngoingReportKeyMap :: OngoingReportKeyMap
 defaultOngoingReportKeyMap =
   OngoingReportKeyMap
-    { ongoingReportMatchers =
+    { ongoingReportKeyMapMatchers =
         listMatchers
           [ exactKey KUp prevOngoing,
             exactChar 'k' prevOngoing,
@@ -391,7 +391,7 @@ defaultOngoingReportKeyMap =
             exactKey KEnter enterOngoingFile,
             exactChar '/' selectOngoingFilter
           ],
-      ongoingReportSearchMatchers =
+      ongoingReportKeyMapSearchMatchers =
         listMatchers
           [ anyChar insertOngoingFilter,
             exactKey KEnter selectOngoingReport,
@@ -399,13 +399,13 @@ defaultOngoingReportKeyMap =
             exactKey KBS removeOngoingFilter,
             exactKey KDel deleteOngoingFilter
           ],
-      ongoingReportAnyMatchers = listMatchers []
+      ongoingReportKeyMapAnyMatchers = listMatchers []
     }
 
 defaultTimestampsReportKeyMap :: TimestampsReportKeyMap
 defaultTimestampsReportKeyMap =
   TimestampsReportKeyMap
-    { timestampsReportMatchers =
+    { timestampsReportKeyMapMatchers =
         listMatchers
           [ exactKey KUp prevTimestamps,
             exactChar 'k' prevTimestamps,
@@ -418,7 +418,7 @@ defaultTimestampsReportKeyMap =
             exactKey KEnter enterTimestampsFile,
             exactChar '/' selectTimestampsFilter
           ],
-      timestampsReportSearchMatchers =
+      timestampsReportKeyMapSearchMatchers =
         listMatchers
           [ anyChar insertTimestampsFilter,
             exactKey KEnter selectTimestampsReport,
@@ -426,13 +426,13 @@ defaultTimestampsReportKeyMap =
             exactKey KBS removeTimestampsFilter,
             exactKey KDel deleteTimestampsFilter
           ],
-      timestampsReportAnyMatchers = listMatchers []
+      timestampsReportKeyMapAnyMatchers = listMatchers []
     }
 
 defaultStuckReportKeyMap :: StuckReportKeyMap
 defaultStuckReportKeyMap =
   StuckReportKeyMap
-    { stuckReportMatchers =
+    { stuckReportKeyMapMatchers =
         listMatchers
           [ exactKey KUp prevStuck,
             exactChar 'k' prevStuck,
@@ -444,13 +444,13 @@ defaultStuckReportKeyMap =
             exactChar 'G' lastStuck,
             exactKey KEnter enterStuckFile
           ],
-      stuckReportAnyMatchers = listMatchers []
+      stuckReportKeyMapAnyMatchers = listMatchers []
     }
 
 defaultWorkReportKeyMap :: WorkReportKeyMap
 defaultWorkReportKeyMap =
   WorkReportKeyMap
-    { workReportMatchers =
+    { workReportKeyMapMatchers =
         listMatchers
           [ exactKey KUp prevWork,
             exactChar 'k' prevWork,
@@ -463,7 +463,7 @@ defaultWorkReportKeyMap =
             exactKey KEnter enterWorkFile,
             exactChar '/' selectWorkFilter
           ],
-      workReportSearchMatchers =
+      workReportKeyMapSearchMatchers =
         listMatchers
           [ anyChar insertWorkFilter,
             exactKey KEnter selectWorkReport,
@@ -471,7 +471,7 @@ defaultWorkReportKeyMap =
             exactKey KBS removeWorkFilter,
             exactKey KDel deleteWorkFilter
           ],
-      workReportAnyMatchers = listMatchers []
+      workReportKeyMapAnyMatchers = listMatchers []
     }
 
 defaultHelpKeyMap :: HelpKeyMap

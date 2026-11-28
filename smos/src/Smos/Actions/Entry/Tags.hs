@@ -54,25 +54,25 @@ allTagsUsingCharActions = [tagsInsert, tagsAppend]
 tagsSet :: Tag -> Action
 tagsSet t =
   Action
-    { actionName = mconcat ["tagsSet_", ActionName (tagText t)],
+    { actionName = mconcat ["tagsSet_", ActionName (unTag t)],
       actionFunc = modifyMTagsCursorM $ tagsCursorSetTag t,
-      actionDescription = T.unwords ["Set the", tagText t, "tag"]
+      actionDescription = T.unwords ["Set the", unTag t, "tag"]
     }
 
 tagsUnset :: Tag -> Action
 tagsUnset t =
   Action
-    { actionName = mconcat ["tagsUnset_", ActionName (tagText t)],
+    { actionName = mconcat ["tagsUnset_", ActionName (unTag t)],
       actionFunc = modifyTagsCursorMD $ tagsCursorUnsetTag t,
-      actionDescription = T.unwords ["Unset the", tagText t, "tag"]
+      actionDescription = T.unwords ["Unset the", unTag t, "tag"]
     }
 
 tagsToggle :: Tag -> Action
 tagsToggle t =
   Action
-    { actionName = mconcat ["tagsToggle_", ActionName (tagText t)],
+    { actionName = mconcat ["tagsToggle_", ActionName (unTag t)],
       actionFunc = modifyMTagsCursorD $ tagsCursorToggleTag t,
-      actionDescription = T.unwords ["Toggle the", tagText t, "tag"]
+      actionDescription = T.unwords ["Toggle the", unTag t, "tag"]
     }
 
 tagsInsert :: ActionUsing Char

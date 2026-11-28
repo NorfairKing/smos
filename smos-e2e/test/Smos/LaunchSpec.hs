@@ -25,15 +25,15 @@ spec = do
       startupSpec workflowDirSpec startupFile = do
         let config =
               defaultConfig
-                { configReportSettings =
+                { smosConfigReportSettings =
                     defaultReportSettings
-                      { reportSettingDirectorySettings =
+                      { reportSettingsDirectorySettings =
                           defaultDirectorySettings
-                            { directoryConfigWorkflowFileSpec = workflowDirSpec
+                            { directorySettingsConfigWorkflowFileSpec = workflowDirSpec
                             }
                       }
                 }
-        withSmosInstance config (Just $ StartingFile startupFile) $ \smosHandle -> do
+        withSmosInstance config (Just $ StartingPathFile startupFile) $ \smosHandle -> do
           threadDelay 100_000 -- Wait a bit to be sure that smos did the initialisation
           let smosAsync = terminalHandleAsync smosHandle
           link smosAsync
@@ -52,7 +52,7 @@ spec = do
                 withSystemTempDir "smos-test" $ \td -> do
                   let wd = td </> rd
                   let file = td </> rf
-                  startupSpec (AbsoluteWorkflow wd) file
+                  startupSpec (WorkflowDirSpecAbsolute wd) file
           specify "on an existent file works fine" $
             forAllValid $ \rd ->
               forAllValid $ \rf ->
@@ -61,7 +61,7 @@ spec = do
                     let wd = td </> rd
                     let file = td </> rf
                     writeSmosFile file sf
-                    startupSpec (AbsoluteWorkflow wd) file
+                    startupSpec (WorkflowDirSpecAbsolute wd) file
         describe "existent workflow dir" $ do
           specify "on a nonexistent file works fine" $
             forAllValid $ \rd ->
@@ -70,7 +70,7 @@ spec = do
                   let wd = td </> rd
                   ensureDir wd
                   let file = td </> rf
-                  startupSpec (AbsoluteWorkflow wd) file
+                  startupSpec (WorkflowDirSpecAbsolute wd) file
           specify "on an existent file works fine" $
             forAllValid $ \rd ->
               forAllValid $ \rf ->
@@ -80,7 +80,7 @@ spec = do
                     ensureDir wd
                     let file = td </> rf
                     writeSmosFile file sf
-                    startupSpec (AbsoluteWorkflow wd) file
+                    startupSpec (WorkflowDirSpecAbsolute wd) file
       describe "an unspecified" $ do
         describe "nonexistent workflow dir" $ do
           specify "on a nonexistent file works fine" $
@@ -91,7 +91,7 @@ spec = do
                     let home = td </> homeRel
                     let file = td </> rf
                     setEnv "HOME" $ fromAbsDir home
-                    startupSpec (WorkflowInHome rd) file
+                    startupSpec (WorkflowDirSpecInHome rd) file
           specify "on an existent file works fine" $
             forAllValid $ \rd ->
               forAllValid $ \homeRel ->
@@ -102,7 +102,7 @@ spec = do
                       let file = td </> rf
                       writeSmosFile file sf
                       setEnv "HOME" $ fromAbsDir home
-                      startupSpec (WorkflowInHome rd) file
+                      startupSpec (WorkflowDirSpecInHome rd) file
         describe "existent workflow dir" $ do
           specify "on a nonexistent file works fine" $
             forAllValid $ \rd ->
@@ -113,7 +113,7 @@ spec = do
                     ensureDir $ home </> rd
                     let file = td </> rf
                     setEnv "HOME" $ fromAbsDir home
-                    startupSpec (WorkflowInHome rd) file
+                    startupSpec (WorkflowDirSpecInHome rd) file
           specify "on an existent file works fine" $
             forAllValid $ \rd ->
               forAllValid $ \homeRel ->
@@ -125,4 +125,4 @@ spec = do
                       let file = td </> rf
                       writeSmosFile file sf
                       setEnv "HOME" $ fromAbsDir home
-                      startupSpec (WorkflowInHome rd) file
+                      startupSpec (WorkflowDirSpecInHome rd) file

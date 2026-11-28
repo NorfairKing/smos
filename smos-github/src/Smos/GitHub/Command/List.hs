@@ -35,29 +35,29 @@ import Text.Colour.Term
 
 githubList :: Settings -> IO ()
 githubList Settings {..} = do
-  wd <- resolveDirWorkflowDir setDirectorySettings
-  case setGitHubOauthToken of
+  wd <- resolveDirWorkflowDir settingsDirectorySettings
+  case settingsGitHubOauthToken of
     Nothing -> putStrLn "WARNING: No OAUTH token configured. Some functionality may not work without it."
     Just _ -> pure ()
   trips <-
     runConduit $
-      streamSmosFilesFromWorkflowRel HideArchive setDirectorySettings
+      streamSmosFilesFromWorkflowRel HideArchive settingsDirectorySettings
         .| parseSmosFilesRel wd
-        .| printShouldPrint (PrintWarning stderr)
+        .| printShouldPrint (ShouldPrintWarning stderr)
         .| smosFileEntries
         .| C.concatMap (\(rf, e) -> (,,) rf e <$> parseEntryGitHubUrl e) -- C.concatMap generalises mapMaybe
         .| sinkList
-  let mAuth = OAuth . TE.encodeUtf8 <$> setGitHubOauthToken
+  let mAuth = OAuth . TE.encodeUtf8 <$> settingsGitHubOauthToken
   report <- completeListReport mAuth trips
-  putChunksLocale $ renderGitHubListReport setColourSettings report
+  putChunksLocale $ renderGitHubListReport settingsColourSettings report
 
 parseEntryGitHubUrl :: Entry -> Maybe GitHubUrl
 parseEntryGitHubUrl e = do
   guard (not (entryIsDone e))
   up <- M.lookup "url" $ entryProperties e
-  parseGitHubUrl (T.unpack (propertyValueText up))
+  parseGitHubUrl (T.unpack (unPropertyValue up))
 
-newtype GitHubListReport = GitHubListReport {githubListReportRows :: [ListReportRow]}
+newtype GitHubListReport = GitHubListReport {unGitHubListReport :: [ListReportRow]}
 
 completeListReport :: Maybe GitHub.Auth -> [(Path Rel File, Entry, GitHubUrl)] -> IO GitHubListReport
 completeListReport mAuth = fmap (GitHubListReport . sortOn listReportRowBall) . mapConcurrently (fillInRow mAuth)
@@ -65,7 +65,7 @@ completeListReport mAuth = fmap (GitHubListReport . sortOn listReportRowBall) . 
 renderGitHubListReport :: ColourSettings -> GitHubListReport -> [Chunk]
 renderGitHubListReport colourSettings GitHubListReport {..} =
   formatAsBicolourTable colourSettings $
-    headerRow : map renderListReportRow githubListReportRows
+    headerRow : map renderListReportRow unGitHubListReport
 
 headerRow :: [Chunk]
 headerRow =
@@ -96,14 +96,14 @@ fillInRow mAuth (listReportRowPath, listReportRowEntry, listReportRowGitHubUrl) 
             Left _ -> Nothing -- TODO this is debatable, we probably want to die instead.
             Right r -> Just r
   (listReportRowState, listReportRowMerged, mRemoteLastUpdate) <- case listReportRowGitHubUrl of
-    PullRequestUrl o r i -> do
+    GitHubUrlPullRequest o r i -> do
       pr <- mGitHub $ GitHub.pullRequestR o r i
       pure
         ( GitHub.pullRequestState <$> pr,
           pr >>= GitHub.pullRequestMergedAt,
           GitHub.pullRequestUpdatedAt <$> pr
         )
-    IssueUrl o r i -> do
+    GitHubUrlIssue o r i -> do
       iss <- mGitHub $ GitHub.issueR o r i
       pure
         ( GitHub.issueState <$> iss,
@@ -139,8 +139,8 @@ renderListReportRow ListReportRow {..} =
 
 githubUrlChunks :: GitHubUrl -> [Chunk]
 githubUrlChunks = \case
-  PullRequestUrl n r i -> [nameChunk n, nameChunk r, issueNumberChunk i]
-  IssueUrl n r i -> [nameChunk n, nameChunk r, issueNumberChunk i]
+  GitHubUrlPullRequest n r i -> [nameChunk n, nameChunk r, issueNumberChunk i]
+  GitHubUrlIssue n r i -> [nameChunk n, nameChunk r, issueNumberChunk i]
 
 nameChunk :: Name a -> Chunk
 nameChunk = chunk . untagName

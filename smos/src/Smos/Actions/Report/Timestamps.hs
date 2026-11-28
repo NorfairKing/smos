@@ -39,15 +39,15 @@ reportTimestamps =
     { actionName = "reportTimestamps",
       actionFunc = modifyEditorCursorS $ \ec -> do
         saveCurrentSmosFile
-        dc <- asks $ reportSettingDirectorySettings . configReportSettings
+        dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
         zone <- liftIO loadLocalTZ
         now <- liftIO getCurrentTime
         let today = localDay $ utcToLocalTimeTZ zone now
-        narc <- liftIO $ produceTimestampsReportCursor today Today Nothing HideArchive DontPrint dc
+        narc <- liftIO $ produceTimestampsReportCursor today PeriodToday Nothing HideArchive ShouldPrintDont dc
         pure $
           ec
-            { editorCursorSelection = ReportSelected,
-              editorCursorReportCursor = Just $ ReportTimestamps narc
+            { editorCursorSelection = EditorSelectionReportSelected,
+              editorCursorReportCursor = Just $ ReportCursorTimestamps narc
             },
       actionDescription = "Timestamps report"
     }
@@ -92,17 +92,17 @@ enterTimestampsFile =
         ss <- get
         case editorCursorReportCursor $ smosStateCursor ss of
           Just rc -> case rc of
-            ReportTimestamps wrc -> do
-              dc <- asks $ reportSettingDirectorySettings . configReportSettings
+            ReportCursorTimestamps wrc -> do
+              dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
               wd <- liftIO $ resolveDirWorkflowDir dc
               case timestampsReportCursorBuildSmosFileCursor wd wrc of
                 Nothing -> pure ()
                 Just (fp, sfc) -> void $ switchToCursor fp (Just sfc)
-            ReportNextActions {} -> pure ()
-            ReportWaiting {} -> pure ()
-            ReportOngoing {} -> pure ()
-            ReportStuck {} -> pure ()
-            ReportWork {} -> pure ()
+            ReportCursorNextActions {} -> pure ()
+            ReportCursorWaiting {} -> pure ()
+            ReportCursorOngoing {} -> pure ()
+            ReportCursorStuck {} -> pure ()
+            ReportCursorWork {} -> pure ()
           Nothing -> pure (),
       actionDescription = "Enter the currently selected timestamps entry"
     }

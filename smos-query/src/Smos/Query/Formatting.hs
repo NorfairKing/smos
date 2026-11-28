@@ -78,7 +78,7 @@ formatOngoingEntry zone now OngoingEntry {..} =
 
 beginEndChunks :: TZ -> UTCTime -> BeginEnd -> [Chunk]
 beginEndChunks zone now = \case
-  OnlyBegin begin ->
+  BeginEndOnlyBegin begin ->
     [ fore brown $ chunk $ timestampPrettyText begin,
       fore white $ relativeTimestampChunk zone now begin,
       "",
@@ -86,7 +86,7 @@ beginEndChunks zone now = \case
       "",
       ""
     ]
-  OnlyEnd end ->
+  BeginEndOnlyEnd end ->
     [ "",
       "",
       "",
@@ -123,13 +123,13 @@ renderProjectionHeader :: Projection -> Chunk
 renderProjectionHeader p =
   underline $
     case p of
-      OntoFile -> chunk "file"
-      OntoHeader -> chunk "header"
-      OntoProperty pn -> chunk $ propertyNameText pn
-      OntoTag t -> chunk $ tagText t
-      OntoState -> chunk "state"
-      OntoTimestamp tn -> chunk $ timestampNameText tn
-      OntoAncestor p' -> renderProjectionHeader p'
+      ProjectionOntoFile -> chunk "file"
+      ProjectionOntoHeader -> chunk "header"
+      ProjectionOntoProperty pn -> chunk $ unPropertyName pn
+      ProjectionOntoTag t -> chunk $ unTag t
+      ProjectionOntoState -> chunk "state"
+      ProjectionOntoTimestamp tn -> chunk $ unTimestampName tn
+      ProjectionOntoAncestor p' -> renderProjectionHeader p'
 
 renderProjectees :: [Projectee] -> [Chunk]
 renderProjectees = map projecteeChunk
@@ -137,12 +137,12 @@ renderProjectees = map projecteeChunk
 projecteeChunk :: Projectee -> Chunk
 projecteeChunk =
   \case
-    FileProjection rp -> pathChunk rp
-    HeaderProjection h -> headerChunk h
-    StateProjection s -> mTodoStateChunk s
-    TagProjection mt -> maybe (chunk "") tagChunk mt
-    PropertyProjection pn pv -> maybe (chunk "") (propertyValueChunk pn) pv
-    TimestampProjection tn tv -> maybe (chunk "") (timestampChunk tn) tv
+    ProjecteeFileProjection rp -> pathChunk rp
+    ProjecteeHeaderProjection h -> headerChunk h
+    ProjecteeStateProjection s -> mTodoStateChunk s
+    ProjecteeTagProjection mt -> maybe (chunk "") tagChunk mt
+    ProjecteePropertyProjection pn pv -> maybe (chunk "") (propertyValueChunk pn) pv
+    ProjecteeTimestampProjection tn tv -> maybe (chunk "") (timestampChunk tn) tv
 
 timeChunk :: Time -> Chunk
 timeChunk = chunk . renderTime

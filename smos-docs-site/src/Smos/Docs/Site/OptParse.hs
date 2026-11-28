@@ -18,12 +18,12 @@ getSettings :: IO Settings
 getSettings = runSettingsParser version "Smos' docs site"
 
 data Settings = Settings
-  { settingLogLevel :: !LogLevel,
-    settingPort :: !Int,
-    settingAPIServerUrl :: !(Maybe Text),
-    settingWebServerUrl :: !(Maybe Text),
-    settingGoogleAnalyticsTracking :: !(Maybe Text),
-    settingGoogleSearchConsoleVerification :: !(Maybe Text)
+  { settingsLogLevel :: !LogLevel,
+    settingsPort :: !Int,
+    settingsAPIServerUrl :: !(Maybe Text),
+    settingsWebServerUrl :: !(Maybe Text),
+    settingsGoogleAnalyticsTracking :: !(Maybe Text),
+    settingsGoogleSearchConsoleVerification :: !(Maybe Text)
   }
 
 instance HasParser Settings where
@@ -33,8 +33,8 @@ instance HasParser Settings where
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = subEnv_ "smos-docs-site" $
   withLocalYamlConfig $ do
-    settingLogLevel <- settingsParser
-    settingPort <-
+    settingsLogLevel <- settingsParser
+    settingsPort <-
       setting
         [ help "The port to serve web requests on",
           reader auto,
@@ -42,7 +42,7 @@ parseSettings = subEnv_ "smos-docs-site" $
           value 8080,
           metavar "PORT"
         ]
-    settingAPIServerUrl <-
+    settingsAPIServerUrl <-
       optional $
         setting
           [ help "The url for the api to use",
@@ -50,7 +50,7 @@ parseSettings = subEnv_ "smos-docs-site" $
             name "api-url",
             metavar "URL"
           ]
-    settingWebServerUrl <-
+    settingsWebServerUrl <-
       optional $
         setting
           [ help "The url for the web server to refer to",
@@ -58,7 +58,7 @@ parseSettings = subEnv_ "smos-docs-site" $
             name "web-url",
             metavar "URL"
           ]
-    settingGoogleAnalyticsTracking <-
+    settingsGoogleAnalyticsTracking <-
       optional $
         setting
           [ help "The Google analytics tracking code",
@@ -66,7 +66,7 @@ parseSettings = subEnv_ "smos-docs-site" $
             name "google-analytics-tracking",
             metavar "CODE"
           ]
-    settingGoogleSearchConsoleVerification <-
+    settingsGoogleSearchConsoleVerification <-
       optional $
         setting
           [ help "The Google search console verification code",

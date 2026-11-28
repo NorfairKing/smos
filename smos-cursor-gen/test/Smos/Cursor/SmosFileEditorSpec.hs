@@ -30,7 +30,7 @@ spec = modifyMaxShrinks (const 1) $ do
               liftIO $ case errOrCursor of
                 Nothing -> expectationFailure "Locking should have been possible"
                 Just (Left err) -> expectationFailure (renderSmosFileParseError err)
-                Just (Right SmosFileEditorCursor {..}) -> smosFileEditorPath `shouldBe` p
+                Just (Right SmosFileEditorCursor {..}) -> smosFileEditorCursorPath `shouldBe` p
     it "creates a history with an empty starting point for a nonexistent file" $
       withSystemTempDir "smos-test" $ \d -> do
         p <- resolveFile d "test.smos" :: IO (Path Abs File)
@@ -39,7 +39,7 @@ spec = modifyMaxShrinks (const 1) $ do
           liftIO $ case errOrCursor of
             Nothing -> expectationFailure "Locking should have been possible"
             Just (Left err) -> expectationFailure (renderSmosFileParseError err)
-            Just (Right sfec) -> smosFileEditorStartingPoint sfec `shouldBe` Nothing
+            Just (Right sfec) -> smosFileEditorCursorStartingPoint sfec `shouldBe` Nothing
   describe "smosFileEditorCursorSave" $ do
     it "does not create a file if a nonexistent file is not changed" $
       withSystemTempDir "smos-test" $ \d -> do

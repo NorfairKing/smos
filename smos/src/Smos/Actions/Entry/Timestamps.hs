@@ -62,7 +62,7 @@ timestampsSelect tsn =
       actionDescription = mconcat ["Select a timestamp for name ", t]
     }
   where
-    t = timestampNameText tsn
+    t = unTimestampName tsn
 
 timestampsInsert :: ActionUsing Char
 timestampsInsert =

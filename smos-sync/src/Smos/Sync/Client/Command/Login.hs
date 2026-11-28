@@ -9,7 +9,7 @@ import Smos.Sync.Client.OptParse
 
 loginSmosSyncClient :: Settings -> IO ()
 loginSmosSyncClient Settings {..} =
-  withClientEnv setServerUrl $ \cenv ->
+  withClientEnv settingsServerUrl $ \cenv ->
     withClientVersionCheck cenv $
-      runFilteredLogger setLogLevel $
-        withLogin cenv setSessionPath setUsername setPassword (const $ pure ())
+      runFilteredLogger settingsLogLevel $
+        withLogin cenv settingsSessionPath settingsUsername settingsPassword (const $ pure ())

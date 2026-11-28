@@ -23,7 +23,7 @@ getBackupsR :: Handler Html
 getBackupsR = withLogin $ \t -> do
   now <- liftIO getCurrentTime
   status <- runClientOrErr $ clientGetUserSubscription t
-  let showBackupPage = status /= NotSubscribed
+  let showBackupPage = status /= SubscriptionStatusNotSubscribed
   backups <- runClientOrErr $ clientGetListBackups t
   withNavBar $ do
     token <- genToken

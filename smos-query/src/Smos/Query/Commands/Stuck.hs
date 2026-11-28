@@ -16,11 +16,11 @@ smosQueryStuck StuckSettings {..} = do
     fmap makeStuckReport $
       sourceToList $
         streamSmosProjectsQ
-          .| mFilterConduit (FilterFst <$> stuckSetFilter)
+          .| mFilterConduit (FilterFst <$> stuckSettingsFilter)
           .| C.map (uncurry (makeStuckReportEntry zone))
           .| C.catMaybes
   colourSettings <- asks envColourSettings
-  outputChunks $ renderStuckReport colourSettings stuckSetThreshold now stuckReport
+  outputChunks $ renderStuckReport colourSettings stuckSettingsThreshold now stuckReport
 
 renderStuckReport :: ColourSettings -> Time -> UTCTime -> StuckReport -> [Chunk]
 renderStuckReport colourSettings threshold now =

@@ -21,9 +21,9 @@ import Smos.Scheduler.Schedule
 import System.Exit
 
 check :: Settings -> IO ()
-check Settings {..} = runFilteredLogger setLogLevel $ do
-  wd <- liftIO $ resolveDirWorkflowDir setDirectorySettings
-  errs <- execWriterT $ scheduleCheck wd setSchedule
+check Settings {..} = runFilteredLogger settingsLogLevel $ do
+  wd <- liftIO $ resolveDirWorkflowDir settingsDirectorySettings
+  errs <- execWriterT $ scheduleCheck wd settingsSchedule
   case NE.nonEmpty errs of
     Nothing -> pure ()
     Just ne -> do
@@ -44,7 +44,7 @@ renderScheduleError = \case
     unlines $
       unwords
         [ "Failed to render a destination file template:",
-          fromRelFile (destinationPathTemplatePath tf)
+          fromRelFile (unDestinationPathTemplate tf)
         ]
         : map prettyRenderError (NE.toList errs)
   ScheduleErrorMissingTemplateFile f ->

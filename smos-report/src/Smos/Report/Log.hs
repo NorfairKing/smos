@@ -37,10 +37,10 @@ instance Validity LogEvent
 
 -- The order of these constructors matters because ClockOut should happen before ClockIn
 data LogEventType
-  = StateChange !(Maybe TodoState) !(Maybe TodoState)
-  | ClockOut
-  | ClockIn
-  | TimestampEvent !TimestampName
+  = LogEventTypeStateChange !(Maybe TodoState) !(Maybe TodoState)
+  | LogEventTypeClockOut
+  | LogEventTypeClockIn
+  | LogEventTypeTimestamp !TimestampName
   deriving (Show, Eq, Ord, Generic)
 
 instance Validity LogEventType
@@ -72,22 +72,22 @@ makeLogbookLogEntries :: Entry -> [LogEvent]
 makeLogbookLogEntries e = go (entryLogbook e)
   where
     go = \case
-      (LogOpen u es) ->
+      (LogbookOpen u es) ->
         LogEvent
           { logEventTimestamp = u,
-            logEventType = ClockIn
+            logEventType = LogEventTypeClockIn
           }
           : goEs es
-      (LogClosed es) -> goEs es
+      (LogbookClosed es) -> goEs es
     goEs = concatMap goE
     goE LogbookEntry {..} =
       [ LogEvent
           { logEventTimestamp = logbookEntryStart,
-            logEventType = ClockIn
+            logEventType = LogEventTypeClockIn
           },
         LogEvent
           { logEventTimestamp = logbookEntryEnd,
-            logEventType = ClockOut
+            logEventType = LogEventTypeClockOut
           }
       ]
 
@@ -98,7 +98,7 @@ makeStateHistoryLogEntries = map (uncurry go) . conseqs . unStateHistory . entry
     go mold new =
       LogEvent
         { logEventTimestamp = stateHistoryEntryTimestamp new,
-          logEventType = StateChange (mold >>= stateHistoryEntryNewState) (stateHistoryEntryNewState new)
+          logEventType = LogEventTypeStateChange (mold >>= stateHistoryEntryNewState) (stateHistoryEntryNewState new)
         }
     conseqs :: [a] -> [(Maybe a, a)]
     conseqs = \case
@@ -113,5 +113,5 @@ makeTimestampLogEntries tz = map (uncurry go) . M.toList . entryTimestamps
     go tsn ts =
       LogEvent
         { logEventTimestamp = localTimeToUTCTZ tz $ timestampLocalTime ts,
-          logEventType = TimestampEvent tsn
+          logEventType = LogEventTypeTimestamp tsn
         }

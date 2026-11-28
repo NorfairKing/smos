@@ -49,12 +49,12 @@ emptyEntryReportCursor =
     { entryReportCursorEntryReportEntryCursors = [],
       entryReportCursorSelectedEntryReportEntryCursors = Nothing,
       entryReportCursorFilterBar = emptyTextCursor,
-      entryReportCursorSelection = EntryReportSelected
+      entryReportCursorSelection = EntryReportCursorSelectionSelected
     }
 
 data EntryReportCursorSelection
-  = EntryReportSelected
-  | EntryReportFilterSelected
+  = EntryReportCursorSelectionSelected
+  | EntryReportCursorSelectionFilterSelected
   deriving (Show, Eq, Generic)
 
 instance Validity EntryReportCursorSelection
@@ -125,7 +125,7 @@ makeEntryReportCursor naecs =
     { entryReportCursorEntryReportEntryCursors = naecs,
       entryReportCursorSelectedEntryReportEntryCursors = makeNEEntryReportEntryCursor naecs,
       entryReportCursorFilterBar = emptyTextCursor,
-      entryReportCursorSelection = EntryReportSelected
+      entryReportCursorSelection = EntryReportCursorSelectionSelected
     }
 
 makeNEEntryReportEntryCursor :: [EntryReportEntryCursor a] -> Maybe (NonEmptyCursor (EntryReportEntryCursor a))
@@ -159,14 +159,14 @@ entryReportCursorLast = entryReportCursorSelectedEntryReportEntryCursorsL %~ fma
 entryReportCursorSelectReport :: EntryReportCursor a -> Maybe (EntryReportCursor a)
 entryReportCursorSelectReport = entryReportCursorSelectionL $
   \case
-    EntryReportSelected -> Nothing
-    EntryReportFilterSelected -> Just EntryReportSelected
+    EntryReportCursorSelectionSelected -> Nothing
+    EntryReportCursorSelectionFilterSelected -> Just EntryReportCursorSelectionSelected
 
 entryReportCursorSelectFilter :: EntryReportCursor a -> Maybe (EntryReportCursor a)
 entryReportCursorSelectFilter = entryReportCursorSelectionL $
   \case
-    EntryReportFilterSelected -> Nothing
-    EntryReportSelected -> Just EntryReportFilterSelected
+    EntryReportCursorSelectionFilterSelected -> Nothing
+    EntryReportCursorSelectionSelected -> Just EntryReportCursorSelectionFilterSelected
 
 entryReportCursorInsert :: Char -> EntryReportCursor a -> Maybe (EntryReportCursor a)
 entryReportCursorInsert c = entryReportCursorFilterBarL $ textCursorInsert c

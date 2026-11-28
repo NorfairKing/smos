@@ -176,10 +176,10 @@ keyPressP = do
   pure $ KeyPress key mods
 
 data MatcherConfig
-  = MatchConfKeyPress !KeyPress
-  | MatchConfAnyChar
-  | MatchConfCatchAll -- Rename to 'Any'
-  | MatchConfCombination !KeyPress !MatcherConfig
+  = MatcherConfigKeyPress !KeyPress
+  | MatcherConfigAnyChar
+  | MatcherConfigCatchAll -- Rename to 'Any'
+  | MatcherConfigCombination !KeyPress !MatcherConfig
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec MatcherConfig)
 
@@ -191,16 +191,16 @@ instance HasCodec MatcherConfig where
 renderMatcherConfig :: MatcherConfig -> Text
 renderMatcherConfig =
   \case
-    MatchConfAnyChar -> "<char>"
-    MatchConfCatchAll -> "<any>"
-    MatchConfKeyPress kp -> renderKeyPress kp
-    MatchConfCombination kp rest ->
+    MatcherConfigAnyChar -> "<char>"
+    MatcherConfigCatchAll -> "<any>"
+    MatcherConfigKeyPress kp -> renderKeyPress kp
+    MatcherConfigCombination kp rest ->
       let mkp' =
             case rest of
-              MatchConfCombination kp' _ -> Just kp'
-              MatchConfKeyPress kp' -> Just kp'
-              MatchConfAnyChar {} -> Nothing
-              MatchConfCatchAll {} -> Nothing
+              MatcherConfigCombination kp' _ -> Just kp'
+              MatcherConfigKeyPress kp' -> Just kp'
+              MatcherConfigAnyChar {} -> Nothing
+              MatcherConfigCatchAll {} -> Nothing
        in T.concat
             [ renderKeyPress kp,
               case mkp' of
@@ -216,10 +216,10 @@ matcherConfigP :: P MatcherConfig
 matcherConfigP = choice' [charP, anyP, multipleMatchersP]
 
 charP :: P MatcherConfig
-charP = string' "<char>" $> MatchConfAnyChar
+charP = string' "<char>" $> MatcherConfigAnyChar
 
 anyP :: P MatcherConfig
-anyP = string' "<any>" $> MatchConfCatchAll
+anyP = string' "<any>" $> MatcherConfigCatchAll
 
 multipleMatchersP :: P MatcherConfig
 multipleMatchersP = go
@@ -230,7 +230,7 @@ multipleMatchersP = go
           ((Left <$> (try charP <|> try anyP)) <|> (Right <$> keyPressP))
           (void $ optional $ string' " ")
       case reverse list of
-        [] -> pure MatchConfCatchAll
+        [] -> pure MatcherConfigCatchAll
         (l : rest) ->
           if any isLeft rest
             then fail "<char> or <any> not allowed in any position other than the last"
@@ -239,8 +239,8 @@ multipleMatchersP = go
               let l' =
                     case l of
                       Left r -> r
-                      Right kp -> MatchConfKeyPress kp
-              pure $ foldl (flip MatchConfCombination) l' rest'
+                      Right kp -> MatcherConfigKeyPress kp
+              pure $ foldl (flip MatcherConfigCombination) l' rest'
 
 choice' :: [P a] -> P a
 choice' = \case

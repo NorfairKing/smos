@@ -31,13 +31,13 @@ reportStuck =
     { actionName = "reportStuck",
       actionFunc = modifyEditorCursorS $ \ec -> do
         saveCurrentSmosFile
-        dc <- asks $ reportSettingDirectorySettings . configReportSettings
+        dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
         zone <- liftIO loadLocalTZ
-        narc <- liftIO $ produceStuckReportCursor zone DontPrint dc
+        narc <- liftIO $ produceStuckReportCursor zone ShouldPrintDont dc
         pure $
           ec
-            { editorCursorSelection = ReportSelected,
-              editorCursorReportCursor = Just $ ReportStuck narc
+            { editorCursorSelection = EditorSelectionReportSelected,
+              editorCursorReportCursor = Just $ ReportCursorStuck narc
             },
       actionDescription = "Stuck report"
     }
@@ -82,17 +82,17 @@ enterStuckFile =
         ss <- get
         case editorCursorReportCursor $ smosStateCursor ss of
           Just rc -> case rc of
-            ReportStuck src -> do
-              dc <- asks $ reportSettingDirectorySettings . configReportSettings
+            ReportCursorStuck src -> do
+              dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
               pd <- liftIO $ resolveDirProjectsDir dc
               case stuckReportCursorSelectedFile src of
                 Nothing -> pure ()
                 Just rp -> void $ switchToFile $ pd </> rp
-            ReportNextActions {} -> pure ()
-            ReportWaiting {} -> pure ()
-            ReportOngoing {} -> pure ()
-            ReportTimestamps {} -> pure ()
-            ReportWork {} -> pure ()
+            ReportCursorNextActions {} -> pure ()
+            ReportCursorWaiting {} -> pure ()
+            ReportCursorOngoing {} -> pure ()
+            ReportCursorTimestamps {} -> pure ()
+            ReportCursorWork {} -> pure ()
           Nothing -> pure (),
       actionDescription = "Enter the currently selected stuck project"
     }

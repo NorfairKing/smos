@@ -39,7 +39,7 @@ instance Validity FileBrowserCursor
 
 instance NFData FileBrowserCursor
 
-data FileBrowserCursorSelection = FileBrowserSelected | FileBrowserFilterSelected
+data FileBrowserCursorSelection = FileBrowserCursorSelectionSelected | FileBrowserCursorSelectionFilterSelected
   deriving (Show, Eq, Generic)
 
 instance Validity FileBrowserCursorSelection
@@ -54,7 +54,7 @@ makeFileBrowserCursor base df =
       fileBrowserCursorDirForestCursor = makeDirForestCursor df,
       fileBrowserCursorUndoStack = emptyUndoStack,
       fileBrowserCursorFilterBar = emptyTextCursor,
-      fileBrowserCursorSelection = FileBrowserSelected
+      fileBrowserCursorSelection = FileBrowserCursorSelectionSelected
     }
 
 rebuildFileBrowserCursor :: FileBrowserCursor -> DirForest ()
@@ -91,7 +91,7 @@ fileBrowserRecordMovementHistory :: FileBrowserCursor -> Maybe (DirForestCursor 
 fileBrowserRecordMovementHistory fbc new =
   fbc
     { fileBrowserCursorDirForestCursor = new,
-      fileBrowserCursorUndoStack = undoStackPush (Movement new) (fileBrowserCursorUndoStack fbc)
+      fileBrowserCursorUndoStack = undoStackPush (FileBrowserCursorActionMovement new) (fileBrowserCursorUndoStack fbc)
     }
 
 -- Start with a possibly empty dirforest cursor, possibly fail
@@ -181,14 +181,14 @@ fileBrowserCursorToggleRecursively = fileBrowserCursorDoMaybe dirForestCursorTog
 fileBrowserCursorSelectBrowser :: FileBrowserCursor -> Maybe FileBrowserCursor
 fileBrowserCursorSelectBrowser = fileBrowserCursorSelectionL $
   \case
-    FileBrowserSelected -> Nothing
-    FileBrowserFilterSelected -> Just FileBrowserSelected
+    FileBrowserCursorSelectionSelected -> Nothing
+    FileBrowserCursorSelectionFilterSelected -> Just FileBrowserCursorSelectionSelected
 
 fileBrowserCursorSelectFilter :: FileBrowserCursor -> Maybe FileBrowserCursor
 fileBrowserCursorSelectFilter = fileBrowserCursorSelectionL $
   \case
-    FileBrowserFilterSelected -> Nothing
-    FileBrowserSelected -> Just FileBrowserFilterSelected
+    FileBrowserCursorSelectionFilterSelected -> Nothing
+    FileBrowserCursorSelectionSelected -> Just FileBrowserCursorSelectionFilterSelected
 
 fileBrowserCursorFilterInsertChar :: Char -> FileBrowserCursor -> Maybe FileBrowserCursor
 fileBrowserCursorFilterInsertChar c = fileBrowserCursorFilterBarL $ textCursorInsert c
@@ -235,7 +235,7 @@ fileBrowserRmEmptyDir fbc =
             Existent (FodFile _ _) -> pure fbc
             Existent (FodDir rdd) -> do
               let dir = fileBrowserCursorBase fbc </> rd </> rdd
-              let a = RmEmptyDir dir dfc
+              let a = FileBrowserCursorActionRmEmptyDir dir dfc
               let us' = undoStackPush a (fileBrowserCursorUndoStack fbc)
               mContents <- liftIO $ forgivingAbsence $ listDir dir
               case mContents of
@@ -267,21 +267,21 @@ fileBrowserArchiveFile workflowDir archiveDir fbc =
             Just dest -> do
               acr <- liftIO $ checkFromFile src
               let goOn sf = do
-                    let a = ArchiveSmosFile src dest sf dfc
+                    let a = FileBrowserCursorActionArchiveSmos src dest sf dfc
                     let us' = undoStackPush a (fileBrowserCursorUndoStack fbc)
                     r <- redoArchiveFile src dest sf
                     pure $ case r of
-                      MoveDestinationAlreadyExists _ -> fbc
-                      ArchivedSuccesfully ->
+                      ArchiveMoveResultDestinationAlreadyExists _ -> fbc
+                      ArchiveMoveResultArchivedSuccesfully ->
                         fbc
                           { fileBrowserCursorDirForestCursor = dullDelete $ dirForestCursorDeleteCurrent dfc,
                             fileBrowserCursorUndoStack = us'
                           }
               case acr of
-                ReadyToArchive sf -> goOn sf
-                NotAllDone sf -> goOn sf
-                CheckFileToArchiveDoesNotExist {} -> pure fbc
-                CheckNotASmosFile {} -> pure fbc
+                ArchiveCheckResultReadyTo sf -> goOn sf
+                ArchiveCheckResultNotAllDone sf -> goOn sf
+                ArchiveCheckResultFileToArchiveDoesNotExist {} -> pure fbc
+                ArchiveCheckResultNotASmosFile {} -> pure fbc
 
 fileBrowserCompleteToDir :: (MonadIO m) => FileBrowserCursor -> m FileBrowserCursor
 fileBrowserCompleteToDir fbc =
@@ -293,7 +293,7 @@ fileBrowserCompleteToDir fbc =
             Nothing -> pure fbc
             Just (rd2, dfc') -> do
               let dir = fileBrowserCursorBase fbc </> rd1 </> rd2
-              let a = DirCreation dir dfc
+              let a = FileBrowserCursorActionDirCreation dir dfc
               let us' = undoStackPush a (fileBrowserCursorUndoStack fbc)
               redoDirCreation dir
               pure $
@@ -312,7 +312,7 @@ fileBrowserCompleteToFile fbc =
             Nothing -> pure fbc
             Just (rf, dfc') -> do
               let file = fileBrowserCursorBase fbc </> rd </> rf
-              let a = FileCreation file dfc
+              let a = FileBrowserCursorActionCreation file dfc
               let us' = undoStackPush a (fileBrowserCursorUndoStack fbc)
               redoFileCreation file
               pure $
@@ -329,17 +329,17 @@ fileBrowserUndo fbc = do
     (a, us') ->
       let fbc' = fbc {fileBrowserCursorUndoStack = us'}
        in case a of
-            Movement _ -> fileBrowserUndo fbc' -- Just a movement, don't undo it.
-            DirCreation {} -> Just $ do
+            FileBrowserCursorActionMovement _ -> fileBrowserUndo fbc' -- Just a movement, don't undo it.
+            FileBrowserCursorActionDirCreation {} -> Just $ do
               mdfc' <- fileBrowserUndoAction a (fileBrowserCursorDirForestCursor fbc)
               pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
-            FileCreation {} -> Just $ do
+            FileBrowserCursorActionCreation {} -> Just $ do
               mdfc' <- fileBrowserUndoAction a (fileBrowserCursorDirForestCursor fbc)
               pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
-            RmEmptyDir {} -> Just $ do
+            FileBrowserCursorActionRmEmptyDir {} -> Just $ do
               mdfc' <- fileBrowserUndoAction a (fileBrowserCursorDirForestCursor fbc)
               pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
-            ArchiveSmosFile {} -> Just $ do
+            FileBrowserCursorActionArchiveSmos {} -> Just $ do
               mdfc' <- fileBrowserUndoAction a (fileBrowserCursorDirForestCursor fbc)
               pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
 
@@ -361,17 +361,17 @@ fileBrowserRedo fbc = do
     (a, us') ->
       let fbc' = fbc {fileBrowserCursorUndoStack = us'}
        in case a of
-            Movement _ -> fileBrowserRedo fbc' -- Just a movement, don't redo it.
-            DirCreation {} -> Just $ do
+            FileBrowserCursorActionMovement _ -> fileBrowserRedo fbc' -- Just a movement, don't redo it.
+            FileBrowserCursorActionDirCreation {} -> Just $ do
               mdfc' <- fileBrowserRedoAction a (fileBrowserCursorDirForestCursor fbc)
               pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
-            FileCreation {} -> Just $ do
+            FileBrowserCursorActionCreation {} -> Just $ do
               mdfc' <- fileBrowserRedoAction a (fileBrowserCursorDirForestCursor fbc)
               pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
-            RmEmptyDir {} -> Just $ do
+            FileBrowserCursorActionRmEmptyDir {} -> Just $ do
               mdfc' <- fileBrowserRedoAction a (fileBrowserCursorDirForestCursor fbc)
               pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
-            ArchiveSmosFile {} -> Just $ do
+            FileBrowserCursorActionArchiveSmos {} -> Just $ do
               mdfc' <- fileBrowserRedoAction a (fileBrowserCursorDirForestCursor fbc)
               pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
 
@@ -388,24 +388,24 @@ fileBrowserRedoAny fbc = do
 fileBrowserRedoAction :: (MonadIO m) => FileBrowserCursorAction -> Maybe (DirForestCursor ()) -> m (Maybe (DirForestCursor ()))
 fileBrowserRedoAction a mdfc =
   case a of
-    Movement mdfc' -> pure mdfc'
-    RmEmptyDir dir dfc' -> redoRmEmptyDir dir >> pure (Just dfc')
-    ArchiveSmosFile src dest sf dfc' -> do
+    FileBrowserCursorActionMovement mdfc' -> pure mdfc'
+    FileBrowserCursorActionRmEmptyDir dir dfc' -> redoRmEmptyDir dir >> pure (Just dfc')
+    FileBrowserCursorActionArchiveSmos src dest sf dfc' -> do
       r <- redoArchiveFile src dest sf
       case r of
-        MoveDestinationAlreadyExists _ -> pure mdfc
-        ArchivedSuccesfully -> pure $ Just dfc'
-    DirCreation dp dfc' -> redoDirCreation dp >> pure (Just dfc')
-    FileCreation fp dfc' -> redoFileCreation fp >> pure (Just dfc')
+        ArchiveMoveResultDestinationAlreadyExists _ -> pure mdfc
+        ArchiveMoveResultArchivedSuccesfully -> pure $ Just dfc'
+    FileBrowserCursorActionDirCreation dp dfc' -> redoDirCreation dp >> pure (Just dfc')
+    FileBrowserCursorActionCreation fp dfc' -> redoFileCreation fp >> pure (Just dfc')
 
 fileBrowserUndoAction :: (MonadIO m) => FileBrowserCursorAction -> Maybe (DirForestCursor ()) -> m (Maybe (DirForestCursor ()))
 fileBrowserUndoAction a _ =
   case a of
-    Movement mdfc' -> pure mdfc'
-    RmEmptyDir dir dfc' -> undoRmEmptyDir dir >> pure (Just dfc')
-    ArchiveSmosFile src dest sf dfc' -> undoArchiveFile src dest sf >> pure (Just dfc')
-    DirCreation dp dfc' -> undoDirCreation dp >> pure (Just dfc')
-    FileCreation fp dfc' -> undoFileCreation fp >> pure (Just dfc')
+    FileBrowserCursorActionMovement mdfc' -> pure mdfc'
+    FileBrowserCursorActionRmEmptyDir dir dfc' -> undoRmEmptyDir dir >> pure (Just dfc')
+    FileBrowserCursorActionArchiveSmos src dest sf dfc' -> undoArchiveFile src dest sf >> pure (Just dfc')
+    FileBrowserCursorActionDirCreation dp dfc' -> undoDirCreation dp >> pure (Just dfc')
+    FileBrowserCursorActionCreation fp dfc' -> undoFileCreation fp >> pure (Just dfc')
 
 redoRmEmptyDir :: (MonadIO m) => Path Abs Dir -> m ()
 redoRmEmptyDir dir = do
@@ -441,20 +441,20 @@ undoFileCreation = removeFile
 
 data FileBrowserCursorAction
   = -- | The previous version, to reset to
-    Movement !(Maybe (DirForestCursor ()))
+    FileBrowserCursorActionMovement !(Maybe (DirForestCursor ()))
   | -- | The directory that was removed and the previous version to reset to
-    RmEmptyDir !(Path Abs Dir) !(DirForestCursor ())
+    FileBrowserCursorActionRmEmptyDir !(Path Abs Dir) !(DirForestCursor ())
   | -- The source path,
     -- The destination path
     -- The contents of the file that was archived
     -- The dirforest cursor from before
-    ArchiveSmosFile
+    FileBrowserCursorActionArchiveSmos
       !(Path Abs File)
       !(Path Abs File)
       !SmosFile
       !(DirForestCursor ())
-  | DirCreation !(Path Abs Dir) !(DirForestCursor ())
-  | FileCreation !(Path Abs File) !(DirForestCursor ())
+  | FileBrowserCursorActionDirCreation !(Path Abs Dir) !(DirForestCursor ())
+  | FileBrowserCursorActionCreation !(Path Abs File) !(DirForestCursor ())
   deriving (Show, Eq, Generic)
 
 instance Validity FileBrowserCursorAction

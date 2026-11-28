@@ -15,7 +15,7 @@ spec = do
       parseGitHubUrl
         "https://github.com/owner/repo/pull/167"
         `shouldBe` Just
-          ( PullRequestUrl
+          ( GitHubUrlPullRequest
               (N "owner")
               (N "repo")
               (IssueNumber 167)
@@ -24,7 +24,7 @@ spec = do
       parseGitHubUrl
         "https://github.com/owner/repo/issues/168"
         `shouldBe` Just
-          ( IssueUrl
+          ( GitHubUrlIssue
               (N "owner")
               (N "repo")
               (IssueNumber 168)

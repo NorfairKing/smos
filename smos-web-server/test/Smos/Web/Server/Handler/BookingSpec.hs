@@ -24,15 +24,15 @@ spec = do
   let dummyBookingSettings :: BookingSettings
       dummyBookingSettings =
         BookingSettings
-          { bookingSettingName = "John Doe",
-            bookingSettingEmailAddress = "user@example.com",
-            bookingSettingTimeZone = UTC,
-            bookingSettingAllowedDurations = S.singleton 30,
-            bookingSettingMinimumDaysAhead = 0,
-            bookingSettingMaximumDaysAhead = 7,
-            bookingSettingEarliestTimeOfDay = TimeOfDay 9 0 0,
-            bookingSettingLatestTimeOfDay = TimeOfDay 17 0 0,
-            bookingSettingAllowedDays = S.fromList [Monday, Tuesday, Wednesday, Thursday, Friday]
+          { bookingSettingsName = "John Doe",
+            bookingSettingsEmailAddress = "user@example.com",
+            bookingSettingsTimeZone = UTC,
+            bookingSettingsAllowedDurations = S.singleton 30,
+            bookingSettingsMinimumDaysAhead = 0,
+            bookingSettingsMaximumDaysAhead = 7,
+            bookingSettingsEarliestTimeOfDay = TimeOfDay 9 0 0,
+            bookingSettingsLatestTimeOfDay = TimeOfDay 17 0 0,
+            bookingSettingsAllowedDays = S.fromList [Monday, Tuesday, Wednesday, Thursday, Friday]
           }
   let setupBookingSettings :: Username -> Text -> BookingSettings -> YesodClientM App ()
       setupBookingSettings username password bookingSettings = do
@@ -44,7 +44,7 @@ spec = do
                       { Mergeful.syncRequestNewItems =
                           M.singleton
                             bookingFilePath
-                            SyncFile {syncFileContents = Yaml.encode bookingSettings}
+                            SyncFile {unSyncFile = Yaml.encode bookingSettings}
                       }
                 }
         _ <- liftIO $

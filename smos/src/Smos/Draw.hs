@@ -65,40 +65,40 @@ smosDraw :: Path Abs Dir -> SmosConfig -> SmosState -> [Widget ResourceName]
 smosDraw workflowDir SmosConfig {..} SmosState {..} =
   let denv =
         DrawEnv
-          { drawEnvWaitingThreshold = waitingReportSettingThreshold $ reportSettingWaitingSettings configReportSettings,
-            drawEnvStuckThreshold = stuckReportSettingThreshold $ reportSettingStuckSettings configReportSettings,
+          { drawEnvWaitingThreshold = waitingReportSettingsThreshold $ reportSettingsWaitingSettings smosConfigReportSettings,
+            drawEnvStuckThreshold = stuckReportSettingsThreshold $ reportSettingStuckSettings smosConfigReportSettings,
             drawEnvWorkDrawEnv =
-              let WorkReportSettings {..} = reportSettingWorkSettings configReportSettings
-               in DrawWorkEnv {drawWorkEnvProjection = workReportSettingProjection},
+              let WorkReportSettings {..} = reportSettingsWorkSettings smosConfigReportSettings
+               in DrawWorkEnv {drawWorkEnvProjection = workReportSettingsProjection},
             drawEnvNow = smosStateNow,
             drawEnvTimeZone = smosStateTimeZone
           }
    in [ vBox $
           concat
-            [ [ padBottom Max $ runReader (drawEditorCursor workflowDir configKeyMap smosStateCursor) denv,
+            [ [ padBottom Max $ runReader (drawEditorCursor workflowDir smosConfigKeyMap smosStateCursor) denv,
                 drawErrorMessages smosStateErrorMessages
               ],
-              [ drawExplainerMode smosStateDebugInfo | configExplainerMode
+              [ drawExplainerMode smosStateDebugInfo | smosConfigExplainerMode
               ]
             ]
       ]
 
 drawEditorCursor :: Path Abs Dir -> KeyMap -> EditorCursor -> Drawer
-drawEditorCursor workflowDir configKeyMap EditorCursor {..} =
+drawEditorCursor workflowDir smosConfigKeyMap EditorCursor {..} =
   case editorCursorSelection of
-    HelpSelected -> pure $ drawHelpCursor configKeyMap MaybeSelected editorCursorHelpCursor
-    FileSelected -> case editorCursorFileCursor of
+    EditorSelectionHelpSelected -> pure $ drawHelpCursor smosConfigKeyMap SelectMaybeSelected editorCursorHelpCursor
+    EditorSelectionFileSelected -> case editorCursorFileCursor of
       -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       Nothing -> pure $ str "No file selected" -- TODO make this a nice view
-      Just sfec -> drawFileEditorCursor workflowDir configKeyMap MaybeSelected sfec
-    BrowserSelected -> case editorCursorBrowserCursor of
+      Just sfec -> drawFileEditorCursor workflowDir smosConfigKeyMap SelectMaybeSelected sfec
+    EditorSelectionBrowserSelected -> case editorCursorBrowserCursor of
       -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       Nothing -> pure $ str "No directory selected" -- TODO make this a nice view
-      Just fbc -> pure $ drawFileBrowserCursor workflowDir configKeyMap MaybeSelected fbc
-    ReportSelected -> case editorCursorReportCursor of
+      Just fbc -> pure $ drawFileBrowserCursor workflowDir smosConfigKeyMap SelectMaybeSelected fbc
+    EditorSelectionReportSelected -> case editorCursorReportCursor of
       -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
       Nothing -> pure $ str "No report selected" -- TODO make this a nice view
-      Just rc -> drawReportCursor MaybeSelected rc
+      Just rc -> drawReportCursor SelectMaybeSelected rc
 
 drawErrorMessages :: [Text] -> Widget n
 drawErrorMessages = vBox . map (withAttr errorAttr . txtWrap)
@@ -171,19 +171,19 @@ lookupActionByName matchers an =
       matchActionUsing a = actionUsingName a == actionName selectHelp
       matchKeyMapping =
         \case
-          MapVtyExactly kp a ->
+          KeyMappingVtyExactly kp a ->
             if matchAction a
               then Just (renderKeyPress kp)
               else Nothing
-          MapCatchAll a ->
+          KeyMappingCatchAll a ->
             if matchAction a
               then Just "any"
               else Nothing
-          MapAnyTypeableChar au ->
+          KeyMappingAnyTypeableChar au ->
             if matchActionUsing au
               then Just "<char>"
               else Nothing
-          MapCombination kp km' -> (renderKeyPress kp <>) <$> matchKeyMapping km'
+          KeyMappingCombination kp km' -> (renderKeyPress kp <>) <$> matchKeyMapping km'
    in msum $ map matchKeyMapping matchers
 
 drawHelpCursor :: KeyMap -> Select -> Maybe HelpCursor -> Widget ResourceName
@@ -198,18 +198,18 @@ drawHelpCursor km s (Just HelpCursor {..}) =
       [ [ hBox
             [ vBox
                 [ padAll 1 $
-                    viewport ResourceViewport Vertical $
+                    viewport ResourceNameViewport Vertical $
                       case helpCursorSelectedKeyHelpCursors of
                         Nothing -> txtWrap "No matching keybindings found."
-                        Just hcs -> verticalNonEmptyCursorTable (go NotSelected) (go s) (go NotSelected) hcs,
+                        Just hcs -> verticalNonEmptyCursorTable (go SelectNotSelected) (go s) (go SelectNotSelected) hcs,
                   ( case helpCursorSelection of
-                      HelpCursorSearchSelected -> withAttr selectedAttr
-                      HelpCursorHelpSelected {} -> id
+                      HelpCursorSelectionSearchSelected -> withAttr selectedAttr
+                      HelpCursorSelectionSelected {} -> id
                   )
                     $ let ms =
                             case helpCursorSelection of
-                              HelpCursorSearchSelected -> MaybeSelected
-                              HelpCursorHelpSelected {} -> NotSelected
+                              HelpCursorSelectionSearchSelected -> SelectMaybeSelected
+                              HelpCursorSelectionSelected {} -> SelectNotSelected
                        in hBox [textLineWidget "Search:", txt " ", drawTextCursor ms helpCursorSearchBar]
                 ],
               vBorder,
@@ -220,7 +220,7 @@ drawHelpCursor km s (Just HelpCursor {..}) =
                     let KeyHelpCursor {..} = nonEmptyCursorCurrent hcs
                      in vBox
                           [ txt "Name: "
-                              <+> withAttr selectedAttr (textWidget $ actionNameText keyHelpCursorName),
+                              <+> withAttr selectedAttr (textWidget $ unActionName keyHelpCursorName),
                             hBox [txt "Key Bindings: ", drawKeyCombinations keyHelpCursorKeyBinding],
                             txt "Description: ",
                             withAttr helpDescriptionAttr $ txtWrap keyHelpCursorDescription
@@ -247,7 +247,7 @@ drawHelpCursor km s (Just HelpCursor {..}) =
     go s_ KeyHelpCursor {..} =
       let msel = withVisibleSelected s_ . withSelPointer s_
        in [ drawKeyCombinations keyHelpCursorKeyBinding,
-            msel $ withAttr helpNameAttr $ textWidget $ actionNameText keyHelpCursorName
+            msel $ withAttr helpNameAttr $ textWidget $ unActionName keyHelpCursorName
           ]
 
 drawKeyCombinations :: [KeyCombination] -> Widget n
@@ -273,7 +273,7 @@ drawFileBrowserCursor workflowDir keyMap s FileBrowserCursor {..} =
         Nothing -> drawInfo keyMap
         Just fbc ->
           vBox
-            [ viewport ResourceViewport Vertical $
+            [ viewport ResourceNameViewport Vertical $
                 verticalPaddedDirForestCursorWidget
                   (goFodCursor s)
                   goFodUnselected
@@ -281,8 +281,8 @@ drawFileBrowserCursor workflowDir keyMap s FileBrowserCursor {..} =
                   fbc,
               let ms =
                     case fileBrowserCursorSelection of
-                      FileBrowserFilterSelected -> s
-                      FileBrowserSelected -> NotSelected
+                      FileBrowserCursorSelectionFilterSelected -> s
+                      FileBrowserCursorSelectionSelected -> SelectNotSelected
                in hBox
                     [ textLineWidget "Filter:",
                       txt " ",
@@ -294,13 +294,13 @@ drawFileBrowserCursor workflowDir keyMap s FileBrowserCursor {..} =
     goFodCursor ms = \case
       InProgress tc ->
         ( case ms of
-            MaybeSelected -> addPointer
-            NotSelected -> addLister
+            SelectMaybeSelected -> addPointer
+            SelectNotSelected -> addLister
         )
           $ drawTextCursor ms tc
       Existent fod -> case ms of
-        MaybeSelected -> goFodSelected fod
-        NotSelected -> goFodUnselected fod
+        SelectMaybeSelected -> goFodSelected fod
+        SelectNotSelected -> goFodUnselected fod
     goFodSelected :: FileOrDir () -> Widget ResourceName
     goFodSelected = addPointer . goFod
     addPointer :: Widget n -> Widget n
@@ -328,8 +328,8 @@ drawFileEditorCursor workflowDir keyMap s SmosFileEditorCursor {..} = do
   let heading =
         hBox
           [ str "Editor: ",
-            drawOpenedFilePath workflowDir smosFileEditorPath,
-            if smosFileEditorUnsavedChanges
+            drawOpenedFilePath workflowDir smosFileEditorCursorPath,
+            if smosFileEditorCursorUnsavedChanges
               then withAttr unsavedAttr (str " [unsaved changes]")
               else emptyWidget
           ]
@@ -353,9 +353,9 @@ workflowRelDir = [reldir|workflow|]
 
 drawSmosFileCursor :: Select -> SmosFileCursor -> Drawer
 drawSmosFileCursor s =
-  fmap (viewport ResourceViewport Vertical)
+  fmap (viewport ResourceNameViewport Vertical)
     . verticalForestCursorWidgetM drawEntryCTree (drawSmosTreeCursor s) drawEntryCTree
-    . smosFileCursorForestCursor
+    . unSmosFileCursor
 
 drawSmosTreeCursor ::
   Select -> TreeCursor (CollapseEntry EntryCursor) (CollapseEntry Entry) -> Drawer
@@ -370,16 +370,16 @@ drawSmosTreeCursor s tc = fst <$> traverseTreeCursor wrap cur tc
         EmptyCForest ->
           let edc = emptyEntryDrawContext
            in (,)
-                <$> drawEntryCursor s TreeIsNotCollapsed edc ec
+                <$> drawEntryCursor s TreeCollapsingIsNotCollapsed edc ec
                 <*> pure (rebuildEntryCursor $ collapseEntryValue ec, edc)
         ClosedForest ts ->
           let edc = makeClosedEntryDrawContext ts
            in (,)
-                <$> drawEntryCursor s TreeIsCollapsed edc ec
+                <$> drawEntryCursor s TreeCollapsingIsCollapsed edc ec
                 <*> pure (rebuildEntryCursor $ collapseEntryValue ec, edc)
         OpenForest ts -> do
           let edc = makeOpenEntryDrawContext ts
-          ecw <- drawEntryCursor s TreeIsNotCollapsed edc ec
+          ecw <- drawEntryCursor s TreeCollapsingIsNotCollapsed edc ec
           etws <- mapM drawEntryCTree $ NE.toList ts
           pure
             ( ecw <=> padLeft defaultPadding (vBox etws),
@@ -394,7 +394,7 @@ drawSmosTreeCursor s tc = fst <$> traverseTreeCursor wrap cur tc
     wrap tsl e tsr (w, (b, edc)) = do
       let edc' = completeEntryDrawContext tsl b edc tsr
       befores <- mapM drawEntryCTree tsl
-      ew <- drawEntry TreeIsNotCollapsed edc' e
+      ew <- drawEntry TreeCollapsingIsNotCollapsed edc' e
       afters <- mapM drawEntryCTree tsr
       pure
         ( ew <=> padLeft defaultPadding (vBox $ concat [befores, [w], afters]),
@@ -422,14 +422,14 @@ completeEntryDrawContext lts e (EntryDrawContext f) rts =
    in EntryDrawContext $ concat [toTrees lts, [Node e f], toTrees rts]
 
 newtype EntryDrawContext = EntryDrawContext
-  { entryDrawContextForest :: Forest Entry
+  { unEntryDrawContext :: Forest Entry
   }
 
 entryDrawContextDirectChildren :: EntryDrawContext -> Word
-entryDrawContextDirectChildren = genericLength . entryDrawContextForest
+entryDrawContextDirectChildren = genericLength . unEntryDrawContext
 
 entryDrawContextLegacy :: EntryDrawContext -> Word
-entryDrawContextLegacy = forestSize . entryDrawContextForest
+entryDrawContextLegacy = forestSize . unEntryDrawContext
   where
     forestSize :: Forest a -> Word
     forestSize = foldl' (+) 0 . map treeSize
@@ -439,17 +439,17 @@ entryDrawContextLegacy = forestSize . entryDrawContextForest
 drawEntryCTree :: CTree (CollapseEntry Entry) -> Drawer
 drawEntryCTree (CNode t cf) =
   case cf of
-    EmptyCForest -> drawEntry TreeIsNotCollapsed emptyEntryDrawContext t
-    ClosedForest ts -> drawEntry TreeIsCollapsed (makeClosedEntryDrawContext ts) t
+    EmptyCForest -> drawEntry TreeCollapsingIsNotCollapsed emptyEntryDrawContext t
+    ClosedForest ts -> drawEntry TreeCollapsingIsCollapsed (makeClosedEntryDrawContext ts) t
     OpenForest ts -> do
       let edc = makeOpenEntryDrawContext ts
-      ew <- drawEntry TreeIsNotCollapsed edc t
+      ew <- drawEntry TreeCollapsingIsNotCollapsed edc t
       etws <- mapM drawEntryCTree $ NE.toList ts
       pure $ ew <=> padLeft defaultPadding (vBox etws)
 
 completedForestNumbersWidget :: EntryDrawContext -> Maybe (Widget t)
 completedForestNumbersWidget edc =
-  let es@EntryStats {..} = goF (entryDrawContextForest edc)
+  let es@EntryStats {..} = goF (unEntryDrawContext edc)
    in if es == mempty
         then Nothing
         else Just $ str $ bracketed $ concat [show entryStatsDone, "/", show entryStatsTotal]
@@ -499,8 +499,8 @@ instance Monoid EntryStats where
 collapsedForestNumbersWidget :: TreeCollapsing -> EntryDrawContext -> Maybe (Widget t)
 collapsedForestNumbersWidget tc edc =
   case tc of
-    TreeIsNotCollapsed -> Nothing
-    TreeIsCollapsed ->
+    TreeCollapsingIsNotCollapsed -> Nothing
+    TreeCollapsingIsCollapsed ->
       let direct = entryDrawContextDirectChildren edc
           legacy = entryDrawContextLegacy edc
        in Just $
@@ -522,33 +522,33 @@ bracketed :: String -> String
 bracketed s = concat ["[", s, "]"]
 
 data TreeCollapsing
-  = TreeIsNotCollapsed
-  | TreeIsCollapsed
+  = TreeCollapsingIsNotCollapsed
+  | TreeCollapsingIsCollapsed
 
 drawEntryCursor ::
   Select -> TreeCollapsing -> EntryDrawContext -> CollapseEntry EntryCursor -> Drawer
 drawEntryCursor s tc edc e = do
-  tscw <- drawIfM collapseEntryShowTimestamps e <$> forM entryCursorTimestampsCursor (drawTimestampsCursor (selectWhen TimestampsSelected))
-  lbcw <- drawIfM collapseEntryShowLogbook e <$> drawLogbookCursor (selectWhen LogbookSelected) entryCursorLogbookCursor
+  tscw <- drawIfM collapseEntryShowTimestamps e <$> forM entryCursorTimestampsCursor (drawTimestampsCursor (selectWhen EntryCursorSelectionTimestampsSelected))
+  lbcw <- drawIfM collapseEntryShowLogbook e <$> drawLogbookCursor (selectWhen EntryCursorSelectionLogbookSelected) entryCursorLogbookCursor
   shcw <-
     drawIfM collapseEntryShowHistory e
       <$> fmap
         join
         ( forM
             entryCursorStateHistoryCursor
-            (drawStateHistoryCursor (selectWhen StateHistorySelected))
+            (drawStateHistoryCursor (selectWhen EntryCursorSelectionStateHistorySelected))
         )
   let headerLine =
         hBox $
           intersperse (str " ") $
             concat
               [ [ case s of
-                    NotSelected -> str [listerChar]
-                    MaybeSelected -> withAttr selectedAttr $ str [pointerChar]
+                    SelectNotSelected -> str [listerChar]
+                    SelectMaybeSelected -> withAttr selectedAttr $ str [pointerChar]
                 ],
                 maybeToList (entryCursorStateHistoryCursor >>= drawCurrentStateFromCursor),
-                [drawHeaderCursor (selectWhen HeaderSelected) entryCursorHeaderCursor],
-                maybeToList $ drawTagsCursor (selectWhen TagsSelected) <$> entryCursorTagsCursor,
+                [drawHeaderCursor (selectWhen EntryCursorSelectionHeaderSelected) entryCursorHeaderCursor],
+                maybeToList $ drawTagsCursor (selectWhen EntryCursorSelectionTagsSelected) <$> entryCursorTagsCursor,
                 [ str "..."
                 | let Entry {..} = rebuildEntryCursor ec
                    in or
@@ -569,9 +569,9 @@ drawEntryCursor s tc edc e = do
             catMaybes
               [ tscw,
                 drawIfM collapseEntryShowProperties e $
-                  drawPropertiesCursor (selectWhen PropertiesSelected) <$> entryCursorPropertiesCursor,
+                  drawPropertiesCursor (selectWhen EntryCursorSelectionPropertiesSelected) <$> entryCursorPropertiesCursor,
                 drawIfM collapseEntryShowContents e $
-                  drawContentsCursor (selectWhen ContentsSelected) <$> entryCursorContentsCursor,
+                  drawContentsCursor (selectWhen EntryCursorSelectionContentsSelected) <$> entryCursorContentsCursor,
                 lbcw,
                 shcw
               ]
@@ -581,8 +581,8 @@ drawEntryCursor s tc edc e = do
     selectWhen ecs =
       s
         <> ( if ecs == entryCursorSelected
-               then MaybeSelected
-               else NotSelected
+               then SelectMaybeSelected
+               else SelectNotSelected
            )
 
 drawEntry :: TreeCollapsing -> EntryDrawContext -> CollapseEntry Entry -> Drawer
@@ -633,7 +633,7 @@ drawIf bf e w =
     else Nothing
 
 drawHeaderCursor :: Select -> HeaderCursor -> Widget ResourceName
-drawHeaderCursor s = withAttr headerAttr . drawTextCursor s . headerCursorTextCursor
+drawHeaderCursor s = withAttr headerAttr . drawTextCursor s . unHeaderCursor
 
 drawCurrentStateFromCursor :: StateHistoryCursor -> Maybe (Widget ResourceName)
 drawCurrentStateFromCursor = drawCurrentState . rebuildStateHistoryCursor . Just
@@ -643,7 +643,7 @@ drawCurrentState stateHistory =
   stateHistoryState stateHistory <&> \ts -> withAttr todoStateAttr $ drawTodoState ts
 
 drawContentsCursor :: Select -> ContentsCursor -> Widget ResourceName
-drawContentsCursor s = drawTextFieldCursor s . cleanTextFieldCursor . contentsCursorTextFieldCursor
+drawContentsCursor s = drawTextFieldCursor s . cleanTextFieldCursor . unContentsCursor
 
 cleanTextFieldCursor :: TextFieldCursor -> TextFieldCursor
 cleanTextFieldCursor = TextFieldCursor . cleanNonEmptyCursorText . textFieldCursorNonEmpty
@@ -658,7 +658,7 @@ cleanTextCursor = TextCursor . cleanListCursorChar . textCursorList
     cleanListCursorChar = fmap cleanChar
 
 drawContents :: Contents -> Widget ResourceName
-drawContents = textWidget . cleanText . contentsText
+drawContents = textWidget . cleanText . unContents
 
 -- Keep in sync with cleanChar below above
 cleanText :: Text -> Text
@@ -674,7 +674,7 @@ cleanChar = \case
 drawTimestampsCursor :: Select -> TimestampsCursor -> Drawer
 drawTimestampsCursor s =
   verticalMapCursorWidgetM drawTimestampPair (drawTimestampKVCursor s) drawTimestampPair
-    . timestampsCursorMapCursor
+    . unTimestampsCursor
 
 drawTimestamps :: Map TimestampName Timestamp -> MDrawer
 drawTimestamps m
@@ -690,16 +690,16 @@ drawTimestampKVCursor s = keyValueWidgetM goKey goVal
       pure $
         hBox
           [ case s of
-              NotSelected -> drawTimestampName $ rebuildTimestampNameCursor tc
-              MaybeSelected -> maybe id (\tsn -> withAttr (timestampNameSpecificAttr tsn)) (timestampName (rebuildTextCursor tc)) $ drawTextCursor s tc,
+              SelectNotSelected -> drawTimestampName $ rebuildTimestampNameCursor tc
+              SelectMaybeSelected -> maybe id (\tsn -> withAttr (timestampNameSpecificAttr tsn)) (timestampName (rebuildTextCursor tc)) $ drawTextCursor s tc,
             str ": ",
             dw
           ]
     goVal tsn fdc = do
       tsw <-
         case s of
-          NotSelected -> drawTimestampWithPrettyRelative $ rebuildTimestampCursor fdc
-          MaybeSelected -> drawFuzzyLocalTimeCursor s fdc
+          SelectNotSelected -> drawTimestampWithPrettyRelative $ rebuildTimestampCursor fdc
+          SelectMaybeSelected -> drawFuzzyLocalTimeCursor s fdc
       pure $ hBox [drawTimestampName tsn, str ": ", tsw]
 
 drawFuzzyLocalTimeCursor :: Select -> FuzzyLocalTimeCursor -> Drawer
@@ -710,18 +710,18 @@ drawFuzzyLocalTimeCursor s fdc@FuzzyLocalTimeCursor {..} = do
       BothTimeAndDay lt -> drawLocalTimeWithPrettyRelative lt
   pure
     $ ( case s of
-          NotSelected -> id
-          MaybeSelected -> withAttr selectedAttr
+          SelectNotSelected -> id
+          SelectMaybeSelected -> withAttr selectedAttr
       )
     $ hBox
     $ intersperse (str " ")
     $ drawTextCursor s fuzzyLocalTimeCursorTextCursor
-      : [hBox [str "(", dw, str ")"] | MaybeSelected <- [s]]
+      : [hBox [str "(", dw, str ")"] | SelectMaybeSelected <- [s]]
 
 drawPropertiesCursor :: Select -> PropertiesCursor -> Widget ResourceName
 drawPropertiesCursor s =
   verticalMapCursorWidget drawPropertyPair (drawPropertyKVCursor s) drawPropertyPair
-    . propertiesCursorMapCursor
+    . unPropertiesCursor
 
 drawPropertyKVCursor ::
   Select ->
@@ -731,8 +731,8 @@ drawPropertyKVCursor s = keyValueWidget goKey goVal
   where
     sel =
       case s of
-        NotSelected -> id
-        MaybeSelected -> withAttr selectedAttr
+        SelectNotSelected -> id
+        SelectMaybeSelected -> withAttr selectedAttr
     goKey tc pv =
       let pn = fromMaybe "" $ propertyName $ rebuildTextCursor tc
        in withAttr (propertyNameSpecificAttr pn) $
@@ -774,7 +774,7 @@ drawTagsCursor s =
     (\t -> str ":" <+> drawTag t)
     (drawTagCursor s)
     (\t -> drawTag t <+> str ":")
-    . tagsCursorNonEmptyCursor
+    . unTagsCursor
 
 drawTags :: Set Tag -> Maybe (Widget ResourceName)
 drawTags ts
@@ -785,13 +785,13 @@ drawTags ts
 drawTagCursor :: Select -> TagCursor -> Widget ResourceName
 drawTagCursor s =
   ( case s of
-      NotSelected -> id
-      MaybeSelected -> withAttr selectedAttr
+      SelectNotSelected -> id
+      SelectMaybeSelected -> withAttr selectedAttr
   )
     . (str ":" <+>)
     . (<+> str ":")
     . drawTextCursor s
-    . tagCursorTextCursor
+    . unTagCursor
 
 drawLogbookCursor :: Select -> LogbookCursor -> MDrawer
 drawLogbookCursor _ =
@@ -812,11 +812,11 @@ drawLogbookCursor _ =
 
 drawLogbook :: Logbook -> MDrawer
 drawLogbook = \case
-  (LogClosed ls) -> do
+  (LogbookClosed ls) -> do
     md <- drawLogbookEntries ls
     tw <- drawLogbookTotal Nothing ls
     pure $ Just $ vBox $ maybeToList md ++ maybeToList tw
-  (LogOpen u ls) -> do
+  (LogbookOpen u ls) -> do
     ow <- drawLogOpen u
     md <- drawLogbookEntries ls
     tw <- drawLogbookTotal (Just u) ls
@@ -883,4 +883,4 @@ drawUTCLocal utct = do
   pure $ str (formatTime defaultTimeLocale "%Y-%m-%d %H:%M:%S" localTime)
 
 drawActionName :: ActionName -> Widget n
-drawActionName = withAttr keyAttr . txt . actionNameText
+drawActionName = withAttr keyAttr . txt . unActionName

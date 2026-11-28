@@ -28,12 +28,12 @@ smosQueryAgenda AgendaSettings {..} = do
   report <-
     produceAgendaReport
       today
-      agendaSetPeriod
-      agendaSetBlock
-      agendaSetHideArchive
+      agendaSettingsPeriod
+      agendaSettingsBlock
+      agendaSettingsHideArchive
       sp
-      agendaSetHistoricity
-      agendaSetFilter
+      agendaSettingsHistoricity
+      agendaSettingsFilter
       dc
 
   colourSettings <- asks envColourSettings
@@ -47,11 +47,11 @@ renderAgendaReport colourSettings zone now =
 
 renderAgendaReportLines :: TZ -> UTCTime -> [AgendaReportLine] -> [[Chunk]]
 renderAgendaReportLines zone now = map $ \case
-  TitleLine t -> [fore blue $ chunk t]
-  SpaceLine -> [chunk ""]
-  TodayLine -> [fore white $ chunk $ T.pack $ formatTime defaultTimeLocale "%Y-%m-%d %A" (utcToLocalTimeTZ zone now)]
-  HourLine i -> [chunk $ T.pack $ printf ".......... %02d:00 ..." i]
-  NowLine ->
+  AgendaReportLineTitle t -> [fore blue $ chunk t]
+  AgendaReportLineSpace -> [chunk ""]
+  AgendaReportLineToday -> [fore white $ chunk $ T.pack $ formatTime defaultTimeLocale "%Y-%m-%d %A" (utcToLocalTimeTZ zone now)]
+  AgendaReportLineHour i -> [chunk $ T.pack $ printf ".......... %02d:00 ..." i]
+  AgendaReportLineNow ->
     map
       (fore magenta . chunk . T.pack)
       [ "--------------------",
@@ -61,23 +61,23 @@ renderAgendaReportLines zone now = map $ \case
         formatTime defaultTimeLocale "[ %H:%M:%S ]" (utcToLocalTimeTZ zone now),
         "---"
       ]
-  EntryLine ae -> formatAgendaEntry zone now ae
+  AgendaReportLineEntry ae -> formatAgendaEntry zone now ae
 
 data AgendaReportLine
-  = TitleLine !Text
-  | NowLine
-  | HourLine !Int
-  | TodayLine
-  | SpaceLine
-  | EntryLine !AgendaEntry
+  = AgendaReportLineTitle !Text
+  | AgendaReportLineNow
+  | AgendaReportLineHour !Int
+  | AgendaReportLineToday
+  | AgendaReportLineSpace
+  | AgendaReportLineEntry !AgendaEntry
 
 makeAgendaReportLines :: TZ -> UTCTime -> AgendaReport -> [AgendaReportLine]
 makeAgendaReportLines zone now AgendaReport {..} =
-  intercalate [SpaceLine] $
+  intercalate [AgendaReportLineSpace] $
     filter
       (not . null)
       [ goBlocks agendaReportPast,
-        maybe [] (TodayLine :) (makeAgendaTodayReportLines zone now agendaReportPresent),
+        maybe [] (AgendaReportLineToday :) (makeAgendaTodayReportLines zone now agendaReportPresent),
         goBlocks agendaReportFuture
       ]
   where
@@ -88,37 +88,37 @@ makeAgendaReportLines zone now AgendaReport {..} =
         [b] -> goEntries $ blockEntries b
         _ -> concatMap goBlock bs
     goBlock :: AgendaTableBlock Text -> [AgendaReportLine]
-    goBlock Block {..} = TitleLine blockTitle : goEntries blockEntries
+    goBlock Block {..} = AgendaReportLineTitle blockTitle : goEntries blockEntries
     goEntries :: [AgendaEntry] -> [AgendaReportLine]
-    goEntries = map EntryLine
+    goEntries = map AgendaReportLineEntry
 
 makeAgendaTodayReportLines :: TZ -> UTCTime -> AgendaTodayReport -> Maybe [AgendaReportLine]
 makeAgendaTodayReportLines zone now AgendaTodayReport {..} =
-  if null agendaTodayReportEntries
+  if null unAgendaTodayReport
     then Nothing
-    else Just $ insertNowLine zone now $ insertHourLines zone now agendaTodayReportEntries
+    else Just $ insertNowLine zone now $ insertHourLines zone now unAgendaTodayReport
 
 insertHourLines :: TZ -> UTCTime -> [AgendaEntry] -> [AgendaReportLine]
 insertHourLines zone now = go [8 .. 18]
   where
-    go hs [] = map HourLine hs
-    go [] es = map EntryLine es
+    go hs [] = map AgendaReportLineHour hs
+    go [] es = map AgendaReportLineEntry es
     go (h : hs) (e : es) =
       let alt = agendaEntryLocalTime e
           today = localDay (utcToLocalTimeTZ zone now)
           hlt = hourLineLocalTime today h
        in if alt < hlt
-            then EntryLine e : go (h : hs) es
-            else HourLine h : go hs (e : es)
+            then AgendaReportLineEntry e : go (h : hs) es
+            else AgendaReportLineHour h : go hs (e : es)
 
 insertNowLine :: TZ -> UTCTime -> [AgendaReportLine] -> [AgendaReportLine]
 insertNowLine zone now = go
   where
     go = \case
-      [] -> [NowLine]
+      [] -> [AgendaReportLineNow]
       (x : xs) ->
         if isBefore zone now x
-          then NowLine : x : xs
+          then AgendaReportLineNow : x : xs
           else x : go xs
 
 isBefore :: TZ -> UTCTime -> AgendaReportLine -> Bool
@@ -131,12 +131,12 @@ isBefore zone now after =
 
 agendaReportLineLocalTime :: Day -> AgendaReportLine -> Maybe LocalTime
 agendaReportLineLocalTime d = \case
-  TitleLine _ -> Nothing
-  NowLine -> Nothing
-  SpaceLine -> Nothing
-  TodayLine -> Just $ LocalTime d midnight
-  HourLine i -> Just $ hourLineLocalTime d i
-  EntryLine ae -> Just $ agendaEntryLocalTime ae
+  AgendaReportLineTitle _ -> Nothing
+  AgendaReportLineNow -> Nothing
+  AgendaReportLineSpace -> Nothing
+  AgendaReportLineToday -> Just $ LocalTime d midnight
+  AgendaReportLineHour i -> Just $ hourLineLocalTime d i
+  AgendaReportLineEntry ae -> Just $ agendaEntryLocalTime ae
 
 agendaEntryLocalTime :: AgendaEntry -> LocalTime
 agendaEntryLocalTime = timestampLocalTime . agendaEntryTimestamp

@@ -27,8 +27,8 @@ import Test.QuickCheck
 instance GenValid SmosFile where
   genValid = SmosFile <$> genValid
   shrinkValid sf = do
-    f <- shrinkValid (smosFileForest sf)
-    pure $ sf {smosFileForest = f}
+    f <- shrinkValid (unSmosFile sf)
+    pure $ sf {unSmosFile = f}
 
 genInterestingSmosFile :: Gen SmosFile
 genInterestingSmosFile = makeSmosFile <$> genInterestingForest
@@ -257,7 +257,7 @@ instance GenValid Logbook where
                     pure $ cur : lbes
             go ss
      in oneof
-          [ LogClosed <$> listOfLogbookEntries,
+          [ LogbookClosed <$> listOfLogbookEntries,
             do
               lbes <- listOfLogbookEntries
               l <-
@@ -266,7 +266,7 @@ instance GenValid Logbook where
                   (lbe : _) -> do
                     ndt <- genPositiveNominalDiffTime
                     pure $ addUTCTime ndt $ logbookEntryEnd lbe
-              pure $ LogOpen l lbes
+              pure $ LogbookOpen l lbes
           ]
 
 genPositiveNominalDiffTime :: Gen NominalDiffTime

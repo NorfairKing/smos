@@ -61,7 +61,7 @@ latestEntryInSmosFile zone =
     . groupBy ((==) `on` latestTimestampInEntry zone)
     . sortOn (Down . latestTimestampInEntry zone)
     . concatMap flatten
-    . smosFileForest
+    . unSmosFile
 
 latestTimestampInEntry :: TZ -> Entry -> Maybe UTCTime
 latestTimestampInEntry zone e@Entry {..} =
@@ -83,8 +83,8 @@ latestStateChange (StateHistory shes) =
 
 latestClockChange :: Logbook -> Maybe UTCTime
 latestClockChange = \case
-  LogOpen t _ -> Just t
-  LogClosed les -> case les of
+  LogbookOpen t _ -> Just t
+  LogbookClosed les -> case les of
     [] -> Nothing
     (le : _) -> Just $ logbookEntryEnd le
 

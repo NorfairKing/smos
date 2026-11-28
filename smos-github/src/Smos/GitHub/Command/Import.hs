@@ -26,25 +26,25 @@ import System.Exit
 
 githubImport :: Settings -> ImportSettings -> IO ()
 githubImport Settings {..} ImportSettings {..} = do
-  case setGitHubOauthToken of
+  case settingsGitHubOauthToken of
     Nothing -> putStrLn "WARNING: No OAUTH token configured. Some functionality may not work without it."
     Just _ -> pure ()
-  case parseGitHubUrl importSetUrl of
-    Nothing -> die $ concat ["Could not parse as a URL of a github issue or pull request:", importSetUrl]
+  case parseGitHubUrl importSettingsUrl of
+    Nothing -> die $ concat ["Could not parse as a URL of a github issue or pull request:", importSettingsUrl]
     Just gitHubUrl -> do
-      projectsDir <- resolveDirProjectsDir setDirectorySettings
-      let mAuth = GitHub.OAuth . TE.encodeUtf8 <$> setGitHubOauthToken
+      projectsDir <- resolveDirProjectsDir settingsDirectorySettings
+      let mAuth = GitHub.OAuth . TE.encodeUtf8 <$> settingsGitHubOauthToken
       mDetails <- forM mAuth $ \auth ->
         fetchDetails auth gitHubUrl
       now <- getCurrentTime
       case (,)
-        <$> resolveProjectPath projectsDir gitHubUrl importSetDestination
-        <*> renderSmosProject now importSetUrl gitHubUrl mDetails of
+        <$> resolveProjectPath projectsDir gitHubUrl importSettingsDestination
+        <*> renderSmosProject now importSettingsUrl gitHubUrl mDetails of
         -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
         Nothing -> die "Failed to render this issue/pr as a smos project." -- TODO could we give a better error?
         Just (path, smosFile) -> do
           exists <- doesFileExist path
-          when (exists && not importSetForce) $ die $ concat ["File already exists, not overwriting: ", show path]
+          when (exists && not importSettingsForce) $ die $ concat ["File already exists, not overwriting: ", show path]
           putStrLn $ unwords ["Importing to", fromAbsFile path]
           writeSmosFile path smosFile
 
@@ -67,14 +67,14 @@ resolveProjectPath projectsDir gitHubUrl ImportDestination {..} = do
 renderProjectPath :: GitHubUrl -> Maybe (Path Rel File)
 renderProjectPath gitHubUrl = do
   let filePath = case gitHubUrl of
-        IssueUrl _ repoName issueNumber ->
+        GitHubUrlIssue _ repoName issueNumber ->
           mconcat
             [ T.unpack (GitHub.untagName repoName),
               "/issue-",
               show $ GitHub.unIssueNumber issueNumber,
               ".smos"
             ]
-        PullRequestUrl _ repoName pullRequestNumber ->
+        GitHubUrlPullRequest _ repoName pullRequestNumber ->
           mconcat
             [ T.unpack (GitHub.untagName repoName),
               "/pr-",
@@ -86,20 +86,20 @@ renderProjectPath gitHubUrl = do
 renderSmosProject :: UTCTime -> String -> GitHubUrl -> Maybe ImportDetails -> Maybe SmosFile
 renderSmosProject now urlString gitHubUrl mDetails = do
   let ownerNameText = GitHub.untagName $ case gitHubUrl of
-        IssueUrl ownerName _ _ -> ownerName
-        PullRequestUrl ownerName _ _ -> ownerName
+        GitHubUrlIssue ownerName _ _ -> ownerName
+        GitHubUrlPullRequest ownerName _ _ -> ownerName
   let repoNameText = GitHub.untagName $ case gitHubUrl of
-        IssueUrl _ repoName _ -> repoName
-        PullRequestUrl _ repoName _ -> repoName
+        GitHubUrlIssue _ repoName _ -> repoName
+        GitHubUrlPullRequest _ repoName _ -> repoName
   let titleText = case gitHubUrl of
-        IssueUrl _ _ issueNumber ->
+        GitHubUrlIssue _ _ issueNumber ->
           let issueNumberText = T.pack $ show $ GitHub.unIssueNumber issueNumber
            in mconcat
                 [ repoNameText,
                   " issue ",
                   issueNumberText
                 ]
-        PullRequestUrl _ _ pullRequestNumber ->
+        GitHubUrlPullRequest _ _ pullRequestNumber ->
           let pullRequestNumberText = T.pack $ show $ GitHub.unIssueNumber pullRequestNumber
            in mconcat
                 [ repoNameText,
@@ -119,7 +119,7 @@ renderSmosProject now urlString gitHubUrl mDetails = do
   detailProperties <- case mDetails of
     Nothing -> pure M.empty
     Just ImportDetails {..} -> do
-      titleProperty <- propertyValue importDetailTitle
+      titleProperty <- propertyValue importDetailsTitle
       pure $ M.singleton "title" titleProperty
   let properties =
         mconcat
@@ -144,7 +144,7 @@ renderSmosProject now urlString gitHubUrl mDetails = do
       ]
 
 data ImportDetails = ImportDetails
-  { importDetailTitle :: !Text
+  { importDetailsTitle :: !Text
   }
   deriving (Show, Generic)
 
@@ -159,11 +159,11 @@ fetchDetails auth gitHubUrl = do
           Left err -> die $ show err
           Right result -> pure result
   case gitHubUrl of
-    PullRequestUrl o r i -> do
+    GitHubUrlPullRequest o r i -> do
       GitHub.PullRequest {..} <- errOrGitHub $ GitHub.pullRequestR o r i
-      let importDetailTitle = pullRequestTitle
+      let importDetailsTitle = pullRequestTitle
       pure ImportDetails {..}
-    IssueUrl o r i -> do
+    GitHubUrlIssue o r i -> do
       GitHub.Issue {..} <- errOrGitHub $ GitHub.issueR o r i
-      let importDetailTitle = issueTitle
+      let importDetailsTitle = issueTitle
       pure ImportDetails {..}

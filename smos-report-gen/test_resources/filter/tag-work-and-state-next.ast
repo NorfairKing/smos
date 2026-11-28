@@ -1,4 +1,4 @@
 AstBinOp
   (AstUnOp "tag" (AstPiece "work"))
-  AndOp
+  BinOpAnd
   (AstUnOp "state" (AstPiece "NEXT"))

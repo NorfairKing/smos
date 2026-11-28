@@ -43,7 +43,7 @@ spec =
                                   M.singleton
                                     rp
                                     ( SyncFile
-                                        { syncFileContents = contents1
+                                        { unSyncFile = contents1
                                         }
                                     )
                               }
@@ -56,7 +56,7 @@ spec =
                                   M.singleton
                                     rp
                                     ( SyncFile
-                                        { syncFileContents = contents2
+                                        { unSyncFile = contents2
                                         }
                                     )
                               }

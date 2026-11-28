@@ -20,7 +20,7 @@ servePostSync :: AuthNCookie -> SyncRequest -> ServerHandler SyncResponse
 servePostSync ac SyncRequest {..} = withUserId ac $ \uid -> do
   syncResponseServerId <- asks serverEnvServerUUID
   syncResponseItems <- runDB $ Mergeful.processServerSyncCustom (syncProcessor uid) syncRequestItems
-  logInfoN $ T.unwords ["Sync for user", T.pack (show (usernameText (authNCookieUsername ac)))]
+  logInfoN $ T.unwords ["Sync for user", T.pack (show (unUsername (authNCookieUsername ac)))]
   pure SyncResponse {..}
 
 syncProcessor :: forall m m'. (MonadIO m, m' ~ SqlPersistT m) => UserId -> Mergeful.ServerSyncProcessor (Path Rel File) (Path Rel File) SyncFile m'
@@ -34,7 +34,7 @@ syncProcessor uid = Mergeful.ServerSyncProcessor {..}
           flip map sfs $ \(Entity _ ServerFile {..}) ->
             ( serverFilePath,
               Mergeful.Timed
-                { Mergeful.timedValue = SyncFile {syncFileContents = serverFileContents},
+                { Mergeful.timedValue = SyncFile {unSyncFile = serverFileContents},
                   Mergeful.timedTime = serverFileTime
                 }
             )
@@ -45,7 +45,7 @@ syncProcessor uid = Mergeful.ServerSyncProcessor {..}
           ServerFile
             { serverFileUser = uid,
               serverFilePath = path,
-              serverFileContents = syncFileContents,
+              serverFileContents = unSyncFile,
               serverFileTime = Mergeful.initialServerTime
             }
       pure (path <$ mk)
@@ -57,9 +57,9 @@ syncProcessor uid = Mergeful.ServerSyncProcessor {..}
           ServerFile
             { serverFileUser = uid,
               serverFilePath = path,
-              serverFileContents = syncFileContents,
+              serverFileContents = unSyncFile,
               serverFileTime = st
             }
-          [ServerFileContents =. syncFileContents, ServerFileTime =. st]
+          [ServerFileContents =. unSyncFile, ServerFileTime =. st]
     serverSyncProcessorDeleteItem :: Path Rel File -> m' ()
     serverSyncProcessorDeleteItem path = deleteBy (UniqueServerFilePath uid path)

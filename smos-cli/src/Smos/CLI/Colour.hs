@@ -15,19 +15,19 @@ import Text.Colour.Code
 import Text.Colour.Layout
 
 data TableBackgroundConfiguration
-  = UseTableBackground !TableBackground
-  | NoTableBackground
+  = TableBackgroundConfigurationUse !TableBackground
+  | TableBackgroundConfigurationNo
   deriving (Show)
 
 instance HasCodec TableBackgroundConfiguration where
   codec = dimapCodec f g $ eitherCodec nullCodec codec
     where
       f = \case
-        Left () -> NoTableBackground
-        Right tb -> UseTableBackground tb
+        Left () -> TableBackgroundConfigurationNo
+        Right tb -> TableBackgroundConfigurationUse tb
       g = \case
-        NoTableBackground -> Left ()
-        UseTableBackground tb -> Right tb
+        TableBackgroundConfigurationNo -> Left ()
+        TableBackgroundConfigurationUse tb -> Right tb
 
 instance HasCodec TableBackground where
   codec =
@@ -101,12 +101,12 @@ instance HasCodec Colour where
 defaultColourSettings :: ColourSettings
 defaultColourSettings =
   ColourSettings
-    { colourSettingBackground =
-        UseTableBackground (Bicolour (Just (Colour8Bit 234)) (Just (Colour8Bit 235)))
+    { colourSettingsBackground =
+        TableBackgroundConfigurationUse (Bicolour (Just (Colour8Bit 234)) (Just (Colour8Bit 235)))
     }
 
 data ColourSettings = ColourSettings
-  { colourSettingBackground :: !TableBackgroundConfiguration
+  { colourSettingsBackground :: !TableBackgroundConfiguration
   }
 
 instance OptEnvConf.HasParser ColourSettings where
@@ -115,11 +115,11 @@ instance OptEnvConf.HasParser ColourSettings where
 {-# ANN parseColourSettings ("NOCOVER" :: String) #-}
 parseColourSettings :: OptEnvConf.Parser ColourSettings
 parseColourSettings = subAll "colour" $ do
-  colourSettingBackground <-
+  colourSettingsBackground <-
     setting
       [ help "Table background colours",
         conf "background",
-        value $ colourSettingBackground defaultColourSettings
+        value $ colourSettingsBackground defaultColourSettings
       ]
   pure ColourSettings {..}
 

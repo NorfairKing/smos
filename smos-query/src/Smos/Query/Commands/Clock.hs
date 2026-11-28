@@ -31,25 +31,25 @@ smosQueryClock ClockSettings {..} = do
   let today = localDay (utcToLocalTimeTZ zone now)
   tups <-
     sourceToList $
-      streamSmosFiles clockSetHideArchive
+      streamSmosFiles clockSettingsHideArchive
         .| streamParseSmosFiles
-        .| ( case clockSetFilter of
+        .| ( case clockSettingsFilter of
                Nothing -> C.map id
                Just f -> C.map (\(rp, sf) -> (,) rp (zeroOutByFilter f rp sf))
            )
         .| C.mapMaybe (uncurry (findFileTimes now))
-        .| C.mapMaybe (trimFileTimes zone (periodInterval today clockSetPeriod))
-  let clockTable = makeClockTable $ divideIntoClockTimeBlocks zone clockSetBlock tups
+        .| C.mapMaybe (trimFileTimes zone (periodInterval today clockSettingsPeriod))
+  let clockTable = makeClockTable $ divideIntoClockTimeBlocks zone clockSettingsBlock tups
   out <- asks envOutputHandle
-  case clockSetOutputFormat of
-    OutputPretty -> do
+  case clockSettingsOutputFormat of
+    OutputFormatPretty -> do
       colourSettings <- asks envColourSettings
       outputChunks $
-        renderClockTable colourSettings clockSetReportStyle clockSetClockFormat $
+        renderClockTable colourSettings clockSettingsReportStyle clockSettingsFormat $
           clockTableRows clockTable
-    OutputYaml -> liftIO $ SB.hPutStr out $ Yaml.toByteString clockTable
-    OutputJSON -> liftIO $ LB.hPutStr out $ JSON.encode clockTable
-    OutputJSONPretty -> liftIO $ LB.hPutStr out $ JSON.encodePretty clockTable
+    OutputFormatYaml -> liftIO $ SB.hPutStr out $ Yaml.toByteString clockTable
+    OutputFormatJSON -> liftIO $ LB.hPutStr out $ JSON.encode clockTable
+    OutputFormatJSONPretty -> liftIO $ LB.hPutStr out $ JSON.encodePretty clockTable
 
 clockTableRows :: ClockTable -> [ClockTableRow]
 clockTableRows ctbs =
@@ -58,29 +58,29 @@ clockTableRows ctbs =
     [ctb] -> goFs (blockEntries ctb) ++ allTotalRow
     _ -> goBs ctbs ++ allTotalRow
   where
-    allTotalRow = [AllTotalRow $ sumTable ctbs]
+    allTotalRow = [ClockTableRowAllTotal $ sumTable ctbs]
     goBs :: [ClockTableBlock] -> [ClockTableRow]
     goBs = concatMap goB
     goB :: ClockTableBlock -> [ClockTableRow]
-    goB b@Block {..} = BlockTitleRow blockTitle : goFs blockEntries ++ [BlockTotalRow $ sumBlock b]
+    goB b@Block {..} = ClockTableRowBlockTitle blockTitle : goFs blockEntries ++ [ClockTableRowBlockTotal $ sumBlock b]
     goFs :: [ClockTableFile] -> [ClockTableRow]
     goFs = concatMap goF
     goF :: ClockTableFile -> [ClockTableRow]
     goF ClockTableFile {..} =
-      FileRow clockTableFile (sumForest clockTableForest) : goHF 0 clockTableForest
+      ClockTableRowFile clockTableFile (sumForest clockTableFileForest) : goHF 0 clockTableFileForest
       where
         goHF :: Int -> Forest ClockTableHeaderEntry -> [ClockTableRow]
         goHF l = concatMap $ goHT l
         goHT :: Int -> Tree ClockTableHeaderEntry -> [ClockTableRow]
         goHT l t@(Node ClockTableHeaderEntry {..} f) =
-          EntryRow l clockTableHeaderEntryHeader clockTableHeaderEntryTime (sumTree t)
+          ClockTableRowEntry l clockTableHeaderEntryHeader clockTableHeaderEntryTime (sumTree t)
             : goHF (l + 1) f
     sumTable :: ClockTable -> NominalDiffTime
     sumTable = sumDiffTimes . map sumBlock
     sumBlock :: ClockTableBlock -> NominalDiffTime
     sumBlock = sumDiffTimes . map sumFile . blockEntries
     sumFile :: ClockTableFile -> NominalDiffTime
-    sumFile = sumForest . clockTableForest
+    sumFile = sumForest . clockTableFileForest
     sumTree :: Tree ClockTableHeaderEntry -> NominalDiffTime
     sumTree = sumDiffTimes . map clockTableHeaderEntryTime . flatten
     sumForest :: Forest ClockTableHeaderEntry -> NominalDiffTime
@@ -97,8 +97,8 @@ renderClockTable colourSettings crs fmt = formatAsBicolourTable colourSettings .
     renderRows :: ClockTableRow -> [[Chunk]]
     renderRows =
       \case
-        BlockTitleRow t -> [[blockTitleChunk t]]
-        FileRow rp ndt ->
+        ClockTableRowBlockTitle t -> [[blockTitleChunk t]]
+        ClockTableRowFile rp ndt ->
           [ [ fore green $ pathChunk rp,
               chunk "",
               chunk "",
@@ -106,9 +106,9 @@ renderClockTable colourSettings crs fmt = formatAsBicolourTable colourSettings .
               fore green $ chunk $ renderNominalDiffTime fmt ndt
             ]
           ]
-        EntryRow i h ndt ndtt ->
+        ClockTableRowEntry i h ndt ndtt ->
           case crs of
-            ClockFlat ->
+            ClockReportStyleFlat ->
               [ if ndt == 0
                   then []
                   else
@@ -118,10 +118,10 @@ renderClockTable colourSettings crs fmt = formatAsBicolourTable colourSettings .
                       chunk $ renderNominalDiffTime fmt ndt
                     ]
               ]
-            ClockForest ->
+            ClockReportStyleForest ->
               [ [ chunk "",
                   chunk " ",
-                  headerChunk $ Header $ T.pack (replicate (2 * i) ' ') <> headerText h,
+                  headerChunk $ Header $ T.pack (replicate (2 * i) ' ') <> unHeader h,
                   chunk $
                     if ndt == 0
                       then ""
@@ -133,13 +133,13 @@ renderClockTable colourSettings crs fmt = formatAsBicolourTable colourSettings .
                         else renderNominalDiffTime fmt ndtt
                 ]
               ]
-        BlockTotalRow t ->
+        ClockTableRowBlockTotal t ->
           [ map
               (fore blue)
               [chunk "", chunk "", chunk "Total:", chunk $ renderNominalDiffTime fmt t],
             replicate 5 emptyCell
           ]
-        AllTotalRow t ->
+        ClockTableRowAllTotal t ->
           [ map
               (fore blue)
               [chunk "", chunk "", chunk "Total:", chunk $ renderNominalDiffTime fmt t]
@@ -155,15 +155,15 @@ renderNominalDiffTime fmt ndt =
     ClockFormatTemporal res ->
       T.intercalate ":" $
         concat
-          [ [T.pack $ printf "%5.2d" hours | res <= TemporalHoursResolution],
-            [T.pack $ printf "%.2d" minutes | res <= TemporalMinutesResolution],
-            [T.pack $ printf "%.2d" seconds | res <= TemporalSecondsResolution]
+          [ [T.pack $ printf "%5.2d" hours | res <= TemporalClockResolutionHours],
+            [T.pack $ printf "%.2d" minutes | res <= TemporalClockResolutionMinutes],
+            [T.pack $ printf "%.2d" seconds | res <= TemporalClockResolutionSeconds]
           ]
     ClockFormatDecimal res ->
       case res of
-        DecimalHoursResolution -> T.pack $ printf "%5.0f" fractionalHours
-        DecimalQuarterResolution -> T.pack $ printf "%5.2f" quarters
-        DecimalResolution w -> T.pack $ printf (concat ["%5.", show w, "f"]) fractionalHours
+        DecimalClockResolutionHours -> T.pack $ printf "%5.0f" fractionalHours
+        DecimalClockResolutionQuarter -> T.pack $ printf "%5.2f" quarters
+        DecimalClockResolutionResolution w -> T.pack $ printf (concat ["%5.", show w, "f"]) fractionalHours
   where
     fractionalHours = realToFrac ndt / (60 * 60) :: Double
     quarters = fromIntegral (round (fractionalHours * 4) :: Int) / 4 :: Double

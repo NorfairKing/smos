@@ -65,6 +65,6 @@ setProperties ev e =
 renderProperties :: Static -> Map PropertyName PropertyValue
 renderProperties Static {..} =
   let busyPropertyValue = case staticBusy of
-        Busy -> "true"
-        Free -> "false"
+        BusynessBusy -> "true"
+        BusynessFree -> "false"
    in M.fromList $ catMaybes [(,) "busy" <$> propertyValue busyPropertyValue]

@@ -1,5 +1,5 @@
 {-# LANGUAGE DeriveGeneric #-}
-{-# LANGUAGE DerivingStrategies #-}
+{-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
@@ -8,10 +8,12 @@
 
 module Smos.Report.TimeBlock where
 
+import Autodocodec (Autodocodec (..), HasCodec (..), stringConstCodec)
 import Control.DeepSeq
 import Data.Aeson
 import Data.Function
 import Data.List
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Time
@@ -24,27 +26,35 @@ import OptEnvConf
 import Text.Printf
 
 data TimeBlock
-  = OneBlock
-  | YearBlock
-  | MonthBlock
-  | WeekBlock
-  | DayBlock
+  = TimeBlockOne
+  | TimeBlockYear
+  | TimeBlockMonth
+  | TimeBlockWeek
+  | TimeBlockDay
   deriving (Show, Eq, Generic)
+  deriving (FromJSON, ToJSON) via (Autodocodec TimeBlock)
 
 instance Validity TimeBlock
 
-instance FromJSON TimeBlock
-
-instance ToJSON TimeBlock
+-- | The constructor names, which is how this was written before it had a codec.
+instance HasCodec TimeBlock where
+  codec =
+    stringConstCodec $
+      (TimeBlockOne, "OneBlock")
+        :| [ (TimeBlockYear, "YearBlock"),
+             (TimeBlockMonth, "MonthBlock"),
+             (TimeBlockWeek, "WeekBlock"),
+             (TimeBlockDay, "DayBlock")
+           ]
 
 instance HasParser TimeBlock where
   settingsParser =
     choice
-      [ setting [help "blocks of one day", switch DayBlock, long "day-block"],
-        setting [help "blocks of one week", switch WeekBlock, long "week-block"],
-        setting [help "blocks of one month", switch MonthBlock, long "month-block"],
-        setting [help "blocks of one year", switch YearBlock, long "year-block"],
-        setting [help "a single block", switch OneBlock, long "one-block"]
+      [ setting [help "blocks of one day", switch TimeBlockDay, long "day-block"],
+        setting [help "blocks of one week", switch TimeBlockWeek, long "week-block"],
+        setting [help "blocks of one month", switch TimeBlockMonth, long "month-block"],
+        setting [help "blocks of one year", switch TimeBlockYear, long "year-block"],
+        setting [help "a single block", switch TimeBlockOne, long "one-block"]
       ]
 
 data Block a b = Block
@@ -72,16 +82,16 @@ mapBlockTitle func b = b {blockTitle = func $ blockTitle b}
 divideIntoBlocks :: forall b. (b -> Day) -> TimeBlock -> [b] -> [Block Text b]
 divideIntoBlocks func tb es =
   case tb of
-    OneBlock ->
+    TimeBlockOne ->
       [ Block
           { blockTitle = "All Time",
             blockEntries = es
           }
       ]
-    YearBlock -> map (mapBlockTitle formatYearTitle) $ divideIntoTitledBlocks yearFunc es
-    MonthBlock -> map (mapBlockTitle formatMonthTitle) $ divideIntoTitledBlocks monthFunc es
-    WeekBlock -> map (mapBlockTitle formatWeekTitle) $ divideIntoTitledBlocks weekFunc es
-    DayBlock -> map (mapBlockTitle formatDayTitle) $ divideIntoTitledBlocks func es
+    TimeBlockYear -> map (mapBlockTitle formatYearTitle) $ divideIntoTitledBlocks yearFunc es
+    TimeBlockMonth -> map (mapBlockTitle formatMonthTitle) $ divideIntoTitledBlocks monthFunc es
+    TimeBlockWeek -> map (mapBlockTitle formatWeekTitle) $ divideIntoTitledBlocks weekFunc es
+    TimeBlockDay -> map (mapBlockTitle formatDayTitle) $ divideIntoTitledBlocks func es
   where
     weekFunc :: b -> WeekNumber
     weekFunc = dayWeek . func

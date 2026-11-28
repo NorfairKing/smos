@@ -19,34 +19,34 @@ import Smos.Report.TimeBlock
 
 -- | A time Period, as specified by a human
 data Period
-  = Yesterday
-  | Today
-  | Tomorrow
-  | LastWeek
+  = PeriodYesterday
+  | PeriodToday
+  | PeriodTomorrow
+  | PeriodLastWeek
   | -- | The 7 days that end in today
-    PastWeek
-  | ThisWeek
+    PeriodPastWeek
+  | PeriodThisWeek
   | -- | The 7 days that start today
-    ComingWeek
-  | NextWeek
-  | LastMonth
+    PeriodComingWeek
+  | PeriodNextWeek
+  | PeriodLastMonth
   | -- | The 30 days that end in today
-    PastMonth
-  | ThisMonth
+    PeriodPastMonth
+  | PeriodThisMonth
   | -- | The 30 days that start today
-    ComingMonth
-  | NextMonth
-  | LastYear
+    PeriodComingMonth
+  | PeriodNextMonth
+  | PeriodLastYear
   | -- | The 365 days that end in today
-    PastYear
-  | ThisYear
+    PeriodPastYear
+  | PeriodThisYear
   | -- | The 365 days that start today
-    ComingYear
-  | NextYear
-  | AllTime
-  | BeginOnly !Day
-  | EndOnly !Day
-  | BeginEnd !Day !Day -- If end is before begin, this matches nothing
+    PeriodComingYear
+  | PeriodNextYear
+  | PeriodAllTime
+  | PeriodBeginOnly !Day
+  | PeriodEndOnly !Day
+  | PeriodBeginEnd !Day !Day -- If end is before begin, this matches nothing
   deriving (Show, Generic)
 
 instance Validity Period
@@ -57,97 +57,97 @@ instance HasParser Period where
       [ parseBeginEnd,
         setting
           [ help "yesterday",
-            switch Yesterday,
+            switch PeriodYesterday,
             long "yesterday"
           ],
         setting
           [ help "today",
-            switch Today,
+            switch PeriodToday,
             long "today"
           ],
         setting
           [ help "tomorrow",
-            switch Tomorrow,
+            switch PeriodTomorrow,
             long "tomorrow"
           ],
         setting
           [ help "last week",
-            switch LastWeek,
+            switch PeriodLastWeek,
             long "last-week"
           ],
         setting
           [ help "the past week",
-            switch PastWeek,
+            switch PeriodPastWeek,
             long "past-week"
           ],
         setting
           [ help "this week",
-            switch ThisWeek,
+            switch PeriodThisWeek,
             long "this-week"
           ],
         setting
           [ help "the coming week",
-            switch ComingWeek,
+            switch PeriodComingWeek,
             long "coming-week"
           ],
         setting
           [ help "next week",
-            switch NextWeek,
+            switch PeriodNextWeek,
             long "next-week"
           ],
         setting
           [ help "last month",
-            switch LastMonth,
+            switch PeriodLastMonth,
             long "last-month"
           ],
         setting
           [ help "the past month",
-            switch PastMonth,
+            switch PeriodPastMonth,
             long "past-month"
           ],
         setting
           [ help "this month",
-            switch ThisMonth,
+            switch PeriodThisMonth,
             long "this-month"
           ],
         setting
           [ help "the coming month",
-            switch ComingMonth,
+            switch PeriodComingMonth,
             long "coming-month"
           ],
         setting
           [ help "next month",
-            switch NextMonth,
+            switch PeriodNextMonth,
             long "next-month"
           ],
         setting
           [ help "last year",
-            switch LastYear,
+            switch PeriodLastYear,
             long "last-year"
           ],
         setting
           [ help "the past year",
-            switch PastYear,
+            switch PeriodPastYear,
             long "past-year"
           ],
         setting
           [ help "this year",
-            switch ThisYear,
+            switch PeriodThisYear,
             long "this-year"
           ],
         setting
           [ help "the coming year",
-            switch ComingYear,
+            switch PeriodComingYear,
             long "coming-year"
           ],
         setting
           [ help "next year",
-            switch NextYear,
+            switch PeriodNextYear,
             long "next-year"
           ],
         setting
           [ help "all time",
-            switch AllTime,
+            switch PeriodAllTime,
             long "all-time"
           ]
       ]
@@ -157,9 +157,9 @@ instance HasParser Period where
         checkMapEitherForgivable
           ( \case
               (Nothing, Nothing) -> Left "--begin and --end can't both be omitted."
-              (Just begin, Nothing) -> Right (BeginOnly begin)
-              (Nothing, Just end) -> Right (EndOnly end)
-              (Just begin, Just end) -> Right (BeginEnd begin end)
+              (Just begin, Nothing) -> Right (PeriodBeginOnly begin)
+              (Nothing, Just end) -> Right (PeriodEndOnly end)
+              (Just begin, Just end) -> Right (PeriodBeginEnd begin end)
           )
           $ (,)
             <$> optional
@@ -189,55 +189,55 @@ instance HasParser Period where
 
 periodInterval :: Day -> Period -> Interval
 periodInterval today = \case
-  Yesterday -> dayInterval $ addDays (-1) today
-  Today -> dayInterval today
-  Tomorrow -> dayInterval $ addDays 1 today
-  LastWeek ->
+  PeriodYesterday -> dayInterval $ addDays (-1) today
+  PeriodToday -> dayInterval today
+  PeriodTomorrow -> dayInterval $ addDays 1 today
+  PeriodLastWeek ->
     weekInterval $
       let (y, w, _) = toWeekDate today
        in if w == 1 then WeekNumber (pred y) 53 else WeekNumber y (pred w)
-  PastWeek -> Interval (addDays (-7) today) today
-  ThisWeek ->
+  PeriodPastWeek -> Interval (addDays (-7) today) today
+  PeriodThisWeek ->
     weekInterval $
       let (y, w, _) = toWeekDate today
        in WeekNumber y w
-  ComingWeek -> Interval today (addDays 7 today)
-  NextWeek ->
+  PeriodComingWeek -> Interval today (addDays 7 today)
+  PeriodNextWeek ->
     weekInterval $
       let (y, w, _) = toWeekDate today
        in if w >= 52 then WeekNumber (succ y) 1 else WeekNumber y (succ w)
-  PastMonth -> Interval (addDays (-30) today) today
-  LastMonth ->
+  PeriodPastMonth -> Interval (addDays (-30) today) today
+  PeriodLastMonth ->
     monthInterval $
       let (y, m, _) = toGregorian today
        in if m == 1 then MonthNumber (pred y) 12 else MonthNumber y (pred m)
-  ComingMonth -> Interval today (addDays 30 today)
-  ThisMonth ->
+  PeriodComingMonth -> Interval today (addDays 30 today)
+  PeriodThisMonth ->
     monthInterval $
       let (y, m, _) = toGregorian today
        in MonthNumber y m
-  NextMonth ->
+  PeriodNextMonth ->
     monthInterval $
       let (y, m, _) = toGregorian today
        in if m >= 12 then MonthNumber (succ y) 1 else MonthNumber y (succ m)
-  LastYear -> yearInterval $ succ $ dayYear today
-  PastYear -> Interval (addDays (-365) today) today
-  ThisYear -> yearInterval $ dayYear today
-  ComingYear -> Interval today (addDays 365 today)
-  NextYear -> yearInterval $ succ $ dayYear today
-  AllTime -> EverythingInterval
-  BeginOnly begin -> BeginOnlyInterval begin
-  EndOnly end -> EndOnlyInterval end
-  BeginEnd begin end -> Interval begin end
+  PeriodLastYear -> yearInterval $ succ $ dayYear today
+  PeriodPastYear -> Interval (addDays (-365) today) today
+  PeriodThisYear -> yearInterval $ dayYear today
+  PeriodComingYear -> Interval today (addDays 365 today)
+  PeriodNextYear -> yearInterval $ succ $ dayYear today
+  PeriodAllTime -> IntervalEverything
+  PeriodBeginOnly begin -> IntervalBeginOnly begin
+  PeriodEndOnly end -> IntervalEndOnly end
+  PeriodBeginEnd begin end -> Interval begin end
 
 -- | An interval of time.
 data Interval
   = -- | Unbounded interval
-    EverythingInterval
+    IntervalEverything
   | -- | An interval that's only bounded on the begin side
-    BeginOnlyInterval !Day
+    IntervalBeginOnly !Day
   | -- | An interval that's only bounded on the end side
-    EndOnlyInterval !Day
+    IntervalEndOnly !Day
   | -- | Interval bounded on both sides
     -- It is half open, open on the end.
     -- I.e. Interval a b represents [a .. b)
@@ -258,16 +258,16 @@ filterIntervalLocalTime interval lt = filterIntervalDay interval (localDay lt)
 -- | Check whether a given 'Interval' contains a given 'Day'
 filterIntervalDay :: Interval -> Day -> Bool
 filterIntervalDay i d = case i of
-  EverythingInterval -> True
-  BeginOnlyInterval begin -> begin <= d
-  EndOnlyInterval end -> d < end
+  IntervalEverything -> True
+  IntervalBeginOnly begin -> begin <= d
+  IntervalEndOnly end -> d < end
   Interval begin end -> begin <= d && d < end
 
 intervalTuple :: Interval -> (Maybe Day, Maybe Day)
 intervalTuple = \case
-  EverythingInterval -> (Nothing, Nothing)
-  BeginOnlyInterval begin -> (Just begin, Nothing)
-  EndOnlyInterval end -> (Nothing, Just end)
+  IntervalEverything -> (Nothing, Nothing)
+  IntervalBeginOnly begin -> (Just begin, Nothing)
+  IntervalEndOnly end -> (Nothing, Just end)
   Interval begin end -> (Just begin, Just end)
 
 -- An 'Interval' representing the given 'Year'

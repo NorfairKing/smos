@@ -58,8 +58,8 @@ smosCalendarImport = do
   today <- utctDay <$> getCurrentTime
   man <- HTTP.newTlsManager
   results <-
-    runFilteredLogger setLogLevel $
-      mapConcurrently (processSource settings today man) setSources
+    runFilteredLogger settingsLogLevel $
+      mapConcurrently (processSource settings today man) settingsSources
   unless (and results) $ exitWith (ExitFailure 1)
 
 processSource :: Settings -> Day -> HTTP.Manager -> Source -> LoggingT IO Bool
@@ -67,12 +67,12 @@ processSource Settings {..} today man Source {..} = do
   let originName = case sourceName of
         Just n -> n
         Nothing -> case sourceOrigin of
-          WebOrigin uri -> show uri
-          FileOrigin fp -> fromAbsFile fp
+          OriginWeb uri -> show uri
+          OriginFile fp -> fromAbsFile fp
   let start = addDays (-7) today
   let recurrenceLimit = addDays 30 today
   mCals <- case sourceOrigin of
-    WebOrigin uri -> do
+    OriginWeb uri -> do
       req <- liftIO $ HTTP.setRequestCheckStatus <$> requestFromURI uri
       logInfoN $
         T.pack $
@@ -99,7 +99,7 @@ processSource Settings {..} today man Source {..} = do
                 ]
           pure Nothing
         Right resp -> runConformLenientLog $ ICal.parseICalendarByteString $ LB.toStrict $ responseBody resp
-    FileOrigin af -> do
+    OriginFile af -> do
       mContents <- liftIO $ forgivingAbsence $ SB.readFile (fromAbsFile af)
       case mContents of
         Nothing -> do
@@ -116,7 +116,7 @@ processSource Settings {..} today man Source {..} = do
     Just cals -> do
       let conf =
             ProcessConf
-              { processConfDebug = setDebug,
+              { processConfDebug = settingsDebug,
                 processConfStart = start,
                 processConfLimit = recurrenceLimit,
                 processConfName = Just originName
@@ -128,7 +128,7 @@ processSource Settings {..} today man Source {..} = do
               T.unpack (TE.decodeUtf8 (Yaml.encode conf))
             ]
       (sf, fine) <- processCalendars conf cals
-      wd <- liftIO $ resolveDirWorkflowDir setDirectorySettings
+      wd <- liftIO $ resolveDirWorkflowDir settingsDirectorySettings
       logInfoN $
         T.pack $
           unwords
@@ -175,11 +175,11 @@ processCalendars pc@ProcessConf {..} cals = do
 
 processCalendar :: ProcessConf -> ICal.Calendar -> ICal.Resolv (Set UTCEvents)
 processCalendar ProcessConf {..} cal = do
-  let recurringEvents = pickEvents processConfDebug cal
+  let unRecurringEvents = pickEvents processConfDebug cal
   let timeZones = pickTimeZones cal
   ICal.runR processConfLimit timeZones $ do
-    unresolvedEvents <- recurRecurringEvents processConfLimit recurringEvents
-    resolveUnresolvedEvents unresolvedEvents
+    unresolvedEventGroupEvents <- recurRecurringEvents processConfLimit unRecurringEvents
+    resolveUnresolvedEvents unresolvedEventGroupEvents
 
 runConformLenientLog :: (Exception ue, Exception fe, Exception w) => ICal.Conform ue fe w a -> LoggingT IO (Maybe a)
 runConformLenientLog func = case ICal.runConformLenient func of
