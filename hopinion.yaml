@@ -3,7 +3,6 @@ disabled-rules:
   - HsNoCatchAllOwnSum
   - HsNoSemigroupOnText
   - HsNoStringError
-  - HsOneLetPerBinding
   - HsPrefixNaming
   - HsStrictFields
   - HsTestOneSpecPerFile

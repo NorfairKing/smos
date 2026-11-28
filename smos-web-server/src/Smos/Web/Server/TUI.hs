@@ -38,7 +38,7 @@ communicateWithTerminal th = do
           .| debugConduit "Input"
           .| resizeConduit th
           .| terminalInputSink th
-      outputConduit =
+  let outputConduit =
         terminalOutputSource th
           .| debugConduit "Output"
           .| sinkWSBinary

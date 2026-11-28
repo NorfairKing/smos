@@ -17,15 +17,15 @@ getSmosKeybindingsR :: Handler Html
 getSmosKeybindingsR = do
   -- Just to force a compilation error if we forget to add new bindings here.
   let KeyMap _ _ _ _ _ = undefined
-      FileKeyMap _ _ _ _ _ _ _ _ _ _ = undefined
-      BrowserKeyMap _ _ _ _ _ = undefined
-      ReportsKeyMap _ _ _ _ _ _ _ = undefined
-      NextActionReportKeyMap _ _ _ = undefined
-      WaitingReportKeyMap _ _ _ = undefined
-      OngoingReportKeyMap _ _ _ = undefined
-      TimestampsReportKeyMap _ _ _ = undefined
-      StuckReportKeyMap _ _ = undefined
-      HelpKeyMap _ _ _ = undefined
+  let FileKeyMap _ _ _ _ _ _ _ _ _ _ = undefined
+  let BrowserKeyMap _ _ _ _ _ = undefined
+  let ReportsKeyMap _ _ _ _ _ _ _ = undefined
+  let NextActionReportKeyMap _ _ _ = undefined
+  let WaitingReportKeyMap _ _ _ = undefined
+  let OngoingReportKeyMap _ _ _ = undefined
+  let TimestampsReportKeyMap _ _ _ = undefined
+  let StuckReportKeyMap _ _ = undefined
+  let HelpKeyMap _ _ _ = undefined
   defaultLayout $ do
     setSmosTitle "Default Keybindings"
     setDescriptionIdemp "The default keybindings for the Smos TUI"

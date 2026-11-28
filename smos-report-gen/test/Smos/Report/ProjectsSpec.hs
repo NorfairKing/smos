@@ -38,7 +38,7 @@ spec = do
           forAllValid $ \time1 ->
             forAllValid $ \time2 -> do
               let startedEntry = entryWithState header1 time1 "STARTED"
-                  nextEntry = entryWithState header2 time2 "NEXT"
+              let nextEntry = entryWithState header2 time2 "NEXT"
               getCurrentEntry
                 ( makeSmosFile
                     [ Node startedEntry [],
@@ -53,7 +53,7 @@ spec = do
           forAllValid $ \time1 ->
             forAllValid $ \time2 -> do
               let todoEntry = entryWithState header1 time1 "TODO"
-                  nextEntry = entryWithState header2 time2 "NEXT"
+              let nextEntry = entryWithState header2 time2 "NEXT"
               getCurrentEntry
                 ( makeSmosFile
                     [ Node todoEntry [],
@@ -72,9 +72,9 @@ spec = do
                   forAllValid $ \time3 ->
                     forAllValid $ \time4 -> do
                       let doneEntry = entryWithState header1 time1 "DONE"
-                          cancelledEntry = entryWithState header2 time2 "CANCELLED"
-                          failedEntry = entryWithState header3 time3 "FAILED"
-                          nextEntry = entryWithState header4 time4 "NEXT"
+                      let cancelledEntry = entryWithState header2 time2 "CANCELLED"
+                      let failedEntry = entryWithState header3 time3 "FAILED"
+                      let nextEntry = entryWithState header4 time4 "NEXT"
                       getCurrentEntry
                         ( makeSmosFile
                             [ Node doneEntry [],

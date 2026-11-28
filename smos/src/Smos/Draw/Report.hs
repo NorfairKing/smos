@@ -272,7 +272,7 @@ insertReportNowLine lt = go
 drawTimestampsEntryCursor :: Select -> EntryReportEntryCursor TimestampsEntryCursor -> Drawer' [Widget ResourceName]
 drawTimestampsEntryCursor s EntryReportEntryCursor {..} = do
   let sel = withVisibleSelected s . withSelPointer s
-      e = forestCursorCurrent entryReportEntryCursorForestCursor
+  let e = forestCursorCurrent entryReportEntryCursorForestCursor
   let TimestampsEntryCursor {..} = entryReportEntryCursorVal
   tsw <- drawTimestampPrettyRelative timestampsEntryCursorTimestamp
   let mTime = case timestampsEntryCursorTimestamp of
@@ -325,7 +325,7 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
             [ withAttr workReportWarningAttr $ str ("WARNING: " <> title),
               w
             ]
-      titleSection :: String -> Drawer' (Widget ResourceName) -> Drawer' (Widget ResourceName)
+  let titleSection :: String -> Drawer' (Widget ResourceName) -> Drawer' (Widget ResourceName)
       titleSection title mkW = do
         w <- mkW
         pure $
@@ -430,8 +430,8 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
 drawNextMeetingEntryCursor :: Select -> EntryReportEntryCursor (TimestampName, Timestamp) -> Drawer
 drawNextMeetingEntryCursor s EntryReportEntryCursor {..} = do
   let sel = withVisibleSelected s . withSelPointer s
-      e = forestCursorCurrent entryReportEntryCursorForestCursor
-      (tsn, ts) = entryReportEntryCursorVal
+  let e = forestCursorCurrent entryReportEntryCursorForestCursor
+  let (tsn, ts) = entryReportEntryCursorVal
   tsw <- drawTimestampWithPrettyRelative ts
   pure $
     hBox $
@@ -455,8 +455,8 @@ drawOngoingEntryCursor ::
   Drawer' [Widget ResourceName]
 drawOngoingEntryCursor s EntryReportEntryCursor {..} = do
   let sel = withVisibleSelected s
-      e = forestCursorCurrent entryReportEntryCursorForestCursor
-      (mBegin, mEnd) = renderBeginEnd entryReportEntryCursorVal
+  let e = forestCursorCurrent entryReportEntryCursorForestCursor
+  let (mBegin, mEnd) = renderBeginEnd entryReportEntryCursorVal
   let beginAttr = timestampNameSpecificAttr "BEGIN"
   let endAttr = timestampNameSpecificAttr "END"
   brtsw <- mapM drawTimestampPrettyRelative mBegin

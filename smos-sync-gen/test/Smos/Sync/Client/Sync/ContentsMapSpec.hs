@@ -113,8 +113,8 @@ spec = do
     it "Remembers the longest paths it can for this example" $
       forAllValid $ \bs1 -> forAllValid $ \bs2 -> do
         let p1 = [relfile|foo|]
-            p2 = [relfile|foo/bar|]
-            list = [(p1, bs1), (p2, bs2)]
+        let p2 = [relfile|foo/bar|]
+        let list = [(p1, bs1), (p2, bs2)]
         CM.fromListIgnoringCollisions list `shouldBe` CM.singleton p2 bs2
         CM.fromListIgnoringCollisions (reverse list) `shouldBe` CM.singleton p2 bs2
   describe "union" $ it "produces valid contents maps" $ producesValid2 CM.union

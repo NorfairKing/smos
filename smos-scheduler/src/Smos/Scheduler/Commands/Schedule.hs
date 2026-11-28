@@ -57,19 +57,19 @@ handleScheduleItem ::
   ScheduleItem ->
   LoggingT IO (Maybe LocalTime)
 handleScheduleItem dc rh nowLocal sn si = do
-  let activateImmediately = activateAsIfAt nowLocal
-      displayName =
+  let displayName =
         show @Text $
           fromMaybe
             (propertyValueText sn)
             (scheduleItemDescription si)
-      activateAsIfAt :: LocalTime -> LoggingT IO (Maybe LocalTime)
+  let activateAsIfAt :: LocalTime -> LoggingT IO (Maybe LocalTime)
       activateAsIfAt time = do
         r <- liftIO $ performScheduleItem dc time sn si
         logResult displayName r
         case r of
           ScheduleItemResultSuccess -> pure $ Just time
           _ -> pure Nothing
+  let activateImmediately = activateAsIfAt nowLocal
   case computeNextRun nowLocal rh sn si of
     Left hnr -> case hnr of
       DoNotActivateHaircut -> do

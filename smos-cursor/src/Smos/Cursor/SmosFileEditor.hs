@@ -98,7 +98,7 @@ lockFilePathFor :: (MonadThrow m) => Path Abs File -> m (Path Abs File)
 lockFilePathFor p = do
   p' <- addExtension ".lock" p
   let par = parent p'
-      fn = filename p'
+  let fn = filename p'
   fn' <- parseRelFile $ "." <> fromRelFile fn
   pure $ par </> fn'
 

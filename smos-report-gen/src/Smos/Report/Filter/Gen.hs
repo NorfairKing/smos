@@ -176,7 +176,7 @@ withTopLevelBranches :: Gen (Filter a) -> Gen (Filter a)
 withTopLevelBranches gen =
   sized $ \n -> do
     let genNot = FilterNot <$> scale pred (withTopLevelBranches gen)
-        genBin f = scale pred $
+    let genBin f = scale pred $
           sized $ \size -> do
             (a, b) <- genSplit size
             f <$> resize a (withTopLevelBranches gen) <*> resize b (withTopLevelBranches gen)

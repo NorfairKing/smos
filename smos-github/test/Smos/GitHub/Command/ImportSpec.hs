@@ -42,7 +42,7 @@ spec = do
 
   describe "resolveProjectPath" $ do
     let projectsDir = [absdir|/home/user/workflow/projects|]
-        githubUrl = IssueUrl (N "NorfairKing") (N "validity") (IssueNumber 99)
+    let githubUrl = IssueUrl (N "NorfairKing") (N "validity") (IssueNumber 99)
     let pathFor = resolveProjectPath projectsDir githubUrl
     it "works for this issue without any destination" $
       pathFor
