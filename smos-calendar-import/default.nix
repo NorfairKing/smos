@@ -23,7 +23,7 @@ mkDerivation {
   ];
   executableHaskellDepends = [ base ];
   testHaskellDepends = [
-    autodocodec autodocodec-yaml base bytestring conformance-gen
+    aeson autodocodec autodocodec-yaml base bytestring conformance-gen
     containers deepseq genvalidity genvalidity-sydtest
     genvalidity-sydtest-aeson genvalidity-text ical ical-gen
     ical-recurrence ical-recurrence-gen opt-env-conf-test path path-io

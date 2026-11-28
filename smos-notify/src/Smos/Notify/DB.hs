@@ -24,6 +24,7 @@ import Database.Persist
 import Database.Persist.Sql
 import Database.Persist.TH
 
+-- [allow:file:TestJsonSpecPerJsonType] persistent's Template Haskell derives the JSON instances of every table's Key here from the Int64 that its BackendKey wraps, so none of their JSON is ours.
 share
   [mkPersist sqlSettings, mkMigrate "notifyMigration"]
   [persistLowerCase|

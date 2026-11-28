@@ -10,5 +10,4 @@ disabled-rules:
   - HsRecordFieldPerLine
   - HsStrictFields
   - HsTestOneSpecPerFile
-  - TestJsonSpecPerJsonType
   - TestNoTestHelpers

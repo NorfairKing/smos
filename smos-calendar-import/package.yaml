@@ -61,6 +61,7 @@ tests:
     - -Wall
     dependencies:
     - QuickCheck
+    - aeson
     - autodocodec
     - autodocodec-yaml
     - bytestring
