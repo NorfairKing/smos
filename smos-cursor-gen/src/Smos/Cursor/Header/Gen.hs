@@ -9,4 +9,3 @@ import Smos.Data.Gen
 
 instance GenValid HeaderCursor where
   genValid = HeaderCursor <$> textCursorWithGen genHeaderChar
-  shrinkValid = shrinkValidStructurally

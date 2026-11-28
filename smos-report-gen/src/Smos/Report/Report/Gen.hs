@@ -19,5 +19,5 @@ import Smos.Report.Sorter.Gen ()
 import Smos.Report.Time.Gen ()
 
 instance GenValid PreparedReport where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

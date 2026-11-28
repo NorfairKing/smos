@@ -10,4 +10,3 @@ import Smos.Data.Gen
 
 instance GenValid TagCursor where
   genValid = TagCursor <$> textCursorWithGen genTagChar
-  shrinkValid = shrinkValidStructurally

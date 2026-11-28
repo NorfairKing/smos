@@ -1,7 +1,6 @@
 disabled-rules:
   - HsLambdaCase
   - HsNoCatchAllOwnSum
-  - HsNoRestatedGenValidDefaults
   - HsNoSemigroupOnText
   - HsNoStringError
   - HsOneLetPerBinding

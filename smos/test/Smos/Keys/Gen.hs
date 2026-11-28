@@ -8,18 +8,12 @@ import Smos.Keys
 import Smos.Report.OptParse.Gen ()
 import TestImport
 
-instance GenValid Key where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+instance GenValid Key
 
-instance GenValid Modifier where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+instance GenValid Modifier
 
-instance GenValid KeyPress where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+instance GenValid KeyPress
 
 instance GenValid MatcherConfig where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

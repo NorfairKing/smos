@@ -7,6 +7,4 @@ import Data.GenValidity
 import Smos.Cursor.Logbook
 import Smos.Data.Gen ()
 
-instance GenValid LogbookCursor where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+instance GenValid LogbookCursor

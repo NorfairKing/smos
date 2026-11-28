@@ -6,10 +6,6 @@ import Data.GenValidity
 import Data.GenValidity.Text ()
 import Smos.Scheduler.Template
 
-instance GenValid Template where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+instance GenValid Template
 
-instance GenValid TemplatePiece where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+instance GenValid TemplatePiece

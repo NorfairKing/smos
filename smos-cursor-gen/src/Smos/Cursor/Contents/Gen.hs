@@ -18,4 +18,3 @@ instance GenValid ContentsCursor where
       <$> genNonEmptyCursorBy
         (textCursorWithGen $ genTextCursorChar `suchThat` validContentsChar)
         (genTextBy $ genTextCursorChar `suchThat` validContentsChar)
-  shrinkValid = shrinkValidStructurally

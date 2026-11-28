@@ -8,5 +8,5 @@ import Smos.Scheduler.Render
 import Test.Syd.Validity
 
 instance GenValid RenderContext where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

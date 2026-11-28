@@ -35,4 +35,4 @@ instance GenValid Sorter where
                     s2 <- resize b genValid
                     pure $ AndThen s1 s2
                 ]
-  shrinkValid = shrinkValidStructurally
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

@@ -10,9 +10,9 @@ import Smos.Calendar.Import.UnresolvedEvent
 import Smos.Data.Gen ()
 
 instance GenValid UnresolvedEvents where
-  shrinkValid = shrinkValidStructurally
-  genValid = genValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid UnresolvedEventGroup where
-  shrinkValid = shrinkValidStructurally
-  genValid = genValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
