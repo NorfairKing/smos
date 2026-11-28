@@ -17,6 +17,20 @@ import Text.Megaparsec
 
 spec :: Spec
 spec = do
+  let parsesValid :: (Show a, Validity a) => P a -> Text -> Expectation
+      parsesValid p s =
+        case parse (p <* eof) "test input" s of
+          Left _ -> pure ()
+          Right out -> shouldBeValid out
+  let parsesValidSpec :: (Show a, Validity a) => P a -> Spec
+      parsesValidSpec p = it "only parses valid values" $ forAllValid $ parsesValid p
+  let parseJust :: (Show a, Eq a) => P a -> Text -> a -> Expectation
+      parseJust p s res =
+        case parse (p <* eof) "test input" s of
+          Left err ->
+            expectationFailure $
+              unlines ["P failed on input", show s, "with error", errorBundlePretty err]
+          Right out -> out `shouldBe` res
   eqSpec @Time
   ordSpec @Time
   genValidSpec @Time
@@ -122,20 +136,3 @@ spec = do
   describe "renderTimeShort" $ do
     it "produces valid texts" $ producesValid renderTimeShort
     it "renders times that parse to the same" $ forAllValid $ \s -> parseJust timeP (renderTimeShort s) s
-
-parsesValidSpec :: (Show a, Validity a) => P a -> Spec
-parsesValidSpec p = it "only parses valid values" $ forAllValid $ parsesValid p
-
-parseJust :: (Show a, Eq a) => P a -> Text -> a -> Expectation
-parseJust p s res =
-  case parse (p <* eof) "test input" s of
-    Left err ->
-      expectationFailure $
-        unlines ["P failed on input", show s, "with error", errorBundlePretty err]
-    Right out -> out `shouldBe` res
-
-parsesValid :: (Show a, Validity a) => P a -> Text -> Expectation
-parsesValid p s =
-  case parse (p <* eof) "test input" s of
-    Left _ -> pure ()
-    Right out -> shouldBeValid out

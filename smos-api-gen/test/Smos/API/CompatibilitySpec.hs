@@ -31,6 +31,21 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  let outputGoldenTest :: (Show a, Eq a, ToJSON a, FromJSON a) => Path Rel Dir -> a -> Spec
+      outputGoldenTest d val =
+        it "outputs the version the same way as before" $
+          pureGoldenJSONValueFile (fromRelFile ([reldir|test_resources|] </> d </> [relfile|output.json|])) val
+  let inputGoldenTest :: forall a. (Validity a, Show a, FromJSON a, ToJSON a) => Path Rel Dir -> a -> Spec
+      inputGoldenTest d current = do
+        let inputDir = [reldir|test_resources|] </> d </> [reldir|input|]
+        it "input" $
+          pureGoldenJSONFile (concat [fromRelDir inputDir, "v", Version.toString apiVersion, ".json"]) (toJSON current)
+        scenarioDir (fromRelDir inputDir) $ \p ->
+          it "can still parse the old input" $ do
+            bs <- SB.readFile p
+            case JSON.eitherDecode (LB.fromStrict bs) of
+              Left err -> expectationFailure err
+              Right r -> shouldBeValid (r :: a)
   describe "GetAPIVersion" $
     outputGoldenTest [reldir|api-version|] apiVersion
   describe "PostRegister" $
@@ -155,20 +170,3 @@ spec = do
     inputGoldenTest [reldir|backup-get|] $ Typed.UUID (UUID.fromWords 1 2 3 4)
   describe "PostBackup" $ do
     outputGoldenTest [reldir|backup-post|] $ Typed.UUID (UUID.fromWords 2 3 4 5)
-
-outputGoldenTest :: (Show a, Eq a, ToJSON a, FromJSON a) => Path Rel Dir -> a -> Spec
-outputGoldenTest d val =
-  it "outputs the version the same way as before" $
-    pureGoldenJSONValueFile (fromRelFile ([reldir|test_resources|] </> d </> [relfile|output.json|])) val
-
-inputGoldenTest :: forall a. (Validity a, Show a, FromJSON a, ToJSON a) => Path Rel Dir -> a -> Spec
-inputGoldenTest d current = do
-  let inputDir = [reldir|test_resources|] </> d </> [reldir|input|]
-  it "input" $
-    pureGoldenJSONFile (concat [fromRelDir inputDir, "v", Version.toString apiVersion, ".json"]) (toJSON current)
-  scenarioDir (fromRelDir inputDir) $ \p ->
-    it "can still parse the old input" $ do
-      bs <- SB.readFile p
-      case JSON.eitherDecode (LB.fromStrict bs) of
-        Left err -> expectationFailure err
-        Right r -> shouldBeValid (r :: a)

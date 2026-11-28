@@ -20,6 +20,10 @@ import Test.Syd.Validity.Utils
 
 spec :: Spec
 spec = do
+  let yamlSchemaSpec :: forall a. (Typeable a, HasCodec a) => Path Rel File -> Spec
+      yamlSchemaSpec f = do
+        it (concat ["outputs the same schema as before for ", nameOf @a]) $
+          pureGoldenTextFile (fromRelFile ([reldir|test_resources/yaml-schema|] </> f)) (renderColouredSchemaViaCodec @a)
   yamlSchemaSpec @Header [relfile|header.txt|]
   yamlSchemaSpec @Contents [relfile|contents.txt|]
   yamlSchemaSpec @PropertyName [relfile|property-name.txt|]
@@ -34,8 +38,3 @@ spec = do
   yamlSchemaSpec @Logbook [relfile|logbook.txt|]
   yamlSchemaSpec @Entry [relfile|entry.txt|]
   yamlSchemaSpec @SmosFile [relfile|smosfile.txt|]
-
-yamlSchemaSpec :: forall a. (Typeable a, HasCodec a) => Path Rel File -> Spec
-yamlSchemaSpec f = do
-  it (concat ["outputs the same schema as before for ", nameOf @a]) $
-    pureGoldenTextFile (fromRelFile ([reldir|test_resources/yaml-schema|] </> f)) (renderColouredSchemaViaCodec @a)
