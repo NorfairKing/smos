@@ -26,6 +26,7 @@ import Database.Persist.TH
 import Path
 import Smos.API
 
+-- [allow:file:TestJsonSpecPerJsonType] persistent writes the JSON instances of every table's Key here, and tests them itself.
 share
   [mkPersist sqlSettings, mkMigrate "syncClientAutoMigration"]
   [persistLowerCase|

@@ -24,6 +24,7 @@ import Database.Persist
 import Database.Persist.Sql
 import Database.Persist.TH
 
+-- [allow:file:TestJsonSpecPerJsonType] persistent writes the JSON instances of every table's Key here, and tests them itself.
 share
   [mkPersist sqlSettings, mkMigrate "notifyMigration"]
   [persistLowerCase|

@@ -37,6 +37,7 @@ instance ToJSONKey ICal.UID where
 instance HasCodec ICal.TimeZoneIdentifierParam where
   codec = dimapCodec (ICal.TimeZoneIdentifierParam . ICal.ciToParamValue . CI.mk) (CI.original . ICal.paramValueCI . ICal.unTimeZoneIdentifierParam) codec
 
+-- [allow:TestJsonSpecPerJsonType] The JSON keeps the identifier's text but not whether it was quoted, so a quoted one decodes unquoted.
 deriving via (Autodocodec ICal.TimeZoneIdentifierParam) instance (FromJSON ICal.TimeZoneIdentifierParam)
 
 deriving via (Autodocodec ICal.TimeZoneIdentifierParam) instance (ToJSON ICal.TimeZoneIdentifierParam)

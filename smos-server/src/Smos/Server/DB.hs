@@ -46,6 +46,7 @@ import Smos.Server.DB.Compressed
 import System.Exit
 import UnliftIO
 
+-- [allow:file:TestJsonSpecPerJsonType] persistent writes the JSON instances of every table's Key here, and tests them itself.
 share
   [mkPersist sqlSettings, mkMigrate "serverAutoMigration"]
   [persistLowerCase|

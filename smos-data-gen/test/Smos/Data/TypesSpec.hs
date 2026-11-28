@@ -12,6 +12,7 @@ import Control.Monad
 import Data.Aeson as JSON
 import Data.Data
 import Data.Either
+import Data.SemVer (Version)
 import Data.Time
 import Data.Time.Zones (TZ)
 import Data.Time.Zones.All (TZLabel)
@@ -25,6 +26,10 @@ import Test.Syd.Validity.Utils
 
 spec :: Spec
 spec = do
+  genValidSpec @Version
+  jsonSpec @Version
+  genValidSpec @(Versioned Header)
+  jsonSpec @(Versioned Header)
   genValidSpec @TZLabel
   genValidSpec @TZ
   genValidSpec @Header

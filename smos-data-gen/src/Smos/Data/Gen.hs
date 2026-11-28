@@ -12,11 +12,14 @@ import Data.List
 import qualified Data.List.NonEmpty as NE
 import Data.Map (Map)
 import qualified Data.Map as M
+import Data.SemVer (Version)
+import qualified Data.SemVer as Version
 import Data.Set (Set)
 import qualified Data.Set as S
 import Data.Time
 import Data.Time.Zones
 import Data.Time.Zones.All
+import Lens.Micro ((^.))
 import Smos.Data
 import Test.QuickCheck
 
@@ -330,3 +333,20 @@ genInterestingMaybeOf g =
     [ (1, pure Nothing),
       (9, Just <$> g)
     ]
+
+-- | Without release or metadata identifiers, which no data version has.
+instance GenValid Version where
+  genValid =
+    sized $ \n ->
+      let genPart :: Gen Int
+          genPart = choose (0, n)
+       in Version.version <$> genPart <*> genPart <*> genPart <*> pure [] <*> pure []
+  shrinkValid v =
+    [ Version.version a b c [] []
+    | (a, b, c) <- shrinkValid (v ^. Version.major, v ^. Version.minor, v ^. Version.patch),
+      all (>= 0) [a, b, c]
+    ]
+
+instance (GenValid a) => GenValid (Versioned a) where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

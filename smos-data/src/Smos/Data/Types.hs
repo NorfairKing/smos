@@ -137,6 +137,7 @@ import Data.Validity.Text ()
 import Data.Validity.Time ()
 import Data.Yaml.Builder (ToYaml (..))
 import GHC.Generics (Generic)
+import Lens.Micro ((^.))
 import Path
 
 oldestParsableDataVersion :: Version
@@ -149,7 +150,13 @@ newestParsableDataVersion :: Version
 newestParsableDataVersion = version 2 0 0 [] []
 
 instance Validity Version where
-  validate = trivialValidation
+  -- [allow:HsValidateExtendsGeneric] Version is abstract and has no Generic instance to validate with.
+  validate v =
+    mconcat
+      [ declare "The major version is not negative" $ v ^. Version.major >= 0,
+        declare "The minor version is not negative" $ v ^. Version.minor >= 0,
+        declare "The patch version is not negative" $ v ^. Version.patch >= 0
+      ]
 
 instance ToJSON Version where
   toJSON = toJSONViaCodec

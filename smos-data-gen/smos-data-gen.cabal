@@ -191,7 +191,9 @@ library
     , genvalidity-containers
     , genvalidity-text
     , genvalidity-time
+    , microlens
     , path
+    , semver
     , smos-data
     , sydtest
     , text

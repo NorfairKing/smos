@@ -27,6 +27,8 @@ spec :: Spec
 spec = modifyMaxSuccess (`div` 10) $ do
   genValidSpec @ScheduleItem
   jsonSpec @ScheduleItem
+  genValidSpec @ScheduleTemplate
+  jsonSpec @ScheduleTemplate
 
   describe "readScheduleTemplate" $
     it "roundtrips what writeScheduleTemplate writes" $
