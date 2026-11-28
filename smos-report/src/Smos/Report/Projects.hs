@@ -49,7 +49,10 @@ instance HasCodec ProjectEntry where
 
 makeProjectEntry :: Path Rel File -> SmosFile -> ProjectEntry
 makeProjectEntry rp sf =
-  ProjectEntry {projectEntryFilePath = rp, projectEntryCurrentEntry = getCurrentEntry sf}
+  ProjectEntry
+    { projectEntryFilePath = rp,
+      projectEntryCurrentEntry = getCurrentEntry sf
+    }
 
 getCurrentEntry :: SmosFile -> Maybe Entry
 getCurrentEntry = goF . smosFileForest

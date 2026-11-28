@@ -37,7 +37,10 @@ instance Semigroup StatsReport where
 
 instance Monoid StatsReport where
   mempty =
-    StatsReport {statsReportProjectStatsReport = mempty, statsReportStateStatsReport = mempty}
+    StatsReport
+      { statsReportProjectStatsReport = mempty,
+        statsReportStateStatsReport = mempty
+      }
 
 makeStatsReport :: StatsReportContext -> Path Rel File -> SmosFile -> StatsReport
 makeStatsReport src@StatsReportContext {..} rp sf =

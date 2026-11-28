@@ -142,11 +142,18 @@ testAdminPassword :: Text
 testAdminPassword = "dummy"
 
 testAdminRegister :: Register
-testAdminRegister = Register {registerUsername = testAdminUsername, registerPassword = testAdminPassword}
+testAdminRegister =
+  Register
+    { registerUsername = testAdminUsername,
+      registerPassword = testAdminPassword
+    }
 
 registerLogin :: Register -> Login
 registerLogin register =
-  Login {loginUsername = registerUsername register, loginPassword = registerPassword register}
+  Login
+    { loginUsername = registerUsername register,
+      loginPassword = registerPassword register
+    }
 
 testLogin :: ClientEnv -> Login -> IO Token
 testLogin cenv lf = do
@@ -187,7 +194,11 @@ randomRegistration = do
   u2 <- nextRandomUUID :: IO (UUID Password)
   un <- parseUsername $ uuidText u1
   let pw = uuidText u2
-  pure Register {registerUsername = un, registerPassword = pw}
+  pure
+    Register
+      { registerUsername = un,
+        registerPassword = pw
+      }
 
 testClient :: (NFData a) => ClientEnv -> ClientM a -> IO a
 testClient cenv func = do

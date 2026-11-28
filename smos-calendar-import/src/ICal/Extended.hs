@@ -129,7 +129,13 @@ propertyCodec = bimapCodec from to codec
 instance HasCodec (ICal.Occurrence ()) where
   codec =
     object "Occurrence" $
-      (\start endOrDuration -> ICal.Occurrence {ICal.occurrenceComponent = (), ICal.occurrenceStart = start, ICal.occurrenceEnd = endOrDuration})
+      ( \start endOrDuration ->
+          ICal.Occurrence
+            { ICal.occurrenceComponent = (),
+              ICal.occurrenceStart = start,
+              ICal.occurrenceEnd = endOrDuration
+            }
+      )
         <$> requiredField "dtstart" "date time start"
           .= ICal.occurrenceStart
         <*> endDurationObjectCodec

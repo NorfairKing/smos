@@ -88,7 +88,13 @@ instance Semigroup KeyMap where
 
 instance Monoid KeyMap where
   mempty =
-    KeyMap {keyMapFileKeyMap = mempty, keyMapBrowserKeyMap = mempty, keyMapReportsKeyMap = mempty, keyMapHelpKeyMap = mempty, keyMapAnyKeyMap = mempty}
+    KeyMap
+      { keyMapFileKeyMap = mempty,
+        keyMapBrowserKeyMap = mempty,
+        keyMapReportsKeyMap = mempty,
+        keyMapHelpKeyMap = mempty,
+        keyMapAnyKeyMap = mempty
+      }
 
 keyMapActions :: KeyMap -> [AnyAction]
 keyMapActions (KeyMap keyMapFileKeyMap keyMapBrowserKeyMap keyMapReportsKeyMap keyMapHelpKeyMap keyMapAnyKeyMap) =

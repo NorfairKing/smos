@@ -249,7 +249,11 @@ instance GenValid Logbook where
                             ndt2 <- resize b genPositiveNominalDiffTime
                             let start = addUTCTime ndt1 (logbookEntryEnd p)
                                 end = addUTCTime ndt2 start
-                            pure $ LogbookEntry {logbookEntryStart = start, logbookEntryEnd = end}
+                            pure $
+                              LogbookEntry
+                                { logbookEntryStart = start,
+                                  logbookEntryEnd = end
+                                }
                   pure $ cur : lbes
             go ss
      in oneof

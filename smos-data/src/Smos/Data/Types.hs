@@ -835,10 +835,23 @@ instance HasCodec Logbook where
         Just ((start, mEnd) :| rest) -> do
           let firstFunc = case mEnd of
                 Nothing -> LogOpen start
-                Just end -> LogClosed . ((LogbookEntry {logbookEntryStart = start, logbookEntryEnd = end}) :)
+                Just end ->
+                  LogClosed
+                    . ( ( LogbookEntry
+                            { logbookEntryStart = start,
+                              logbookEntryEnd = end
+                            }
+                        )
+                          :
+                      )
           es_ <- forM rest $ \(start_, mEnd_) -> case mEnd_ of
             Nothing -> Left "Missing 'end' in logbook."
-            Just end -> Right $ LogbookEntry {logbookEntryStart = start_, logbookEntryEnd = end}
+            Just end ->
+              Right $
+                LogbookEntry
+                  { logbookEntryStart = start_,
+                    logbookEntryEnd = end
+                  }
           pure $ firstFunc es_
       g = \case
         LogOpen start es -> (start, Nothing) : map (\LogbookEntry {..} -> (logbookEntryStart, Just logbookEntryEnd)) es
