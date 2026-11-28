@@ -226,7 +226,7 @@ contentsEditorIntegration computeEditor = requireUnsandboxed $ do
         suspendAndResume' $
           withSystemTempDir "smos-contents" $ \tdir -> do
             file <- resolveFile tdir "entry-contents"
-            SB.writeFile (fromAbsFile file) (maybe "" (TE.encodeUtf8 . contentsText . rebuildContentsCursor) $ entryCursorContentsCursor ec)
+            SB.writeFile (fromAbsFile file) (maybe "" (TE.encodeUtf8 . unContents . rebuildContentsCursor) $ entryCursorContentsCursor ec)
             let cp = proc editor [fromAbsFile file]
             exitCode <- withCreateProcess cp $ \_ _ _ processHandle -> do
               waitForProcess processHandle

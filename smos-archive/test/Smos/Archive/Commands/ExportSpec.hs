@@ -39,22 +39,22 @@ spec = modifyMaxShrinks (const 0) $
           actualExportDir <- resolveDir tdir "export"
           let settings =
                 Settings
-                  { setDirectorySettings =
+                  { settingsDirectorySettings =
                       defaultDirectorySettings
-                        { directoryConfigWorkflowFileSpec = AbsoluteWorkflow workflowDir
+                        { directorySettingsConfigWorkflowFileSpec = WorkflowDirSpecAbsolute workflowDir
                         },
-                    setLogLevel = LevelWarn
+                    settingsLogLevel = LevelWarn
                   }
           let exportSettings =
                 ExportSettings
-                  { exportSetExportDir = actualExportDir,
-                    exportSetPeriod =
+                  { exportSettingsDir = actualExportDir,
+                    exportSettingsPeriod =
                       Just $
-                        BeginEnd
+                        PeriodBeginEnd
                           (fromGregorian 2019 01 01)
                           (fromGregorian 2020 01 01),
-                    exportSetFilter = Just $ FilterFile [relfile|client|],
-                    exportSetAlsoDeleteOriginals = False
+                    exportSettingsFilter = Just $ FilterFile [relfile|client|],
+                    exportSettingsAlsoDeleteOriginals = False
                   }
           testA settings (smosArchiveExport exportSettings)
 
@@ -69,12 +69,12 @@ spec = modifyMaxShrinks (const 0) $
           writeSmosFile exampleProjectFile emptySmosFile
           let dc =
                 defaultDirectorySettings
-                  { directoryConfigWorkflowFileSpec = AbsoluteWorkflow workflowDir
+                  { directorySettingsConfigWorkflowFileSpec = WorkflowDirSpecAbsolute workflowDir
                   }
           let settings =
                 Settings
-                  { setDirectorySettings = dc,
-                    setLogLevel = LevelWarn
+                  { settingsDirectorySettings = dc,
+                    settingsLogLevel = LevelWarn
                   }
 
           archiveDir <- resolveDirArchiveDir dc
@@ -84,10 +84,10 @@ spec = modifyMaxShrinks (const 0) $
           actualExportDir <- resolveDir tdir "export"
           let exportSettings =
                 ExportSettings
-                  { exportSetExportDir = actualExportDir,
-                    exportSetPeriod = Nothing,
-                    exportSetFilter = Nothing,
-                    exportSetAlsoDeleteOriginals = False
+                  { exportSettingsDir = actualExportDir,
+                    exportSettingsPeriod = Nothing,
+                    exportSettingsFilter = Nothing,
+                    exportSettingsAlsoDeleteOriginals = False
                   }
 
           testA settings (smosArchiveExport exportSettings)
@@ -103,19 +103,19 @@ spec = modifyMaxShrinks (const 0) $
             writeInterestingStore workflowDir is
             let settings =
                   Settings
-                    { setDirectorySettings =
+                    { settingsDirectorySettings =
                         defaultDirectorySettings
-                          { directoryConfigWorkflowFileSpec = AbsoluteWorkflow workflowDir
+                          { directorySettingsConfigWorkflowFileSpec = WorkflowDirSpecAbsolute workflowDir
                           },
-                      setLogLevel = LevelWarn
+                      settingsLogLevel = LevelWarn
                     }
             actualExportDir <- resolveDir tdir "export"
             let exportSettings =
                   ExportSettings
-                    { exportSetExportDir = actualExportDir,
-                      exportSetPeriod = Nothing,
-                      exportSetFilter = Nothing,
-                      exportSetAlsoDeleteOriginals = True
+                    { exportSettingsDir = actualExportDir,
+                      exportSettingsPeriod = Nothing,
+                      exportSettingsFilter = Nothing,
+                      exportSettingsAlsoDeleteOriginals = True
                     }
 
             testA settings (smosArchiveExport exportSettings)

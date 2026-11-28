@@ -6,12 +6,12 @@ import Path
 import Smos.Data
 
 data ClockTableRow
-  = BlockTitleRow !Text
-  | FileRow !(Path Rel File) !NominalDiffTime
-  | EntryRow
+  = ClockTableRowBlockTitle !Text
+  | ClockTableRowFile !(Path Rel File) !NominalDiffTime
+  | ClockTableRowEntry
       !Int -- Levels deep (0 is the top level)
       !Header
       !NominalDiffTime -- Time on this individual header
       !NominalDiffTime -- Total time for this subtree
-  | BlockTotalRow !NominalDiffTime
-  | AllTotalRow !NominalDiffTime
+  | ClockTableRowBlockTotal !NominalDiffTime
+  | ClockTableRowAllTotal !NominalDiffTime

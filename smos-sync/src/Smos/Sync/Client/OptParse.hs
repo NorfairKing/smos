@@ -74,12 +74,12 @@ instance HasParser Dispatch where
       ]
 
 data SyncSettings = SyncSettings
-  { syncSetContentsDir :: !(Path Abs Dir),
-    syncSetUUIDFile :: !(Path Abs File),
-    syncSetMetadataDB :: !(Path Abs File),
-    syncSetBackupDir :: !(Path Abs Dir),
-    syncSetIgnoreFiles :: !IgnoreFiles,
-    syncSetEmptyDirs :: !EmptyDirs
+  { syncSettingsContentsDir :: !(Path Abs Dir),
+    syncSettingsUUIDFile :: !(Path Abs File),
+    syncSettingsMetadataDB :: !(Path Abs File),
+    syncSettingsBackupDir :: !(Path Abs Dir),
+    syncSettingsIgnoreFiles :: !IgnoreFiles,
+    syncSettingsEmptyDirs :: !EmptyDirs
   }
   deriving (Show)
 
@@ -90,13 +90,13 @@ instance HasParser SyncSettings where
 parseSyncSettings :: OptEnvConf.Parser SyncSettings
 parseSyncSettings = checkMapEither
   ( \ss ->
-      case stripProperPrefix (syncSetContentsDir ss) (syncSetMetadataDB ss) of
+      case stripProperPrefix (syncSettingsContentsDir ss) (syncSettingsMetadataDB ss) of
         Nothing -> Right ss
         Just _ -> Left "The metadata database must not be in the sync contents directory."
   )
   $ do
     let sub = subConfig_ "sync" . subEnv_ "sync-client"
-    syncSetContentsDir <-
+    syncSettingsContentsDir <-
       mapIO
         ( \(dc, mcd) -> do
             case mcd of
@@ -112,14 +112,14 @@ parseSyncSettings = checkMapEither
                     name "contents-dir"
                   ]
             )
-    ~(syncSetUUIDFile, syncSetMetadataDB, syncSetBackupDir) <-
+    ~(syncSettingsUUIDFile, syncSettingsMetadataDB, syncSettingsBackupDir) <-
       sub
         $ mapIO
           ( \(dd, uf, mf, bd) -> do
-              syncSetUUIDFile <- resolveFile dd uf
-              syncSetMetadataDB <- resolveFile dd mf
-              syncSetBackupDir <- resolveDir dd bd
-              pure (syncSetUUIDFile, syncSetMetadataDB, syncSetBackupDir)
+              syncSettingsUUIDFile <- resolveFile dd uf
+              syncSettingsMetadataDB <- resolveFile dd mf
+              syncSettingsBackupDir <- resolveDir dd bd
+              pure (syncSettingsUUIDFile, syncSettingsMetadataDB, syncSettingsBackupDir)
           )
         $ (,,,)
           <$> choice
@@ -150,20 +150,20 @@ parseSyncSettings = checkMapEither
               value "conflict-backups",
               metavar "FILE_PATH"
             ]
-    syncSetIgnoreFiles <- sub settingsParser
-    syncSetEmptyDirs <- sub settingsParser
+    syncSettingsIgnoreFiles <- sub settingsParser
+    syncSettingsEmptyDirs <- sub settingsParser
     pure SyncSettings {..}
 
 data IgnoreFiles
-  = IgnoreNothing
-  | IgnoreHiddenFiles
+  = IgnoreFilesNothing
+  | IgnoreFilesHidden
   deriving (Show, Eq)
 
 instance HasCodec IgnoreFiles where
   codec =
     stringConstCodec
-      [ (IgnoreNothing, "nothing"),
-        (IgnoreHiddenFiles, "hidden")
+      [ (IgnoreFilesNothing, "nothing"),
+        (IgnoreFilesHidden, "hidden")
       ]
       <??> [ "nothing: Don't ignore any files",
              "hidden: Ignore hidden files"
@@ -175,21 +175,21 @@ instance HasParser IgnoreFiles where
      in choice
           [ setting
               [ help "Do not ignore hidden files",
-                switch IgnoreNothing,
+                switch IgnoreFilesNothing,
                 long "ignore-nothing"
               ],
             setting
               [ help "Ignore hidden files",
-                switch IgnoreHiddenFiles,
+                switch IgnoreFilesHidden,
                 long "ignore-hidden-files"
               ],
             setting
               [ h,
                 reader $
                   eitherReader $ \case
-                    "nothing" -> pure IgnoreNothing
-                    "no" -> pure IgnoreNothing
-                    "hidden" -> pure IgnoreHiddenFiles
+                    "nothing" -> pure IgnoreFilesNothing
+                    "no" -> pure IgnoreFilesNothing
+                    "hidden" -> pure IgnoreFilesHidden
                     s -> Left $ unwords ["Unknown 'IgnoreFiles' value:", s],
                 env "IGNORE_FILES",
                 metavar "IGNORE_FILES",
@@ -203,20 +203,20 @@ instance HasParser IgnoreFiles where
               ],
             setting
               [ h,
-                value IgnoreHiddenFiles
+                value IgnoreFilesHidden
               ]
           ]
 
 data EmptyDirs
-  = RemoveEmptyDirs
-  | KeepEmptyDirs
+  = EmptyDirsRemove
+  | EmptyDirsKeep
   deriving (Show, Eq)
 
 instance HasCodec EmptyDirs where
   codec =
     stringConstCodec
-      [ (RemoveEmptyDirs, "remove"),
-        (KeepEmptyDirs, "keep")
+      [ (EmptyDirsRemove, "remove"),
+        (EmptyDirsKeep, "keep")
       ]
       <??> [ "remove: Remove empty directories after syncing",
              "keep: Keep empty directories after syncing"
@@ -227,20 +227,20 @@ instance HasParser EmptyDirs where
     choice
       [ setting
           [ help "Remove empty directories after syncing",
-            switch RemoveEmptyDirs,
+            switch EmptyDirsRemove,
             long "remove-empty-dirs"
           ],
         setting
           [ help "Keep empty directories after syncing",
-            switch KeepEmptyDirs,
+            switch EmptyDirsKeep,
             long "keep-empty-dirs"
           ],
         setting
           [ help "What to do with empty directories after syncing",
             reader $
               eitherReader $ \case
-                "remove" -> pure RemoveEmptyDirs
-                "keep" -> pure KeepEmptyDirs
+                "remove" -> pure EmptyDirsRemove
+                "keep" -> pure EmptyDirsKeep
                 s -> Left $ unwords ["Unknown 'EmptyDirs' value:", s],
             env "EMPTY_DIRS",
             metavar "EMPTY_DIR"
@@ -251,16 +251,16 @@ instance HasParser EmptyDirs where
           ],
         setting
           [ help "What to do with empty directories after syncing",
-            value KeepEmptyDirs
+            value EmptyDirsKeep
           ]
       ]
 
 data Settings = Settings
-  { setServerUrl :: !BaseUrl,
-    setLogLevel :: !LogLevel,
-    setUsername :: !(Maybe Username),
-    setPassword :: !(Maybe Password),
-    setSessionPath :: !(Path Abs File)
+  { settingsServerUrl :: !BaseUrl,
+    settingsLogLevel :: !LogLevel,
+    settingsUsername :: !(Maybe Username),
+    settingsPassword :: !(Maybe Password),
+    settingsSessionPath :: !(Path Abs File)
   }
 
 instance HasParser Settings where
@@ -270,7 +270,7 @@ instance HasParser Settings where
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = do
   let sub = subConfig_ "sync" . subEnv_ "sync-client"
-  setServerUrl <-
+  settingsServerUrl <-
     sub $
       setting
         [ help "The server to sync with",
@@ -279,8 +279,8 @@ parseSettings = do
           metavar "URL",
           example "https://api.smos.online"
         ]
-  setLogLevel <- sub settingsParser
-  setUsername <-
+  settingsLogLevel <- sub settingsParser
+  settingsUsername <-
     optional $
       sub $
         setting
@@ -289,7 +289,7 @@ parseSettings = do
             name "username",
             metavar "USERNAME"
           ]
-  setPassword <-
+  settingsPassword <-
     optional $
       sub $
         mkPassword
@@ -298,7 +298,7 @@ parseSettings = do
               name "password",
               metavar "PASSWORD"
             ]
-  setSessionPath <-
+  settingsSessionPath <-
     sub
       $ mapIO
         ( \(cd, sp) -> do

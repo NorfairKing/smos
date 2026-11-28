@@ -8,9 +8,9 @@ import Smos.Sync.Client.OptParse
 
 registerSmosSyncClient :: Settings -> IO ()
 registerSmosSyncClient Settings {..} =
-  withClientEnv setServerUrl $ \cenv -> do
-    un <- promptUsername setUsername
-    pw <- promptPassword setPassword
+  withClientEnv settingsServerUrl $ \cenv -> do
+    un <- promptUsername settingsUsername
+    pw <- promptPassword settingsPassword
     let reg =
           Register
             { registerUsername = un,

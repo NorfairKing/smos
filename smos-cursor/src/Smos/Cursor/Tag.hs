@@ -29,7 +29,7 @@ import Lens.Micro
 import Smos.Data.Types
 
 newtype TagCursor = TagCursor
-  { tagCursorTextCursor :: TextCursor
+  { unTagCursor :: TextCursor
   }
   deriving (Show, Eq, Generic)
 
@@ -38,7 +38,7 @@ instance Validity TagCursor where
     mconcat
       [ genericValidate tc,
         decorate "The resulting Tag is valid" $
-          case parseTag (rebuildTextCursor tagCursorTextCursor) of
+          case parseTag (rebuildTextCursor unTagCursor) of
             Left err -> invalid (renderValidationChains err)
             Right t -> validate t
       ]
@@ -46,16 +46,16 @@ instance Validity TagCursor where
 instance NFData TagCursor
 
 tagCursorTextCursorL :: Lens' TagCursor TextCursor
-tagCursorTextCursorL = lens tagCursorTextCursor $ \tagc textc -> tagc {tagCursorTextCursor = textc}
+tagCursorTextCursorL = lens unTagCursor $ \tagc textc -> tagc {unTagCursor = textc}
 
 emptyTagCursor :: TagCursor
 emptyTagCursor = TagCursor emptyTextCursor
 
 makeTagCursor :: Tag -> TagCursor
-makeTagCursor = TagCursor . fromJust . makeTextCursor . tagText
+makeTagCursor = TagCursor . fromJust . makeTextCursor . unTag
 
 rebuildTagCursor :: TagCursor -> Tag
-rebuildTagCursor = fromJust . tag . rebuildTextCursor . tagCursorTextCursor
+rebuildTagCursor = fromJust . tag . rebuildTextCursor . unTagCursor
 
 tagCursorInsert :: Char -> TagCursor -> Maybe TagCursor
 tagCursorInsert c = tagCursorTextCursorL (textCursorInsert c) >=> constructValid

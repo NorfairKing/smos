@@ -213,9 +213,9 @@ forAllBookingDuration func =
     forAllValid $ \minutes ->
       let bookingSettings =
             bookingSettingsPrototype
-              { bookingSettingAllowedDurations =
+              { bookingSettingsAllowedDurations =
                   S.insert
                     minutes
-                    (bookingSettingAllowedDurations bookingSettingsPrototype)
+                    (bookingSettingsAllowedDurations bookingSettingsPrototype)
               }
        in func bookingSettings minutes

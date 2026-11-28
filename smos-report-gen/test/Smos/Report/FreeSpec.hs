@@ -48,7 +48,7 @@ spec = do
               slot
               Nothing
               (BusyMap IM.empty)
-              `shouldBe` FreeMap (IM.singleton slot Free)
+              `shouldBe` FreeMap (IM.singleton slot BetweenFree)
   describe "freeMapToFreeReport" $ do
     it "produces valid busy maps" $
       forAllShrink genSmallSlot shrinkValid $ \slot ->
@@ -68,7 +68,7 @@ spec = do
          in freeMapToFreeReport
               Nothing
               Nothing
-              (FreeMap (IM.singleton slot Free))
+              (FreeMap (IM.singleton slot BetweenFree))
               `shouldBe` FreeReport
                 ( M.fromList $
                     flip map [today .. addDays 6 today] $ \day ->
@@ -81,7 +81,7 @@ spec = do
                                       slotEnd = LocalTime (addDays 1 day) midnight
                                     }
                                 )
-                                Free
+                                BetweenFree
                           }
                       )
                 )
@@ -91,7 +91,7 @@ spec = do
       it "produces valid free maps for interesting stores" $
         forAllValid $ \ha ->
           withInterestingStore $ \dc -> do
-            bm <- produceBusyMap ha DontPrint dc
+            bm <- produceBusyMap ha ShouldPrintDont dc
             shouldBeValid bm
     describe "produceFreeMap" $
       it "produces valid free maps for interesting stores" $
@@ -99,7 +99,7 @@ spec = do
           forAllValid $ \slot ->
             forAllValid $ \mMinimumTime ->
               withInterestingStore $ \dc -> do
-                fm <- produceFreeMap ha DontPrint dc slot mMinimumTime
+                fm <- produceFreeMap ha ShouldPrintDont dc slot mMinimumTime
                 shouldBeValid fm
     describe "produceFreeReport" $
       it "produces valid free report for interesting stores" $
@@ -109,5 +109,5 @@ spec = do
               forAllValid $ \mEarliest ->
                 forAllValid $ \mLatest ->
                   withInterestingStore $ \dc -> do
-                    fm <- produceFreeReport ha DontPrint dc slot mMinimumTime mEarliest mLatest
+                    fm <- produceFreeReport ha ShouldPrintDont dc slot mMinimumTime mEarliest mLatest
                     shouldBeValid fm

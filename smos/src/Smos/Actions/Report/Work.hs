@@ -45,43 +45,43 @@ reportWork =
     { actionName = "reportWork",
       actionFunc = modifyEditorCursorS $ \ec -> do
         saveCurrentSmosFile
-        src <- asks configReportSettings
-        let ds = reportSettingDirectorySettings src
+        src <- asks smosConfigReportSettings
+        let ds = reportSettingsDirectorySettings src
         zone <- liftIO loadLocalTZ
         now <- liftIO getCurrentTime
         wd <- liftIO $ resolveDirWorkflowDir ds
         pd <- liftIO $ resolveDirProjectsDir ds
         let mpd = stripProperPrefix wd pd
-        let wc = reportSettingWorkSettings src
-        let wac = reportSettingWaitingSettings src
+        let wc = reportSettingsWorkSettings src
+        let wac = reportSettingsWaitingSettings src
         let sc = reportSettingStuckSettings src
         let ctx =
               WorkReportContext
                 { workReportContextTimeZone = zone,
                   workReportContextNow = now,
                   workReportContextProjectsSubdir = mpd,
-                  workReportContextBaseFilter = workReportSettingBaseFilter wc,
+                  workReportContextBaseFilter = workReportSettingsBaseFilter wc,
                   workReportContextCurrentContext = Nothing,
-                  workReportContextTimeProperty = workReportSettingTimeProperty wc,
+                  workReportContextTimeProperty = workReportSettingsTimeProperty wc,
                   workReportContextTime = Nothing,
                   workReportContextAdditionalFilter = Nothing,
-                  workReportContextContexts = workReportSettingContexts wc,
-                  workReportContextChecks = workReportSettingChecks wc,
-                  workReportContextSorter = workReportSettingSorter wc,
-                  workReportContextWaitingThreshold = waitingReportSettingThreshold wac,
-                  workReportContextStuckThreshold = stuckReportSettingThreshold sc
+                  workReportContextContexts = workReportSettingsContexts wc,
+                  workReportContextChecks = workReportSettingsChecks wc,
+                  workReportContextSorter = workReportSettingsSorter wc,
+                  workReportContextWaitingThreshold = waitingReportSettingsThreshold wac,
+                  workReportContextStuckThreshold = stuckReportSettingsThreshold sc
                 }
 
-        wrc <- liftIO $ produceWorkReportCursor HideArchive DontPrint ds ctx
+        wrc <- liftIO $ produceWorkReportCursor HideArchive ShouldPrintDont ds ctx
         -- If there are no contexts, we don't care about the entries without context
         let wrc' =
-              if null (workReportSettingContexts wc)
+              if null (workReportSettingsContexts wc)
                 then wrc {workReportCursorEntriesWithoutContext = emptyEntryReportCursor}
                 else wrc
         pure $
           ec
-            { editorCursorSelection = ReportSelected,
-              editorCursorReportCursor = Just $ ReportWork wrc'
+            { editorCursorSelection = EditorSelectionReportSelected,
+              editorCursorReportCursor = Just $ ReportCursorWork wrc'
             },
       actionDescription = "Work report"
     }
@@ -126,8 +126,8 @@ enterWorkFile =
         ss <- get
         case editorCursorReportCursor $ smosStateCursor ss of
           Just rc -> case rc of
-            ReportWork wrc -> do
-              dc <- asks $ reportSettingDirectorySettings . configReportSettings
+            ReportCursorWork wrc -> do
+              dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
               wd <- liftIO $ resolveDirWorkflowDir dc
               let switchToEntryReportEntryCursor ad EntryReportEntryCursor {..} = switchToCursor (ad </> entryReportEntryCursorFilePath) $ Just $ makeSmosFileCursorFromSimpleForestCursor entryReportEntryCursorForestCursor
               let switchToSelectedInEntryReportCursor ad erc =
@@ -135,32 +135,32 @@ enterWorkFile =
                       Nothing -> pure ()
                       Just (afp, sfc) -> switchToCursor afp $ Just sfc
               case workReportCursorSelection wrc of
-                NextBeginSelected ->
+                WorkReportCursorSelectionNextBeginSelected ->
                   mapM_
                     (switchToEntryReportEntryCursor wd)
                     (workReportCursorNextBeginCursor wrc)
-                WithoutContextSelected -> switchToSelectedInEntryReportCursor wd (workReportCursorEntriesWithoutContext wrc)
-                CheckViolationsSelected -> case workReportCursorCheckViolations wrc of
+                WorkReportCursorSelectionWithoutContextSelected -> switchToSelectedInEntryReportCursor wd (workReportCursorEntriesWithoutContext wrc)
+                WorkReportCursorSelectionCheckViolationsSelected -> case workReportCursorCheckViolations wrc of
                   Nothing -> pure ()
                   Just mc ->
                     let kvc = mc ^. mapCursorElemL
                         erc = foldKeyValueCursor (\_ x -> x) (\_ x -> x) kvc
                      in switchToSelectedInEntryReportCursor wd erc
-                DeadlinesSelected -> switchToSelectedInEntryReportCursor wd (timestampsReportCursorEntryReportCursor (workReportCursorDeadlinesCursor wrc))
-                OngoingSelected -> switchToSelectedInEntryReportCursor wd (ongoingReportCursorEntryReportCursor (workReportCursorOngoingEntries wrc))
-                WaitingSelected -> switchToSelectedInEntryReportCursor wd (waitingReportCursorEntryReportCursor (workReportCursorOverdueWaiting wrc))
-                StuckSelected -> case stuckReportCursorSelectedFile (workReportCursorOverdueStuck wrc) of
+                WorkReportCursorSelectionDeadlinesSelected -> switchToSelectedInEntryReportCursor wd (unTimestampsReportCursor (workReportCursorDeadlinesCursor wrc))
+                WorkReportCursorSelectionOngoingSelected -> switchToSelectedInEntryReportCursor wd (unOngoingReportCursor (workReportCursorOngoingEntries wrc))
+                WorkReportCursorSelectionWaitingSelected -> switchToSelectedInEntryReportCursor wd (unWaitingReportCursor (workReportCursorOverdueWaiting wrc))
+                WorkReportCursorSelectionStuckSelected -> case stuckReportCursorSelectedFile (workReportCursorOverdueStuck wrc) of
                   Nothing -> pure ()
                   Just rf -> switchToFile $ wd </> rf
-                LimboSelected -> case workReportCursorLimboProjects wrc of
+                WorkReportCursorSelectionLimboSelected -> case workReportCursorLimboProjects wrc of
                   Nothing -> pure ()
                   Just nec -> switchToFile $ wd </> nonEmptyCursorCurrent nec
-                ResultsSelected -> switchToSelectedInEntryReportCursor wd (workReportCursorResultEntries wrc)
-            ReportNextActions {} -> pure ()
-            ReportWaiting {} -> pure ()
-            ReportOngoing {} -> pure ()
-            ReportTimestamps {} -> pure ()
-            ReportStuck {} -> pure ()
+                WorkReportCursorSelectionResultsSelected -> switchToSelectedInEntryReportCursor wd (workReportCursorResultEntries wrc)
+            ReportCursorNextActions {} -> pure ()
+            ReportCursorWaiting {} -> pure ()
+            ReportCursorOngoing {} -> pure ()
+            ReportCursorTimestamps {} -> pure ()
+            ReportCursorStuck {} -> pure ()
           Nothing -> pure (),
       actionDescription = "Select the last entry in the work report"
     }

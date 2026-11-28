@@ -122,7 +122,7 @@ usernameField ::
   (Monad m) =>
   (RenderMessage (HandlerSite m) FormMessage) =>
   Field m Username
-usernameField = checkMMap (pure . left (T.pack . renderValidationChains) . parseUsernameWithError) usernameText textField
+usernameField = checkMMap (pure . left (T.pack . renderValidationChains) . parseUsernameWithError) unUsername textField
 
 {-# ANN postLoginR ("NOCOVER" :: String) #-}
 postLoginR :: AuthHandler App TypedContent
@@ -136,7 +136,7 @@ postLoginR = do
           { loginUsername = ukey,
             loginPassword = pwd
           }
-  setCredsRedirect $ Creds smosAuthPluginName (usernameText ukey) []
+  setCredsRedirect $ Creds smosAuthPluginName (unUsername ukey) []
 
 registerR :: AuthRoute
 registerR = PluginR smosAuthPluginName ["register"]
@@ -165,7 +165,7 @@ postNewAccountR = do
                         Left err -> Left (T.pack $ unwords ["Invalid username:", concat [show t, ";"], renderValidationChains err])
                         Right un -> Right un
                 )
-                usernameText
+                unUsername
                 textField
             )
             "username"
@@ -210,7 +210,7 @@ postNewAccountR = do
                   { loginUsername = registerUsername reg,
                     loginPassword = registerPassword reg
                   }
-            setCredsRedirect $ Creds smosAuthPluginName (usernameText $ registerUsername reg) []
+            setCredsRedirect $ Creds smosAuthPluginName (unUsername $ registerUsername reg) []
 
 loginWeb :: Login -> Handler Token
 loginWeb form = do
@@ -225,7 +225,7 @@ loginWeb form = do
           else error $ show resp
     Right (Left err) -> sendResponseStatus Http.status500 $ show err
     Right (Right t) -> do
-      setCreds False $ Creds smosAuthPluginName (usernameText (loginUsername form)) []
+      setCreds False $ Creds smosAuthPluginName (unUsername (loginUsername form)) []
       setUserToken t
       pure t
 

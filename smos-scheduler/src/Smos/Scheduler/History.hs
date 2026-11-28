@@ -59,11 +59,11 @@ readReccurrenceHistory dc = do
         Just (sn, la) -> M.singleton sn la
 
   runConduit $
-    streamSmosFilesFromWorkflowRel Don'tHideArchive dc
+    streamSmosFilesFromWorkflowRel HideArchiveDon't dc
       .| parseSmosFilesRel workflowDir
       -- Files that fail to parse are skipped without a word, because the scheduler has no setting for printing them.
       -- Add one when someone needs to see why a file is missing from the history.
-      .| printShouldPrint DontPrint
+      .| printShouldPrint ShouldPrintDont
       .| C.map (uncurry go)
       .| C.foldl (M.unionWith (<>)) M.empty
 
@@ -82,7 +82,7 @@ parseSmosFileLatestActivation workflowDir archiveDir rf sf = do
   pure (sn, LatestActivation {..})
 
 parseSmosFileScheduleMetadata :: SmosFile -> Maybe (ScheduleItemName, Maybe LocalTime)
-parseSmosFileScheduleMetadata sf = case smosFileForest sf of
+parseSmosFileScheduleMetadata sf = case unSmosFile sf of
   [] -> Nothing
   (Node e _ : _) -> parseEntryScheduleMetadata e
 
@@ -96,7 +96,7 @@ parseEntryScheduleMetadata e = do
   pure (name, mActivated)
 
 addScheduleMetadata :: LocalTime -> ScheduleItemName -> SmosFile -> SmosFile
-addScheduleMetadata lt n sf = makeSmosFile $ goF (smosFileForest sf)
+addScheduleMetadata lt n sf = makeSmosFile $ goF (unSmosFile sf)
   where
     goF :: Forest Entry -> Forest Entry
     goF = \case
@@ -119,7 +119,7 @@ localTimePropertyValue :: LocalTime -> PropertyValue
 localTimePropertyValue = PropertyValue . T.pack . formatTime defaultTimeLocale localTimeFormat
 
 parseLocalTimePropertyValue :: PropertyValue -> Maybe LocalTime
-parseLocalTimePropertyValue = parseTimeM False defaultTimeLocale localTimeFormat . T.unpack . propertyValueText
+parseLocalTimePropertyValue = parseTimeM False defaultTimeLocale localTimeFormat . T.unpack . unPropertyValue
 
 localTimeFormat :: String
 localTimeFormat = "%F %T"

@@ -36,14 +36,14 @@ instance NFData LogbookCursor
 makeLogbookCursor :: Logbook -> LogbookCursor
 makeLogbookCursor =
   \case
-    (LogOpen ut es) -> LogbookCursorOpen ut $ makeNonEmptyCursor <$> NE.nonEmpty es
-    (LogClosed es) -> LogbookCursorClosed $ makeNonEmptyCursor <$> NE.nonEmpty es
+    (LogbookOpen ut es) -> LogbookCursorOpen ut $ makeNonEmptyCursor <$> NE.nonEmpty es
+    (LogbookClosed es) -> LogbookCursorClosed $ makeNonEmptyCursor <$> NE.nonEmpty es
 
 rebuildLogbookCursor :: LogbookCursor -> Logbook
 rebuildLogbookCursor =
   \case
-    LogbookCursorOpen ut mnec -> LogOpen ut $ maybe [] (NE.toList . rebuildNonEmptyCursor) mnec
-    LogbookCursorClosed mnec -> LogClosed $ maybe [] (NE.toList . rebuildNonEmptyCursor) mnec
+    LogbookCursorOpen ut mnec -> LogbookOpen ut $ maybe [] (NE.toList . rebuildNonEmptyCursor) mnec
+    LogbookCursorClosed mnec -> LogbookClosed $ maybe [] (NE.toList . rebuildNonEmptyCursor) mnec
 
 logbookCursorClockIn :: UTCTime -> LogbookCursor -> Maybe LogbookCursor
 logbookCursorClockIn utct =

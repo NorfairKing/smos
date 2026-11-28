@@ -1,12 +1,12 @@
-[ PartParen OpenParen
+[ PartParen ParenOpen
 , PartPiece "level"
 , PartColumn
 , PartPiece "0"
 , PartSpace
-, PartBinOp OrOp
+, PartBinOp BinOpOr
 , PartSpace
 , PartPiece "state"
 , PartColumn
 , PartPiece "DONE"
-, PartParen ClosedParen
+, PartParen ParenClosed
 ]

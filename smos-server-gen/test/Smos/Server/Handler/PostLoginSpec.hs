@@ -24,8 +24,8 @@ spec =
               Right _ -> expectationFailure "Login should not have been allowed."
               Left le ->
                 case le of
-                  LoginHeaderProblem _ -> expectationFailure "Headers should have been fine."
-                  LoginServantError ce ->
+                  LoginErrorHeaderProblem _ -> expectationFailure "Headers should have been fine."
+                  LoginErrorServant ce ->
                     case ce of
                       FailureResponse _ fr2 ->
                         case statusCode $ responseStatusCode fr2 of

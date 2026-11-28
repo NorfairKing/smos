@@ -76,7 +76,7 @@ spec = do
                     { scheduleItemDescription = Just "Rent example",
                       scheduleItemTemplateFile = T.pack $ fromRelFile templatePath,
                       scheduleItemDestination = DestinationPathTemplate [relfile|projects/rent-[ %F ].smos|],
-                      scheduleItemRecurrence = RentRecurrence daily
+                      scheduleItemRecurrence = RecurrenceRent daily
                     }
 
             today <- utctDay <$> getCurrentTime

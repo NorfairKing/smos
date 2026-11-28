@@ -68,5 +68,5 @@ spec = do
         forAllValid $ \ctx ->
           forAllValid $ \ha ->
             withInterestingStore $ \dc -> do
-              wrc <- produceWorkReportCursor ha DontPrint dc ctx
+              wrc <- produceWorkReportCursor ha ShouldPrintDont dc ctx
               shouldBeValid wrc

@@ -44,11 +44,11 @@ spec = do
           let testConf :: SmosConfig
               testConf =
                 defaultConfig
-                  { configReportSettings =
+                  { smosConfigReportSettings =
                       defaultReportSettings
-                        { reportSettingDirectorySettings =
+                        { reportSettingsDirectorySettings =
                             defaultDirectorySettings
-                              { directoryConfigWorkflowFileSpec = AbsoluteWorkflow workflowDir
+                              { directorySettingsConfigWorkflowFileSpec = WorkflowDirSpecAbsolute workflowDir
                               }
                         }
                   }
@@ -101,11 +101,11 @@ spec = do
           finalState <- readWorkflowDir
           pure $
             CommandsRun
-              { intermidiaryResults = rs,
-                finalResult = finalState
+              { commandsRunIntermidiaryResults = rs,
+                commandsRunFinalResult = finalState
               }
   let eqForTest :: SmosFile -> SmosFile -> Bool
-      eqForTest = forestEqForTest `on` smosFileForest
+      eqForTest = forestEqForTest `on` unSmosFile
         where
           forestEqForTest :: Forest Entry -> Forest Entry -> Bool
           forestEqForTest = forestEq1 entryEqForTest
@@ -142,9 +142,9 @@ spec = do
           logbookEqForTest :: Logbook -> Logbook -> Bool
           logbookEqForTest lb1 lb2 =
             case (lb1, lb2) of
-              (LogOpen ut1 lbes1, LogOpen ut2 lbes2) ->
+              (LogbookOpen ut1 lbes1, LogbookOpen ut2 lbes2) ->
                 dateTimeEqForTest ut1 ut2 && listEq1 logbookEntryEqForTest lbes1 lbes2
-              (LogClosed lbes1, LogClosed lbes2) -> listEq1 logbookEntryEqForTest lbes1 lbes2
+              (LogbookClosed lbes1, LogbookClosed lbes2) -> listEq1 logbookEntryEqForTest lbes1 lbes2
               (_, _) -> False
           logbookEntryEqForTest :: LogbookEntry -> LogbookEntry -> Bool
           logbookEntryEqForTest (LogbookEntry s1 e1) (LogbookEntry s2 e2) =
@@ -164,18 +164,18 @@ spec = do
                       "The starting situation looked as follows:",
                       ppShow bf,
                       "The commands to run were these:",
-                      ppShow $ map fst intermidiaryResults,
+                      ppShow $ map fst commandsRunIntermidiaryResults,
                       "The result was supposed to look like this:",
                       ppShow af,
                       "",
                       "The intermediary steps built up to the result as follows:",
                       ""
                     ],
-                    concatMap (\(a, b) -> go a b) intermidiaryResults,
+                    concatMap (\(a, b) -> go a b) commandsRunIntermidiaryResults,
                     [ "The expected result was the following:",
                       ppShow af,
                       "The actual result was the following:",
-                      ppShow finalResult
+                      ppShow commandsRunFinalResult
                     ],
                     [ unwords
                         [ "If this was intentional, you can replace the contents of the 'after' part in",
@@ -183,10 +183,10 @@ spec = do
                           "by the following:"
                         ],
                       "---[START]---",
-                      concat [SB8.unpack (Yaml.encode finalResult), "---[END]---"]
+                      concat [SB8.unpack (Yaml.encode commandsRunFinalResult), "---[END]---"]
                     ]
                   ]
-         in context ctx $ unless (finalResult `dEqForTest` af) $ mkNotEqualButShouldHaveBeenEqual (ppShow finalResult) (ppShow af) >>= throwIO
+         in context ctx $ unless (commandsRunFinalResult `dEqForTest` af) $ mkNotEqualButShouldHaveBeenEqual (ppShow commandsRunFinalResult) (ppShow af) >>= throwIO
         where
           go :: Text -> DirForest SmosFile -> [String]
           go c isf =
@@ -209,7 +209,7 @@ spec = do
        in forM_ grouped $ \case
             [] -> pure () -- impossible, but fine
             [_] -> pure () -- fine
-            (an : _) -> expectationFailure $ unwords ["This action name occurred more than once: ", T.unpack (actionNameText an)]
+            (an : _) -> expectationFailure $ unwords ["This action name occurred more than once: ", T.unpack (unActionName an)]
 
   let scenariosDir = [reldir|test_resources/e2e|]
   scenarioDir scenariosDir $ \scenarioFile ->
@@ -244,6 +244,6 @@ instance FromJSON ScenarioTestCase where
             <*> dirForestParser "after"
 
 data CommandsRun = CommandsRun
-  { intermidiaryResults :: ![(Text, DirForest SmosFile)],
-    finalResult :: !(DirForest SmosFile)
+  { commandsRunIntermidiaryResults :: ![(Text, DirForest SmosFile)],
+    commandsRunFinalResult :: !(DirForest SmosFile)
   }

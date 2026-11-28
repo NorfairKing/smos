@@ -19,7 +19,7 @@ import GHC.Generics (Generic)
 -- would consume time if it happened; STATUS says whether it is happening at
 -- all.  Both bear on whether the time is really taken, so both feed this, and
 -- collapsing either one onto the other loses a distinction the calendar drew.
-data Busyness = Busy | Free
+data Busyness = BusynessBusy | BusynessFree
   deriving stock (Show, Eq, Ord, Generic)
 
 instance Validity Busyness
@@ -28,11 +28,11 @@ instance HasCodec Busyness where
   codec = dimapCodec f g codec
     where
       f = \case
-        True -> Busy
-        False -> Free
+        True -> BusynessBusy
+        False -> BusynessFree
       g = \case
-        Busy -> True
-        Free -> False
+        BusynessBusy -> True
+        BusynessFree -> False
 
 data Static = Static
   { staticSummary :: !(Maybe Text),
@@ -62,7 +62,7 @@ instance HasObjectCodec Static where
           .= staticSummary
         <*> optionalField' "description"
           .= staticDescription
-        <*> optionalFieldWithOmittedDefault' "busy" Busy
+        <*> optionalFieldWithOmittedDefault' "busy" BusynessBusy
           .= staticBusy
         <*> optionalField' "uid"
           .= staticUID
@@ -74,7 +74,7 @@ emptyStatic =
   Static
     { staticSummary = Nothing,
       staticDescription = Nothing,
-      staticBusy = Busy,
+      staticBusy = BusynessBusy,
       staticUID = Nothing,
       staticOriginalEvent = Nothing
     }

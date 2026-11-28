@@ -31,7 +31,7 @@ spec = do
         renderProjectPath
     it "produces the same project path for this hypothetical issue" $
       case renderProjectPath
-        ( PullRequestUrl
+        ( GitHubUrlPullRequest
             (N "NorfairKing")
             (N "autodocodec")
             (IssueNumber 18)
@@ -42,7 +42,7 @@ spec = do
 
   describe "resolveProjectPath" $ do
     let projectsDir = [absdir|/home/user/workflow/projects|]
-    let githubUrl = IssueUrl (N "NorfairKing") (N "validity") (IssueNumber 99)
+    let githubUrl = GitHubUrlIssue (N "NorfairKing") (N "validity") (IssueNumber 99)
     let pathFor = resolveProjectPath projectsDir githubUrl
     it "works for this issue without any destination" $
       pathFor
@@ -126,12 +126,12 @@ spec = do
       case renderSmosProject
         now
         "https://github.com/NorfairKing/autodocodec/pull/18"
-        ( PullRequestUrl
+        ( GitHubUrlPullRequest
             (N "NorfairKing")
             (N "autodocodec")
             (IssueNumber 18)
         )
-        (Just ImportDetails {importDetailTitle = "Disjoint Codecs"}) of
+        (Just ImportDetails {importDetailsTitle = "Disjoint Codecs"}) of
         Nothing -> expectationFailure "should have produced a project."
         Just smosFile ->
           pureGoldenSmosFile <$> resolveFile' "test_resources/pull-request-with-details.smos" <*> pure smosFile
@@ -139,7 +139,7 @@ spec = do
       case renderSmosProject
         now
         "https://github.com/NorfairKing/autodocodec/pull/18"
-        ( PullRequestUrl
+        ( GitHubUrlPullRequest
             (N "NorfairKing")
             (N "autodocodec")
             (IssueNumber 18)

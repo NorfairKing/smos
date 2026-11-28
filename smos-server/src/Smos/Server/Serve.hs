@@ -37,9 +37,9 @@ import UnliftIO hiding (Handler)
 
 serveSmosServer :: Settings -> IO ()
 serveSmosServer ss@Settings {..} = do
-  ensureDir $ parent settingDatabaseFile
-  runFilteredLogger settingLogLevel $
-    DB.withSqlitePoolInfo (DB.mkSqliteConnectionInfo (T.pack $ fromAbsFile settingDatabaseFile) & DB.fkEnabled .~ False) 1 $ \pool -> do
+  ensureDir $ parent settingsDatabaseFile
+  runFilteredLogger settingsLogLevel $
+    DB.withSqlitePoolInfo (DB.mkSqliteConnectionInfo (T.pack $ fromAbsFile settingsDatabaseFile) & DB.fkEnabled .~ False) 1 $ \pool -> do
       logDebugN $ T.pack $ ppShow ss
       flip DB.runSqlPool pool $ completeServerMigration False
       let compressionLevel =
@@ -52,7 +52,7 @@ serveSmosServer ss@Settings {..} = do
               priceVar <- newEmptyMVar
               let env =
                     ServerEnv
-                      { serverEnvServerUUID = settingUUID,
+                      { serverEnvServerUUID = settingsUUID,
                         serverEnvConnection = pool,
                         serverEnvCookieSettings = defaultCookieSettings,
                         serverEnvJWTSettings = defaultJWTSettings settingSigningKey,
@@ -62,11 +62,11 @@ serveSmosServer ss@Settings {..} = do
                             else 10, -- Rather slower
                         serverEnvLogFunc = logFunc,
                         serverEnvCompressionLevel = compressionLevel,
-                        serverEnvMaxBackupSizePerUser = settingMaxBackupSizePerUser,
-                        serverEnvAdmin = settingAdmin,
-                        serverEnvBookingEmailAddress = settingBookingEmailAddress,
+                        serverEnvMaxBackupSizePerUser = settingsMaxBackupSizePerUser,
+                        serverEnvAdmin = settingsAdmin,
+                        serverEnvBookingEmailAddress = settingsBookingEmailAddress,
                         serverEnvPriceCache = priceVar,
-                        serverEnvMonetisationSettings = settingMonetisationSettings
+                        serverEnvMonetisationSettings = settingsMonetisationSettings
                       }
               loggingMiddleware <-
                 liftIO $
@@ -90,13 +90,13 @@ serveSmosServer ss@Settings {..} = do
                       . instrumentWaiMiddleware waiMetrics
                       . loggingMiddleware
 
-              Warp.run settingPort $ middlewares $ makeServerApp env
+              Warp.run settingsPort $ middlewares $ makeServerApp env
       let runTheLoopers = do
             let looperEnv =
                   LooperEnv
                     { looperEnvConnection = pool,
                       looperEnvCompressionLevel = compressionLevel,
-                      looperEnvMaxBackupsPerPeriodPerUser = settingMaxBackupsPerPeriodPerUser
+                      looperEnvMaxBackupsPerPeriodPerUser = settingsMaxBackupsPerPeriodPerUser
                     }
             let looperRunner LooperDef {..} = do
                   logInfoNS looperDefName "Starting"
@@ -107,8 +107,8 @@ serveSmosServer ss@Settings {..} = do
             flip runReaderT looperEnv $
               runLoopersIgnoreOverrun
                 looperRunner
-                [ mkLooperDef "auto-backup" settingAutoBackupLooperSettings runAutoBackupLooper,
-                  mkLooperDef "backup-garbage-collector" settingBackupGarbageCollectionLooperSettings runBackupGarbageCollectorLooper
+                [ mkLooperDef "auto-backup" settingsAutoBackupLooperSettings runAutoBackupLooper,
+                  mkLooperDef "backup-garbage-collector" settingsBackupGarbageCollectionLooperSettings runBackupGarbageCollectorLooper
                 ]
       concurrently_ runTheServer runTheLoopers
 
@@ -134,58 +134,58 @@ smosServantServer = toServant smosServerRecord
 smosServerRecord :: APIRoutes (AsServerT ServerHandler)
 smosServerRecord =
   APIRoutes
-    { unprotectedRoutes = toServant syncServerUnprotectedRoutes,
-      protectedRoutes = toServant syncServerProtectedRoutes,
-      adminRoutes = toServant syncServerAdminRoutes
+    { apiRoutesUnprotectedRoutes = toServant syncServerUnprotectedRoutes,
+      apiRoutesProtectedRoutes = toServant syncServerProtectedRoutes,
+      apiRoutesAdminRoutes = toServant syncServerAdminRoutes
     }
 
 syncServerUnprotectedRoutes :: UnprotectedRoutes (AsServerT ServerHandler)
 syncServerUnprotectedRoutes =
   UnprotectedRoutes
-    { getApiVersion = serveGetApiVersion,
-      getMonetisation = serveGetMonetisation,
-      postRegister = servePostRegister,
-      postLogin = servePostLogin,
-      postStripeHook = servePostStripeHook,
-      getBookingSettings = serveGetBookingSettings,
-      getBookingSlots = serveGetBookingSlots,
-      postBooking = servePostBooking
+    { unprotectedRoutesGetApiVersion = serveGetApiVersion,
+      unprotectedRoutesGetMonetisation = serveGetMonetisation,
+      unprotectedRoutesPostRegister = servePostRegister,
+      unprotectedRoutesPostLogin = servePostLogin,
+      unprotectedRoutesPostStripeHook = servePostStripeHook,
+      unprotectedRoutesGetBookingSettings = serveGetBookingSettings,
+      unprotectedRoutesGetBookingSlots = serveGetBookingSlots,
+      unprotectedRoutesPostBooking = servePostBooking
     }
 
 syncServerProtectedRoutes :: ProtectedRoutes (AsServerT ServerHandler)
 syncServerProtectedRoutes =
   ProtectedRoutes
-    { getUserPermissions = withAuthResult serveGetUserPermissions,
-      getUserSubscription = withAuthResult serveGetUserSubscription,
-      postInitiateStripeCheckoutSession = withAuthResult servePostInitiateStripeCheckoutSession,
-      deleteUser = withAuthResult serveDeleteUser,
-      postSync = withAuthResult servePostSync,
-      getListBackups = withAuthResult serveGetListBackups,
-      postBackup = withAuthResult servePostBackup,
-      getBackup = withAuthResult serveGetBackup,
-      putRestoreBackup = withAuthResult servePutRestoreBackup,
-      deleteBackup = withAuthResult serveDeleteBackup,
-      getListSmosFiles = withAuthResult serveGetListSmosFiles,
-      getSmosFile = withAuthResult serveGetSmosFile,
-      putSmosFile = withAuthResult servePutSmosFile,
-      deleteSmosFile = withAuthResult serveDeleteSmosFile,
-      reportRoutes = toServant serverReportRoutes
+    { protectedRoutesGetUserPermissions = withAuthResult serveGetUserPermissions,
+      protectedRoutesGetUserSubscription = withAuthResult serveGetUserSubscription,
+      protectedRoutesPostInitiateStripeCheckoutSession = withAuthResult servePostInitiateStripeCheckoutSession,
+      protectedRoutesDeleteUser = withAuthResult serveDeleteUser,
+      protectedRoutesPostSync = withAuthResult servePostSync,
+      protectedRoutesGetListBackups = withAuthResult serveGetListBackups,
+      protectedRoutesPostBackup = withAuthResult servePostBackup,
+      protectedRoutesGetBackup = withAuthResult serveGetBackup,
+      protectedRoutesPutRestoreBackup = withAuthResult servePutRestoreBackup,
+      protectedRoutesDeleteBackup = withAuthResult serveDeleteBackup,
+      protectedRoutesGetListSmosFiles = withAuthResult serveGetListSmosFiles,
+      protectedRoutesGetSmosFile = withAuthResult serveGetSmosFile,
+      protectedRoutesPutSmosFile = withAuthResult servePutSmosFile,
+      protectedRoutesDeleteSmosFile = withAuthResult serveDeleteSmosFile,
+      protectedRoutesReportRoutes = toServant serverReportRoutes
     }
 
 serverReportRoutes :: ReportRoutes (AsServerT ServerHandler)
 serverReportRoutes =
   ReportRoutes
-    { getNextActionReport = withAuthResult serveGetNextActionReport,
-      getAgendaReport = withAuthResult serveGetAgendaReport
+    { reportRoutesGetNextActionReport = withAuthResult serveGetNextActionReport,
+      reportRoutesGetAgendaReport = withAuthResult serveGetAgendaReport
     }
 
 syncServerAdminRoutes :: AdminRoutes (AsServerT ServerHandler)
 syncServerAdminRoutes =
   AdminRoutes
-    { postMigrateFiles = withAuthResult servePostMigrateFiles,
-      getUsers = withAuthResult serveGetUsers,
-      getUser = withAuthResult serveGetUser,
-      putUserSubscription = withAuthResult servePutUserSubscription
+    { adminRoutesPostMigrateFiles = withAuthResult servePostMigrateFiles,
+      adminRoutesGetUsers = withAuthResult serveGetUsers,
+      adminRoutesGetUser = withAuthResult serveGetUser,
+      adminRoutesPutUserSubscription = withAuthResult servePutUserSubscription
     }
 
 withAuthResult :: (ThrowAll a) => (AuthNCookie -> a) -> (AuthResult AuthNCookie -> a)

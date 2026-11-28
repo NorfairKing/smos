@@ -367,8 +367,8 @@ forestClockOutEverywhereInAllFilesAndClockInHere =
 
 clockOutInAllAgendaFiles :: UTCTime -> SmosM ()
 clockOutInAllAgendaFiles now = do
-  dirConfig <- asks $ reportSettingDirectorySettings . configReportSettings
-  mCurFile <- gets $ fmap smosFileEditorPath . editorCursorFileCursor . smosStateCursor
+  dirConfig <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
+  mCurFile <- gets $ fmap smosFileEditorCursorPath . editorCursorFileCursor . smosStateCursor
   -- We won't clock out in the current file asynchronously because this produces a race condition.
   let isCurrent af =
         case mCurFile of

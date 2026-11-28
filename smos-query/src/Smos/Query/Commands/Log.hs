@@ -21,12 +21,12 @@ smosQueryLog LogSettings {..} = do
   let today = localDay (utcToLocalTimeTZ zone now)
   es <-
     sourceToList $
-      streamSmosFiles logSetHideArchive
+      streamSmosFiles logSettingsHideArchive
         .| streamParseSmosFiles
         .| smosFileCursors
-        .| mFilterConduit logSetFilter
+        .| mFilterConduit logSettingsFilter
         .| smosCursorCurrents
-  let logReport = makeLogReport zone today logSetPeriod logSetBlock es
+  let logReport = makeLogReport zone today logSettingsPeriod logSettingsBlock es
   colourSettings <- asks envColourSettings
   outputChunks $ renderLogReport colourSettings zone logReport
 
@@ -56,7 +56,7 @@ renderLogEntry zone LogEntry {..} =
 logEventTypeChunk :: LogEventType -> [Chunk]
 logEventTypeChunk =
   \case
-    StateChange from to -> [mTodoStateChunk from, chunk " -> ", mTodoStateChunk to]
-    ClockIn -> [chunk "clock in"]
-    ClockOut -> [chunk "clock out"]
-    TimestampEvent tsn -> [timestampNameChunk tsn]
+    LogEventTypeStateChange from to -> [mTodoStateChunk from, chunk " -> ", mTodoStateChunk to]
+    LogEventTypeClockIn -> [chunk "clock in"]
+    LogEventTypeClockOut -> [chunk "clock out"]
+    LogEventTypeTimestamp tsn -> [timestampNameChunk tsn]

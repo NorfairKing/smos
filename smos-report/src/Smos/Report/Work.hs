@@ -202,7 +202,7 @@ makeIntermediateWorkReport WorkReportContext {..} rp fc =
                       FilterPropertyTime $
                         FilterMaybe False $
                           FilterOrd
-                            LEC
+                            ComparisonLEC
                             t
       currentFilter :: Maybe EntryFilter
       currentFilter = filterMWithBase $ combineMFilter totalCurrent workReportContextAdditionalFilter
@@ -335,7 +335,7 @@ finishWorkReport zone now mpn mt ms wr =
 createAutoFilter :: TZ -> UTCTime -> Maybe PropertyName -> Maybe Timestamp -> Maybe EntryFilter
 createAutoFilter zone now mpn mNextBegin = do
   ats <- mNextBegin
-  let t = Seconds $ round $ diffUTCTime (localTimeToUTCTZ zone (timestampLocalTime ats)) now
+  let t = TimeSeconds $ round $ diffUTCTime (localTimeToUTCTZ zone (timestampLocalTime ats)) now
   pn <- mpn
   pure $
     FilterSnd $
@@ -345,7 +345,7 @@ createAutoFilter zone now mpn mNextBegin = do
             FilterMaybe False $
               FilterPropertyTime $
                 FilterMaybe False $
-                  FilterOrd LEC t
+                  FilterOrd ComparisonLEC t
 
 fth :: (a, b, c, d) -> d
 fth (_, _, _, d) = d

@@ -25,16 +25,16 @@ import Smos.Report.Filter.Gen ()
 
 instance GenValid WorkReportCursor where
   shrinkValid wrc =
-    let nextBeginEmpty = [wrc {workReportCursorNextBeginCursor = Nothing} | not $ workReportNextBeginEmpty wrc, workReportCursorSelection wrc /= NextBeginSelected]
-        checkViolationsEmpty = [wrc {workReportCursorCheckViolations = Nothing} | not $ workReportCheckViolationsEmpty wrc, workReportCursorSelection wrc /= CheckViolationsSelected]
-        entriesWithoutContextEmpty = [wrc {workReportCursorEntriesWithoutContext = emptyEntryReportCursor} | not $ workReportWithoutContextEmpty wrc, workReportCursorSelection wrc /= WithoutContextSelected]
-        deadlinesEmpty = [wrc {workReportCursorDeadlinesCursor = emptyTimestampsReportCursor} | not $ workReportDeadlinesEmpty wrc, workReportCursorSelection wrc /= DeadlinesSelected]
-        ongoingEmpty = [wrc {workReportCursorOngoingEntries = emptyOngoingReportCursor} | not $ workReportOngoingEmpty wrc, workReportCursorSelection wrc /= OngoingSelected]
-        waitingEmpty = [wrc {workReportCursorOverdueWaiting = emptyWaitingReportCursor} | not $ workReportOverdueWaitingEmpty wrc, workReportCursorSelection wrc /= WaitingSelected]
-        stuckEmpty = [wrc {workReportCursorOverdueStuck = emptyStuckReportCursor} | not $ workReportOverdueStuckEmpty wrc, workReportCursorSelection wrc /= StuckSelected]
-        limboEmpty = [wrc {workReportCursorLimboProjects = Nothing} | isJust $ workReportCursorLimboProjects wrc, workReportCursorSelection wrc /= LimboSelected]
-        resultsEmpty = [wrc {workReportCursorResultEntries = emptyEntryReportCursor} | not $ workReportResultsEmpty wrc, workReportCursorSelection wrc /= ResultsSelected]
-        resultsSelected = [wrc {workReportCursorSelection = ResultsSelected} | workReportCursorSelection wrc /= ResultsSelected]
+    let nextBeginEmpty = [wrc {workReportCursorNextBeginCursor = Nothing} | not $ workReportNextBeginEmpty wrc, workReportCursorSelection wrc /= WorkReportCursorSelectionNextBeginSelected]
+        checkViolationsEmpty = [wrc {workReportCursorCheckViolations = Nothing} | not $ workReportCheckViolationsEmpty wrc, workReportCursorSelection wrc /= WorkReportCursorSelectionCheckViolationsSelected]
+        entriesWithoutContextEmpty = [wrc {workReportCursorEntriesWithoutContext = emptyEntryReportCursor} | not $ workReportWithoutContextEmpty wrc, workReportCursorSelection wrc /= WorkReportCursorSelectionWithoutContextSelected]
+        deadlinesEmpty = [wrc {workReportCursorDeadlinesCursor = emptyTimestampsReportCursor} | not $ workReportDeadlinesEmpty wrc, workReportCursorSelection wrc /= WorkReportCursorSelectionDeadlinesSelected]
+        ongoingEmpty = [wrc {workReportCursorOngoingEntries = emptyOngoingReportCursor} | not $ workReportOngoingEmpty wrc, workReportCursorSelection wrc /= WorkReportCursorSelectionOngoingSelected]
+        waitingEmpty = [wrc {workReportCursorOverdueWaiting = emptyWaitingReportCursor} | not $ workReportOverdueWaitingEmpty wrc, workReportCursorSelection wrc /= WorkReportCursorSelectionWaitingSelected]
+        stuckEmpty = [wrc {workReportCursorOverdueStuck = emptyStuckReportCursor} | not $ workReportOverdueStuckEmpty wrc, workReportCursorSelection wrc /= WorkReportCursorSelectionStuckSelected]
+        limboEmpty = [wrc {workReportCursorLimboProjects = Nothing} | isJust $ workReportCursorLimboProjects wrc, workReportCursorSelection wrc /= WorkReportCursorSelectionLimboSelected]
+        resultsEmpty = [wrc {workReportCursorResultEntries = emptyEntryReportCursor} | not $ workReportResultsEmpty wrc, workReportCursorSelection wrc /= WorkReportCursorSelectionResultsSelected]
+        resultsSelected = [wrc {workReportCursorSelection = WorkReportCursorSelectionResultsSelected} | workReportCursorSelection wrc /= WorkReportCursorSelectionResultsSelected]
      in concat
           [ nextBeginEmpty,
             entriesWithoutContextEmpty,
@@ -51,55 +51,55 @@ instance GenValid WorkReportCursor where
   genValid = do
     wrc@WorkReportCursor {..} <- genValidStructurallyWithoutExtraChecking
     case workReportCursorSelection of
-      NextBeginSelected ->
+      WorkReportCursorSelectionNextBeginSelected ->
         if workReportNextBeginEmpty wrc
           then do
             nbc <- genValid
             pure $ wrc {workReportCursorNextBeginCursor = Just nbc}
           else pure wrc
-      CheckViolationsSelected ->
+      WorkReportCursorSelectionCheckViolationsSelected ->
         if workReportCheckViolationsEmpty wrc
           then do
             mc <- genValid
             pure $ wrc {workReportCursorCheckViolations = Just mc}
           else pure wrc
-      WithoutContextSelected ->
+      WorkReportCursorSelectionWithoutContextSelected ->
         if workReportWithoutContextEmpty wrc
           then do
             erc <- genNonEmptyValidEntryReportCursorWith (\_ _ -> [()]) id genValid
             pure $ wrc {workReportCursorEntriesWithoutContext = erc}
           else pure wrc
-      DeadlinesSelected ->
+      WorkReportCursorSelectionDeadlinesSelected ->
         if workReportDeadlinesEmpty wrc
           then do
             tsrc <- genNonEmptyTimestampsReportCursor
             pure $ wrc {workReportCursorDeadlinesCursor = tsrc}
           else pure wrc
-      OngoingSelected ->
+      WorkReportCursorSelectionOngoingSelected ->
         if workReportOngoingEmpty wrc
           then do
             erc <- genNonEmptyOngoingReportCursor
             pure $ wrc {workReportCursorOngoingEntries = erc}
           else pure wrc
-      WaitingSelected ->
+      WorkReportCursorSelectionWaitingSelected ->
         if workReportOverdueWaitingEmpty wrc
           then do
             warc <- genNonEmptyWaitingReportCursor
             pure $ wrc {workReportCursorOverdueWaiting = warc}
           else pure wrc
-      StuckSelected ->
+      WorkReportCursorSelectionStuckSelected ->
         if workReportOverdueStuckEmpty wrc
           then do
             neStuckReport <- genNonEmptyStuckReportCursor
             pure $ wrc {workReportCursorOverdueStuck = neStuckReport}
           else pure wrc
-      LimboSelected ->
+      WorkReportCursorSelectionLimboSelected ->
         if isNothing workReportCursorLimboProjects
           then do
             nec <- genValid
             pure $ wrc {workReportCursorLimboProjects = Just nec}
           else pure wrc
-      ResultsSelected -> pure wrc
+      WorkReportCursorSelectionResultsSelected -> pure wrc
 
 instance GenValid WorkReportCursorSelection where
   genValid = genValidStructurallyWithoutExtraChecking

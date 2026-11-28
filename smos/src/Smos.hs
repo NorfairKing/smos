@@ -50,13 +50,13 @@ startSmosOn mst = startSmosWithVtyBuilderOn vtyBuilder mst
 startSmosWithVtyBuilderOn :: IO Vty.Vty -> Maybe StartingPath -> SmosConfig -> IO ()
 startSmosWithVtyBuilderOn vtyBuilder mst sc@SmosConfig {..} = runResourceT $ do
   st <- liftIO $ case mst of
-    Nothing -> StartingDir <$> resolveDirWorkflowDir (reportSettingDirectorySettings configReportSettings)
+    Nothing -> StartingPathDir <$> resolveDirWorkflowDir (reportSettingsDirectorySettings smosConfigReportSettings)
     Just st -> pure st
   s <- buildInitialState st
   withInternalState $ \res -> do
     chan <- Brick.newBChan maxBound
     initialVty <- vtyBuilder
-    workflowDir <- resolveDirWorkflowDir (reportSettingDirectorySettings configReportSettings)
+    workflowDir <- resolveDirWorkflowDir (reportSettingsDirectorySettings smosConfigReportSettings)
 
     Left s' <-
       race
@@ -83,8 +83,8 @@ finalWait as = do
 eventPusher :: BChan SmosEvent -> IO ()
 eventPusher chan =
   concurrently_
-    (loopEvery 1 (writeBChan chan SmosUpdateTime))
-    (loopEvery 5 (writeBChan chan SmosSaveFile))
+    (loopEvery 1 (writeBChan chan SmosEventUpdateTime))
+    (loopEvery 5 (writeBChan chan SmosEventSaveFile))
   where
     loopEvery :: Int -> IO () -> IO ()
     loopEvery i func = do

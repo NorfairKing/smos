@@ -77,7 +77,7 @@ import Smos.Data
 type FC = ForestCursor (CollapseEntry EntryCursor) (CollapseEntry Entry)
 
 newtype SmosFileCursor = SmosFileCursor
-  { smosFileCursorForestCursor :: FC
+  { unSmosFileCursor :: FC
   }
   deriving (Show, Eq, Generic)
 
@@ -86,7 +86,7 @@ instance Validity SmosFileCursor
 instance NFData SmosFileCursor
 
 smosFileCursorForestCursorL :: Lens' SmosFileCursor FC
-smosFileCursorForestCursorL = lens smosFileCursorForestCursor $ \sfc fc -> sfc {smosFileCursorForestCursor = fc}
+smosFileCursorForestCursorL = lens unSmosFileCursor $ \sfc fc -> sfc {unSmosFileCursor = fc}
 
 makeSmosFileCursor :: NonEmpty (Tree Entry) -> SmosFileCursor
 makeSmosFileCursor =
@@ -95,7 +95,7 @@ makeSmosFileCursor =
     . NE.map (fmap makeCollapseEntry . makeCTree)
 
 makeSmosFileCursorEntirely :: SmosFile -> Maybe SmosFileCursor
-makeSmosFileCursorEntirely = fmap makeSmosFileCursor . NE.nonEmpty . smosFileForest
+makeSmosFileCursorEntirely = fmap makeSmosFileCursor . NE.nonEmpty . unSmosFile
 
 makeSmosFileCursorFromSimpleForestCursor :: ForestCursor Entry Entry -> SmosFileCursor
 makeSmosFileCursorFromSimpleForestCursor = SmosFileCursor . mapForestCursor (makeCollapseEntry . makeEntryCursor) makeCollapseEntry
@@ -104,7 +104,7 @@ rebuildSmosFileCursor :: SmosFileCursor -> NonEmpty (Tree Entry)
 rebuildSmosFileCursor =
   NE.map (rebuildCTree . fmap rebuildCollapseEntry)
     . rebuildForestCursor (collapseEntryValueL %~ rebuildEntryCursor)
-    . smosFileCursorForestCursor
+    . unSmosFileCursor
 
 rebuildSmosFileCursorEntirely :: SmosFileCursor -> SmosFile
 rebuildSmosFileCursorEntirely = makeSmosFile . NE.toList . rebuildSmosFileCursor

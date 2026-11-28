@@ -34,22 +34,22 @@ allTodoStateUsingCharActions = []
 entrySetTodoState :: TodoState -> Action
 entrySetTodoState ts =
   Action
-    { actionName = mconcat ["entrySetTodoState_", ActionName (todoStateText ts)],
+    { actionName = mconcat ["entrySetTodoState_", ActionName (unTodoState ts)],
       actionFunc = modifyMTodoStateM $ const $ Just ts,
-      actionDescription = mconcat ["Set the given TODO state of the selected current entry to ", todoStateText ts]
+      actionDescription = mconcat ["Set the given TODO state of the selected current entry to ", unTodoState ts]
     }
 
 entryToggleTodoState :: TodoState -> Action
 entryToggleTodoState ts =
   Action
-    { actionName = mconcat ["entryToggleTodoState_", ActionName (todoStateText ts)],
+    { actionName = mconcat ["entryToggleTodoState_", ActionName (unTodoState ts)],
       actionFunc = modifyMTodoStateM $ \case
         Nothing -> Just ts
         Just ts' ->
           if ts == ts'
             then Nothing
             else Just ts,
-      actionDescription = mconcat ["Toggle the given TODO state of the selected current entry to ", todoStateText ts]
+      actionDescription = mconcat ["Toggle the given TODO state of the selected current entry to ", unTodoState ts]
     }
 
 entryUnsetTodoState :: Action
@@ -63,11 +63,11 @@ entryUnsetTodoState =
 subtreeSetTodoState :: TodoState -> Action
 subtreeSetTodoState ts =
   Action
-    { actionName = mconcat ["subtreeSetTodoState_", ActionName (todoStateText ts)],
+    { actionName = mconcat ["subtreeSetTodoState_", ActionName (unTodoState ts)],
       actionFunc = modifyFileCursorS $ \sfc -> do
         now <- liftIO getCurrentTime
         pure $ smosFileSubtreeSetTodoState now (Just ts) sfc,
-      actionDescription = mconcat ["Set the given TODO state on all of the entries in the current subtree to ", todoStateText ts]
+      actionDescription = mconcat ["Set the given TODO state on all of the entries in the current subtree to ", unTodoState ts]
     }
 
 subtreeUnsetTodoState :: Action

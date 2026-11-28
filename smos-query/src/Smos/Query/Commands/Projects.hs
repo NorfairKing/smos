@@ -15,13 +15,13 @@ smosQueryProjects ProjectsSettings {..} = do
   projs <-
     sourceToList $
       streamSmosProjectsQ
-        .| mFilterConduit (FilterFst <$> projectsSetFilter)
+        .| mFilterConduit (FilterFst <$> projectsSettingsFilter)
   let projectsReport = makeProjectsReport projs
   colourSettings <- asks envColourSettings
   outputChunks $ renderProjectsReport colourSettings projectsReport
 
 renderProjectsReport :: ColourSettings -> ProjectsReport -> [Chunk]
-renderProjectsReport colourSettings = formatAsBicolourTable colourSettings . map renderProjectEntry . projectsReportEntries
+renderProjectsReport colourSettings = formatAsBicolourTable colourSettings . map renderProjectEntry . unProjectsReport
 
 renderProjectEntry :: ProjectEntry -> [Chunk]
 renderProjectEntry ProjectEntry {..} =

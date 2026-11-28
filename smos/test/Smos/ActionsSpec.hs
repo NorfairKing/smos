@@ -17,5 +17,5 @@ spec =
                 expectationFailure $
                   unwords
                     [ "This action was not found in the 'allActions' list:",
-                      T.unpack (actionNameText an)
+                      T.unpack (unActionName an)
                     ]

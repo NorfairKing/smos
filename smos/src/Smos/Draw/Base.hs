@@ -45,14 +45,14 @@ type Drawer = Drawer' (Widget ResourceName)
 type Drawer' = Reader DrawEnv
 
 data Select
-  = MaybeSelected
-  | NotSelected
+  = SelectMaybeSelected
+  | SelectNotSelected
 
 instance Semigroup Select where
-  MaybeSelected <> MaybeSelected = MaybeSelected
-  MaybeSelected <> NotSelected = NotSelected
-  NotSelected <> MaybeSelected = NotSelected
-  NotSelected <> NotSelected = NotSelected
+  SelectMaybeSelected <> SelectMaybeSelected = SelectMaybeSelected
+  SelectMaybeSelected <> SelectNotSelected = SelectNotSelected
+  SelectNotSelected <> SelectMaybeSelected = SelectNotSelected
+  SelectNotSelected <> SelectNotSelected = SelectNotSelected
 
 withHeading :: Widget n -> Widget n -> Widget n
 withHeading hw w =
@@ -91,21 +91,21 @@ withVisibleSelected s = withSelectedAttr s . withVisible s
 
 withVisible :: Select -> Widget n -> Widget n
 withVisible = \case
-  MaybeSelected -> visible
-  NotSelected -> id
+  SelectMaybeSelected -> visible
+  SelectNotSelected -> id
 
 withSelectedAttr :: Select -> Widget n -> Widget n
 withSelectedAttr = \case
-  MaybeSelected -> forceAttr selectedAttr
-  NotSelected -> id
+  SelectMaybeSelected -> forceAttr selectedAttr
+  SelectNotSelected -> id
 
 withSelPointer :: Select -> Widget n -> Widget n
 withSelPointer s = (selPointer s <+>)
 
 selPointer :: Select -> Widget n
 selPointer = \case
-  MaybeSelected -> str [pointerChar, ' ']
-  NotSelected -> str [listerChar, ' ']
+  SelectMaybeSelected -> str [pointerChar, ' ']
+  SelectNotSelected -> str [listerChar, ' ']
 
 listerChar :: Char
 listerChar = ' '
@@ -117,14 +117,14 @@ drawTable :: [[Widget n]] -> Widget n
 drawTable = hBox . intersperse (str " ") . map vBox . transpose
 
 drawHeader :: Header -> Widget n
-drawHeader = withAttr headerAttr . textLineWidget . headerText
+drawHeader = withAttr headerAttr . textLineWidget . unHeader
 
 drawTag :: Tag -> Widget n
-drawTag t = withAttr (tagSpecificAttr t <> tagAttr) . textLineWidget . tagText $ t
+drawTag t = withAttr (tagSpecificAttr t <> tagAttr) . textLineWidget . unTag $ t
 
 drawTodoState :: TodoState -> Widget n
 drawTodoState ts =
-  withAttr (todoStateSpecificAttr ts <> todoStateAttr) . textLineWidget $ todoStateText ts
+  withAttr (todoStateSpecificAttr ts <> todoStateAttr) . textLineWidget $ unTodoState ts
 
 drawPropertyPair :: PropertyName -> PropertyValue -> Widget ResourceName
 drawPropertyPair pn pv =
@@ -135,10 +135,10 @@ drawPropertyName :: PropertyName -> Widget n
 drawPropertyName pn =
   withAttr (propertyNameSpecificAttr pn) $
     textLineWidget $
-      propertyNameText pn
+      unPropertyName pn
 
 drawPropertyValue :: PropertyName -> PropertyValue -> Widget ResourceName
-drawPropertyValue pn = withAttr (propertyNameSpecificAttr pn) . textWidget . propertyValueText
+drawPropertyValue pn = withAttr (propertyNameSpecificAttr pn) . textWidget . unPropertyValue
 
 drawTimestampPair :: TimestampName -> Timestamp -> Drawer
 drawTimestampPair tsn ts = do
@@ -148,7 +148,7 @@ drawTimestampPair tsn ts = do
 drawTimestampName :: TimestampName -> Widget n
 drawTimestampName tsn =
   withAttr (timestampNameSpecificAttr tsn) . textLineWidget $
-    timestampNameText tsn
+    unTimestampName tsn
 
 drawTimestamp :: Timestamp -> Widget n
 drawTimestamp =
@@ -227,11 +227,11 @@ drawDirPath = withAttr dirAttr . str . toFilePath
 drawTextFieldCursor :: Select -> TextFieldCursor -> Widget ResourceName
 drawTextFieldCursor =
   \case
-    MaybeSelected -> selectedTextFieldCursorWidget ResourceTextCursor
-    NotSelected {} -> textFieldCursorWidget
+    SelectMaybeSelected -> selectedTextFieldCursorWidget ResourceNameTextCursor
+    SelectNotSelected {} -> textFieldCursorWidget
 
 drawTextCursor :: Select -> TextCursor -> Widget ResourceName
 drawTextCursor =
   \case
-    MaybeSelected -> selectedTextCursorWidget ResourceTextCursor
-    NotSelected {} -> textCursorWidget
+    SelectMaybeSelected -> selectedTextCursorWidget ResourceNameTextCursor
+    SelectNotSelected {} -> textCursorWidget

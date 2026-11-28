@@ -38,10 +38,10 @@ getSettings =
         ]
 
 data Settings = Settings
-  { setDirectorySettings :: !DirectorySettings,
-    setLogLevel :: !LogLevel,
-    setSources :: ![Source],
-    setDebug :: !Bool
+  { settingsDirectorySettings :: !DirectorySettings,
+    settingsLogLevel :: !LogLevel,
+    settingsSources :: ![Source],
+    settingsDebug :: !Bool
   }
 
 instance HasParser Settings where
@@ -50,11 +50,11 @@ instance HasParser Settings where
 {-# ANN parseSettings ("NOCOVER" :: String) #-}
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = withSmosConfig $ do
-  setDirectorySettings <- settingsParser
+  settingsDirectorySettings <- settingsParser
 
   let sub = subConfig_ "calendar" . subEnv_ "calendar"
-  setLogLevel <- sub settingsParser
-  setSources <-
+  settingsLogLevel <- sub settingsParser
+  settingsSources <-
     sub $
       checkWithRequiredCapability readSecretCapability $
         checkMapIO (fmap (left renderSourceResolutionError) . resolveSources) $
@@ -62,7 +62,7 @@ parseSettings = withSmosConfig $ do
             [ help "Calendar sources to import from",
               conf "sources"
             ]
-  setDebug <-
+  settingsDebug <-
     sub $
       setting
         [ switch True,
@@ -80,8 +80,8 @@ data Source = Source
   }
 
 data Origin
-  = WebOrigin !URI
-  | FileOrigin !(Path Abs File)
+  = OriginWeb !URI
+  | OriginFile !(Path Abs File)
 
 data SourceResolutionError = SourceResolutionErrorNoOrigin
 
@@ -94,36 +94,36 @@ resolveSources = fmap sequence . mapM resolveSource
 
 resolveSource :: SourceConfiguration -> IO (Either SourceResolutionError Source)
 resolveSource SourceConfiguration {..} = do
-  mOriginURIString <- case sourceConfOrigin of
+  mOriginURIString <- case sourceConfigurationOrigin of
     Just uri -> pure $ Right uri
-    Nothing -> case sourceConfOriginFile of
+    Nothing -> case sourceConfigurationOriginFile of
       Just uriFile -> Right . T.unpack . T.strip . TE.decodeUtf8 <$> SB.readFile uriFile
       Nothing -> pure $ Left SourceResolutionErrorNoOrigin
   case mOriginURIString of
     Left e -> pure $ Left e
     Right originURIString -> do
-      let sourceName = sourceConfName
-      let sourceDestinationFile = sourceConfDestinationFile
+      let sourceName = sourceConfigurationName
+      let sourceDestinationFile = sourceConfigurationDestinationFile
       sourceOrigin <- case parseURI originURIString of
-        Just uri -> pure $ WebOrigin uri
+        Just uri -> pure $ OriginWeb uri
         Nothing -> do
           putStrLn $ concat ["Couldn't parse into an URI, assuming it's a file: ", originURIString]
-          FileOrigin <$> resolveFile' originURIString
+          OriginFile <$> resolveFile' originURIString
       pure (Right Source {..})
 
 data SourceConfiguration = SourceConfiguration
-  { sourceConfName :: !(Maybe String),
-    sourceConfOrigin :: !(Maybe String),
+  { sourceConfigurationName :: !(Maybe String),
+    sourceConfigurationOrigin :: !(Maybe String),
     -- [allow:HsNoFilePath] It may be absolute or relative to the working directory, so it stays text until it is resolved.
-    sourceConfOriginFile :: !(Maybe FilePath),
-    sourceConfDestinationFile :: !(Path Rel File)
+    sourceConfigurationOriginFile :: !(Maybe FilePath),
+    sourceConfigurationDestinationFile :: !(Path Rel File)
   }
 
 instance HasCodec SourceConfiguration where
   codec =
     object "SourceConfiguration" $
       SourceConfiguration
-        <$> optionalFieldOrNull "name" "The name of the source" .= sourceConfName
+        <$> optionalFieldOrNull "name" "The name of the source" .= sourceConfigurationName
         <*> optionalFieldOrNullWith
           "source"
           ( codec
@@ -134,9 +134,9 @@ instance HasCodec SourceConfiguration where
                    ]
           )
           "the url to fetch or file to import"
-          .= sourceConfOrigin
+          .= sourceConfigurationOrigin
         <*> optionalFieldOrNull
           "source-file"
           "the file that contains the url to fetch or file to import"
-          .= sourceConfOriginFile
-        <*> requiredField "destination" "The destination path within the workflow directory" .= sourceConfDestinationFile
+          .= sourceConfigurationOriginFile
+        <*> requiredField "destination" "The destination path within the workflow directory" .= sourceConfigurationDestinationFile

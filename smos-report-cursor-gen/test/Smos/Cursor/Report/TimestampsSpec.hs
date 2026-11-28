@@ -38,5 +38,5 @@ spec = do
             forAllValid $ \period ->
               forAllValid $ \mf ->
                 withInterestingStore $ \dc -> do
-                  wrc <- produceTimestampsReportCursor now period mf ha DontPrint dc
+                  wrc <- produceTimestampsReportCursor now period mf ha ShouldPrintDont dc
                   shouldBeValid wrc

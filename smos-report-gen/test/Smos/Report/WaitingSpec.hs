@@ -25,5 +25,5 @@ spec = do
         forAllValid $ \mFilter ->
           forAllValid $ \ha ->
             withInterestingStore $ \dc -> do
-              wr <- produceWaitingReport mFilter ha DontPrint dc
+              wr <- produceWaitingReport mFilter ha ShouldPrintDont dc
               shouldBeValid wr

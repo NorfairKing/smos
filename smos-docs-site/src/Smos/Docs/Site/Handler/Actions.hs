@@ -41,7 +41,7 @@ actionTable aas =
 
 actionRow :: AnyAction -> Widget
 actionRow aa =
-  let actionName = actionNameText $ anyActionName aa
+  let actionName = unActionName $ anyActionName aa
    in [whamlet|
     <tr>
       <td>

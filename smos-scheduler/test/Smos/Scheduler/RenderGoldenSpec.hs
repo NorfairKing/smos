@@ -30,29 +30,29 @@ spec = do
           Nothing -> expectationFailure "should exist."
           Just gtc -> pure gtc
 
-        let pretendNow = utcToLocalTime utc goldenTestNow
+        let pretendNow = utcToLocalTime utc goldenTestCaseNow
         let ctx =
               RenderContext
-                { renderContextNow = goldenTestNow,
+                { renderContextNow = goldenTestCaseNow,
                   renderContextPretendTime = pretendNow,
                   renderContextTimeZone = utcTZ
                 }
-        let actualValidation = addScheduleMetadata pretendNow "test" <$> runReaderT (renderTemplate goldenTestTemplate) ctx
+        let actualValidation = addScheduleMetadata pretendNow "test" <$> runReaderT (renderTemplate goldenTestCaseTemplate) ctx
         case actualValidation of
-          Success actual -> pure $ smosFileYamlBS actual
-          Failure res -> expectationFailure $ show res
+          RenderValidationSuccess actual -> pure $ smosFileYamlBS actual
+          RenderValidationFailure res -> expectationFailure $ show res
 
 data GoldenTestCase = GoldenTestCase
-  { goldenTestNow :: !UTCTime,
-    goldenTestTemplate :: !ScheduleTemplate
+  { goldenTestCaseNow :: !UTCTime,
+    goldenTestCaseTemplate :: !ScheduleTemplate
   }
 
 instance HasCodec GoldenTestCase where
   codec =
     object "GoldenTestCase" $
       GoldenTestCase
-        <$> requiredFieldWith' "time" timeCodec .= goldenTestNow
-        <*> requiredField' "template" .= goldenTestTemplate
+        <$> requiredFieldWith' "time" timeCodec .= goldenTestCaseNow
+        <*> requiredField' "template" .= goldenTestCaseTemplate
     where
       timeFormat = "%F %T%Q"
       timeCodec = bimapCodec (left renderTimeParseError . parseTimeEither defaultTimeLocale timeFormat) (formatTime defaultTimeLocale timeFormat) codec

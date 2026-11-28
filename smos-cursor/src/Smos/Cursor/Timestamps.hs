@@ -47,7 +47,7 @@ import Lens.Micro
 import Smos.Data.Types
 
 newtype TimestampsCursor = TimestampsCursor
-  { timestampsCursorMapCursor :: MapCursor TextCursor FuzzyLocalTimeCursor TimestampName Timestamp
+  { unTimestampsCursor :: MapCursor TextCursor FuzzyLocalTimeCursor TimestampName Timestamp
   }
   deriving (Show, Eq, Generic)
 
@@ -66,7 +66,7 @@ instance NFData TimestampsCursor
 timestampsCursorMapCursorL ::
   Lens' TimestampsCursor (MapCursor TextCursor FuzzyLocalTimeCursor TimestampName Timestamp)
 timestampsCursorMapCursorL =
-  lens timestampsCursorMapCursor $ \pc mc -> pc {timestampsCursorMapCursor = mc}
+  lens unTimestampsCursor $ \pc mc -> pc {unTimestampsCursor = mc}
 
 startTimestampsCursor :: TimestampName -> LocalTime -> TimestampsCursor
 startTimestampsCursor tsn lt =
@@ -84,7 +84,7 @@ rebuildTimestampsCursor = \case
     M.fromList $
       NE.toList $
         rebuildMapCursor rebuildTimestampNameCursor rebuildTimestampCursor $
-          timestampsCursorMapCursor tsc
+          unTimestampsCursor tsc
 
 timestampsCursorCurrentTextCursorL ::
   (Functor f) =>
@@ -210,7 +210,7 @@ timestampsCursorUpdateTime zone now = (timestampsCursorMapCursorL . mapCursorEle
 
 -- safe because of validity
 makeTimestampNameCursor :: TimestampName -> TextCursor
-makeTimestampNameCursor = fromJust . makeTextCursor . timestampNameText
+makeTimestampNameCursor = fromJust . makeTextCursor . unTimestampName
 
 -- safe because of validity
 rebuildTimestampNameCursor :: TextCursor -> TimestampName

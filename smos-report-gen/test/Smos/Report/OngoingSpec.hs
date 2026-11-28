@@ -33,7 +33,7 @@ spec = do
             forAllValid $ \mFilter ->
               forAllValid $ \ha ->
                 withInterestingStore $ \dc -> do
-                  wr <- produceOngoingReport zone now mFilter ha DontPrint dc
+                  wr <- produceOngoingReport zone now mFilter ha ShouldPrintDont dc
                   shouldBeValid wr
 
   describe "parseOngoingEntry" $ do
@@ -58,7 +58,7 @@ spec = do
           let e = (newEntry h) {entryTimestamps = M.fromList [("BEGIN", begin)]}
           case parseOngoingEntry zone now rf e of
             Nothing -> expectationFailure "Should have found an OngoingEntry"
-            Just OngoingEntry {..} -> ongoingEntryBeginEnd `shouldBe` OnlyBegin begin
+            Just OngoingEntry {..} -> ongoingEntryBeginEnd `shouldBe` BeginEndOnlyBegin begin
 
     it "can parse a OnlyEnd" $
       forAllValid $ \rf ->
@@ -67,7 +67,7 @@ spec = do
           let e = (newEntry h) {entryTimestamps = M.fromList [("END", end)]}
           case parseOngoingEntry zone now rf e of
             Nothing -> expectationFailure "Should have found an OngoingEntry"
-            Just OngoingEntry {..} -> ongoingEntryBeginEnd `shouldBe` OnlyEnd end
+            Just OngoingEntry {..} -> ongoingEntryBeginEnd `shouldBe` BeginEndOnlyEnd end
 
     it "can parse a OnlyEnd and considers the end date exclusive" $
       forAllValid $ \rf ->

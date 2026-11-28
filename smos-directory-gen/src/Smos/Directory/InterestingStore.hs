@@ -22,21 +22,21 @@ import Smos.Data
 import Smos.Data.Gen
 
 data InterestingStore = InterestingStore
-  { workflowFiles :: !(DirForest SmosFile),
-    projectFiles :: !(DirForest SmosFile),
-    archiveFiles :: !(DirForest SmosFile),
-    archivedProjectFiles :: !(DirForest SmosFile),
-    otherFiles :: !(DirForest ByteString)
+  { interestingStoreWorkflowFiles :: !(DirForest SmosFile),
+    interestingStoreProjectFiles :: !(DirForest SmosFile),
+    interestingStoreArchiveFiles :: !(DirForest SmosFile),
+    interestingStoreArchivedProjectFiles :: !(DirForest SmosFile),
+    interestingStoreOtherFiles :: !(DirForest ByteString)
   }
   deriving (Show, Eq, Generic)
 
 instance GenValid InterestingStore where
   genValid = do
-    workflowFiles <- genDirForestOf genInterestingSmosFile
-    projectFiles <- genDirForestOf genInterestingSmosFile
-    archiveFiles <- genDirForestOf genInterestingSmosFile
-    archivedProjectFiles <- genDirForestOf genInterestingSmosFile
-    otherFiles <- genValid
+    interestingStoreWorkflowFiles <- genDirForestOf genInterestingSmosFile
+    interestingStoreProjectFiles <- genDirForestOf genInterestingSmosFile
+    interestingStoreArchiveFiles <- genDirForestOf genInterestingSmosFile
+    interestingStoreArchivedProjectFiles <- genDirForestOf genInterestingSmosFile
+    interestingStoreOtherFiles <- genValid
     pure $ InterestingStore {..}
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
@@ -50,11 +50,11 @@ instance Validity InterestingStore where
 emptyInterestingStore :: InterestingStore
 emptyInterestingStore =
   InterestingStore
-    { workflowFiles = DF.empty,
-      projectFiles = DF.empty,
-      archiveFiles = DF.empty,
-      archivedProjectFiles = DF.empty,
-      otherFiles = DF.empty
+    { interestingStoreWorkflowFiles = DF.empty,
+      interestingStoreProjectFiles = DF.empty,
+      interestingStoreArchiveFiles = DF.empty,
+      interestingStoreArchivedProjectFiles = DF.empty,
+      interestingStoreOtherFiles = DF.empty
     }
 
 writeInterestingStore :: (MonadIO m) => Path Abs Dir -> InterestingStore -> m ()
@@ -65,7 +65,7 @@ writeInterestingStore dir is@InterestingStore {..} = do
       writeSF p c = writeSBF (fromMaybe p $ replaceExtension ".smos" p) (smosFileYamlBS c)
   let smosFileDf = interestingStoreSmosFileDF is
   liftIO $ DF.write dir smosFileDf writeSF
-  liftIO $ DF.write dir otherFiles writeSBF
+  liftIO $ DF.write dir interestingStoreOtherFiles writeSBF
 
 interestingStoreSmosFileDF :: InterestingStore -> DirForest SmosFile
 interestingStoreSmosFileDF = fromRight (error "Cannot happen for valid interesting stores") . interestingStoreSafeSmosFileDF
@@ -73,8 +73,8 @@ interestingStoreSmosFileDF = fromRight (error "Cannot happen for valid interesti
 interestingStoreSafeSmosFileDF :: InterestingStore -> Either (DF.InsertionError SmosFile) (DirForest SmosFile)
 interestingStoreSafeSmosFileDF InterestingStore {..} =
   DF.unions
-    [ DirForest $ M.singleton "projects" $ NodeDir projectFiles,
-      DirForest $ M.singleton "archive" $ NodeDir archiveFiles,
-      DirForest $ M.singleton "archive" $ NodeDir $ DirForest $ M.singleton "projects" $ NodeDir archivedProjectFiles,
-      workflowFiles
+    [ DirForest $ M.singleton "projects" $ NodeDir interestingStoreProjectFiles,
+      DirForest $ M.singleton "archive" $ NodeDir interestingStoreArchiveFiles,
+      DirForest $ M.singleton "archive" $ NodeDir $ DirForest $ M.singleton "projects" $ NodeDir interestingStoreArchivedProjectFiles,
+      interestingStoreWorkflowFiles
     ]

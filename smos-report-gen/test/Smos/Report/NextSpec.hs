@@ -25,5 +25,5 @@ spec = do
           \mFilter ->
             forAllValid $ \ha ->
               withInterestingStore $ \dc -> do
-                nar <- produceNextActionReport mFilter ha DontPrint dc
+                nar <- produceNextActionReport mFilter ha ShouldPrintDont dc
                 shouldBeValid nar

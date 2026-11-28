@@ -26,15 +26,15 @@ import Text.Megaparsec
 import Text.Megaparsec.Char
 
 data Sorter
-  = ByFile
-  | ByHeader
-  | ByState
-  | ByTag !Tag
-  | ByProperty !PropertyName
-  | ByPropertyTime !PropertyName
-  | ByTimestamp !TimestampName
-  | Reverse !Sorter
-  | AndThen !Sorter !Sorter
+  = SorterByFile
+  | SorterByHeader
+  | SorterByState
+  | SorterByTag !Tag
+  | SorterByProperty !PropertyName
+  | SorterByPropertyTime !PropertyName
+  | SorterByTimestamp !TimestampName
+  | SorterReverse !Sorter
+  | SorterAndThen !Sorter !Sorter
   deriving stock (Show, Eq, Generic)
   deriving (ToJSON, FromJSON) via (Autodocodec Sorter)
 
@@ -61,13 +61,13 @@ sorterFormsDocs =
 
 sorterExamples :: [(Text, Sorter)]
 sorterExamples =
-  [ ("Sort by filename:", ByFile),
-    ("Sort by whether the entry has the 'home' tag:", ByTag "home"),
-    ("Sort by the string-representation of the value of the 'effort' property:", ByProperty "effort"),
-    ("Sort by the time-representation of the value of the 'timewindow' property:", ByPropertyTime "timewindow"),
-    ("Sort by the BEGIN timestamp:", ByTimestamp "BEGIN"),
-    ("Sort by filename, in reverse:", Reverse ByFile),
-    ("Sort by filename, then by the 'effort' property:", ByFile `AndThen` ByProperty "effort")
+  [ ("Sort by filename:", SorterByFile),
+    ("Sort by whether the entry has the 'home' tag:", SorterByTag "home"),
+    ("Sort by the string-representation of the value of the 'effort' property:", SorterByProperty "effort"),
+    ("Sort by the time-representation of the value of the 'timewindow' property:", SorterByPropertyTime "timewindow"),
+    ("Sort by the BEGIN timestamp:", SorterByTimestamp "BEGIN"),
+    ("Sort by filename, in reverse:", SorterReverse SorterByFile),
+    ("Sort by filename, then by the 'effort' property:", SorterByFile `SorterAndThen` SorterByProperty "effort")
   ]
 
 sorterSortCursorList ::
@@ -85,22 +85,22 @@ sorterOrdering s_ rpa fca_ rpb fcb_ = go s_ fca_ fcb_
   where
     go s ea eb =
       case s of
-        ByFile -> compare rpa rpb
-        ByHeader -> comparing entryHeader ea eb
-        ByState -> comparing entryState ea eb
-        ByTag t -> comparing ((t `elem`) . entryTags) ea eb
-        ByPropertyTime pn ->
-          comparing (\e -> M.lookup pn (entryProperties e) >>= (time . propertyValueText)) ea eb
-        ByProperty pn -> comparing (M.lookup pn . entryProperties) ea eb
-        ByTimestamp tn -> comparing (fmap timestampLocalTime . M.lookup tn . entryTimestamps) ea eb
-        Reverse s' ->
+        SorterByFile -> compare rpa rpb
+        SorterByHeader -> comparing entryHeader ea eb
+        SorterByState -> comparing entryState ea eb
+        SorterByTag t -> comparing ((t `elem`) . entryTags) ea eb
+        SorterByPropertyTime pn ->
+          comparing (\e -> M.lookup pn (entryProperties e) >>= (time . unPropertyValue)) ea eb
+        SorterByProperty pn -> comparing (M.lookup pn . entryProperties) ea eb
+        SorterByTimestamp tn -> comparing (fmap timestampLocalTime . M.lookup tn . entryTimestamps) ea eb
+        SorterReverse s' ->
           ( \case
               GT -> LT
               EQ -> EQ
               LT -> GT
           )
             $ go s' ea eb
-        AndThen s1 s2 -> go s1 ea eb <> go s2 ea eb
+        SorterAndThen s1 s2 -> go s1 ea eb <> go s2 ea eb
 
 parseSorter :: Text -> Either (ParseErrorBundle Text Void) Sorter
 parseSorter = parse sorterP ""
@@ -122,42 +122,42 @@ sorterP =
 byFileP :: P Sorter
 byFileP = do
   void $ string' "file"
-  pure ByFile
+  pure SorterByFile
 
 byHeaderP :: P Sorter
 byHeaderP = do
   void $ string' "header"
-  pure ByHeader
+  pure SorterByHeader
 
 byStateP :: P Sorter
 byStateP = do
   void $ string' "state"
-  pure ByState
+  pure SorterByState
 
 byTagP :: P Sorter
 byTagP = do
   void $ string' "tag:"
-  ByTag <$> tagP
+  SorterByTag <$> tagP
 
 byPropertyP :: P Sorter
 byPropertyP = do
   void $ string' "property:"
-  ByProperty <$> propertyNameP
+  SorterByProperty <$> propertyNameP
 
 byPropertyAsTimeP :: P Sorter
 byPropertyAsTimeP = do
   void $ string' "property-as-time:"
-  ByPropertyTime <$> propertyNameP
+  SorterByPropertyTime <$> propertyNameP
 
 byTimestampP :: P Sorter
 byTimestampP = do
   void $ string' "timestamp:"
-  ByTimestamp <$> timestampNameP
+  SorterByTimestamp <$> timestampNameP
 
 reverseP :: P Sorter
 reverseP = do
   void $ string' "reverse:"
-  Reverse <$> sorterP
+  SorterReverse <$> sorterP
 
 andThenP :: P Sorter
 andThenP = do
@@ -166,7 +166,7 @@ andThenP = do
   void $ string' " then "
   s2 <- sorterP
   void $ char ')'
-  pure $ AndThen s1 s2
+  pure $ SorterAndThen s1 s2
 
 tagP :: P Tag
 tagP = do
@@ -186,12 +186,12 @@ timestampNameP = do
 renderSorter :: Sorter -> Text
 renderSorter =
   \case
-    ByFile -> "file"
-    ByHeader -> "header"
-    ByState -> "state"
-    ByTag t -> T.pack (concat ["tag:", T.unpack (tagText t)])
-    ByProperty pn -> T.pack (concat ["property:", T.unpack (propertyNameText pn)])
-    ByPropertyTime pn -> T.pack (concat ["property-as-time:", T.unpack (propertyNameText pn)])
-    ByTimestamp tn -> T.pack (concat ["timestamp:", T.unpack (timestampNameText tn)])
-    Reverse s' -> T.pack (concat ["reverse:", T.unpack (renderSorter s')])
-    AndThen s1 s2 -> T.concat ["(", renderSorter s1, " then ", renderSorter s2, ")"]
+    SorterByFile -> "file"
+    SorterByHeader -> "header"
+    SorterByState -> "state"
+    SorterByTag t -> T.pack (concat ["tag:", T.unpack (unTag t)])
+    SorterByProperty pn -> T.pack (concat ["property:", T.unpack (unPropertyName pn)])
+    SorterByPropertyTime pn -> T.pack (concat ["property-as-time:", T.unpack (unPropertyName pn)])
+    SorterByTimestamp tn -> T.pack (concat ["timestamp:", T.unpack (unTimestampName tn)])
+    SorterReverse s' -> T.pack (concat ["reverse:", T.unpack (renderSorter s')])
+    SorterAndThen s1 s2 -> T.concat ["(", renderSorter s1, " then ", renderSorter s2, ")"]

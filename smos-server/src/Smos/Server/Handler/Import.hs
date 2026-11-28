@@ -44,7 +44,7 @@ withUsernameId username func = do
   case mu of
     Nothing -> throwError err404
     Just (Entity uid _) -> do
-      logInfoN $ T.unwords ["Succesfully authenticated user", T.pack (show (usernameText username))]
+      logInfoN $ T.unwords ["Succesfully authenticated user", T.pack (show (unUsername username))]
       now <- liftIO getCurrentTime
       runDB $ update uid [UserLastUse =. Just now]
       func uid
@@ -60,7 +60,7 @@ parseServerFileC :: (Monad m) => HideArchive -> ConduitT (Entity ServerFile) (Pa
 parseServerFileC ha = C.concatMap $ \(Entity _ ServerFile {..}) ->
   let filePred = case ha of
         HideArchive -> not . isProperPrefixOf [reldir|archive|]
-        Don'tHideArchive -> const True
+        HideArchiveDon't -> const True
    in if filePred serverFilePath && fileExtension serverFilePath == Just ".smos"
         then case parseSmosFile serverFileContents of
           Left _ -> Nothing

@@ -6,12 +6,12 @@ import Control.Monad.IO.Class
 import System.IO
 
 data ShouldPrint
-  = PrintError
-  | PrintWarning !Handle
-  | DontPrint
+  = ShouldPrintError
+  | ShouldPrintWarning !Handle
+  | ShouldPrintDont
 
 printErrorMessage :: (MonadIO m) => ShouldPrint -> String -> m ()
 printErrorMessage = \case
-  DontPrint -> const $ pure ()
-  PrintWarning h -> liftIO . hPutStrLn h
-  PrintError -> error
+  ShouldPrintDont -> const $ pure ()
+  ShouldPrintWarning h -> liftIO . hPutStrLn h
+  ShouldPrintError -> error

@@ -13,12 +13,12 @@ smosQueryNext :: NextSettings -> Q ()
 smosQueryNext NextSettings {..} = do
   dc <- asks envDirectorySettings
   sp <- getShouldPrint
-  report <- liftIO $ produceNextActionReport nextSetFilter nextSetHideArchive sp dc
+  report <- liftIO $ produceNextActionReport nextSettingsFilter nextSettingsHideArchive sp dc
   colourSettings <- asks envColourSettings
   outputChunks $ renderNextActionReport colourSettings report
 
 renderNextActionReport :: ColourSettings -> NextActionReport -> [Chunk]
-renderNextActionReport colourSettings = formatAsBicolourTable colourSettings . map formatNextActionEntry . nextActionReportEntries
+renderNextActionReport colourSettings = formatAsBicolourTable colourSettings . map formatNextActionEntry . unNextActionReport
 
 formatNextActionEntry :: NextActionEntry -> [Chunk]
 formatNextActionEntry NextActionEntry {..} =

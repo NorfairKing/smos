@@ -115,7 +115,7 @@ makeAgendaReport today period tb as =
         { agendaReportPast = pastBlocks,
           agendaReportPresent =
             AgendaTodayReport
-              { agendaTodayReportEntries = present
+              { unAgendaTodayReport = present
               },
           agendaReportFuture = futureBlocks
         }
@@ -156,7 +156,7 @@ divideIntoPastPresentFuture today =
               GT -> ([], a : as)
 
 newtype AgendaTodayReport = AgendaTodayReport
-  { agendaTodayReportEntries :: [AgendaEntry]
+  { unAgendaTodayReport :: [AgendaEntry]
   }
   deriving (Show, Eq, Generic, FromJSON, ToJSON)
 
@@ -165,12 +165,12 @@ instance Validity AgendaTodayReport where
     mconcat
       [ genericValidate atr,
         declare "The entries are in chronological order" $
-          agendaEntriesAreSorted agendaTodayReportEntries,
+          agendaEntriesAreSorted unAgendaTodayReport,
         declare "All the entries are in the same day" $
           (<= 1) $
             length $
               group $
-                map (timestampDay . agendaEntryTimestamp) agendaTodayReportEntries
+                map (timestampDay . agendaEntryTimestamp) unAgendaTodayReport
       ]
 
 instance NFData AgendaTodayReport
@@ -252,5 +252,5 @@ makeAgendaQuadruples rf fc =
 fitsHistoricity :: Day -> AgendaHistoricity -> AgendaEntry -> Bool
 fitsHistoricity today ah ae =
   case ah of
-    HistoricalAgenda -> True
-    FutureAgenda -> timestampDay (agendaEntryTimestamp ae) >= today
+    AgendaHistoricityHistorical -> True
+    AgendaHistoricityFuture -> timestampDay (agendaEntryTimestamp ae) >= today

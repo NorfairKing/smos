@@ -58,7 +58,7 @@ renderEntryTemplate EntryTemplate {..} =
 
 renderHeaderTemplate :: Header -> Render Header
 renderHeaderTemplate h = do
-  t <- renderTextTemplate (headerText h)
+  t <- renderTextTemplate (unHeader h)
   case header t of
     Nothing -> renderFail $ RenderErrorHeaderValidity h t
     Just h' -> pure h'
@@ -66,7 +66,7 @@ renderHeaderTemplate h = do
 renderContentsTemplate :: Maybe Contents -> Render (Maybe Contents)
 renderContentsTemplate =
   mapM $ \cs -> do
-    t <- renderTextTemplate (contentsText cs)
+    t <- renderTextTemplate (unContents cs)
     case contents t of
       Nothing -> renderFail $ RenderErrorContentsValidity cs t
       Just cs' -> pure cs'
@@ -88,7 +88,7 @@ renderPropertiesTemplate = traverse renderPropertyValueTemplate
 
 renderPropertyValueTemplate :: PropertyValue -> Render PropertyValue
 renderPropertyValueTemplate pv = do
-  t <- renderTextTemplate (propertyValueText pv)
+  t <- renderTextTemplate (unPropertyValue pv)
   case propertyValue t of
     Nothing -> renderFail $ RenderErrorPropertyValueValidity pv t
     Just pv' -> pure pv'
@@ -108,7 +108,7 @@ renderTagsTemplate = fmap S.fromList . mapM renderTagTemplate . S.toList
 
 renderTagTemplate :: Tag -> Render Tag
 renderTagTemplate tg = do
-  t <- renderTextTemplate (tagText tg)
+  t <- renderTextTemplate (unTag tg)
   case tag t of
     Nothing -> renderFail $ RenderErrorTagValidity tg t
     Just tg' -> pure tg'
@@ -138,9 +138,9 @@ renderTimeTemplateNow (Template tps) = do
   pretendTime <- asks renderContextPretendTime
   fmap T.concat $
     forM tps $ \case
-      TLit t -> pure t
-      TTime t -> pure $ T.pack $ formatTime defaultTimeLocale (T.unpack t) pretendTime
-      TRelTime tt rtt -> case parse fuzzyLocalTimeP (show rtt) rtt of
+      TemplatePieceLit t -> pure t
+      TemplatePieceTime t -> pure $ T.pack $ formatTime defaultTimeLocale (T.unpack t) pretendTime
+      TemplatePieceRelTime tt rtt -> case parse fuzzyLocalTimeP (show rtt) rtt of
         Left err -> renderFail $ RenderErrorRelativeTimeParserError rtt (errorBundlePretty err)
         Right flt ->
           pure $
@@ -177,26 +177,26 @@ runRenderNow func = do
 -- You probably don't want to use this, but 'runRenderNow' or 'runRenderAsIfAt' instead.
 runRenderRaw :: RenderContext -> Render a -> Either (NonEmpty RenderError) a
 runRenderRaw ctx func = case runReaderT func ctx of
-  Success a -> Right a
-  Failure errs -> Left errs
+  RenderValidationSuccess a -> Right a
+  RenderValidationFailure errs -> Left errs
 
 data RenderValidation a
-  = Success !a
-  | Failure !(NonEmpty RenderError)
+  = RenderValidationSuccess !a
+  | RenderValidationFailure !(NonEmpty RenderError)
   deriving (Show, Eq, Generic, Functor)
 
 instance (Validity a) => Validity (RenderValidation a)
 
 instance Applicative RenderValidation where
-  pure = Success
-  (Success f) <*> (Success a) = Success (f a)
-  (Success _) <*> (Failure errs) = Failure errs
-  (Failure errs) <*> (Success _) = Failure errs
-  (Failure errs1) <*> (Failure errs2) = Failure (errs1 <> errs2)
+  pure = RenderValidationSuccess
+  (RenderValidationSuccess f) <*> (RenderValidationSuccess a) = RenderValidationSuccess (f a)
+  (RenderValidationSuccess _) <*> (RenderValidationFailure errs) = RenderValidationFailure errs
+  (RenderValidationFailure errs) <*> (RenderValidationSuccess _) = RenderValidationFailure errs
+  (RenderValidationFailure errs1) <*> (RenderValidationFailure errs2) = RenderValidationFailure (errs1 <> errs2)
 
 instance Monad RenderValidation where
-  (Success a) >>= f = f a
-  (Failure errs) >>= _ = Failure errs
+  (RenderValidationSuccess a) >>= f = f a
+  (RenderValidationFailure errs) >>= _ = RenderValidationFailure errs
 
 data RenderError
   = RenderErrorPathValidity !(Path Rel File) !String
@@ -214,7 +214,7 @@ data RenderError
 instance Validity RenderError
 
 renderFail :: RenderError -> Render a
-renderFail e = lift $ Failure (e :| [])
+renderFail e = lift $ RenderValidationFailure (e :| [])
 
 prettyRenderError :: RenderError -> String
 prettyRenderError = show

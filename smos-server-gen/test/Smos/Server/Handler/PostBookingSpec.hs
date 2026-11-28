@@ -53,7 +53,7 @@ spec = do
                     Just (localTime, _) -> do
                       let booking =
                             bookingPrototype
-                              { bookingUTCTime = localTimeToUTCTZ (tzByLabel bookingSettingTimeZone) localTime,
+                              { bookingUTCTime = localTimeToUTCTZ (tzByLabel bookingSettingsTimeZone) localTime,
                                 bookingDuration = duration
                               }
                       ical <- testClient cenv $ clientPostBooking registerUsername booking
@@ -62,7 +62,7 @@ spec = do
     it "cannot post a booking for a time-slot of the wrong size" $ \cenv ->
       forAllValid $ \store ->
         forAllValid $ \bookingSettings ->
-          forAll (genValid `suchThat` (not . (`S.member` bookingSettingAllowedDurations bookingSettings))) $ \wrongDuration ->
+          forAll (genValid `suchThat` (not . (`S.member` bookingSettingsAllowedDurations bookingSettings))) $ \wrongDuration ->
             withNewUserAndData cenv $ \Register {..} token -> do
               runClientOrDie cenv $ setupInterestingStore token (addBookingSettingsToInterestingStore bookingSettings store)
               errOrBookingSlots <- runClient cenv $ clientGetBookingSlots registerUsername wrongDuration
@@ -92,15 +92,15 @@ spec = do
     let u = Typed.UUID $ UUID.fromWords 1 2 3 4
     let bc =
           BookingSettings
-            { bookingSettingName = "Example User Name",
-              bookingSettingEmailAddress = "user@example.com",
-              bookingSettingTimeZone = Europe__Zurich,
-              bookingSettingAllowedDurations = S.fromList [15 * 60, 30 * 60],
-              bookingSettingEarliestTimeOfDay = TimeOfDay 09 00 00,
-              bookingSettingLatestTimeOfDay = TimeOfDay 17 00 00,
-              bookingSettingMinimumDaysAhead = 1,
-              bookingSettingMaximumDaysAhead = 15,
-              bookingSettingAllowedDays = S.fromList [Monday, Tuesday, Wednesday, Thursday, Friday]
+            { bookingSettingsName = "Example User Name",
+              bookingSettingsEmailAddress = "user@example.com",
+              bookingSettingsTimeZone = Europe__Zurich,
+              bookingSettingsAllowedDurations = S.fromList [15 * 60, 30 * 60],
+              bookingSettingsEarliestTimeOfDay = TimeOfDay 09 00 00,
+              bookingSettingsLatestTimeOfDay = TimeOfDay 17 00 00,
+              bookingSettingsMinimumDaysAhead = 1,
+              bookingSettingsMaximumDaysAhead = 15,
+              bookingSettingsAllowedDays = S.fromList [Monday, Tuesday, Wednesday, Thursday, Friday]
             }
     let b =
           Booking

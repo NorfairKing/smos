@@ -26,15 +26,15 @@ spec = do
       lockSpec workflowDir startupFile = do
         let config =
               defaultConfig
-                { configReportSettings =
+                { smosConfigReportSettings =
                     defaultReportSettings
-                      { reportSettingDirectorySettings =
+                      { reportSettingsDirectorySettings =
                           defaultDirectorySettings
-                            { directoryConfigWorkflowFileSpec = AbsoluteWorkflow workflowDir
+                            { directorySettingsConfigWorkflowFileSpec = WorkflowDirSpecAbsolute workflowDir
                             }
                       }
                 }
-        withSmosInstance config (Just $ StartingFile startupFile) $ \smos1 -> do
+        withSmosInstance config (Just $ StartingPathFile startupFile) $ \smos1 -> do
           threadDelay 100_000 -- Wait a bit to be sure that smos 1 did the initialisation
           let smos1Async = terminalHandleAsync smos1
           link smos1Async
@@ -43,7 +43,7 @@ spec = do
             Just (Left err) -> expectationFailure $ displayException err
             Just (Right ()) -> expectationFailure "Smos 1 exited."
             Nothing -> pure ()
-          withSmosInstance config (Just $ StartingFile startupFile) $ \smos2 -> do
+          withSmosInstance config (Just $ StartingPathFile startupFile) $ \smos2 -> do
             threadDelay 100_000 -- Wait a bit to be sure that smos 2 did the initialisation
             let smos2Async = terminalHandleAsync smos2
             mErrOrDone2 <- poll smos2Async

@@ -23,13 +23,13 @@ import Text.Megaparsec.Char
 import Text.Megaparsec.Char.Lexer (decimal)
 
 data Time
-  = Seconds !Word
-  | Minutes !Word
-  | Hours !Word
-  | Days !Word
-  | Weeks !Word
-  | Months !Word
-  | Years !Word
+  = TimeSeconds !Word
+  | TimeMinutes !Word
+  | TimeHours !Word
+  | TimeDays !Word
+  | TimeWeeks !Word
+  | TimeMonths !Word
+  | TimeYears !Word
   deriving stock (Show, Generic)
   deriving (ToJSON, FromJSON) via (Autodocodec Time)
 
@@ -72,7 +72,7 @@ instance HasCodec Time where
     where
       f = \case
         Left t -> t
-        Right w -> Days w
+        Right w -> TimeDays w
       g = Left
 
 instance HasParser Time where
@@ -91,13 +91,13 @@ type P = Parsec Void Text
 timeSeconds :: Time -> Natural
 timeSeconds =
   \case
-    Seconds i -> fromIntegral i
-    Minutes i -> timeSeconds $ Seconds (60 * i)
-    Hours i -> timeSeconds $ Minutes (60 * i)
-    Days i -> timeSeconds $ Hours (24 * i)
-    Weeks i -> timeSeconds $ Days (7 * i)
-    Months i -> timeSeconds $ Days (30 * i)
-    Years i -> timeSeconds $ Days (356 * i)
+    TimeSeconds i -> fromIntegral i
+    TimeMinutes i -> timeSeconds $ TimeSeconds (60 * i)
+    TimeHours i -> timeSeconds $ TimeMinutes (60 * i)
+    TimeDays i -> timeSeconds $ TimeHours (24 * i)
+    TimeWeeks i -> timeSeconds $ TimeDays (7 * i)
+    TimeMonths i -> timeSeconds $ TimeDays (30 * i)
+    TimeYears i -> timeSeconds $ TimeDays (356 * i)
 
 timeNominalDiffTime :: Time -> NominalDiffTime
 timeNominalDiffTime = realToFrac . timeSeconds
@@ -114,37 +114,37 @@ timeP = do
   space
   c <- Text.Megaparsec.many asciiChar
   case c of
-    "s" -> pure $ Seconds i
-    "sec" -> pure $ Seconds i
-    "secs" -> pure $ Seconds i
-    "second" -> pure $ Seconds i
-    "seconds" -> pure $ Seconds i
-    "m" -> pure $ Minutes i
-    "min" -> pure $ Minutes i
-    "mins" -> pure $ Minutes i
-    "minute" -> pure $ Minutes i
-    "minutes" -> pure $ Minutes i
-    "h" -> pure $ Hours i
-    "hr" -> pure $ Hours i
-    "hrs" -> pure $ Hours i
-    "hour" -> pure $ Hours i
-    "hours" -> pure $ Hours i
-    "d" -> pure $ Days i
-    "day" -> pure $ Days i
-    "days" -> pure $ Days i
-    "w" -> pure $ Weeks i
-    "wk" -> pure $ Weeks i
-    "wks" -> pure $ Weeks i
-    "week" -> pure $ Weeks i
-    "weeks" -> pure $ Weeks i
-    "mo" -> pure $ Months i
-    "mos" -> pure $ Months i
-    "month" -> pure $ Months i
-    "months" -> pure $ Months i
-    "y" -> pure $ Years i
-    "ys" -> pure $ Years i
-    "year" -> pure $ Years i
-    "years" -> pure $ Years i
+    "s" -> pure $ TimeSeconds i
+    "sec" -> pure $ TimeSeconds i
+    "secs" -> pure $ TimeSeconds i
+    "second" -> pure $ TimeSeconds i
+    "seconds" -> pure $ TimeSeconds i
+    "m" -> pure $ TimeMinutes i
+    "min" -> pure $ TimeMinutes i
+    "mins" -> pure $ TimeMinutes i
+    "minute" -> pure $ TimeMinutes i
+    "minutes" -> pure $ TimeMinutes i
+    "h" -> pure $ TimeHours i
+    "hr" -> pure $ TimeHours i
+    "hrs" -> pure $ TimeHours i
+    "hour" -> pure $ TimeHours i
+    "hours" -> pure $ TimeHours i
+    "d" -> pure $ TimeDays i
+    "day" -> pure $ TimeDays i
+    "days" -> pure $ TimeDays i
+    "w" -> pure $ TimeWeeks i
+    "wk" -> pure $ TimeWeeks i
+    "wks" -> pure $ TimeWeeks i
+    "week" -> pure $ TimeWeeks i
+    "weeks" -> pure $ TimeWeeks i
+    "mo" -> pure $ TimeMonths i
+    "mos" -> pure $ TimeMonths i
+    "month" -> pure $ TimeMonths i
+    "months" -> pure $ TimeMonths i
+    "y" -> pure $ TimeYears i
+    "ys" -> pure $ TimeYears i
+    "year" -> pure $ TimeYears i
+    "years" -> pure $ TimeYears i
     _ -> fail $ concat ["Unknown unit of time: ", show c]
 
 renderTime :: Time -> Text
@@ -154,13 +154,13 @@ renderTimeString :: Time -> String
 renderTimeString t =
   let go singular plural i = if i == 1 then unwords ["1", singular] else unwords [show i, plural]
    in case t of
-        Seconds i -> go "second" "seconds" i
-        Minutes i -> go "minute" "minutes" i
-        Hours i -> go "hour" "hours" i
-        Days i -> go "day" "days" i
-        Weeks i -> go "week" "weeks" i
-        Months i -> go "month" "months" i
-        Years i -> go "year" "years" i
+        TimeSeconds i -> go "second" "seconds" i
+        TimeMinutes i -> go "minute" "minutes" i
+        TimeHours i -> go "hour" "hours" i
+        TimeDays i -> go "day" "days" i
+        TimeWeeks i -> go "week" "weeks" i
+        TimeMonths i -> go "month" "months" i
+        TimeYears i -> go "year" "years" i
 
 renderTimeShort :: Time -> Text
 renderTimeShort = T.pack . renderTimeStringShort
@@ -169,10 +169,10 @@ renderTimeStringShort :: Time -> String
 renderTimeStringShort t =
   let go c i = show i <> c
    in case t of
-        Seconds i -> go "s" i
-        Minutes i -> go "m" i
-        Hours i -> go "h" i
-        Days i -> go "d" i
-        Weeks i -> go "w" i
-        Months i -> go "mo" i
-        Years i -> go "y" i
+        TimeSeconds i -> go "s" i
+        TimeMinutes i -> go "m" i
+        TimeHours i -> go "h" i
+        TimeDays i -> go "d" i
+        TimeWeeks i -> go "w" i
+        TimeMonths i -> go "mo" i
+        TimeYears i -> go "y" i

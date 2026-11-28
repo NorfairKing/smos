@@ -47,7 +47,7 @@ outputChunks cs = do
   liftIO $ hPutChunksLocale h cs
 
 getShouldPrint :: Q ShouldPrint
-getShouldPrint = PrintWarning <$> asks envErrorHandle
+getShouldPrint = ShouldPrintWarning <$> asks envErrorHandle
 
 dieQ :: String -> Q a
 dieQ err = do

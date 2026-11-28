@@ -27,7 +27,7 @@ import Smos.Report.Filter
 import Smos.Report.Time as Report
 
 newtype WaitingReport = WaitingReport
-  { waitingReportEntries :: [WaitingEntry]
+  { unWaitingReport :: [WaitingEntry]
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec WaitingReport)
@@ -36,11 +36,11 @@ instance Validity WaitingReport where
   validate wr@WaitingReport {..} =
     mconcat
       [ genericValidate wr,
-        declare "The waiting report entries are in order" $ sortWaitingEntries waitingReportEntries == waitingReportEntries
+        declare "The waiting report entries are in order" $ sortWaitingEntries unWaitingReport == unWaitingReport
       ]
 
 instance HasCodec WaitingReport where
-  codec = dimapCodec WaitingReport waitingReportEntries codec
+  codec = dimapCodec WaitingReport unWaitingReport codec
 
 produceWaitingReport :: (MonadIO m) => Maybe EntryFilter -> HideArchive -> ShouldPrint -> DirectorySettings -> m WaitingReport
 produceWaitingReport ef ha sp dc = produceReport ha sp dc (waitingReportConduit ef)
@@ -104,7 +104,7 @@ makeWaitingQuadruple :: Path Rel File -> ForestCursor Entry -> Maybe (Path Rel F
 makeWaitingQuadruple rf fc = do
   let e = forestCursorCurrent fc
   ts <- parseWaitingStateTimestamp e
-  let mThreshold = M.lookup "waiting_threshold" (entryProperties e) >>= (either (const Nothing) Just . Report.parseTime . propertyValueText)
+  let mThreshold = M.lookup "waiting_threshold" (entryProperties e) >>= (either (const Nothing) Just . Report.parseTime . unPropertyValue)
   pure (rf, fc, ts, mThreshold)
 
 parseWaitingStateTimestamp :: Entry -> Maybe UTCTime

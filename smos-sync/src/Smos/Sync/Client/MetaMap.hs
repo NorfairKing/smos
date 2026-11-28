@@ -27,7 +27,7 @@ import Path
 import Smos.Sync.Client.Env
 
 newtype MetaMap = MetaMap
-  { metaMapDirForest :: DirForest SyncFileMeta -- A dirforest where we don't care about the dirs
+  { unMetaMap :: DirForest SyncFileMeta -- A dirforest where we don't care about the dirs
   }
   deriving (Show, Eq, Generic)
 
@@ -44,7 +44,7 @@ empty :: MetaMap
 empty = MetaMap DF.empty
 
 metaMapFiles :: MetaMap -> Map (Path Rel File) SyncFileMeta
-metaMapFiles = DF.toFileMap . metaMapDirForest
+metaMapFiles = DF.toFileMap . unMetaMap
 
 singleton :: Path Rel File -> SyncFileMeta -> MetaMap
 singleton k v = MetaMap $ DF.singletonFile k v

@@ -16,9 +16,9 @@ $doctype 5
       #{bookingClientName} (
       <code>
         #{bookingClientEmailAddress}
-      ) for #{bookingSettingName} (
+      ) for #{bookingSettingsName} (
       <code>
-        #{bookingSettingEmailAddress}
+        #{bookingSettingsEmailAddress}
       ).
 
 
@@ -32,10 +32,10 @@ $doctype 5
 
 
     <p>
-      For #{bookingSettingName}:
+      For #{bookingSettingsName}:
     <p>
-      #{formatTime defaultTimeLocale "%A %H:%M %F" (utcToLocalTimeTZ (tzByLabel bookingSettingTimeZone) bookingUTCTime)}
-      (#{renderTZLabel bookingSettingTimeZone})
+      #{formatTime defaultTimeLocale "%A %H:%M %F" (utcToLocalTimeTZ (tzByLabel bookingSettingsTimeZone) bookingUTCTime)}
+      (#{renderTZLabel bookingSettingsTimeZone})
 
     <br>
 

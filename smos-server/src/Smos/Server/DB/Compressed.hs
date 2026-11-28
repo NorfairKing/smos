@@ -15,7 +15,7 @@ import qualified Database.Esqueleto.Experimental as E
 import Database.Persist
 import Database.Persist.Sql
 
-newtype Compressed = Compressed {compressedByteString :: ByteString}
+newtype Compressed = Compressed {unCompressed :: ByteString}
   deriving (Show, Eq)
   deriving (E.SqlString)
 
@@ -43,11 +43,11 @@ decompressByteStringOrErrorMessage c = case decompressByteString c of
 
 -- The fromIntegral is safe because it is Int -> Word64
 compressedSize :: Compressed -> Word64
-compressedSize = fromIntegral . SB.length . compressedByteString
+compressedSize = fromIntegral . SB.length . unCompressed
 
 instance PersistFieldSql Compressed where
   sqlType Proxy = sqlType (Proxy :: Proxy ByteString)
 
 instance PersistField Compressed where
-  toPersistValue = toPersistValue . compressedByteString
+  toPersistValue = toPersistValue . unCompressed
   fromPersistValue = fmap Compressed . fromPersistValue

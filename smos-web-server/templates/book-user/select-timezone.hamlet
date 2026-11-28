@@ -2,7 +2,7 @@
   <div .container>
     <div .box>
       <h3 .title .is-3>
-        Book #{usernameText username}
+        Book #{unUsername username}
 
       <form .form
         method=get
@@ -29,7 +29,7 @@
           <div .control>
             <div .select>
               <select name="slot-size">
-                $forall allowedDuration <- bookingSettingAllowedDurations
+                $forall allowedDuration <- bookingSettingsAllowedDurations
                   <option value=#{show allowedDuration}>
                     #{show allowedDuration} minutes
 

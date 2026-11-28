@@ -17,7 +17,7 @@ import GHC.Generics (Generic)
 -- The same must hold in the opposite direction when applying the undo first and then the redo.
 --
 -- See 'Smos.UndoSpec' for an example.
-newtype UndoStack a = UndoStack {undoStackListCursor :: ListCursor a}
+newtype UndoStack a = UndoStack {unUndoStack :: ListCursor a}
   deriving (Show, Eq, Generic)
 
 instance (Validity a) => Validity (UndoStack a)
@@ -25,12 +25,12 @@ instance (Validity a) => Validity (UndoStack a)
 instance (NFData a) => NFData (UndoStack a)
 
 emptyUndoStack :: UndoStack a
-emptyUndoStack = UndoStack {undoStackListCursor = emptyListCursor}
+emptyUndoStack = UndoStack {unUndoStack = emptyListCursor}
 
 undoStackPush :: a -> UndoStack a -> UndoStack a
 undoStackPush u us =
   UndoStack
-    { undoStackListCursor = fst $ listCursorSplit $ listCursorInsert u (undoStackListCursor us)
+    { unUndoStack = fst $ listCursorSplit $ listCursorInsert u (unUndoStack us)
     }
 
 undoStackUndo :: UndoStack a -> Maybe (a, UndoStack a)

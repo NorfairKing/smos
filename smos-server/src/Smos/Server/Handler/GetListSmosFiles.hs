@@ -19,4 +19,4 @@ serveGetListSmosFiles ac = withUserId ac $ \uid -> do
         Right df' -> df'
   let c :: ConduitT (Path Rel File, SmosFile) Void ServerHandler (DirForest SmosFile)
       c = C.foldl go DF.empty
-  streamSmosFiles uid Don'tHideArchive c
+  streamSmosFiles uid HideArchiveDon't c

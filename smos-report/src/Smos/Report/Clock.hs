@@ -35,8 +35,8 @@ import Smos.Report.TimeBlock
 -- | Reset the timers of every entry that doesn't match the filter to zero
 zeroOutByFilter :: EntryFilter -> Path Rel File -> SmosFile -> SmosFile
 zeroOutByFilter f rp sf =
-  let cursors = forestCursors $ smosFileForest sf
-   in sf {smosFileForest = map (fmap go) cursors}
+  let cursors = forestCursors $ unSmosFile sf
+   in sf {unSmosFile = map (fmap go) cursors}
   where
     go :: ForestCursor Entry -> Entry
     go fc =
@@ -51,11 +51,11 @@ zeroOutEntry e = e {entryLogbook = emptyLogbook}
 
 findFileTimes :: UTCTime -> Path Rel File -> SmosFile -> Maybe FileTimes
 findFileTimes now rp sf = do
-  ne <- goF (smosFileForest sf)
+  ne <- goF (unSmosFile sf)
   pure $
     FileTimes
-      { clockTimeFile = rp,
-        clockTimeForest = ne
+      { fileTimesClockTimeFile = rp,
+        fileTimesClockTimeForest = ne
       }
   where
     goF :: Forest Entry -> Maybe (TForest HeaderTimes)
@@ -65,13 +65,13 @@ findFileTimes now rp sf = do
       case goF ts_ of
         Nothing -> do
           hts <- headerTimesNonEmpty $ findHeaderTimes now e
-          pure $ TLeaf hts
-        Just f -> pure $ TBranch (findHeaderTimes now e) f
+          pure $ TTreeLeaf hts
+        Just f -> pure $ TTreeBranch (findHeaderTimes now e) f
 
 findHeaderTimes :: UTCTime -> Entry -> HeaderTimes []
 findHeaderTimes now Entry {..} =
   case entryLogbook of
-    LogOpen s es ->
+    LogbookOpen s es ->
       ht $
         ( LogbookEntry
             { logbookEntryStart = s,
@@ -79,7 +79,7 @@ findHeaderTimes now Entry {..} =
             }
         )
           : es
-    LogClosed es -> ht es
+    LogbookClosed es -> ht es
   where
     ht es =
       HeaderTimes
@@ -135,16 +135,16 @@ trimLogbookEntryToInterval zone interval LogbookEntry {..} =
 divideIntoClockTimeBlocks :: TZ -> TimeBlock -> [FileTimes] -> [ClockTimeBlock Text]
 divideIntoClockTimeBlocks zone cb cts =
   case cb of
-    OneBlock ->
+    TimeBlockOne ->
       [ Block
           { blockTitle = "All Time",
             blockEntries = cts
           }
       ]
-    YearBlock -> divideClockTimeIntoTimeBlocks formatYearTitle dayYear yearInterval
-    MonthBlock -> divideClockTimeIntoTimeBlocks formatMonthTitle dayMonth monthInterval
-    WeekBlock -> divideClockTimeIntoTimeBlocks formatWeekTitle dayWeek weekInterval
-    DayBlock -> divideClockTimeIntoTimeBlocks formatDayTitle id dayInterval
+    TimeBlockYear -> divideClockTimeIntoTimeBlocks formatYearTitle dayYear yearInterval
+    TimeBlockMonth -> divideClockTimeIntoTimeBlocks formatMonthTitle dayMonth monthInterval
+    TimeBlockWeek -> divideClockTimeIntoTimeBlocks formatWeekTitle dayWeek weekInterval
+    TimeBlockDay -> divideClockTimeIntoTimeBlocks formatDayTitle id dayInterval
   where
     divideClockTimeIntoTimeBlocks ::
       (Ord t, Enum t) => (t -> Text) -> (Day -> t) -> (t -> Interval) -> [ClockTimeBlock Text]
@@ -182,14 +182,14 @@ divideClockTimeIntoBlocks zone func toInterval =
         (\d -> (,) d <$> trimFileTimes zone (toInterval d) fts)
         (S.toList $ fileTimesDays fts)
     fileTimesDays :: FileTimes -> Set t
-    fileTimesDays = goTF . clockTimeForest
+    fileTimesDays = goTF . fileTimesClockTimeForest
       where
         goTF :: TForest HeaderTimes -> Set t
         goTF = S.unions . map goTT . NE.toList
         goTT :: TTree HeaderTimes -> Set t
         goTT = \case
-          (TLeaf hts) -> goHT $ headerTimesList hts
-          (TBranch hts tf) -> goHT hts `S.union` goTF tf
+          (TTreeLeaf hts) -> goHT $ headerTimesList hts
+          (TTreeBranch hts tf) -> goHT hts `S.union` goTF tf
         goHT :: HeaderTimes [] -> Set t
         goHT = S.unions . map logbookEntryDays . headerTimesEntries
         logbookEntryDays :: LogbookEntry -> Set t
@@ -220,8 +220,8 @@ makeClockTableBlock Block {..} =
 makeClockTableFile :: FileTimes -> ClockTableFile
 makeClockTableFile FileTimes {..} =
   ClockTableFile
-    { clockTableFile = clockTimeFile,
-      clockTableForest = unTForest clockTimeForest
+    { clockTableFile = fileTimesClockTimeFile,
+      clockTableFileForest = unTForest fileTimesClockTimeForest
     }
 
 unTForest :: TForest HeaderTimes -> Forest ClockTableHeaderEntry
@@ -229,8 +229,8 @@ unTForest = map unTTree . NE.toList
 
 unTTree :: TTree HeaderTimes -> Tree ClockTableHeaderEntry
 unTTree = \case
-  (TLeaf hts) -> Node (makeClockTableHeaderEntry $ headerTimesList hts) []
-  (TBranch hts tf) -> Node (makeClockTableHeaderEntry hts) (unTForest tf)
+  (TTreeLeaf hts) -> Node (makeClockTableHeaderEntry $ headerTimesList hts) []
+  (TTreeBranch hts tf) -> Node (makeClockTableHeaderEntry hts) (unTForest tf)
 
 makeClockTableHeaderEntry :: HeaderTimes [] -> ClockTableHeaderEntry
 makeClockTableHeaderEntry HeaderTimes {..} =
@@ -247,15 +247,15 @@ sumLogbookEntryTime = foldl' (+) 0 . map go
 
 trimFileTimes :: TZ -> Interval -> FileTimes -> Maybe FileTimes
 trimFileTimes zone interval fts = do
-  f <- goF $ clockTimeForest fts
-  pure $ fts {clockTimeForest = f}
+  f <- goF $ fileTimesClockTimeForest fts
+  pure $ fts {fileTimesClockTimeForest = f}
   where
     goF :: TForest HeaderTimes -> Maybe (TForest HeaderTimes)
     goF tf = NE.nonEmpty $ mapMaybe goT $ NE.toList tf
     goT :: TTree HeaderTimes -> Maybe (TTree HeaderTimes)
     goT = \case
-      (TLeaf hts) -> TLeaf <$> headerTimesNonEmpty (trimHeaderTimes zone interval (headerTimesList hts))
-      (TBranch hts tf) ->
+      (TTreeLeaf hts) -> TTreeLeaf <$> headerTimesNonEmpty (trimHeaderTimes zone interval (headerTimesList hts))
+      (TTreeBranch hts tf) ->
         case goF tf of
-          Nothing -> TLeaf <$> headerTimesNonEmpty (trimHeaderTimes zone interval hts)
-          Just f -> pure $ TBranch (trimHeaderTimes zone interval hts) f
+          Nothing -> TTreeLeaf <$> headerTimesNonEmpty (trimHeaderTimes zone interval hts)
+          Just f -> pure $ TTreeBranch (trimHeaderTimes zone interval hts) f

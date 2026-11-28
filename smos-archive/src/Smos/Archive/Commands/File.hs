@@ -46,8 +46,8 @@ smosArchiveFile from = do
 
 determineToFile :: (MonadIO m, MonadReader Settings m) => Path Abs File -> m (Path Abs File)
 determineToFile file = do
-  workflowDir <- asks (resolveDirWorkflowDir . setDirectorySettings) >>= liftIO
-  archiveDir <- asks (resolveDirArchiveDir . setDirectorySettings) >>= liftIO
+  workflowDir <- asks (resolveDirWorkflowDir . settingsDirectorySettings) >>= liftIO
+  archiveDir <- asks (resolveDirArchiveDir . settingsDirectorySettings) >>= liftIO
   lt <- liftIO getLocalTime
   liftIO $ destinationFile lt workflowDir archiveDir file
 
@@ -96,34 +96,34 @@ instance Exception NotInWorkflowDir where
       ]
 
 data ArchiveCheckResult
-  = CheckFileToArchiveDoesNotExist
-  | CheckNotASmosFile !String
-  | NotAllDone !SmosFile
-  | ReadyToArchive !SmosFile
+  = ArchiveCheckResultFileToArchiveDoesNotExist
+  | ArchiveCheckResultNotASmosFile !String
+  | ArchiveCheckResultNotAllDone !SmosFile
+  | ArchiveCheckResultReadyTo !SmosFile
 
 checkFromFile :: Path Abs File -> IO ArchiveCheckResult
 checkFromFile from = do
   mErrOrSF <- readSmosFile from
   pure $ case mErrOrSF of
-    Nothing -> CheckFileToArchiveDoesNotExist
-    Just (Left err) -> CheckNotASmosFile (renderSmosFileParseError err)
+    Nothing -> ArchiveCheckResultFileToArchiveDoesNotExist
+    Just (Left err) -> ArchiveCheckResultNotASmosFile (renderSmosFileParseError err)
     Just (Right sf) ->
       let allDone =
             all
               (all (maybe True todoStateIsDone . entryState) . flatten)
-              (smosFileForest sf)
+              (unSmosFile sf)
        in if allDone
-            then ReadyToArchive sf
-            else NotAllDone sf
+            then ArchiveCheckResultReadyTo sf
+            else ArchiveCheckResultNotAllDone sf
 
 dealWithArchiveCheckResult :: Path Abs File -> ArchiveCheckResult -> IO SmosFile
 dealWithArchiveCheckResult from = \case
-  ReadyToArchive sf -> pure sf
-  CheckFileToArchiveDoesNotExist -> die $ unwords ["File does not exist:", fromAbsFile from]
-  CheckNotASmosFile err -> die $ unlines [unwords ["The file to archive doesn't look like a smos file:", fromAbsFile from], err]
-  NotAllDone sf -> do
+  ArchiveCheckResultReadyTo sf -> pure sf
+  ArchiveCheckResultFileToArchiveDoesNotExist -> die $ unwords ["File does not exist:", fromAbsFile from]
+  ArchiveCheckResultNotASmosFile err -> die $ unlines [unwords ["The file to archive doesn't look like a smos file:", fromAbsFile from], err]
+  ArchiveCheckResultNotAllDone sf -> do
     res <-
-      promptYesNo No $
+      promptYesNo YesNoNo $
         T.pack $
           unlines
             [ unwords ["Not all entries in", fromAbsFile from, "are done."],
@@ -131,36 +131,36 @@ dealWithArchiveCheckResult from = \case
               "All remaining non-done entries will be set to CANCELLED."
             ]
     case res of
-      Yes -> pure sf
-      No -> die "Not archiving."
+      YesNoYes -> pure sf
+      YesNoNo -> die "Not archiving."
 
 data ArchiveMoveResult
-  = MoveDestinationAlreadyExists !(Path Abs File)
-  | ArchivedSuccesfully
+  = ArchiveMoveResultDestinationAlreadyExists !(Path Abs File)
+  | ArchiveMoveResultArchivedSuccesfully
 
 moveToArchive :: (MonadIO m) => Path Abs File -> Path Abs File -> SmosFile -> m ArchiveMoveResult
 moveToArchive from to sf = do
   ensureDir $ parent to
   e2 <- doesFileExist to
   if e2
-    then pure $ MoveDestinationAlreadyExists to
+    then pure $ ArchiveMoveResultDestinationAlreadyExists to
     else do
       now <- liftIO getCurrentTime
       let archivedSmosFile = prepareToArchive now sf
       liftIO $ writeSmosFile to archivedSmosFile
       removeFile from
-      pure ArchivedSuccesfully
+      pure ArchiveMoveResultArchivedSuccesfully
 
 dealWithArchiveMoveResult :: ArchiveMoveResult -> IO ()
 dealWithArchiveMoveResult = \case
-  ArchivedSuccesfully -> pure ()
-  MoveDestinationAlreadyExists dest -> die $ unlines ["The destination file already exists:", fromAbsFile dest]
+  ArchiveMoveResultArchivedSuccesfully -> pure ()
+  ArchiveMoveResultDestinationAlreadyExists dest -> die $ unlines ["The destination file already exists:", fromAbsFile dest]
 
 prepareToArchive :: UTCTime -> SmosFile -> SmosFile
 prepareToArchive now = smosFileClockOutEverywhere now . setAllUndoneToCancelled now
 
 setAllUndoneToCancelled :: UTCTime -> SmosFile -> SmosFile
-setAllUndoneToCancelled now sf = makeSmosFile $ map (fmap go) (smosFileForest sf)
+setAllUndoneToCancelled now sf = makeSmosFile $ map (fmap go) (unSmosFile sf)
   where
     go :: Entry -> Entry
     go e = case entryState e of

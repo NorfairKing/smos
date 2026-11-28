@@ -49,7 +49,7 @@ import Smos.Cursor.Tag
 import Smos.Data
 
 newtype TagsCursor = TagsCursor
-  { tagsCursorNonEmptyCursor :: NonEmptyCursor TagCursor Tag
+  { unTagsCursor :: NonEmptyCursor TagCursor Tag
   }
   deriving (Show, Eq, Generic)
 
@@ -59,7 +59,7 @@ instance NFData TagsCursor
 
 tagsCursorNonEmptyCursorL :: Lens' TagsCursor (NonEmptyCursor TagCursor Tag)
 tagsCursorNonEmptyCursorL =
-  lens tagsCursorNonEmptyCursor $ \tc nec -> tc {tagsCursorNonEmptyCursor = nec}
+  lens unTagsCursor $ \tc nec -> tc {unTagsCursor = nec}
 
 tagsCursorSelectedTagL :: Lens' TagsCursor TagCursor
 tagsCursorSelectedTagL = tagsCursorNonEmptyCursorL . nonEmptyCursorElemL
@@ -71,7 +71,7 @@ singletonTagsCursor :: Tag -> TagsCursor
 singletonTagsCursor = TagsCursor . singletonNonEmptyCursor . makeTagCursor
 
 rebuildTagsCursor :: TagsCursor -> NonEmpty Tag
-rebuildTagsCursor = rebuildNonEmptyCursor rebuildTagCursor . tagsCursorNonEmptyCursor
+rebuildTagsCursor = rebuildNonEmptyCursor rebuildTagCursor . unTagsCursor
 
 tagsCursorSetTag :: Tag -> Maybe TagsCursor -> Maybe TagsCursor
 tagsCursorSetTag t =

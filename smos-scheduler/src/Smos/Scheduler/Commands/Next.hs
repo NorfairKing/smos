@@ -24,17 +24,17 @@ import Text.Colour.Term
 import Text.Time.Pretty
 
 next :: Settings -> IO ()
-next Settings {..} = runFilteredLogger setLogLevel $ do
+next Settings {..} = runFilteredLogger settingsLogLevel $ do
   zone <- liftIO loadLocalTZ
   now <- liftIO getCurrentTime
   let nowLocal = utcToLocalTimeTZ zone now
-  rh <- liftIO $ readReccurrenceHistory setDirectorySettings
+  rh <- liftIO $ readReccurrenceHistory settingsDirectorySettings
   let headerRow = map (underline . fore white) ["Schedule item", "Recurrence", "Last activation", "Next activation"]
-  let nextRows = flip map (M.toList (scheduleItems setSchedule)) $ \(sn, si) ->
+  let nextRows = flip map (M.toList (unSchedule settingsSchedule)) $ \(sn, si) ->
         let mLastRun = computeLastRun rh sn
             mNextRun = computeNextRun nowLocal rh sn si
          in NextRow
-              { nextRowDescription = fromMaybe (propertyValueText sn) (scheduleItemDescription si),
+              { nextRowDescription = fromMaybe (unPropertyValue sn) (scheduleItemDescription si),
                 nextRowRecurrence = scheduleItemRecurrence si,
                 nextRowLastRun = mLastRun,
                 nextRowNextRun = mNextRun
@@ -42,7 +42,7 @@ next Settings {..} = runFilteredLogger setLogLevel $ do
 
   liftIO $
     putChunksLocale $
-      formatAsBicolourTable setColourSettings $
+      formatAsBicolourTable settingsColourSettings $
         headerRow : map (renderNextRow zone now) nextRows
 
 data NextRow = NextRow
@@ -60,8 +60,8 @@ renderNextRow zone now NextRow {..} =
    in [ fore blue $ chunk nextRowDescription,
         fore magenta . chunk $
           case nextRowRecurrence of
-            HaircutRecurrence t -> renderTime t
-            RentRecurrence cs -> serializeCronSchedule cs,
+            RecurrenceHaircut t -> renderTime t
+            RecurrenceRent cs -> serializeCronSchedule cs,
         fore yellow . chunk . T.pack $ case nextRowLastRun of
           Nothing -> ""
           Just lastRun ->
@@ -72,28 +72,28 @@ renderNextRow zone now NextRow {..} =
               ],
         fore yellow . chunk . T.pack $ case nextRowNextRun of
           Left hnr -> case hnr of
-            DoNotActivateHaircut -> "still in progress"
-            ActivateHaircutImmediately ->
+            HaircutNextRunDoNotActivate -> "still in progress"
+            HaircutNextRunActivateHaircutImmediately ->
               unwords
                 [ formatTime defaultTimeLocale "%F %H:%M" nowLocal,
                   "-",
                   prettyRelative nowLocal
                 ]
-            ActivateHaircutNoSoonerThan nextRun ->
+            HaircutNextRunActivateHaircutNoSoonerThan nextRun ->
               unwords
                 [ formatTime defaultTimeLocale "%F %H:%M" nextRun,
                   "-",
                   prettyRelative nextRun
                 ]
           Right rnr -> case rnr of
-            DoNotActivateRent -> "never (again)"
-            ActivateRentImmediatelyAsIfAt nextRun ->
+            RentNextRunDoNotActivate -> "never (again)"
+            RentNextRunActivateRentImmediatelyAsIfAt nextRun ->
               unwords
                 [ formatTime defaultTimeLocale "%F %H:%M" nextRun,
                   "-",
                   prettyRelative nextRun
                 ]
-            ActivateRentNoSoonerThan nextRun ->
+            RentNextRunActivateRentNoSoonerThan nextRun ->
               unwords
                 [ formatTime defaultTimeLocale "%F %H:%M" nextRun,
                   "-",

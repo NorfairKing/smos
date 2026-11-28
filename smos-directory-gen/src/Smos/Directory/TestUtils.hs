@@ -15,6 +15,6 @@ withDirectorySettings is func =
     writeInterestingStore tempDir is
     let dc =
           defaultDirectorySettings
-            { directoryConfigWorkflowFileSpec = AbsoluteWorkflow tempDir
+            { directorySettingsConfigWorkflowFileSpec = WorkflowDirSpecAbsolute tempDir
             }
     func dc

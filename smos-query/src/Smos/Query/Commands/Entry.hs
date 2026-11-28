@@ -16,12 +16,12 @@ smosQueryEntry :: EntrySettings -> Q ()
 smosQueryEntry EntrySettings {..} = do
   dc <- asks envDirectorySettings
   sp <- getShouldPrint
-  report <- produceEntryReport entrySetFilter entrySetHideArchive sp entrySetProjection entrySetSorter dc
+  report <- produceEntryReport entrySettingsFilter entrySettingsHideArchive sp entrySettingsProjection entrySettingsSorter dc
   out <- asks envOutputHandle
-  case entrySetOutputFormat of
-    OutputPretty -> do
+  case entrySettingsOutputFormat of
+    OutputFormatPretty -> do
       colourSettings <- asks envColourSettings
       outputChunks $ renderEntryReport colourSettings report
-    OutputYaml -> liftIO $ SB.hPutStr out $ Yaml.toByteString report
-    OutputJSON -> liftIO $ LB.hPutStr out $ JSON.encode report
-    OutputJSONPretty -> liftIO $ LB.hPutStr out $ JSON.encodePretty report
+    OutputFormatYaml -> liftIO $ SB.hPutStr out $ Yaml.toByteString report
+    OutputFormatJSON -> liftIO $ LB.hPutStr out $ JSON.encode report
+    OutputFormatJSONPretty -> liftIO $ LB.hPutStr out $ JSON.encodePretty report

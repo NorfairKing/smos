@@ -18,7 +18,7 @@ spec = do
             let entry = e {entryStateHistory = StateHistory [tse]}
              in case makeStateHistoryLogEntries entry of
                   [] -> expectationFailure "Expected at least one log event, got none"
-                  [le] -> logEventType le `shouldBe` StateChange Nothing (stateHistoryEntryNewState tse)
+                  [le] -> logEventType le `shouldBe` LogEventTypeStateChange Nothing (stateHistoryEntryNewState tse)
                   _ -> expectationFailure "Expected at most one log event, got more than one"
     it "produces a log event per state history entry" $
       forAllValid $

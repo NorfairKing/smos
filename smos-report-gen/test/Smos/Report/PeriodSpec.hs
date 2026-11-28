@@ -21,16 +21,16 @@ spec = do
       producesValid2 periodInterval
 
     it "works for LastMonth at the beginning of the year" $
-      periodInterval (d 2023 01 05) LastMonth `shouldBe` Interval (d 2022 12 01) (d 2023 01 01)
+      periodInterval (d 2023 01 05) PeriodLastMonth `shouldBe` Interval (d 2022 12 01) (d 2023 01 01)
     it "works for NextMonth at the end of the year" $
-      periodInterval (d 2022 12 05) NextMonth `shouldBe` Interval (d 2023 01 01) (d 2023 02 01)
+      periodInterval (d 2022 12 05) PeriodNextMonth `shouldBe` Interval (d 2023 01 01) (d 2023 02 01)
 
     it "works for LastWeek at the beginning of the year" $
-      periodInterval (d 2023 01 02) LastWeek `shouldBe` Interval (d 2022 12 26) (d 2023 01 02)
+      periodInterval (d 2023 01 02) PeriodLastWeek `shouldBe` Interval (d 2022 12 26) (d 2023 01 02)
     it "works for ThisWeek at the beginning of the year" $
-      periodInterval (d 2023 01 01) ThisWeek `shouldBe` Interval (d 2022 12 26) (d 2023 01 02)
+      periodInterval (d 2023 01 01) PeriodThisWeek `shouldBe` Interval (d 2022 12 26) (d 2023 01 02)
     it "works for NextWeek at the end of the year" $
-      periodInterval (d 2022 12 30) NextWeek `shouldBe` Interval (d 2023 01 02) (d 2023 01 09)
+      periodInterval (d 2022 12 30) PeriodNextWeek `shouldBe` Interval (d 2023 01 02) (d 2023 01 09)
 
   describe "yearInterval" $ do
     it "works for 2022" $

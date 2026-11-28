@@ -63,10 +63,10 @@ import qualified System.Directory as FP
 import UnliftIO.Resource
 
 data SmosConfig = SmosConfig
-  { configKeyMap :: !KeyMap,
-    configReportSettings :: !ReportSettings,
-    configExplainerMode :: !Bool,
-    configSandboxMode :: !Bool
+  { smosConfigKeyMap :: !KeyMap,
+    smosConfigReportSettings :: !ReportSettings,
+    smosConfigExplainerMode :: !Bool,
+    smosConfigSandboxMode :: !Bool
   }
 
 data KeyMap = KeyMap
@@ -280,27 +280,27 @@ reportsKeyMapActions ReportsKeyMap {..} =
         ]
 
 data NextActionReportKeyMap = NextActionReportKeyMap
-  { nextActionReportMatchers :: !KeyMappings,
-    nextActionReportSearchMatchers :: !KeyMappings,
-    nextActionReportAnyMatchers :: !KeyMappings
+  { nextActionReportKeyMapMatchers :: !KeyMappings,
+    nextActionReportKeyMapSearchMatchers :: !KeyMappings,
+    nextActionReportKeyMapAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup NextActionReportKeyMap where
   narkm1 <> narkm2 =
     let NextActionReportKeyMap _ _ _ = undefined
      in NextActionReportKeyMap
-          { nextActionReportMatchers = nextActionReportMatchers narkm1 <> nextActionReportMatchers narkm2,
-            nextActionReportSearchMatchers = nextActionReportSearchMatchers narkm1 <> nextActionReportSearchMatchers narkm2,
-            nextActionReportAnyMatchers = nextActionReportAnyMatchers narkm1 <> nextActionReportAnyMatchers narkm2
+          { nextActionReportKeyMapMatchers = nextActionReportKeyMapMatchers narkm1 <> nextActionReportKeyMapMatchers narkm2,
+            nextActionReportKeyMapSearchMatchers = nextActionReportKeyMapSearchMatchers narkm1 <> nextActionReportKeyMapSearchMatchers narkm2,
+            nextActionReportKeyMapAnyMatchers = nextActionReportKeyMapAnyMatchers narkm1 <> nextActionReportKeyMapAnyMatchers narkm2
           }
 
 instance Monoid NextActionReportKeyMap where
   mappend = (<>)
   mempty =
     NextActionReportKeyMap
-      { nextActionReportMatchers = mempty,
-        nextActionReportSearchMatchers = mempty,
-        nextActionReportAnyMatchers = mempty
+      { nextActionReportKeyMapMatchers = mempty,
+        nextActionReportKeyMapSearchMatchers = mempty,
+        nextActionReportKeyMapAnyMatchers = mempty
       }
 
 nextActionReportKeyMapActions :: NextActionReportKeyMap -> [AnyAction]
@@ -308,33 +308,33 @@ nextActionReportKeyMapActions NextActionReportKeyMap {..} =
   let NextActionReportKeyMap _ _ _ = undefined
    in concatMap
         keyMappingsActions
-        [ nextActionReportMatchers,
-          nextActionReportSearchMatchers,
-          nextActionReportAnyMatchers
+        [ nextActionReportKeyMapMatchers,
+          nextActionReportKeyMapSearchMatchers,
+          nextActionReportKeyMapAnyMatchers
         ]
 
 data WaitingReportKeyMap = WaitingReportKeyMap
-  { waitingReportMatchers :: !KeyMappings,
-    waitingReportSearchMatchers :: !KeyMappings,
-    waitingReportAnyMatchers :: !KeyMappings
+  { waitingReportKeyMapMatchers :: !KeyMappings,
+    waitingReportKeyMapSearchMatchers :: !KeyMappings,
+    waitingReportKeyMapAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup WaitingReportKeyMap where
   narkm1 <> narkm2 =
     let WaitingReportKeyMap _ _ _ = undefined
      in WaitingReportKeyMap
-          { waitingReportMatchers = waitingReportMatchers narkm1 <> waitingReportMatchers narkm2,
-            waitingReportSearchMatchers = waitingReportSearchMatchers narkm1 <> waitingReportSearchMatchers narkm2,
-            waitingReportAnyMatchers = waitingReportAnyMatchers narkm1 <> waitingReportAnyMatchers narkm2
+          { waitingReportKeyMapMatchers = waitingReportKeyMapMatchers narkm1 <> waitingReportKeyMapMatchers narkm2,
+            waitingReportKeyMapSearchMatchers = waitingReportKeyMapSearchMatchers narkm1 <> waitingReportKeyMapSearchMatchers narkm2,
+            waitingReportKeyMapAnyMatchers = waitingReportKeyMapAnyMatchers narkm1 <> waitingReportKeyMapAnyMatchers narkm2
           }
 
 instance Monoid WaitingReportKeyMap where
   mappend = (<>)
   mempty =
     WaitingReportKeyMap
-      { waitingReportMatchers = mempty,
-        waitingReportSearchMatchers = mempty,
-        waitingReportAnyMatchers = mempty
+      { waitingReportKeyMapMatchers = mempty,
+        waitingReportKeyMapSearchMatchers = mempty,
+        waitingReportKeyMapAnyMatchers = mempty
       }
 
 waitingReportKeyMapActions :: WaitingReportKeyMap -> [AnyAction]
@@ -342,33 +342,33 @@ waitingReportKeyMapActions WaitingReportKeyMap {..} =
   let WaitingReportKeyMap _ _ _ = undefined
    in concatMap
         keyMappingsActions
-        [ waitingReportMatchers,
-          waitingReportSearchMatchers,
-          waitingReportAnyMatchers
+        [ waitingReportKeyMapMatchers,
+          waitingReportKeyMapSearchMatchers,
+          waitingReportKeyMapAnyMatchers
         ]
 
 data OngoingReportKeyMap = OngoingReportKeyMap
-  { ongoingReportMatchers :: !KeyMappings,
-    ongoingReportSearchMatchers :: !KeyMappings,
-    ongoingReportAnyMatchers :: !KeyMappings
+  { ongoingReportKeyMapMatchers :: !KeyMappings,
+    ongoingReportKeyMapSearchMatchers :: !KeyMappings,
+    ongoingReportKeyMapAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup OngoingReportKeyMap where
   narkm1 <> narkm2 =
     let OngoingReportKeyMap _ _ _ = undefined
      in OngoingReportKeyMap
-          { ongoingReportMatchers = ongoingReportMatchers narkm1 <> ongoingReportMatchers narkm2,
-            ongoingReportSearchMatchers = ongoingReportSearchMatchers narkm1 <> ongoingReportSearchMatchers narkm2,
-            ongoingReportAnyMatchers = ongoingReportAnyMatchers narkm1 <> ongoingReportAnyMatchers narkm2
+          { ongoingReportKeyMapMatchers = ongoingReportKeyMapMatchers narkm1 <> ongoingReportKeyMapMatchers narkm2,
+            ongoingReportKeyMapSearchMatchers = ongoingReportKeyMapSearchMatchers narkm1 <> ongoingReportKeyMapSearchMatchers narkm2,
+            ongoingReportKeyMapAnyMatchers = ongoingReportKeyMapAnyMatchers narkm1 <> ongoingReportKeyMapAnyMatchers narkm2
           }
 
 instance Monoid OngoingReportKeyMap where
   mappend = (<>)
   mempty =
     OngoingReportKeyMap
-      { ongoingReportMatchers = mempty,
-        ongoingReportSearchMatchers = mempty,
-        ongoingReportAnyMatchers = mempty
+      { ongoingReportKeyMapMatchers = mempty,
+        ongoingReportKeyMapSearchMatchers = mempty,
+        ongoingReportKeyMapAnyMatchers = mempty
       }
 
 ongoingReportKeyMapActions :: OngoingReportKeyMap -> [AnyAction]
@@ -376,33 +376,33 @@ ongoingReportKeyMapActions OngoingReportKeyMap {..} =
   let OngoingReportKeyMap _ _ _ = undefined
    in concatMap
         keyMappingsActions
-        [ ongoingReportMatchers,
-          ongoingReportSearchMatchers,
-          ongoingReportAnyMatchers
+        [ ongoingReportKeyMapMatchers,
+          ongoingReportKeyMapSearchMatchers,
+          ongoingReportKeyMapAnyMatchers
         ]
 
 data TimestampsReportKeyMap = TimestampsReportKeyMap
-  { timestampsReportMatchers :: !KeyMappings,
-    timestampsReportSearchMatchers :: !KeyMappings,
-    timestampsReportAnyMatchers :: !KeyMappings
+  { timestampsReportKeyMapMatchers :: !KeyMappings,
+    timestampsReportKeyMapSearchMatchers :: !KeyMappings,
+    timestampsReportKeyMapAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup TimestampsReportKeyMap where
   narkm1 <> narkm2 =
     let TimestampsReportKeyMap _ _ _ = undefined
      in TimestampsReportKeyMap
-          { timestampsReportMatchers = timestampsReportMatchers narkm1 <> timestampsReportMatchers narkm2,
-            timestampsReportSearchMatchers = timestampsReportSearchMatchers narkm1 <> timestampsReportSearchMatchers narkm2,
-            timestampsReportAnyMatchers = timestampsReportAnyMatchers narkm1 <> timestampsReportAnyMatchers narkm2
+          { timestampsReportKeyMapMatchers = timestampsReportKeyMapMatchers narkm1 <> timestampsReportKeyMapMatchers narkm2,
+            timestampsReportKeyMapSearchMatchers = timestampsReportKeyMapSearchMatchers narkm1 <> timestampsReportKeyMapSearchMatchers narkm2,
+            timestampsReportKeyMapAnyMatchers = timestampsReportKeyMapAnyMatchers narkm1 <> timestampsReportKeyMapAnyMatchers narkm2
           }
 
 instance Monoid TimestampsReportKeyMap where
   mappend = (<>)
   mempty =
     TimestampsReportKeyMap
-      { timestampsReportMatchers = mempty,
-        timestampsReportSearchMatchers = mempty,
-        timestampsReportAnyMatchers = mempty
+      { timestampsReportKeyMapMatchers = mempty,
+        timestampsReportKeyMapSearchMatchers = mempty,
+        timestampsReportKeyMapAnyMatchers = mempty
       }
 
 timestampsReportKeyMapActions :: TimestampsReportKeyMap -> [AnyAction]
@@ -410,30 +410,30 @@ timestampsReportKeyMapActions TimestampsReportKeyMap {..} =
   let TimestampsReportKeyMap _ _ _ = undefined
    in concatMap
         keyMappingsActions
-        [ timestampsReportMatchers,
-          timestampsReportSearchMatchers,
-          timestampsReportAnyMatchers
+        [ timestampsReportKeyMapMatchers,
+          timestampsReportKeyMapSearchMatchers,
+          timestampsReportKeyMapAnyMatchers
         ]
 
 data StuckReportKeyMap = StuckReportKeyMap
-  { stuckReportMatchers :: !KeyMappings,
-    stuckReportAnyMatchers :: !KeyMappings
+  { stuckReportKeyMapMatchers :: !KeyMappings,
+    stuckReportKeyMapAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup StuckReportKeyMap where
   narkm1 <> narkm2 =
     let StuckReportKeyMap _ _ = undefined
      in StuckReportKeyMap
-          { stuckReportMatchers = stuckReportMatchers narkm1 <> stuckReportMatchers narkm2,
-            stuckReportAnyMatchers = stuckReportAnyMatchers narkm1 <> stuckReportAnyMatchers narkm2
+          { stuckReportKeyMapMatchers = stuckReportKeyMapMatchers narkm1 <> stuckReportKeyMapMatchers narkm2,
+            stuckReportKeyMapAnyMatchers = stuckReportKeyMapAnyMatchers narkm1 <> stuckReportKeyMapAnyMatchers narkm2
           }
 
 instance Monoid StuckReportKeyMap where
   mappend = (<>)
   mempty =
     StuckReportKeyMap
-      { stuckReportMatchers = mempty,
-        stuckReportAnyMatchers = mempty
+      { stuckReportKeyMapMatchers = mempty,
+        stuckReportKeyMapAnyMatchers = mempty
       }
 
 stuckReportKeyMapActions :: StuckReportKeyMap -> [AnyAction]
@@ -441,32 +441,32 @@ stuckReportKeyMapActions StuckReportKeyMap {..} =
   let StuckReportKeyMap _ _ = undefined
    in concatMap
         keyMappingsActions
-        [ stuckReportMatchers,
-          stuckReportAnyMatchers
+        [ stuckReportKeyMapMatchers,
+          stuckReportKeyMapAnyMatchers
         ]
 
 data WorkReportKeyMap = WorkReportKeyMap
-  { workReportMatchers :: !KeyMappings,
-    workReportSearchMatchers :: !KeyMappings,
-    workReportAnyMatchers :: !KeyMappings
+  { workReportKeyMapMatchers :: !KeyMappings,
+    workReportKeyMapSearchMatchers :: !KeyMappings,
+    workReportKeyMapAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup WorkReportKeyMap where
   narkm1 <> narkm2 =
     let WorkReportKeyMap _ _ _ = undefined
      in WorkReportKeyMap
-          { workReportMatchers = workReportMatchers narkm1 <> workReportMatchers narkm2,
-            workReportSearchMatchers = workReportSearchMatchers narkm1 <> workReportSearchMatchers narkm2,
-            workReportAnyMatchers = workReportAnyMatchers narkm1 <> workReportAnyMatchers narkm2
+          { workReportKeyMapMatchers = workReportKeyMapMatchers narkm1 <> workReportKeyMapMatchers narkm2,
+            workReportKeyMapSearchMatchers = workReportKeyMapSearchMatchers narkm1 <> workReportKeyMapSearchMatchers narkm2,
+            workReportKeyMapAnyMatchers = workReportKeyMapAnyMatchers narkm1 <> workReportKeyMapAnyMatchers narkm2
           }
 
 instance Monoid WorkReportKeyMap where
   mappend = (<>)
   mempty =
     WorkReportKeyMap
-      { workReportMatchers = mempty,
-        workReportSearchMatchers = mempty,
-        workReportAnyMatchers = mempty
+      { workReportKeyMapMatchers = mempty,
+        workReportKeyMapSearchMatchers = mempty,
+        workReportKeyMapAnyMatchers = mempty
       }
 
 workReportKeyMapActions :: WorkReportKeyMap -> [AnyAction]
@@ -474,9 +474,9 @@ workReportKeyMapActions WorkReportKeyMap {..} =
   let WorkReportKeyMap _ _ _ = undefined
    in concatMap
         keyMappingsActions
-        [ workReportMatchers,
-          workReportSearchMatchers,
-          workReportAnyMatchers
+        [ workReportKeyMapMatchers,
+          workReportKeyMapSearchMatchers,
+          workReportKeyMapAnyMatchers
         ]
 
 keyMapHelpMatchers :: KeyMap -> KeyMappings
@@ -524,20 +524,20 @@ keyMappingsActions :: KeyMappings -> [AnyAction]
 keyMappingsActions = map keyMappingAction
 
 data KeyMapping
-  = MapVtyExactly !KeyPress !Action
-  | MapAnyTypeableChar !(ActionUsing Char)
-  | MapCatchAll !Action
-  | MapCombination !KeyPress !KeyMapping
+  = KeyMappingVtyExactly !KeyPress !Action
+  | KeyMappingAnyTypeableChar !(ActionUsing Char)
+  | KeyMappingCatchAll !Action
+  | KeyMappingCombination !KeyPress !KeyMapping
 
 keyMappingAction :: KeyMapping -> AnyAction
 keyMappingAction = \case
-  MapVtyExactly _ a -> PlainAction a
-  MapAnyTypeableChar au -> UsingCharAction au
-  MapCatchAll a -> PlainAction a
-  MapCombination _ km -> keyMappingAction km
+  KeyMappingVtyExactly _ a -> AnyActionPlain a
+  KeyMappingAnyTypeableChar au -> AnyActionUsingChar au
+  KeyMappingCatchAll a -> AnyActionPlain a
+  KeyMappingCombination _ km -> keyMappingAction km
 
 newtype ActionName = ActionName
-  { actionNameText :: Text
+  { unActionName :: Text
   }
   deriving stock (Show, Eq, Ord, Generic)
   deriving newtype (IsString, Semigroup, Monoid)
@@ -545,7 +545,7 @@ newtype ActionName = ActionName
 instance Validity ActionName
 
 instance HasCodec ActionName where
-  codec = dimapCodec ActionName actionNameText codec
+  codec = dimapCodec ActionName unActionName codec
 
 data Action = Action
   { actionName :: !ActionName,
@@ -560,24 +560,24 @@ data ActionUsing a = ActionUsing
   }
 
 data AnyAction
-  = PlainAction !Action
-  | UsingCharAction !(ActionUsing Char)
+  = AnyActionPlain !Action
+  | AnyActionUsingChar !(ActionUsing Char)
 
 anyActionName :: AnyAction -> ActionName
 anyActionName = \case
-  (PlainAction a) -> actionName a
-  (UsingCharAction au) -> actionUsingName au
+  (AnyActionPlain a) -> actionName a
+  (AnyActionUsingChar au) -> actionUsingName au
 
 anyActionDescription :: AnyAction -> Text
 anyActionDescription = \case
-  (PlainAction a) -> actionDescription a
-  (UsingCharAction au) -> actionUsingDescription au
+  (AnyActionPlain a) -> actionDescription a
+  (AnyActionUsingChar au) -> actionUsingDescription au
 
 type Event = BrickEvent ResourceName SmosEvent
 
 data SmosEvent
-  = SmosUpdateTime
-  | SmosSaveFile
+  = SmosEventUpdateTime
+  | SmosEventSaveFile
 
 type SmosM = MkSmosM ResourceName SmosConfig SmosState
 
@@ -618,19 +618,19 @@ data ActivationDebug = ActivationDebug
   }
 
 data Priority
-  = CatchAll
-  | MatchAnyChar
-  | MatchExact -- Has higher priority.
+  = PriorityCatchAll
+  | PriorityMatchAnyChar
+  | PriorityMatchExact -- Has higher priority.
   deriving (Eq, Ord)
 
 data Precedence
-  = AnyMatcher
-  | SpecificMatcher -- Has higher priority.
+  = PrecedenceAnyMatcher
+  | PrecedenceSpecificMatcher -- Has higher priority.
   deriving (Eq, Ord)
 
 data ResourceName
-  = ResourceTextCursor
-  | ResourceViewport
+  = ResourceNameTextCursor
+  | ResourceNameViewport
   deriving (Show, Eq, Ord)
 
 quit :: Action
@@ -662,8 +662,8 @@ data HelpCursor = HelpCursor
 instance Validity HelpCursor
 
 data HelpCursorSelection
-  = HelpCursorHelpSelected
-  | HelpCursorSearchSelected
+  = HelpCursorSelectionSelected
+  | HelpCursorSelectionSearchSelected
   deriving (Show, Generic)
 
 instance Validity HelpCursorSelection
@@ -675,7 +675,7 @@ makeHelpCursor title kms =
       helpCursorSearchBar = emptyTextCursor,
       helpCursorSelectedKeyHelpCursors = hcs,
       helpCursorKeyHelpCursors = khcs,
-      helpCursorSelection = HelpCursorHelpSelected
+      helpCursorSelection = HelpCursorSelectionSelected
     }
   where
     hcs = makeNonEmptyCursor <$> NE.nonEmpty khcs
@@ -695,28 +695,28 @@ makeKeyHelpCursors = sortKeyHelpCursors . combine . map makeKeyHelpCursor
 makeKeyHelpCursor :: KeyMapping -> KeyHelpCursor
 makeKeyHelpCursor =
   \case
-    MapVtyExactly kp a ->
+    KeyMappingVtyExactly kp a ->
       KeyHelpCursor
-        { keyHelpCursorKeyBinding = [PressExactly kp],
+        { keyHelpCursorKeyBinding = [KeyCombinationPressExactly kp],
           keyHelpCursorName = actionName a,
           keyHelpCursorDescription = actionDescription a
         }
-    MapAnyTypeableChar au ->
+    KeyMappingAnyTypeableChar au ->
       KeyHelpCursor
-        { keyHelpCursorKeyBinding = [PressAnyChar],
+        { keyHelpCursorKeyBinding = [KeyCombinationPressAnyChar],
           keyHelpCursorName = actionUsingName au,
           keyHelpCursorDescription = actionUsingDescription au
         }
-    MapCatchAll a ->
+    KeyMappingCatchAll a ->
       KeyHelpCursor
-        { keyHelpCursorKeyBinding = [PressAny],
+        { keyHelpCursorKeyBinding = [KeyCombinationPressAny],
           keyHelpCursorName = actionName a,
           keyHelpCursorDescription = actionDescription a
         }
-    MapCombination kp km_ ->
+    KeyMappingCombination kp km_ ->
       let khc = makeKeyHelpCursor km_
        in khc
-            { keyHelpCursorKeyBinding = map (PressCombination kp) (keyHelpCursorKeyBinding khc)
+            { keyHelpCursorKeyBinding = map (KeyCombinationPress kp) (keyHelpCursorKeyBinding khc)
             }
 
 helpCursorKeySearchBarL :: Lens' HelpCursor TextCursor
@@ -731,7 +731,7 @@ helpCursorKeySearchBarL =
 
 searchHelpCursor :: Text -> [KeyHelpCursor] -> [KeyHelpCursor]
 searchHelpCursor query =
-  filter ((T.toCaseFold query `T.isInfixOf`) . T.toCaseFold . actionNameText . keyHelpCursorName)
+  filter ((T.toCaseFold query `T.isInfixOf`) . T.toCaseFold . unActionName . keyHelpCursorName)
 
 helpCursorSelectedKeyHelpCursorsL :: Lens' HelpCursor (Maybe (NonEmptyCursor KeyHelpCursor))
 helpCursorSelectedKeyHelpCursorsL =
@@ -765,21 +765,21 @@ helpCursorSelectionL = lens helpCursorSelection $ \hc hcs -> hc {helpCursorSelec
 helpCursorSelectHelp :: HelpCursor -> Maybe HelpCursor
 helpCursorSelectHelp =
   helpCursorSelectionL $ \case
-    HelpCursorSearchSelected -> Just HelpCursorHelpSelected
-    HelpCursorHelpSelected -> Nothing
+    HelpCursorSelectionSearchSelected -> Just HelpCursorSelectionSelected
+    HelpCursorSelectionSelected -> Nothing
 
 helpCursorSelectSearch :: HelpCursor -> Maybe HelpCursor
 helpCursorSelectSearch =
   helpCursorSelectionL $ \case
-    HelpCursorHelpSelected -> Just HelpCursorSearchSelected
-    HelpCursorSearchSelected -> Nothing
+    HelpCursorSelectionSelected -> Just HelpCursorSelectionSearchSelected
+    HelpCursorSelectionSearchSelected -> Nothing
 
 helpCursorToggleSelection :: HelpCursor -> HelpCursor
 helpCursorToggleSelection =
   helpCursorSelectionL
     %~ ( \case
-           HelpCursorHelpSelected -> HelpCursorSearchSelected
-           HelpCursorSearchSelected -> HelpCursorHelpSelected
+           HelpCursorSelectionSelected -> HelpCursorSelectionSearchSelected
+           HelpCursorSelectionSearchSelected -> HelpCursorSelectionSelected
        )
 
 helpCursorInsert :: Char -> HelpCursor -> Maybe HelpCursor
@@ -821,10 +821,10 @@ combineKeyHelpCursors (khc :| rest) =
     }
 
 data KeyCombination
-  = PressExactly !KeyPress
-  | PressAnyChar
-  | PressAny
-  | PressCombination !KeyPress !KeyCombination
+  = KeyCombinationPressExactly !KeyPress
+  | KeyCombinationPressAnyChar
+  | KeyCombinationPressAny
+  | KeyCombinationPress !KeyPress !KeyCombination
   deriving (Show, Eq, Generic)
 
 instance Validity KeyCombination
@@ -834,19 +834,19 @@ renderKeyCombination = go
   where
     go :: KeyCombination -> Text
     go = \case
-      (PressExactly kp) -> renderKeyPress kp
-      PressAnyChar -> "<any char>"
-      PressAny -> "<any key>"
-      (PressCombination kp km) -> renderKeyPress kp <> go km
+      (KeyCombinationPressExactly kp) -> renderKeyPress kp
+      KeyCombinationPressAnyChar -> "<any char>"
+      KeyCombinationPressAny -> "<any key>"
+      (KeyCombinationPress kp km) -> renderKeyPress kp <> go km
 
 -- Some measure of the complexity of a key combination.
 -- This is only for ordering them in the help cursor
 keyCombinationComplexity :: KeyCombination -> Word
 keyCombinationComplexity = \case
-  PressExactly kp -> keyPressComplexity kp
-  PressAnyChar -> 2
-  PressAny -> 2
-  PressCombination kp kc -> 1 + keyPressComplexity kp + keyCombinationComplexity kc
+  KeyCombinationPressExactly kp -> keyPressComplexity kp
+  KeyCombinationPressAnyChar -> 2
+  KeyCombinationPressAny -> 2
+  KeyCombinationPress kp kc -> 1 + keyPressComplexity kp + keyCombinationComplexity kc
 
 keyPressComplexity :: KeyPress -> Word
 keyPressComplexity (KeyPress key mods) = (+ genericLength mods) $ case key of
@@ -866,8 +866,8 @@ data EditorCursor = EditorCursor
   }
 
 data StartingPath
-  = StartingFile !(Path Abs File)
-  | StartingDir !(Path Abs Dir)
+  = StartingPathFile !(Path Abs File)
+  | StartingPathDir !(Path Abs Dir)
 
 instance HasParser StartingPath where
   settingsParser =
@@ -889,16 +889,16 @@ resolveStartingPath :: Path Abs Dir -> FilePath -> IO StartingPath
 resolveStartingPath curDir fp = do
   dirExists <- FP.doesDirectoryExist fp
   if dirExists
-    then StartingDir <$> resolveDir curDir fp
+    then StartingPathDir <$> resolveDir curDir fp
     else do
       p <- resolveFile curDir fp
-      StartingFile <$> case fileExtension p of
+      StartingPathFile <$> case fileExtension p of
         Nothing -> replaceExtension ".smos" p
         Just _ -> pure p
 
 startEditorCursor :: (MonadResource m) => StartingPath -> m (Maybe (Either SmosFileParseError EditorCursor))
 startEditorCursor = \case
-  StartingFile fp -> do
+  StartingPathFile fp -> do
     mErrOrCursor <- startSmosFileEditorCursor fp
     let go sfec =
           EditorCursor
@@ -907,10 +907,10 @@ startEditorCursor = \case
               editorCursorBrowserCursor = Nothing,
               editorCursorReportCursor = Nothing,
               editorCursorHelpCursor = Nothing,
-              editorCursorSelection = FileSelected
+              editorCursorSelection = EditorSelectionFileSelected
             }
     pure $ fmap (fmap go) mErrOrCursor
-  StartingDir dp -> do
+  StartingPathDir dp -> do
     fbc <- startFileBrowserCursor dp
     pure $
       Just $
@@ -921,7 +921,7 @@ startEditorCursor = \case
               editorCursorBrowserCursor = Just fbc,
               editorCursorReportCursor = Nothing,
               editorCursorHelpCursor = Nothing,
-              editorCursorSelection = BrowserSelected
+              editorCursorSelection = EditorSelectionBrowserSelected
             }
 
 editorCursorFileCursorL :: Lens' EditorCursor (Maybe SmosFileEditorCursor)
@@ -951,7 +951,7 @@ editorCursorSwitchToHelp km@KeyMap {..} ec =
   let withHelpBindings n ms = Just $ makeHelpCursor n $ ms ++ keyMapHelpMatchers km ++ keyMapAnyKeyMap
    in ec
         { editorCursorHelpCursor = case editorCursorSelection ec of
-            FileSelected -> case editorCursorFileCursor ec of
+            EditorSelectionFileSelected -> case editorCursorFileCursor ec of
               Nothing -> Nothing
               Just sfec ->
                 let FileKeyMap {..} = keyMapFileKeyMap
@@ -962,15 +962,15 @@ editorCursorSwitchToHelp km@KeyMap {..} ec =
                         Nothing -> ("Empty file", fileKeyMapEmptyMatchers)
                         Just sfc ->
                           case sfc ^. smosFileCursorEntrySelectionL of
-                            WholeEntrySelected -> ("Entry", fileKeyMapEntryMatchers)
-                            HeaderSelected -> ("Header", fileKeyMapHeaderMatchers)
-                            ContentsSelected -> ("Contents", fileKeyMapContentsMatchers)
-                            TimestampsSelected -> ("Timestamps", fileKeyMapTimestampsMatchers)
-                            PropertiesSelected -> ("Properties", fileKeyMapPropertiesMatchers)
-                            StateHistorySelected -> ("State History", fileKeyMapStateHistoryMatchers)
-                            TagsSelected -> ("Tags", fileKeyMapTagsMatchers)
-                            LogbookSelected -> ("Logbook", fileKeyMapLogbookMatchers)
-            BrowserSelected -> case editorCursorBrowserCursor ec of
+                            EntryCursorSelectionWholeEntrySelected -> ("Entry", fileKeyMapEntryMatchers)
+                            EntryCursorSelectionHeaderSelected -> ("Header", fileKeyMapHeaderMatchers)
+                            EntryCursorSelectionContentsSelected -> ("Contents", fileKeyMapContentsMatchers)
+                            EntryCursorSelectionTimestampsSelected -> ("Timestamps", fileKeyMapTimestampsMatchers)
+                            EntryCursorSelectionPropertiesSelected -> ("Properties", fileKeyMapPropertiesMatchers)
+                            EntryCursorSelectionStateHistorySelected -> ("State History", fileKeyMapStateHistoryMatchers)
+                            EntryCursorSelectionTagsSelected -> ("Tags", fileKeyMapTagsMatchers)
+                            EntryCursorSelectionLogbookSelected -> ("Logbook", fileKeyMapLogbookMatchers)
+            EditorSelectionBrowserSelected -> case editorCursorBrowserCursor ec of
               Nothing -> Nothing
               Just fbc ->
                 let BrowserKeyMap {..} = keyMapBrowserKeyMap
@@ -979,75 +979,75 @@ editorCursorSwitchToHelp km@KeyMap {..} ec =
                         withHelpBindings t $ ms ++ browserKeyMapAnyMatchers
                     )
                       $ case fileBrowserCursorSelection fbc of
-                        FileBrowserSelected -> case fileBrowserSelected fbc of
+                        FileBrowserCursorSelectionSelected -> case fileBrowserSelected fbc of
                           Nothing -> ("File Browser: Empty directory", browserKeyMapEmptyMatchers)
                           Just (_, _, InProgress _) -> ("File Browser: New file or directory in progress", browserKeyMapInProgressMatchers)
                           Just (_, _, Existent _) -> ("File Browser: Existent file or directory", browserKeyMapExistentMatchers)
-                        FileBrowserFilterSelected -> ("File Browser: Filter bar", browserKeyMapFilterMatchers)
-            ReportSelected ->
+                        FileBrowserCursorSelectionFilterSelected -> ("File Browser: Filter bar", browserKeyMapFilterMatchers)
+            EditorSelectionReportSelected ->
               case editorCursorReportCursor ec of
                 Nothing -> Nothing
                 Just rc ->
                   let ReportsKeyMap {..} = keyMapReportsKeyMap
                    in (\(t, ms) -> withHelpBindings t $ ms ++ reportsKeymapAnyMatchers) $
                         case rc of
-                          ReportNextActions NextActionReportCursor {..} ->
+                          ReportCursorNextActions NextActionReportCursor {..} ->
                             let NextActionReportKeyMap {..} = reportsKeymapNextActionReportKeyMap
                                 NextActionReportKeyMap _ _ _ = reportsKeymapNextActionReportKeyMap
-                             in (\(t, ms) -> (t, ms ++ nextActionReportAnyMatchers)) $
+                             in (\(t, ms) -> (t, ms ++ nextActionReportKeyMapAnyMatchers)) $
                                   case entryReportCursorSelection nextActionReportCursorEntryReportCursor of
-                                    EntryReportSelected -> ("Next Action Report", nextActionReportMatchers)
-                                    EntryReportFilterSelected -> ("Next Action Report, Search", nextActionReportSearchMatchers)
-                          ReportWaiting WaitingReportCursor {..} ->
+                                    EntryReportCursorSelectionSelected -> ("Next Action Report", nextActionReportKeyMapMatchers)
+                                    EntryReportCursorSelectionFilterSelected -> ("Next Action Report, Search", nextActionReportKeyMapSearchMatchers)
+                          ReportCursorWaiting WaitingReportCursor {..} ->
                             let WaitingReportKeyMap {..} = reportsKeymapWaitingReportKeyMap
                                 WaitingReportKeyMap _ _ _ = reportsKeymapWaitingReportKeyMap
-                             in (\(t, ms) -> (t, ms ++ waitingReportAnyMatchers)) $
-                                  case entryReportCursorSelection waitingReportCursorEntryReportCursor of
-                                    EntryReportSelected -> ("Waiting Report", waitingReportMatchers)
-                                    EntryReportFilterSelected -> ("Waiting Report, Search", waitingReportSearchMatchers)
-                          ReportOngoing OngoingReportCursor {..} ->
+                             in (\(t, ms) -> (t, ms ++ waitingReportKeyMapAnyMatchers)) $
+                                  case entryReportCursorSelection unWaitingReportCursor of
+                                    EntryReportCursorSelectionSelected -> ("Waiting Report", waitingReportKeyMapMatchers)
+                                    EntryReportCursorSelectionFilterSelected -> ("Waiting Report, Search", waitingReportKeyMapSearchMatchers)
+                          ReportCursorOngoing OngoingReportCursor {..} ->
                             let OngoingReportKeyMap {..} = reportsKeymapOngoingReportKeyMap
                                 OngoingReportKeyMap _ _ _ = reportsKeymapOngoingReportKeyMap
-                             in (\(t, ms) -> (t, ms ++ ongoingReportAnyMatchers)) $
-                                  case entryReportCursorSelection ongoingReportCursorEntryReportCursor of
-                                    EntryReportSelected -> ("Ongoing Report", ongoingReportMatchers)
-                                    EntryReportFilterSelected -> ("Ongoing Report, Search", ongoingReportSearchMatchers)
-                          ReportTimestamps TimestampsReportCursor {..} ->
+                             in (\(t, ms) -> (t, ms ++ ongoingReportKeyMapAnyMatchers)) $
+                                  case entryReportCursorSelection unOngoingReportCursor of
+                                    EntryReportCursorSelectionSelected -> ("Ongoing Report", ongoingReportKeyMapMatchers)
+                                    EntryReportCursorSelectionFilterSelected -> ("Ongoing Report, Search", ongoingReportKeyMapSearchMatchers)
+                          ReportCursorTimestamps TimestampsReportCursor {..} ->
                             let TimestampsReportKeyMap {..} = reportsKeymapTimestampsReportKeyMap
                                 TimestampsReportKeyMap _ _ _ = reportsKeymapTimestampsReportKeyMap
-                             in (\(t, ms) -> (t, ms ++ timestampsReportAnyMatchers)) $
-                                  case entryReportCursorSelection timestampsReportCursorEntryReportCursor of
-                                    EntryReportSelected -> ("Timestamps Report", timestampsReportMatchers)
-                                    EntryReportFilterSelected -> ("Timestamps Report, Search", timestampsReportSearchMatchers)
-                          ReportStuck _ ->
+                             in (\(t, ms) -> (t, ms ++ timestampsReportKeyMapAnyMatchers)) $
+                                  case entryReportCursorSelection unTimestampsReportCursor of
+                                    EntryReportCursorSelectionSelected -> ("Timestamps Report", timestampsReportKeyMapMatchers)
+                                    EntryReportCursorSelectionFilterSelected -> ("Timestamps Report, Search", timestampsReportKeyMapSearchMatchers)
+                          ReportCursorStuck _ ->
                             let StuckReportKeyMap {..} = reportsKeymapStuckReportKeyMap
                                 StuckReportKeyMap _ _ = reportsKeymapStuckReportKeyMap
-                             in (\(t, ms) -> (t, ms ++ stuckReportAnyMatchers)) ("Stuck report", stuckReportMatchers)
-                          ReportWork WorkReportCursor {..} ->
+                             in (\(t, ms) -> (t, ms ++ stuckReportKeyMapAnyMatchers)) ("Stuck report", stuckReportKeyMapMatchers)
+                          ReportCursorWork WorkReportCursor {..} ->
                             let WorkReportKeyMap {..} = reportsKeymapWorkReportKeyMap
                                 WorkReportKeyMap _ _ _ = reportsKeymapWorkReportKeyMap
-                             in (\(t, ms) -> (t, ms ++ workReportAnyMatchers)) $
+                             in (\(t, ms) -> (t, ms ++ workReportKeyMapAnyMatchers)) $
                                   case entryReportCursorSelection workReportCursorResultEntries of
-                                    EntryReportSelected -> ("Work Report", workReportMatchers)
-                                    EntryReportFilterSelected -> ("Work Report, Search", workReportSearchMatchers)
-            HelpSelected -> Nothing, -- Should not happen
-          editorCursorSelection = HelpSelected
+                                    EntryReportCursorSelectionSelected -> ("Work Report", workReportKeyMapMatchers)
+                                    EntryReportCursorSelectionFilterSelected -> ("Work Report, Search", workReportKeyMapSearchMatchers)
+            EditorSelectionHelpSelected -> Nothing, -- Should not happen
+          editorCursorSelection = EditorSelectionHelpSelected
         }
 
 editorCursorUpdateTime :: TZ -> UTCTime -> EditorCursor -> EditorCursor
 editorCursorUpdateTime zone now ec = ec {editorCursorFileCursor = smosFileEditorCursorUpdateTime zone now <$> editorCursorFileCursor ec}
 
 data EditorSelection
-  = FileSelected
-  | BrowserSelected
-  | ReportSelected
-  | HelpSelected
+  = EditorSelectionFileSelected
+  | EditorSelectionBrowserSelected
+  | EditorSelectionReportSelected
+  | EditorSelectionHelpSelected
   deriving (Eq)
 
 data ReportCursor
-  = ReportNextActions !NextActionReportCursor
-  | ReportWaiting !WaitingReportCursor
-  | ReportOngoing !OngoingReportCursor
-  | ReportTimestamps !TimestampsReportCursor
-  | ReportStuck !StuckReportCursor
-  | ReportWork !WorkReportCursor
+  = ReportCursorNextActions !NextActionReportCursor
+  | ReportCursorWaiting !WaitingReportCursor
+  | ReportCursorOngoing !OngoingReportCursor
+  | ReportCursorTimestamps !TimestampsReportCursor
+  | ReportCursorStuck !StuckReportCursor
+  | ReportCursorWork !WorkReportCursor

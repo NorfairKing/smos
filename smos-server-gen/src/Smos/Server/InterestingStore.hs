@@ -27,7 +27,7 @@ interestingStoreToContentsMap is@InterestingStore {..} =
         goM
         CM.empty
         [ M.mapKeys addSmosExt $ DF.toFileMap $ fmap smosFileYamlBS smosDF,
-          DF.toFileMap otherFiles
+          DF.toFileMap interestingStoreOtherFiles
         ]
   where
     goM :: ContentsMap -> Map (Path Rel File) ByteString -> ContentsMap
@@ -49,12 +49,12 @@ setupInterestingStore t is = void $ clientPostSync t sreq
 addBookingSettingsToInterestingStore :: BookingSettings -> InterestingStore -> InterestingStore
 addBookingSettingsToInterestingStore bookingSettings is =
   is
-    { otherFiles =
+    { interestingStoreOtherFiles =
         let errOrDF =
               DF.singletonFile bookingFilePath bookingFileContents
-                `DF.union` DF.filterWithKey (\p _ -> p /= bookingFilePath) (otherFiles is)
+                `DF.union` DF.filterWithKey (\p _ -> p /= bookingFilePath) (interestingStoreOtherFiles is)
          in case DF.unpackInsertValidation errOrDF of
-              Left _ -> otherFiles is
+              Left _ -> interestingStoreOtherFiles is
               Right df -> df
     }
   where

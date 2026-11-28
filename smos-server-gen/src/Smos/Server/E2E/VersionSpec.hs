@@ -13,4 +13,4 @@ spec = do
   describe "Version" $ do
     itWithOuter "is compatible with the server version" $ \cenv -> do
       (serverVersion, check) <- runClientOrDie cenv clientVersionCheck
-      context (show serverVersion) $ check `shouldBe` Supported
+      context (show serverVersion) $ check `shouldBe` VersionCheckSupported

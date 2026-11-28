@@ -36,12 +36,12 @@ reportWaiting =
     { actionName = "reportWaiting",
       actionFunc = modifyEditorCursorS $ \ec -> do
         saveCurrentSmosFile
-        dc <- asks $ reportSettingDirectorySettings . configReportSettings
-        narc <- liftIO $ produceWaitingReportCursor Nothing HideArchive DontPrint dc
+        dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
+        narc <- liftIO $ produceWaitingReportCursor Nothing HideArchive ShouldPrintDont dc
         pure $
           ec
-            { editorCursorSelection = ReportSelected,
-              editorCursorReportCursor = Just $ ReportWaiting narc
+            { editorCursorSelection = EditorSelectionReportSelected,
+              editorCursorReportCursor = Just $ ReportCursorWaiting narc
             },
       actionDescription = "Waiting report"
     }
@@ -86,17 +86,17 @@ enterWaitingFile =
         ss <- get
         case editorCursorReportCursor $ smosStateCursor ss of
           Just rc -> case rc of
-            ReportWaiting wrc -> do
-              dc <- asks $ reportSettingDirectorySettings . configReportSettings
+            ReportCursorWaiting wrc -> do
+              dc <- asks $ reportSettingsDirectorySettings . smosConfigReportSettings
               wd <- liftIO $ resolveDirWorkflowDir dc
               case waitingReportCursorBuildSmosFileCursor wd wrc of
                 Nothing -> pure ()
                 Just (fp, sfc) -> void $ switchToCursor fp (Just sfc)
-            ReportNextActions {} -> pure ()
-            ReportOngoing {} -> pure ()
-            ReportTimestamps {} -> pure ()
-            ReportStuck {} -> pure ()
-            ReportWork {} -> pure ()
+            ReportCursorNextActions {} -> pure ()
+            ReportCursorOngoing {} -> pure ()
+            ReportCursorTimestamps {} -> pure ()
+            ReportCursorStuck {} -> pure ()
+            ReportCursorWork {} -> pure ()
           Nothing -> pure (),
       actionDescription = "Enter the currently selected waiting entry"
     }

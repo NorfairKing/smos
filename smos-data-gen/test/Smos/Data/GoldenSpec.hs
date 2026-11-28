@@ -104,14 +104,14 @@ spec = do
     ( makeSmosFile
         [ Node
             ( (newEntry "clocked in")
-                { entryLogbook = LogOpen (UTCTime (fromGregorian 2022 01 22) 1234) []
+                { entryLogbook = LogbookOpen (UTCTime (fromGregorian 2022 01 22) 1234) []
                 }
             )
             [],
           Node
             ( (newEntry "clocked out")
                 { entryLogbook =
-                    LogClosed
+                    LogbookClosed
                       [ LogbookEntry
                           { logbookEntryStart = UTCTime (fromGregorian 2022 01 22) 1234,
                             logbookEntryEnd = UTCTime (fromGregorian 2022 01 22) 1234

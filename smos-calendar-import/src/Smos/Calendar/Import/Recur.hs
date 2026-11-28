@@ -19,8 +19,8 @@ import Smos.Calendar.Import.UnresolvedEvent
 -- component's where it has one and the series' otherwise, which is why the rest
 -- of the pipeline is grouped by contributing component rather than by UID.
 recurRecurringEvents :: Day -> RecurringEvents -> ICal.R UnresolvedEvents
-recurRecurringEvents limit recurringEvents = do
-  recurrence <- ICal.recur limit (recurringOf recurringEvents)
+recurRecurringEvents limit unRecurringEvents = do
+  recurrence <- ICal.recur limit (recurringOf unRecurringEvents)
   let byStatic =
         M.fromListWith
           S.union
@@ -28,12 +28,12 @@ recurRecurringEvents limit recurringEvents = do
           | occurrences <- M.elems recurrence,
             occurrence <- S.toList occurrences,
             let (inclusion, static) = ICal.occurrenceComponent occurrence,
-            inclusion == Include
+            inclusion == InclusionInclude
           ]
-  let unresolvedEventGroups =
+  let unUnresolvedEvents =
         S.fromList $
           map
-            ( \(unresolvedEventGroupStatic, unresolvedEvents) ->
+            ( \(unresolvedEventGroupStatic, unresolvedEventGroupEvents) ->
                 UnresolvedEventGroup {..}
             )
             (M.toList byStatic)

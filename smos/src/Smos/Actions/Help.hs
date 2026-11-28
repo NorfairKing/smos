@@ -47,7 +47,7 @@ selectHelp =
   Action
     { actionName = "selectHelp",
       actionFunc = modifyEditorCursorS $ \ec -> do
-        km <- asks configKeyMap
+        km <- asks smosConfigKeyMap
         pure $ editorCursorSwitchToHelp km ec,
       actionDescription = "Show the (contextual) help screen"
     }
@@ -147,14 +147,14 @@ exitHelp =
       actionDescription = "Exit the help screen",
       actionFunc = do
         ec <- gets smosStateCursor
-        when (editorCursorSelection ec == HelpSelected) $
+        when (editorCursorSelection ec == EditorSelectionHelpSelected) $
           case editorCursorFileCursor ec of
-            Just _ -> modifyEditorCursor $ editorCursorSelect FileSelected
+            Just _ -> modifyEditorCursor $ editorCursorSelect EditorSelectionFileSelected
             Nothing -> case editorCursorLastOpenedFile ec of
               Just fp -> switchToFile fp
               Nothing -> case editorCursorBrowserCursor ec of
-                Just _ -> modifyEditorCursor $ editorCursorSelect BrowserSelected
+                Just _ -> modifyEditorCursor $ editorCursorSelect EditorSelectionBrowserSelected
                 Nothing -> case editorCursorReportCursor ec of
-                  Just _ -> modifyEditorCursor $ editorCursorSelect ReportSelected
+                  Just _ -> modifyEditorCursor $ editorCursorSelect EditorSelectionReportSelected
                   Nothing -> actionFunc selectBrowserWorkflow
     }

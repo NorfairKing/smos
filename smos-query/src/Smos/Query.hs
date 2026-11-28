@@ -25,8 +25,8 @@ makeEnvFromSettings Settings {..} =
     { envInputHandle = stdin,
       envOutputHandle = stdout,
       envErrorHandle = stderr,
-      envColourSettings = settingColourSettings,
-      envDirectorySettings = settingDirectorySettings
+      envColourSettings = settingsColourSettings,
+      envDirectorySettings = settingsDirectorySettings
     }
 
 execute :: Dispatch -> Q ()

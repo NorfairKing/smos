@@ -11,10 +11,10 @@ import OptEnvConf
 import Path
 
 data DirectorySettings = DirectorySettings
-  { directoryConfigWorkflowFileSpec :: !WorkflowDirSpec,
-    directoryConfigArchiveFileSpec :: !ArchiveDirSpec,
-    directoryConfigProjectsFileSpec :: !ProjectsDirSpec,
-    directoryConfigArchivedProjectsFileSpec :: !ArchivedProjectsDirSpec
+  { directorySettingsConfigWorkflowFileSpec :: !WorkflowDirSpec,
+    directorySettingsConfigArchiveFileSpec :: !ArchiveDirSpec,
+    directorySettingsConfigProjectsFileSpec :: !ProjectsDirSpec,
+    directorySettingsConfigArchivedProjectsFileSpec :: !ArchivedProjectsDirSpec
   }
 
 instance HasParser DirectorySettings where
@@ -23,29 +23,29 @@ instance HasParser DirectorySettings where
 {-# ANN parseDirectorySettings ("NOCOVER" :: String) #-}
 parseDirectorySettings :: Parser DirectorySettings
 parseDirectorySettings = do
-  directoryConfigWorkflowFileSpec <- settingsParser
-  directoryConfigArchiveFileSpec <- settingsParser
-  directoryConfigProjectsFileSpec <- settingsParser
-  directoryConfigArchivedProjectsFileSpec <- settingsParser
+  directorySettingsConfigWorkflowFileSpec <- settingsParser
+  directorySettingsConfigArchiveFileSpec <- settingsParser
+  directorySettingsConfigProjectsFileSpec <- settingsParser
+  directorySettingsConfigArchivedProjectsFileSpec <- settingsParser
   pure DirectorySettings {..}
 
 defaultDirectorySettings :: DirectorySettings
 defaultDirectorySettings =
   DirectorySettings
-    { directoryConfigWorkflowFileSpec = defaultWorkflowDirSpec,
-      directoryConfigArchiveFileSpec = defaultArchiveDirSpec,
-      directoryConfigProjectsFileSpec = defaultProjectsDirSpec,
-      directoryConfigArchivedProjectsFileSpec = defaultArchivedProjectsDirSpec
+    { directorySettingsConfigWorkflowFileSpec = defaultWorkflowDirSpec,
+      directorySettingsConfigArchiveFileSpec = defaultArchiveDirSpec,
+      directorySettingsConfigProjectsFileSpec = defaultProjectsDirSpec,
+      directorySettingsConfigArchivedProjectsFileSpec = defaultArchivedProjectsDirSpec
     }
 
 data WorkflowDirSpec
-  = WorkflowInHome !(Path Rel Dir)
-  | AbsoluteWorkflow !(Path Abs Dir)
+  = WorkflowDirSpecInHome !(Path Rel Dir)
+  | WorkflowDirSpecAbsolute !(Path Abs Dir)
 
 instance HasParser WorkflowDirSpec where
   settingsParser =
     choice
-      [ AbsoluteWorkflow
+      [ WorkflowDirSpecAbsolute
           <$> directoryPathSetting
             [ help "The workflow directory",
               name "workflow-dir"
@@ -54,17 +54,17 @@ instance HasParser WorkflowDirSpec where
       ]
 
 defaultWorkflowDirSpec :: WorkflowDirSpec
-defaultWorkflowDirSpec = WorkflowInHome [reldir|workflow|]
+defaultWorkflowDirSpec = WorkflowDirSpecInHome [reldir|workflow|]
 
 data ArchiveDirSpec
-  = ArchiveInWorkflow !(Path Rel Dir)
-  | ArchiveInHome !(Path Rel Dir)
-  | ArchiveAbsolute !(Path Abs Dir)
+  = ArchiveDirSpecInWorkflow !(Path Rel Dir)
+  | ArchiveDirSpecInHome !(Path Rel Dir)
+  | ArchiveDirSpecAbsolute !(Path Abs Dir)
 
 instance HasParser ArchiveDirSpec where
   settingsParser =
     choice
-      [ ArchiveAbsolute
+      [ ArchiveDirSpecAbsolute
           <$> directoryPathSetting
             [ help "The archive directory",
               name "archive-dir"
@@ -73,17 +73,17 @@ instance HasParser ArchiveDirSpec where
       ]
 
 defaultArchiveDirSpec :: ArchiveDirSpec
-defaultArchiveDirSpec = ArchiveInWorkflow [reldir|archive|]
+defaultArchiveDirSpec = ArchiveDirSpecInWorkflow [reldir|archive|]
 
 data ProjectsDirSpec
-  = ProjectsInWorkflow !(Path Rel Dir)
-  | ProjectsInHome !(Path Rel Dir)
-  | ProjectsAbsolute !(Path Abs Dir)
+  = ProjectsDirSpecInWorkflow !(Path Rel Dir)
+  | ProjectsDirSpecInHome !(Path Rel Dir)
+  | ProjectsDirSpecAbsolute !(Path Abs Dir)
 
 instance HasParser ProjectsDirSpec where
   settingsParser =
     choice
-      [ ProjectsAbsolute
+      [ ProjectsDirSpecAbsolute
           <$> directoryPathSetting
             [ help "The projects directory",
               name "projects-dir"
@@ -92,17 +92,17 @@ instance HasParser ProjectsDirSpec where
       ]
 
 defaultProjectsDirSpec :: ProjectsDirSpec
-defaultProjectsDirSpec = ProjectsInWorkflow [reldir|projects|]
+defaultProjectsDirSpec = ProjectsDirSpecInWorkflow [reldir|projects|]
 
 data ArchivedProjectsDirSpec
-  = ArchivedProjectsInArchive !(Path Rel Dir)
-  | ArchivedProjectsInHome !(Path Rel Dir)
-  | ArchivedProjectsAbsolute !(Path Abs Dir)
+  = ArchivedProjectsDirSpecInArchive !(Path Rel Dir)
+  | ArchivedProjectsDirSpecInHome !(Path Rel Dir)
+  | ArchivedProjectsDirSpecAbsolute !(Path Abs Dir)
 
 instance HasParser ArchivedProjectsDirSpec where
   settingsParser =
     choice
-      [ ArchivedProjectsAbsolute
+      [ ArchivedProjectsDirSpecAbsolute
           <$> directoryPathSetting
             [ help "The archived projects directory",
               name "archived-projects-dir"
@@ -111,4 +111,4 @@ instance HasParser ArchivedProjectsDirSpec where
       ]
 
 defaultArchivedProjectsDirSpec :: ArchivedProjectsDirSpec
-defaultArchivedProjectsDirSpec = ArchivedProjectsInArchive [reldir|projects|]
+defaultArchivedProjectsDirSpec = ArchivedProjectsDirSpecInArchive [reldir|projects|]

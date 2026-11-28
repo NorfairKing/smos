@@ -198,7 +198,7 @@ instance (HasCodec a) => HasCodec (Versioned a) where
           .= versionedValue
 
 newtype SmosFile = SmosFile
-  { smosFileForest :: Forest Entry
+  { unSmosFile :: Forest Entry
   }
   deriving stock (Show, Eq, Ord, Generic)
   deriving (ToJSON, FromJSON) via (Autodocodec SmosFile)
@@ -209,7 +209,7 @@ instance Validity SmosFile
 instance NFData SmosFile
 
 instance HasCodec SmosFile where
-  codec = named "SmosFile" $ dimapCodec SmosFile smosFileForest $ entryForestCodec "Entry" codec
+  codec = named "SmosFile" $ dimapCodec SmosFile unSmosFile $ entryForestCodec "Entry" codec
 
 entryTreeCodec :: (Eq a) => Text -> JSONCodec a -> JSONCodec (Tree a)
 entryTreeCodec n c =
@@ -335,7 +335,7 @@ emptyEntry :: Entry
 emptyEntry = newEntry emptyHeader
 
 newtype Header = Header
-  { headerText :: Text
+  { unHeader :: Text
   }
   deriving stock (Show, Eq, Ord, Generic)
   deriving newtype (IsString)
@@ -354,7 +354,7 @@ instance NFData Header
 instance HasCodec Header where
   codec =
     named "Header" $
-      bimapCodec (left renderValidationChains . parseHeader) headerText codec
+      bimapCodec (left renderValidationChains . parseHeader) unHeader codec
 
 emptyHeader :: Header
 emptyHeader = Header ""
@@ -376,7 +376,7 @@ validateHeaderChar c =
     ]
 
 newtype Contents = Contents
-  { contentsText :: Text
+  { unContents :: Text
   }
   deriving (Show, Eq, Ord, Generic)
   deriving newtype (IsString)
@@ -395,7 +395,7 @@ instance NFData Contents
 instance HasCodec Contents where
   codec =
     named "Contents" $
-      bimapCodec (left renderValidationChains . parseContents) contentsText codec
+      bimapCodec (left renderValidationChains . parseContents) unContents codec
 
 emptyContents :: Contents
 emptyContents = Contents ""
@@ -417,7 +417,7 @@ validateContentsChar c =
   declare "The character is a printable or space" $ Char.isPrint c || Char.isSpace c
 
 newtype PropertyName = PropertyName
-  { propertyNameText :: Text
+  { unPropertyName :: Text
   }
   deriving (Show, Eq, Ord, Generic)
   deriving newtype (IsString, ToJSONKey)
@@ -439,7 +439,7 @@ instance FromJSONKey PropertyName where
 instance HasCodec PropertyName where
   codec =
     named "PropertyName" $
-      bimapCodec (left renderValidationChains . parsePropertyName) propertyNameText codec
+      bimapCodec (left renderValidationChains . parsePropertyName) unPropertyName codec
 
 parseJSONPropertyName :: (MonadFail m) => Text -> m PropertyName
 parseJSONPropertyName t =
@@ -463,7 +463,7 @@ validatePropertyNameChar :: Char -> Validation
 validatePropertyNameChar = validateTagChar
 
 newtype PropertyValue = PropertyValue
-  { propertyValueText :: Text
+  { unPropertyValue :: Text
   }
   deriving (Show, Eq, Ord, Generic)
   deriving newtype (IsString, FromJSONKey, ToJSONKey)
@@ -483,7 +483,7 @@ instance NFData PropertyValue
 instance HasCodec PropertyValue where
   codec =
     named "PropertyValue" $
-      bimapCodec (left renderValidationChains . parsePropertyValue) propertyValueText codec
+      bimapCodec (left renderValidationChains . parsePropertyValue) unPropertyValue codec
 
 emptyPropertyValue :: PropertyValue
 emptyPropertyValue = PropertyValue ""
@@ -498,7 +498,7 @@ validPropertyValueChar :: Char -> Bool
 validPropertyValueChar = validHeaderChar
 
 newtype TimestampName = TimestampName
-  { timestampNameText :: Text
+  { unTimestampName :: Text
   }
   deriving (Show, Eq, Ord, Generic)
   deriving newtype (IsString, ToJSONKey)
@@ -520,7 +520,7 @@ instance FromJSONKey TimestampName where
 instance HasCodec TimestampName where
   codec =
     named "TimestampName" $
-      bimapCodec (left renderValidationChains . parseTimestampName) timestampNameText codec
+      bimapCodec (left renderValidationChains . parseTimestampName) unTimestampName codec
         <??> [ "Name of a Timestamp",
                "You can any timestamp name you like, but by convention they are all upper-case.",
                "Some standard timestamp names provide semantics for timestamps:",
@@ -622,7 +622,7 @@ timestampLocalTime =
     TimestampLocalTime lt -> lt
 
 newtype TodoState = TodoState
-  { todoStateText :: Text
+  { unTodoState :: Text
   }
   deriving stock (Show, Eq, Ord, Generic)
   deriving newtype (IsString)
@@ -641,7 +641,7 @@ instance NFData TodoState
 instance HasCodec TodoState where
   codec =
     named "TodoState" $
-      bimapCodec (left renderValidationChains . parseTodoState) todoStateText codec
+      bimapCodec (left renderValidationChains . parseTodoState) unTodoState codec
 
 todoState :: Text -> Maybe TodoState
 todoState = constructValid . TodoState
@@ -733,7 +733,7 @@ instance HasCodec StateHistoryEntry where
         )
 
 newtype Tag = Tag
-  { tagText :: Text
+  { unTag :: Text
   }
   deriving stock (Show, Eq, Ord, Generic)
   deriving newtype (IsString)
@@ -752,7 +752,7 @@ instance NFData Tag
 instance HasCodec Tag where
   codec =
     named "Tag" $
-      bimapCodec (left renderValidationChains . parseTag) tagText codec
+      bimapCodec (left renderValidationChains . parseTag) unTag codec
 
 emptyTag :: Tag
 emptyTag = Tag ""
@@ -775,8 +775,8 @@ validateTagChar c =
     ]
 
 data Logbook
-  = LogOpen !UTCTime ![LogbookEntry]
-  | LogClosed ![LogbookEntry]
+  = LogbookOpen !UTCTime ![LogbookEntry]
+  | LogbookClosed ![LogbookEntry]
   deriving stock (Show, Eq, Ord, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec Logbook)
   deriving (ToYaml) via (AutodocodecYaml Logbook)
@@ -786,15 +786,15 @@ instance Validity Logbook where
     mconcat
       [ genericValidate lb,
         let lbes = case lb of
-              LogOpen _ es -> es
-              LogClosed es -> es
+              LogbookOpen _ es -> es
+              LogbookClosed es -> es
          in decorate "The consecutive logbook entries happen after each other" $
               decorateList (conseqs lbes) $
                 \(lbe1, lbe2) ->
                   declare "The former happens after the latter" $
                     logbookEntryStart lbe1 >= logbookEntryEnd lbe2,
         case lb of
-          LogOpen u lbes ->
+          LogbookOpen u lbes ->
             mconcat
               [ decorate "The open time" $ validateImpreciseUTCTime u,
                 declare "The open time occurred after the last entry ended" $
@@ -802,7 +802,7 @@ instance Validity Logbook where
                     [] -> True
                     (lbe : _) -> u >= logbookEntryEnd lbe
               ]
-          LogClosed _ -> valid
+          LogbookClosed _ -> valid
       ]
 
 conseqs :: [a] -> [(a, a)]
@@ -837,12 +837,12 @@ instance HasCodec Logbook where
               "end of the logbook entry"
               .= snd
       f es = case NE.nonEmpty es of
-        Nothing -> Right $ LogClosed []
+        Nothing -> Right $ LogbookClosed []
         Just ((start, mEnd) :| rest) -> do
           let firstFunc = case mEnd of
-                Nothing -> LogOpen start
+                Nothing -> LogbookOpen start
                 Just end ->
-                  LogClosed
+                  LogbookClosed
                     . ( ( LogbookEntry
                             { logbookEntryStart = start,
                               logbookEntryEnd = end
@@ -860,11 +860,11 @@ instance HasCodec Logbook where
                   }
           pure $ firstFunc es_
       g = \case
-        LogOpen start es -> (start, Nothing) : map (\LogbookEntry {..} -> (logbookEntryStart, Just logbookEntryEnd)) es
-        LogClosed es -> map (\LogbookEntry {..} -> (logbookEntryStart, Just logbookEntryEnd)) es
+        LogbookOpen start es -> (start, Nothing) : map (\LogbookEntry {..} -> (logbookEntryStart, Just logbookEntryEnd)) es
+        LogbookClosed es -> map (\LogbookEntry {..} -> (logbookEntryStart, Just logbookEntryEnd)) es
 
 emptyLogbook :: Logbook
-emptyLogbook = LogClosed []
+emptyLogbook = LogbookClosed []
 
 nullLogbook :: Logbook -> Bool
 nullLogbook = (== emptyLogbook)
@@ -872,14 +872,14 @@ nullLogbook = (== emptyLogbook)
 logbookOpen :: Logbook -> Bool
 logbookOpen =
   \case
-    LogOpen _ _ -> True
-    LogClosed {} -> False
+    LogbookOpen _ _ -> True
+    LogbookClosed {} -> False
 
 logbookClosed :: Logbook -> Bool
 logbookClosed =
   \case
-    LogClosed _ -> True
-    LogOpen {} -> False
+    LogbookClosed _ -> True
+    LogbookOpen {} -> False
 
 data LogbookEntry = LogbookEntry
   { logbookEntryStart :: !UTCTime,

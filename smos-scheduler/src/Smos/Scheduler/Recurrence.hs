@@ -21,13 +21,13 @@ import System.Cron as Cron
 computeNextRun :: LocalTime -> RecurrenceHistory -> ScheduleItemName -> ScheduleItem -> Either HaircutNextRun RentNextRun
 computeNextRun nowLocal rh sn si =
   case scheduleItemRecurrence si of
-    HaircutRecurrence t -> Left $ computeNextRunHaircut rh sn t
-    RentRecurrence cs -> Right $ computeNextRunRent nowLocal rh sn cs
+    RecurrenceHaircut t -> Left $ computeNextRunHaircut rh sn t
+    RecurrenceRent cs -> Right $ computeNextRunRent nowLocal rh sn cs
 
 data HaircutNextRun
-  = ActivateHaircutImmediately
-  | ActivateHaircutNoSoonerThan !LocalTime
-  | DoNotActivateHaircut
+  = HaircutNextRunActivateHaircutImmediately
+  | HaircutNextRunActivateHaircutNoSoonerThan !LocalTime
+  | HaircutNextRunDoNotActivate
   deriving (Show, Generic)
 
 instance Validity HaircutNextRun
@@ -35,10 +35,10 @@ instance Validity HaircutNextRun
 computeNextRunHaircut :: RecurrenceHistory -> ScheduleItemName -> Time -> HaircutNextRun
 computeNextRunHaircut rh sih t =
   case M.lookup sih rh of
-    Nothing -> ActivateHaircutImmediately
+    Nothing -> HaircutNextRunActivateHaircutImmediately
     Just la -> case haircutNextRun la (timeNominalDiffTime t) of
-      Just next -> ActivateHaircutNoSoonerThan next
-      Nothing -> DoNotActivateHaircut
+      Just next -> HaircutNextRunActivateHaircutNoSoonerThan next
+      Nothing -> HaircutNextRunDoNotActivate
 
 haircutNextRun :: LatestActivation -> NominalDiffTime -> Maybe LocalTime
 haircutNextRun la ndt =
@@ -51,9 +51,9 @@ haircutNextRun la ndt =
       Just $ addLocalTime ndt closed
 
 data RentNextRun
-  = ActivateRentImmediatelyAsIfAt !LocalTime
-  | ActivateRentNoSoonerThan !LocalTime
-  | DoNotActivateRent
+  = RentNextRunActivateRentImmediatelyAsIfAt !LocalTime
+  | RentNextRunActivateRentNoSoonerThan !LocalTime
+  | RentNextRunDoNotActivate
   deriving (Show, Generic)
 
 instance Validity RentNextRun
@@ -63,11 +63,11 @@ computeNextRunRent nowLocal rh sih cs =
   case M.lookup sih rh of
     Nothing ->
       case rentNextRunAfter nowLocal cs of
-        Nothing -> DoNotActivateRent
-        Just next -> ActivateRentImmediatelyAsIfAt next
+        Nothing -> RentNextRunDoNotActivate
+        Just next -> RentNextRunActivateRentImmediatelyAsIfAt next
     Just la -> case rentNextRun la cs of
-      Just next -> ActivateRentNoSoonerThan next
-      Nothing -> DoNotActivateRent
+      Just next -> RentNextRunActivateRentNoSoonerThan next
+      Nothing -> RentNextRunDoNotActivate
 
 rentNextRun :: LatestActivation -> CronSchedule -> Maybe LocalTime
 rentNextRun la = rentNextRunAfter (latestActivationActivated la)

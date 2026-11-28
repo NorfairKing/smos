@@ -33,7 +33,7 @@ import Web.HttpApiData
 import Web.PathPieces
 
 newtype Username = Username
-  { usernameText :: Text
+  { unUsername :: Text
   }
   deriving stock (Show, Read, Eq, Ord, Generic)
   deriving newtype (IsString, NFData)
@@ -60,22 +60,22 @@ instance PersistFieldSql Username where
   sqlType _ = SqlString
 
 instance HasCodec Username where
-  codec = bimapCodec prettyValidate id $ dimapCodec Username usernameText codec
+  codec = bimapCodec prettyValidate id $ dimapCodec Username unUsername codec
 
 instance PathPiece Username where
   fromPathPiece = parseUsername
-  toPathPiece = usernameText
+  toPathPiece = unUsername
 
 instance ToHttpApiData Username where
-  toUrlPiece = usernameText
-  toQueryParam = usernameText
+  toUrlPiece = unUsername
+  toQueryParam = unUsername
 
 instance FromHttpApiData Username where
   parseUrlPiece = left (T.pack . renderValidationChains) . parseUsernameWithError
   parseQueryParam = left (T.pack . renderValidationChains) . parseUsernameWithError
 
 usernameString :: Username -> String
-usernameString = T.unpack . usernameText
+usernameString = T.unpack . unUsername
 
 parseUsername :: (MonadFail m) => Text -> m Username
 parseUsername t =

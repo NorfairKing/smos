@@ -71,7 +71,7 @@ parseMatchingBeginEnd zone now e = do
   pure be
 
 newtype OngoingReport = OngoingReport
-  { ongoingReportEntries :: [OngoingEntry]
+  { unOngoingReport :: [OngoingEntry]
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec OngoingReport)
@@ -79,7 +79,7 @@ newtype OngoingReport = OngoingReport
 instance Validity OngoingReport
 
 instance HasCodec OngoingReport where
-  codec = dimapCodec OngoingReport ongoingReportEntries codec
+  codec = dimapCodec OngoingReport unOngoingReport codec
 
 data OngoingEntry = OngoingEntry
   { -- The path within the workflow directory
@@ -104,8 +104,8 @@ instance HasCodec OngoingEntry where
           .= ongoingEntryBeginEnd
 
 data BeginEnd
-  = OnlyBegin !Timestamp
-  | OnlyEnd !Timestamp
+  = BeginEndOnlyBegin !Timestamp
+  | BeginEndOnlyEnd !Timestamp
   | BeginEnd !Timestamp !Timestamp
   deriving stock (Show, Eq, Generic)
 
@@ -130,14 +130,14 @@ instance HasObjectCodec BeginEnd where
 parseBeginEnd :: Maybe Timestamp -> Maybe Timestamp -> Maybe BeginEnd
 parseBeginEnd mBegin mEnd = case (mBegin, mEnd) of
   (Nothing, Nothing) -> Nothing
-  (Just begin, Nothing) -> Just $ OnlyBegin begin
-  (Nothing, Just end) -> Just $ OnlyEnd end
+  (Just begin, Nothing) -> Just $ BeginEndOnlyBegin begin
+  (Nothing, Just end) -> Just $ BeginEndOnlyEnd end
   (Just begin, Just end) -> Just $ BeginEnd begin end
 
 renderBeginEnd :: BeginEnd -> (Maybe Timestamp, Maybe Timestamp)
 renderBeginEnd = \case
-  OnlyBegin begin -> (Just begin, Nothing)
-  OnlyEnd end -> (Nothing, Just end)
+  BeginEndOnlyBegin begin -> (Just begin, Nothing)
+  BeginEndOnlyEnd end -> (Nothing, Just end)
   BeginEnd begin end -> (Just begin, Just end)
 
 beginEndMatches :: TZ -> UTCTime -> BeginEnd -> Bool
@@ -153,8 +153,8 @@ beginEndMatches zone now be =
           TimestampDay d -> today < d
           TimestampLocalTime lt -> localNow < lt
    in case be of
-        OnlyBegin begin -> beginCondition begin
-        OnlyEnd end -> endCondition end
+        BeginEndOnlyBegin begin -> beginCondition begin
+        BeginEndOnlyEnd end -> endCondition end
         BeginEnd begin end -> beginCondition begin && endCondition end
 
 beginEndPercentageString :: LocalTime -> Timestamp -> Timestamp -> String

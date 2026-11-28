@@ -9,6 +9,6 @@ import Smos.JobHunt.OptParse
 smosJobHunt :: IO ()
 smosJobHunt = do
   Instructions d sets@Settings {..} <- getInstructions
-  runFilteredLogger setLogLevel $ case d of
+  runFilteredLogger settingsLogLevel $ case d of
     DispatchInit initSettings -> smosJobHuntInit sets initSettings
     DispatchSendEmail sendEmailSettings -> smosJobHuntSendEmail sets sendEmailSettings

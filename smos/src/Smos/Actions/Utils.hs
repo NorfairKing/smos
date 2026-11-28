@@ -75,14 +75,14 @@ modifyHeaderCursorWhenSelected :: (HeaderCursor -> HeaderCursor) -> SmosM ()
 modifyHeaderCursorWhenSelected func =
   modifyEntryCursor $ \ec ->
     case entryCursorSelected ec of
-      HeaderSelected -> ec & entryCursorHeaderCursorL %~ func
-      WholeEntrySelected {} -> ec
-      ContentsSelected {} -> ec
-      TimestampsSelected {} -> ec
-      PropertiesSelected {} -> ec
-      StateHistorySelected {} -> ec
-      TagsSelected {} -> ec
-      LogbookSelected {} -> ec
+      EntryCursorSelectionHeaderSelected -> ec & entryCursorHeaderCursorL %~ func
+      EntryCursorSelectionWholeEntrySelected {} -> ec
+      EntryCursorSelectionContentsSelected {} -> ec
+      EntryCursorSelectionTimestampsSelected {} -> ec
+      EntryCursorSelectionPropertiesSelected {} -> ec
+      EntryCursorSelectionStateHistorySelected {} -> ec
+      EntryCursorSelectionTagsSelected {} -> ec
+      EntryCursorSelectionLogbookSelected {} -> ec
 
 modifyContentsCursorWhenSelectedDM ::
   (ContentsCursor -> Maybe (DeleteOrUpdate ContentsCursor)) -> SmosM ()
@@ -120,21 +120,21 @@ modifyMContentsCursorRawS :: (Maybe ContentsCursor -> SmosM (Maybe ContentsCurso
 modifyMContentsCursorRawS func =
   modifyEntryCursorS $ \ec ->
     case entryCursorSelected ec of
-      ContentsSelected -> do
+      EntryCursorSelectionContentsSelected -> do
         let mcc = entryCursorContentsCursor ec
         mcc' <- func mcc
         let ec' = ec {entryCursorContentsCursor = mcc'}
         pure $
           if isNothing mcc'
-            then ec' {entryCursorSelected = WholeEntrySelected}
+            then ec' {entryCursorSelected = EntryCursorSelectionWholeEntrySelected}
             else ec'
-      WholeEntrySelected {} -> pure ec
-      HeaderSelected {} -> pure ec
-      TimestampsSelected {} -> pure ec
-      PropertiesSelected {} -> pure ec
-      StateHistorySelected {} -> pure ec
-      TagsSelected {} -> pure ec
-      LogbookSelected {} -> pure ec
+      EntryCursorSelectionWholeEntrySelected {} -> pure ec
+      EntryCursorSelectionHeaderSelected {} -> pure ec
+      EntryCursorSelectionTimestampsSelected {} -> pure ec
+      EntryCursorSelectionPropertiesSelected {} -> pure ec
+      EntryCursorSelectionStateHistorySelected {} -> pure ec
+      EntryCursorSelectionTagsSelected {} -> pure ec
+      EntryCursorSelectionLogbookSelected {} -> pure ec
 
 modifyTagsCursorMD :: (TagsCursor -> Maybe (DeleteOrUpdate TagsCursor)) -> SmosM ()
 modifyTagsCursorMD func = modifyMTagsCursorMD (>>= func)
@@ -177,7 +177,7 @@ modifyMTagsCursorM func =
   modifyEntryCursor $ \ec ->
     ec
       & case func (entryCursorTagsCursor ec) of
-        Nothing -> (entryCursorSelectionL .~ WholeEntrySelected) . (entryCursorTagsCursorL .~ Nothing)
+        Nothing -> (entryCursorSelectionL .~ EntryCursorSelectionWholeEntrySelected) . (entryCursorTagsCursorL .~ Nothing)
         Just tsc -> entryCursorTagsCursorL ?~ tsc
 
 modifyPropertiesCursorM :: (PropertiesCursor -> Maybe PropertiesCursor) -> SmosM ()
@@ -321,7 +321,7 @@ modifySmosFileEditorCursorS func = modifyMSmosFileEditorCursorMS $
       sfec' <- func sfec
       pure $
         sfec'
-          { smosFileEditorUnsavedChanges = smosFileEditorUnsavedChanges sfec || (rebuildSmosFileEditorCursor sfec /= rebuildSmosFileEditorCursor sfec')
+          { smosFileEditorCursorUnsavedChanges = smosFileEditorCursorUnsavedChanges sfec || (rebuildSmosFileEditorCursor sfec /= rebuildSmosFileEditorCursor sfec')
           }
 
 modifyMSmosFileEditorCursorMS :: (Maybe SmosFileEditorCursor -> SmosM (Maybe SmosFileEditorCursor)) -> SmosM ()
@@ -368,12 +368,12 @@ modifyWaitingReportCursorS ::
   (WaitingReportCursor -> SmosM WaitingReportCursor) -> SmosM ()
 modifyWaitingReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
-    ReportWaiting narc -> ReportWaiting <$> func narc
-    ReportNextActions {} -> pure rc
-    ReportOngoing {} -> pure rc
-    ReportTimestamps {} -> pure rc
-    ReportStuck {} -> pure rc
-    ReportWork {} -> pure rc
+    ReportCursorWaiting narc -> ReportCursorWaiting <$> func narc
+    ReportCursorNextActions {} -> pure rc
+    ReportCursorOngoing {} -> pure rc
+    ReportCursorTimestamps {} -> pure rc
+    ReportCursorStuck {} -> pure rc
+    ReportCursorWork {} -> pure rc
 
 modifyOngoingReportCursorM ::
   (OngoingReportCursor -> Maybe OngoingReportCursor) -> SmosM ()
@@ -386,12 +386,12 @@ modifyOngoingReportCursorS ::
   (OngoingReportCursor -> SmosM OngoingReportCursor) -> SmosM ()
 modifyOngoingReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
-    ReportOngoing narc -> ReportOngoing <$> func narc
-    ReportNextActions {} -> pure rc
-    ReportWaiting {} -> pure rc
-    ReportTimestamps {} -> pure rc
-    ReportStuck {} -> pure rc
-    ReportWork {} -> pure rc
+    ReportCursorOngoing narc -> ReportCursorOngoing <$> func narc
+    ReportCursorNextActions {} -> pure rc
+    ReportCursorWaiting {} -> pure rc
+    ReportCursorTimestamps {} -> pure rc
+    ReportCursorStuck {} -> pure rc
+    ReportCursorWork {} -> pure rc
 
 modifyTimestampsReportCursorM ::
   (TimestampsReportCursor -> Maybe TimestampsReportCursor) -> SmosM ()
@@ -404,12 +404,12 @@ modifyTimestampsReportCursorS ::
   (TimestampsReportCursor -> SmosM TimestampsReportCursor) -> SmosM ()
 modifyTimestampsReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
-    ReportTimestamps narc -> ReportTimestamps <$> func narc
-    ReportNextActions {} -> pure rc
-    ReportWaiting {} -> pure rc
-    ReportOngoing {} -> pure rc
-    ReportStuck {} -> pure rc
-    ReportWork {} -> pure rc
+    ReportCursorTimestamps narc -> ReportCursorTimestamps <$> func narc
+    ReportCursorNextActions {} -> pure rc
+    ReportCursorWaiting {} -> pure rc
+    ReportCursorOngoing {} -> pure rc
+    ReportCursorStuck {} -> pure rc
+    ReportCursorWork {} -> pure rc
 
 modifyStuckReportCursorM ::
   (StuckReportCursor -> Maybe StuckReportCursor) -> SmosM ()
@@ -422,12 +422,12 @@ modifyStuckReportCursorS ::
   (StuckReportCursor -> SmosM StuckReportCursor) -> SmosM ()
 modifyStuckReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
-    ReportStuck narc -> ReportStuck <$> func narc
-    ReportNextActions {} -> pure rc
-    ReportWaiting {} -> pure rc
-    ReportOngoing {} -> pure rc
-    ReportTimestamps {} -> pure rc
-    ReportWork {} -> pure rc
+    ReportCursorStuck narc -> ReportCursorStuck <$> func narc
+    ReportCursorNextActions {} -> pure rc
+    ReportCursorWaiting {} -> pure rc
+    ReportCursorOngoing {} -> pure rc
+    ReportCursorTimestamps {} -> pure rc
+    ReportCursorWork {} -> pure rc
 
 modifyNextActionReportCursorM ::
   (NextActionReportCursor -> Maybe NextActionReportCursor) -> SmosM ()
@@ -440,12 +440,12 @@ modifyNextActionReportCursorS ::
   (NextActionReportCursor -> SmosM NextActionReportCursor) -> SmosM ()
 modifyNextActionReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
-    ReportNextActions narc -> ReportNextActions <$> func narc
-    ReportWaiting {} -> pure rc
-    ReportOngoing {} -> pure rc
-    ReportTimestamps {} -> pure rc
-    ReportStuck {} -> pure rc
-    ReportWork {} -> pure rc
+    ReportCursorNextActions narc -> ReportCursorNextActions <$> func narc
+    ReportCursorWaiting {} -> pure rc
+    ReportCursorOngoing {} -> pure rc
+    ReportCursorTimestamps {} -> pure rc
+    ReportCursorStuck {} -> pure rc
+    ReportCursorWork {} -> pure rc
 
 modifyWorkReportCursorM ::
   (WorkReportCursor -> Maybe WorkReportCursor) -> SmosM ()
@@ -458,12 +458,12 @@ modifyWorkReportCursorS ::
   (WorkReportCursor -> SmosM WorkReportCursor) -> SmosM ()
 modifyWorkReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
-    ReportWork narc -> ReportWork <$> func narc
-    ReportNextActions {} -> pure rc
-    ReportWaiting {} -> pure rc
-    ReportOngoing {} -> pure rc
-    ReportTimestamps {} -> pure rc
-    ReportStuck {} -> pure rc
+    ReportCursorWork narc -> ReportCursorWork <$> func narc
+    ReportCursorNextActions {} -> pure rc
+    ReportCursorWaiting {} -> pure rc
+    ReportCursorOngoing {} -> pure rc
+    ReportCursorTimestamps {} -> pure rc
+    ReportCursorStuck {} -> pure rc
 
 modifyReportCursorM :: (ReportCursor -> Maybe ReportCursor) -> SmosM ()
 modifyReportCursorM func = modifyReportCursor $ \hc -> fromMaybe hc $ func hc
@@ -499,7 +499,7 @@ modifyEditorCursorS func = do
 
 requireUnsandboxed :: SmosM () -> SmosM ()
 requireUnsandboxed func = do
-  sandboxMode <- asks configSandboxMode
+  sandboxMode <- asks smosConfigSandboxMode
   if sandboxMode
     then addErrorMessage "This function is not available in sandbox mode."
     else func

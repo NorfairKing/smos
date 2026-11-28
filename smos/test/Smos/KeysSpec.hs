@@ -189,65 +189,65 @@ spec = do
   genValidSpec @MatcherConfig
   describe "matcherConfigP" $ do
     parsesValidSpec matcherConfigP matcherConfigText
-    parseJustSpec matcherConfigP "<any>" MatchConfCatchAll
-    parseJustSpec matcherConfigP "<char>" MatchConfAnyChar
+    parseJustSpec matcherConfigP "<any>" MatcherConfigCatchAll
+    parseJustSpec matcherConfigP "<char>" MatcherConfigAnyChar
     describe "single keypress" $ do
-      parseJustSpec matcherConfigP "a" $ MatchConfKeyPress $ KeyPress (KChar 'a') []
-      parseJustSpec matcherConfigP "M-a" $ MatchConfKeyPress $ KeyPress (KChar 'a') [MMeta]
+      parseJustSpec matcherConfigP "a" $ MatcherConfigKeyPress $ KeyPress (KChar 'a') []
+      parseJustSpec matcherConfigP "M-a" $ MatcherConfigKeyPress $ KeyPress (KChar 'a') [MMeta]
       parseJustSpec matcherConfigP "M-S-a" $
-        MatchConfKeyPress $
+        MatcherConfigKeyPress $
           KeyPress (KChar 'a') [MMeta, MShift]
-      parseJustSpec matcherConfigP "A" $ MatchConfKeyPress $ KeyPress (KChar 'A') []
-      parseJustSpec matcherConfigP "m-a" $ MatchConfKeyPress $ KeyPress (KChar 'a') [MMeta]
+      parseJustSpec matcherConfigP "A" $ MatcherConfigKeyPress $ KeyPress (KChar 'A') []
+      parseJustSpec matcherConfigP "m-a" $ MatcherConfigKeyPress $ KeyPress (KChar 'a') [MMeta]
       parseJustSpec matcherConfigP "M-s-A" $
-        MatchConfKeyPress $
+        MatcherConfigKeyPress $
           KeyPress (KChar 'A') [MMeta, MShift]
-      parseJustSpec matcherConfigP "<Enter>" $ MatchConfKeyPress $ KeyPress KEnter []
-      parseJustSpec matcherConfigP "M-<Enter>" $ MatchConfKeyPress $ KeyPress KEnter [MMeta]
+      parseJustSpec matcherConfigP "<Enter>" $ MatcherConfigKeyPress $ KeyPress KEnter []
+      parseJustSpec matcherConfigP "M-<Enter>" $ MatcherConfigKeyPress $ KeyPress KEnter [MMeta]
       parseJustSpec matcherConfigP "M-S-<Enter>" $
-        MatchConfKeyPress $
+        MatcherConfigKeyPress $
           KeyPress KEnter [MMeta, MShift]
-      parseJustSpec matcherConfigP "<enter>" $ MatchConfKeyPress $ KeyPress KEnter []
-      parseJustSpec matcherConfigP "m-<enter>" $ MatchConfKeyPress $ KeyPress KEnter [MMeta]
+      parseJustSpec matcherConfigP "<enter>" $ MatcherConfigKeyPress $ KeyPress KEnter []
+      parseJustSpec matcherConfigP "m-<enter>" $ MatcherConfigKeyPress $ KeyPress KEnter [MMeta]
       parseJustSpec matcherConfigP "m-s-<enter>" $
-        MatchConfKeyPress $
+        MatcherConfigKeyPress $
           KeyPress KEnter [MMeta, MShift]
-      parseJustSpec matcherConfigP "<F12>" $ MatchConfKeyPress $ KeyPress (KFun 12) []
-      parseJustSpec matcherConfigP "M-<F12>" $ MatchConfKeyPress $ KeyPress (KFun 12) [MMeta]
+      parseJustSpec matcherConfigP "<F12>" $ MatcherConfigKeyPress $ KeyPress (KFun 12) []
+      parseJustSpec matcherConfigP "M-<F12>" $ MatcherConfigKeyPress $ KeyPress (KFun 12) [MMeta]
       parseJustSpec matcherConfigP "M-S-<F12>" $
-        MatchConfKeyPress $
+        MatcherConfigKeyPress $
           KeyPress (KFun 12) [MMeta, MShift]
-      parseJustSpec matcherConfigP "<f12>" $ MatchConfKeyPress $ KeyPress (KFun 12) []
-      parseJustSpec matcherConfigP "m-<f12>" $ MatchConfKeyPress $ KeyPress (KFun 12) [MMeta]
+      parseJustSpec matcherConfigP "<f12>" $ MatcherConfigKeyPress $ KeyPress (KFun 12) []
+      parseJustSpec matcherConfigP "m-<f12>" $ MatcherConfigKeyPress $ KeyPress (KFun 12) [MMeta]
       parseJustSpec matcherConfigP "m-S-<f12>" $
-        MatchConfKeyPress $
+        MatcherConfigKeyPress $
           KeyPress (KFun 12) [MMeta, MShift]
     describe "multi-keypress" $ do
       let ab =
-            MatchConfCombination
+            MatcherConfigCombination
               (KeyPress (KChar 'a') [])
-              (MatchConfKeyPress $ KeyPress (KChar 'b') [])
+              (MatcherConfigKeyPress $ KeyPress (KChar 'b') [])
       parseJustSpec matcherConfigP "ab" ab
       parseJustSpec matcherConfigP "a b" ab
       let abc =
-            MatchConfCombination
+            MatcherConfigCombination
               (KeyPress (KChar 'a') [])
-              ( MatchConfCombination
+              ( MatcherConfigCombination
                   (KeyPress (KChar 'b') [])
-                  (MatchConfKeyPress $ KeyPress (KChar 'c') [])
+                  (MatcherConfigKeyPress $ KeyPress (KChar 'c') [])
               )
       parseJustSpec matcherConfigP "abc" abc
       parseJustSpec matcherConfigP "a bc" abc
       parseJustSpec matcherConfigP "ab c" abc
       parseJustSpec matcherConfigP "a b c" abc
       let abcd =
-            MatchConfCombination
+            MatcherConfigCombination
               (KeyPress (KChar 'a') [])
-              ( MatchConfCombination
+              ( MatcherConfigCombination
                   (KeyPress (KChar 'b') [])
-                  ( MatchConfCombination
+                  ( MatcherConfigCombination
                       (KeyPress (KChar 'c') [])
-                      (MatchConfKeyPress $ KeyPress (KChar 'd') [])
+                      (MatcherConfigKeyPress $ KeyPress (KChar 'd') [])
                   )
               )
       parseJustSpec matcherConfigP "abcd" abcd
@@ -259,20 +259,20 @@ spec = do
       parseJustSpec matcherConfigP "ab c d" abcd
       parseJustSpec matcherConfigP "a b c d" abcd
       parseJustSpec matcherConfigP "M-ab" $
-        MatchConfCombination
+        MatcherConfigCombination
           (KeyPress (KChar 'a') [MMeta])
-          (MatchConfKeyPress (KeyPress (KChar 'b') []))
+          (MatcherConfigKeyPress (KeyPress (KChar 'b') []))
       parseJustSpec matcherConfigP "M-S-cde" $
-        MatchConfCombination
+        MatcherConfigCombination
           (KeyPress (KChar 'c') [MMeta, MShift])
-          ( MatchConfCombination
+          ( MatcherConfigCombination
               (KeyPress (KChar 'd') [])
-              (MatchConfKeyPress $ KeyPress (KChar 'e') [])
+              (MatcherConfigKeyPress $ KeyPress (KChar 'e') [])
           )
       parseJustSpec matcherConfigP "M-S-c<any>" $
-        MatchConfCombination (KeyPress (KChar 'c') [MMeta, MShift]) MatchConfCatchAll
+        MatcherConfigCombination (KeyPress (KChar 'c') [MMeta, MShift]) MatcherConfigCatchAll
       parseJustSpec matcherConfigP "M-S-c<char>" $
-        MatchConfCombination (KeyPress (KChar 'c') [MMeta, MShift]) MatchConfAnyChar
+        MatcherConfigCombination (KeyPress (KChar 'c') [MMeta, MShift]) MatcherConfigAnyChar
   jsonSpec @MatcherConfig
   describe "renderMatcherConfig" $
     it "renders the something that matcherConfigP can parse to the same thing" $

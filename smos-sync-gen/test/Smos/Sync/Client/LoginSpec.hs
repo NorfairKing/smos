@@ -63,20 +63,20 @@ spec = managerSpec $
 
               let setsFromCenv cenv = do
                     Client.Settings
-                      { setServerUrl = baseUrl cenv,
-                        setLogLevel = LevelError,
-                        setUsername = Just username,
-                        setPassword = Just password,
-                        setSessionPath = sessionFile -- the same session file path!
+                      { settingsServerUrl = baseUrl cenv,
+                        Client.settingsLogLevel = LevelError,
+                        settingsUsername = Just username,
+                        settingsPassword = Just password,
+                        settingsSessionPath = sessionFile -- the same session file path!
                       }
               let syncSets =
                     SyncSettings
-                      { syncSetContentsDir = contentsDir,
-                        syncSetUUIDFile = uuidFile,
-                        syncSetMetadataDB = metadataDBFile,
-                        syncSetBackupDir = backupDir,
-                        syncSetIgnoreFiles = IgnoreHiddenFiles,
-                        syncSetEmptyDirs = RemoveEmptyDirs
+                      { syncSettingsContentsDir = contentsDir,
+                        syncSettingsUUIDFile = uuidFile,
+                        syncSettingsMetadataDB = metadataDBFile,
+                        syncSettingsBackupDir = backupDir,
+                        syncSettingsIgnoreFiles = IgnoreFilesHidden,
+                        syncSettingsEmptyDirs = EmptyDirsRemove
                       }
               -- Use one JWK to authenticate the first time
               jwtKey1 <- Auth.generateKey

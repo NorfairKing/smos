@@ -29,7 +29,7 @@ stuckReportCursorConduit zone =
     <$> (C.concatMap (uncurry $ makeStuckReportEntry zone) .| sinkList)
 
 emptyStuckReportCursor :: StuckReportCursor
-emptyStuckReportCursor = StuckReportCursor {stuckReportCursorNonEmptyCursor = Nothing}
+emptyStuckReportCursor = StuckReportCursor {unStuckReportCursor = Nothing}
 
 makeStuckReportCursor :: [StuckReportEntry] -> StuckReportCursor
 makeStuckReportCursor =
@@ -39,7 +39,7 @@ makeStuckReportCursor =
     . sortStuckEntries
 
 newtype StuckReportCursor = StuckReportCursor
-  { stuckReportCursorNonEmptyCursor :: Maybe (NonEmptyCursor StuckReportEntry)
+  { unStuckReportCursor :: Maybe (NonEmptyCursor StuckReportEntry)
   }
   deriving (Show, Eq, Generic)
 
@@ -48,18 +48,18 @@ instance Validity StuckReportCursor where
     mconcat
       [ genericValidate tsrc,
         declare "the entries are in order" $
-          let es = maybe [] (NE.toList . rebuildNonEmptyCursor) stuckReportCursorNonEmptyCursor
+          let es = maybe [] (NE.toList . rebuildNonEmptyCursor) unStuckReportCursor
            in sortStuckEntries es == es
       ]
 
 instance NFData StuckReportCursor
 
 stuckReportCursorNonEmptyCursorL :: Lens' StuckReportCursor (Maybe (NonEmptyCursor StuckReportEntry))
-stuckReportCursorNonEmptyCursorL = lens stuckReportCursorNonEmptyCursor $ \wrc ne -> wrc {stuckReportCursorNonEmptyCursor = ne}
+stuckReportCursorNonEmptyCursorL = lens unStuckReportCursor $ \wrc ne -> wrc {unStuckReportCursor = ne}
 
 stuckReportCursorSelectedFile :: StuckReportCursor -> Maybe (Path Rel File)
 stuckReportCursorSelectedFile src = do
-  nec <- stuckReportCursorNonEmptyCursor src
+  nec <- unStuckReportCursor src
   pure $ stuckReportEntryFilePath $ nonEmptyCursorCurrent nec
 
 stuckReportCursorNext :: StuckReportCursor -> Maybe StuckReportCursor

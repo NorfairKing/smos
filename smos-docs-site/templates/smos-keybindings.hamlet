@@ -97,70 +97,70 @@
     Next Action Report
   <h4>
     Normal
-  ^{keyMapTable $ nextActionReportMatchers $ reportsKeymapNextActionReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ nextActionReportKeyMapMatchers $ reportsKeymapNextActionReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Search
-  ^{keyMapTable $ nextActionReportSearchMatchers $ reportsKeymapNextActionReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ nextActionReportKeyMapSearchMatchers $ reportsKeymapNextActionReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Any
-  ^{keyMapTable $ nextActionReportAnyMatchers $ reportsKeymapNextActionReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ nextActionReportKeyMapAnyMatchers $ reportsKeymapNextActionReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
 
   <h3>
     Waiting Report
   <h4>
     Normal
-  ^{keyMapTable $ waitingReportMatchers $ reportsKeymapWaitingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ waitingReportKeyMapMatchers $ reportsKeymapWaitingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Search
-  ^{keyMapTable $ waitingReportSearchMatchers $ reportsKeymapWaitingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ waitingReportKeyMapSearchMatchers $ reportsKeymapWaitingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Any
-  ^{keyMapTable $ waitingReportAnyMatchers $ reportsKeymapWaitingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ waitingReportKeyMapAnyMatchers $ reportsKeymapWaitingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
 
   <h3>
     Ongoing Report
   <h4>
     Normal
-  ^{keyMapTable $ ongoingReportMatchers $ reportsKeymapOngoingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ ongoingReportKeyMapMatchers $ reportsKeymapOngoingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Search
-  ^{keyMapTable $ ongoingReportSearchMatchers $ reportsKeymapOngoingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ ongoingReportKeyMapSearchMatchers $ reportsKeymapOngoingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Any
-  ^{keyMapTable $ ongoingReportAnyMatchers $ reportsKeymapOngoingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ ongoingReportKeyMapAnyMatchers $ reportsKeymapOngoingReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
 
   <h3>
     Agenda Report
   <h4>
     Normal
-  ^{keyMapTable $ timestampsReportMatchers $ reportsKeymapTimestampsReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ timestampsReportKeyMapMatchers $ reportsKeymapTimestampsReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Search
-  ^{keyMapTable $ timestampsReportSearchMatchers $ reportsKeymapTimestampsReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ timestampsReportKeyMapSearchMatchers $ reportsKeymapTimestampsReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Any
-  ^{keyMapTable $ timestampsReportAnyMatchers $ reportsKeymapTimestampsReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ timestampsReportKeyMapAnyMatchers $ reportsKeymapTimestampsReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
 
   <h3>
     Stuck Report
   <h4>
     Normal
-  ^{keyMapTable $ stuckReportMatchers $ reportsKeymapStuckReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ stuckReportKeyMapMatchers $ reportsKeymapStuckReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Any
-  ^{keyMapTable $ stuckReportAnyMatchers $ reportsKeymapStuckReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ stuckReportKeyMapAnyMatchers $ reportsKeymapStuckReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
 
   <h3>
     Work Report
   <h4>
     Normal
-  ^{keyMapTable $ workReportMatchers $ reportsKeymapWorkReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ workReportKeyMapMatchers $ reportsKeymapWorkReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Search
-  ^{keyMapTable $ workReportSearchMatchers $ reportsKeymapWorkReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ workReportKeyMapSearchMatchers $ reportsKeymapWorkReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
   <h4>
     Any
-  ^{keyMapTable $ workReportAnyMatchers $ reportsKeymapWorkReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
+  ^{keyMapTable $ workReportKeyMapAnyMatchers $ reportsKeymapWorkReportKeyMap $ keyMapReportsKeyMap defaultKeyMap }
 
   <h3>
     Any

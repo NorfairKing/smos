@@ -49,7 +49,7 @@ makeStatsReport src@StatsReportContext {..} rp sf =
       statsReportStateStatsReport =
         makeStateStatsReport statsReportContextTimeZone statsReportContextInterval $
           concatMap flatten $
-            smosFileForest sf
+            unSmosFile sf
     }
 
 makeProjectsStatsReport :: StatsReportContext -> Path Rel File -> SmosFile -> ProjectStatsReport
@@ -75,8 +75,8 @@ makeProjectsStatsReport StatsReportContext {..} rp sf =
 
 smosFileActiveDuringPeriod :: TZ -> Interval -> SmosFile -> Bool
 smosFileActiveDuringPeriod zone interval sf =
-  (interval == EverythingInterval)
-    || not (null $ stateHistoryEntriesInPeriod zone interval $ concatMap flatten $ smosFileForest sf)
+  (interval == IntervalEverything)
+    || not (null $ stateHistoryEntriesInPeriod zone interval $ concatMap flatten $ unSmosFile sf)
 
 stateHistoryEntriesInPeriod :: TZ -> Interval -> [Entry] -> [StateHistoryEntry]
 stateHistoryEntriesInPeriod zone interval = concatMap go
@@ -189,14 +189,14 @@ stateHistoryStateInPeriod zone interval tse =
 entryStateInPeriod :: TZ -> Interval -> Entry -> Maybe (Maybe TodoState)
 entryStateInPeriod zone interval e =
   case (interval, unStateHistory $ entryStateHistory e) of
-    (EverythingInterval, []) -> Just Nothing
+    (IntervalEverything, []) -> Just Nothing
     (_, []) -> Nothing
     (_, tse : _) -> stateHistoryStateInPeriod zone interval tse
 
 historicalStatesInPeriod :: TZ -> Interval -> [Entry] -> [Maybe TodoState]
 historicalStatesInPeriod zone interval =
   concatMap
-    ( ( if interval == EverythingInterval
+    ( ( if interval == IntervalEverything
           then (Nothing :)
           else id
       )

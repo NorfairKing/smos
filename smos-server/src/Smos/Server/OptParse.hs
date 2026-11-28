@@ -48,19 +48,19 @@ getSettings =
         ]
 
 data Settings = Settings
-  { settingLogLevel :: !LogLevel,
-    settingUUID :: !ServerUUID,
-    settingDatabaseFile :: !(Path Abs File),
+  { settingsLogLevel :: !LogLevel,
+    settingsUUID :: !ServerUUID,
+    settingsDatabaseFile :: !(Path Abs File),
     settingSigningKey :: !JWK,
-    settingPort :: !Int,
-    settingMaxBackupsPerPeriodPerUser :: ![(NominalDiffTime, Word)],
-    settingMaxBackupSizePerUser :: !(Maybe Word64),
-    settingAutoBackupLooperSettings :: !LooperSettings,
-    settingBackupGarbageCollectionLooperSettings :: !LooperSettings,
-    settingFileMigrationLooperSettings :: !LooperSettings,
-    settingAdmin :: !(Maybe Username),
-    settingBookingEmailAddress :: !(Maybe Text),
-    settingMonetisationSettings :: !(Maybe MonetisationSettings)
+    settingsPort :: !Int,
+    settingsMaxBackupsPerPeriodPerUser :: ![(NominalDiffTime, Word)],
+    settingsMaxBackupSizePerUser :: !(Maybe Word64),
+    settingsAutoBackupLooperSettings :: !LooperSettings,
+    settingsBackupGarbageCollectionLooperSettings :: !LooperSettings,
+    settingsFileMigrationLooperSettings :: !LooperSettings,
+    settingsAdmin :: !(Maybe Username),
+    settingsBookingEmailAddress :: !(Maybe Text),
+    settingsMonetisationSettings :: !(Maybe MonetisationSettings)
   }
   deriving (Show)
 
@@ -70,8 +70,8 @@ instance HasParser Settings where
 {-# ANN parseSettings ("NOCOVER" :: String) #-}
 parseSettings :: OptEnvConf.Parser Settings
 parseSettings = subEnv_ "smos-server" $ withLocalYamlConfig $ do
-  settingLogLevel <- settingsParser
-  settingUUID <-
+  settingsLogLevel <- settingsParser
+  settingsUUID <-
     checkMapIO
       ( \path -> do
           mContents <- forgivingAbsence $ LB.readFile $ fromAbsFile path
@@ -88,7 +88,7 @@ parseSettings = subEnv_ "smos-server" $ withLocalYamlConfig $ do
           name "uuid-file",
           value "smos-server-uuid.json"
         ]
-  settingDatabaseFile <-
+  settingsDatabaseFile <-
     filePathSetting
       [ help "The file to store the server database in",
         name "database-file",
@@ -111,7 +111,7 @@ parseSettings = subEnv_ "smos-server" $ withLocalYamlConfig $ do
           name "signing-key-file",
           value "smos-signing-key.json"
         ]
-  settingPort <-
+  settingsPort <-
     setting
       [ help "The port to serve web requests on",
         reader auto,
@@ -119,7 +119,7 @@ parseSettings = subEnv_ "smos-server" $ withLocalYamlConfig $ do
         value 8000,
         metavar "PORT"
       ]
-  settingMaxBackupsPerPeriodPerUser <-
+  settingsMaxBackupsPerPeriodPerUser <-
     setting
       [ help "The maximum number of bytes that backups can take up per user",
         confWith
@@ -134,7 +134,7 @@ parseSettings = subEnv_ "smos-server" $ withLocalYamlConfig $ do
           ),
         value defaultPeriods
       ]
-  settingMaxBackupSizePerUser <-
+  settingsMaxBackupSizePerUser <-
     optional $
       setting
         [ help "The maximum number of bytes that backups can take up per user",
@@ -142,25 +142,25 @@ parseSettings = subEnv_ "smos-server" $ withLocalYamlConfig $ do
           name "max-backup-size-per-user",
           metavar "BYTES"
         ]
-  settingAutoBackupLooperSettings <-
+  settingsAutoBackupLooperSettings <-
     parseLooperSettings
       "auto-backup"
       True
       (seconds 30)
       (hours 1)
-  settingBackupGarbageCollectionLooperSettings <-
+  settingsBackupGarbageCollectionLooperSettings <-
     parseLooperSettings
       "backup-garbage-collector"
       True
       (minutes 1)
       (hours 1)
-  settingFileMigrationLooperSettings <-
+  settingsFileMigrationLooperSettings <-
     parseLooperSettings
       "file-migrator"
       True
       (minutes 2)
       (hours 24)
-  settingAdmin <-
+  settingsAdmin <-
     optional $
       setting
         [ help "The user that will have admin rights",
@@ -168,7 +168,7 @@ parseSettings = subEnv_ "smos-server" $ withLocalYamlConfig $ do
           name "admin",
           metavar "USERNAMES"
         ]
-  settingBookingEmailAddress <-
+  settingsBookingEmailAddress <-
     optional $
       setting
         [ help "Email address to send booking emails from",
@@ -176,14 +176,14 @@ parseSettings = subEnv_ "smos-server" $ withLocalYamlConfig $ do
           name "booking-email-address",
           metavar "EMAIL_ADDRESS"
         ]
-  settingMonetisationSettings <- optional $ subSettings "monetisation"
+  settingsMonetisationSettings <- optional $ subSettings "monetisation"
   pure Settings {..}
 
 data MonetisationSettings = MonetisationSettings
-  { monetisationSetStripeSecretKey :: !Text,
-    monetisationSetStripePublishableKey :: !Text,
-    monetisationSetStripePrice :: !Text,
-    monetisationSetFreeloaders :: !(Set Username)
+  { monetisationSettingsStripeSecretKey :: !Text,
+    monetisationSettingsStripePublishableKey :: !Text,
+    monetisationSettingsStripePrice :: !Text,
+    monetisationSettingsFreeloaders :: !(Set Username)
   }
   deriving (Show)
 
@@ -193,27 +193,27 @@ instance HasParser MonetisationSettings where
 {-# ANN parseMonetisationSettings ("NOCOVER" :: String) #-}
 parseMonetisationSettings :: OptEnvConf.Parser MonetisationSettings
 parseMonetisationSettings = do
-  monetisationSetStripeSecretKey <-
+  monetisationSettingsStripeSecretKey <-
     secretTextFileOrBareSetting
       [ help "The stripe api secret key",
         name "stripe-secret-key",
         metavar "SECRET_KEY"
       ]
-  monetisationSetStripePublishableKey <-
+  monetisationSettingsStripePublishableKey <-
     setting
       [ help "The stripe api publishable key",
         reader str,
         name "stripe-publishable-key",
         metavar "PUBLISHABLE_KEY"
       ]
-  monetisationSetStripePrice <-
+  monetisationSettingsStripePrice <-
     setting
       [ help "The stripe price id",
         reader str,
         name "stripe-price",
         metavar "PRICE_ID"
       ]
-  monetisationSetFreeloaders <-
+  monetisationSettingsFreeloaders <-
     setting
       [ help "The usernames of users that will not have to pay, comma separated",
         reader $ commaSeparatedSet $ eitherReader $ (left renderValidationChains . parseUsernameWithError) . T.strip . T.pack,

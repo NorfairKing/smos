@@ -56,23 +56,23 @@ smosClient :: APIRoutes (AsClientT ClientM)
 smosClient = genericClient
 
 smosUnprotectedClient :: UnprotectedRoutes (AsClientT ClientM)
-smosUnprotectedClient = fromServant $ unprotectedRoutes smosClient
+smosUnprotectedClient = fromServant $ apiRoutesUnprotectedRoutes smosClient
 
 clientGetApiVersion :: ClientM Version
-clientGetApiVersion = getApiVersion smosUnprotectedClient
+clientGetApiVersion = unprotectedRoutesGetApiVersion smosUnprotectedClient
 
 clientGetMonetisation :: ClientM (Maybe Monetisation)
-clientGetMonetisation = getMonetisation smosUnprotectedClient
+clientGetMonetisation = unprotectedRoutesGetMonetisation smosUnprotectedClient
 
 clientPostRegister :: Register -> ClientM NoContent
-clientPostRegister = postRegister smosUnprotectedClient
+clientPostRegister = unprotectedRoutesPostRegister smosUnprotectedClient
 
 clientPostLogin :: Login -> ClientM (Headers '[Header "Set-Cookie" T.Text] NoContent)
-clientPostLogin = postLogin smosUnprotectedClient
+clientPostLogin = unprotectedRoutesPostLogin smosUnprotectedClient
 
 -- | Get booking settings, fail when booking is not configured or the user does not exist.
 clientGetBookingSettings :: Username -> ClientM BookingSettings
-clientGetBookingSettings = getBookingSettings smosUnprotectedClient
+clientGetBookingSettings = unprotectedRoutesGetBookingSettings smosUnprotectedClient
 
 -- | Get booking settings, 'Nothing' when booking is not configured or the user does not exist.
 clientGetBookingSettingsMaybe :: Username -> ClientM (Maybe BookingSettings)
@@ -87,10 +87,10 @@ clientGetBookingSettingsMaybe username =
                  )
 
 clientGetBookingSlots :: Username -> Word8 -> ClientM BookingSlots
-clientGetBookingSlots = getBookingSlots smosUnprotectedClient
+clientGetBookingSlots = unprotectedRoutesGetBookingSlots smosUnprotectedClient
 
 clientPostBooking :: Username -> Booking -> ClientM ICal.ICalendar
-clientPostBooking = postBooking smosUnprotectedClient
+clientPostBooking = unprotectedRoutesPostBooking smosUnprotectedClient
 
 oldestSupportedAPIVersion :: Version
 oldestSupportedAPIVersion = version 0 0 0 [] []
@@ -150,7 +150,7 @@ withClientVersionCheck cenv func = do
             _ -> errOut
     Right (serverVersion, check) ->
       case check of
-        OlderThanSupportedMajor ->
+        VersionCheckOlderThanSupportedMajor ->
           liftIO $
             die $
               unlines $
@@ -161,10 +161,10 @@ withClientVersionCheck cenv func = do
                 ]
                   ++ versionsErrorHelp oldestSupportedAPIVersion serverVersion newestSupportedAPIVersion
         -- MAYBE Allow showing warnings when a minor version is too old or new
-        OlderThanSupportedMinor -> func
-        Supported -> func
-        NewerThanSupportedMinor -> func
-        NewerThanSupportedMajor ->
+        VersionCheckOlderThanSupportedMinor -> func
+        VersionCheckSupported -> func
+        VersionCheckNewerThanSupportedMinor -> func
+        VersionCheckNewerThanSupportedMajor ->
           liftIO $
             die $
               unlines $
@@ -182,73 +182,73 @@ clientVersionsHelpMessage =
   ]
 
 smosProtectedClient :: ProtectedRoutes (AsClientT ClientM)
-smosProtectedClient = fromServant $ protectedRoutes smosClient
+smosProtectedClient = fromServant $ apiRoutesProtectedRoutes smosClient
 
 clientGetUserPermissions :: Token -> ClientM UserPermissions
-clientGetUserPermissions = getUserPermissions smosProtectedClient
+clientGetUserPermissions = protectedRoutesGetUserPermissions smosProtectedClient
 
 clientGetUserSubscription :: Token -> ClientM SubscriptionStatus
-clientGetUserSubscription = getUserSubscription smosProtectedClient
+clientGetUserSubscription = protectedRoutesGetUserSubscription smosProtectedClient
 
 clientPostInitiateStripeCheckoutSession :: Token -> InitiateStripeCheckoutSession -> ClientM InitiatedCheckoutSession
-clientPostInitiateStripeCheckoutSession = postInitiateStripeCheckoutSession smosProtectedClient
+clientPostInitiateStripeCheckoutSession = protectedRoutesPostInitiateStripeCheckoutSession smosProtectedClient
 
 clientDeleteUser :: Token -> ClientM NoContent
-clientDeleteUser = deleteUser smosProtectedClient
+clientDeleteUser = protectedRoutesDeleteUser smosProtectedClient
 
 clientPostSync :: Token -> SyncRequest -> ClientM SyncResponse
-clientPostSync = postSync smosProtectedClient
+clientPostSync = protectedRoutesPostSync smosProtectedClient
 
 clientGetListBackups :: Token -> ClientM [BackupInfo]
-clientGetListBackups = getListBackups smosProtectedClient
+clientGetListBackups = protectedRoutesGetListBackups smosProtectedClient
 
 clientGetBackup :: Token -> BackupUUID -> ClientM (SourceIO ByteString)
-clientGetBackup = getBackup smosProtectedClient
+clientGetBackup = protectedRoutesGetBackup smosProtectedClient
 
 clientPostBackup :: Token -> ClientM BackupUUID
-clientPostBackup = postBackup smosProtectedClient
+clientPostBackup = protectedRoutesPostBackup smosProtectedClient
 
 clientPutRestoreBackup :: Token -> BackupUUID -> ClientM NoContent
-clientPutRestoreBackup = putRestoreBackup smosProtectedClient
+clientPutRestoreBackup = protectedRoutesPutRestoreBackup smosProtectedClient
 
 clientDeleteBackup :: Token -> BackupUUID -> ClientM NoContent
-clientDeleteBackup = deleteBackup smosProtectedClient
+clientDeleteBackup = protectedRoutesDeleteBackup smosProtectedClient
 
 clientGetListSmosFiles :: Token -> ClientM (DirForest SmosFile)
-clientGetListSmosFiles = getListSmosFiles smosProtectedClient
+clientGetListSmosFiles = protectedRoutesGetListSmosFiles smosProtectedClient
 
 clientGetSmosFile :: Token -> Path Rel File -> ClientM SmosFile
-clientGetSmosFile = getSmosFile smosProtectedClient
+clientGetSmosFile = protectedRoutesGetSmosFile smosProtectedClient
 
 clientPutSmosFile :: Token -> Path Rel File -> SmosFile -> ClientM NoContent
-clientPutSmosFile = putSmosFile smosProtectedClient
+clientPutSmosFile = protectedRoutesPutSmosFile smosProtectedClient
 
 clientDeleteSmosFile :: Token -> Path Rel File -> ClientM NoContent
-clientDeleteSmosFile = deleteSmosFile smosProtectedClient
+clientDeleteSmosFile = protectedRoutesDeleteSmosFile smosProtectedClient
 
 smosReportsClient :: ReportRoutes (AsClientT ClientM)
-smosReportsClient = fromServant $ reportRoutes smosProtectedClient
+smosReportsClient = fromServant $ protectedRoutesReportRoutes smosProtectedClient
 
 clientGetNextActionReport :: Token -> ClientM NextActionReport
-clientGetNextActionReport = getNextActionReport smosReportsClient
+clientGetNextActionReport = reportRoutesGetNextActionReport smosReportsClient
 
 clientGetAgendaReport :: Token -> ClientM AgendaReport
-clientGetAgendaReport = getAgendaReport smosReportsClient
+clientGetAgendaReport = reportRoutesGetAgendaReport smosReportsClient
 
 smosAdminClient :: AdminRoutes (AsClientT ClientM)
-smosAdminClient = fromServant $ adminRoutes smosClient
+smosAdminClient = fromServant $ apiRoutesAdminRoutes smosClient
 
 clientPostMigrateFiles :: Token -> ClientM NoContent
-clientPostMigrateFiles = postMigrateFiles smosAdminClient
+clientPostMigrateFiles = adminRoutesPostMigrateFiles smosAdminClient
 
 clientGetUsers :: Token -> ClientM [UserInfo]
-clientGetUsers = getUsers smosAdminClient
+clientGetUsers = adminRoutesGetUsers smosAdminClient
 
 clientGetUser :: Token -> Username -> ClientM UserInfo
-clientGetUser = getUser smosAdminClient
+clientGetUser = adminRoutesGetUser smosAdminClient
 
 clientPutUserSubscription :: Token -> Username -> UTCTime -> ClientM NoContent
-clientPutUserSubscription = putUserSubscription smosAdminClient
+clientPutUserSubscription = adminRoutesPutUserSubscription smosAdminClient
 
 clientLogin :: Login -> ClientM (Either HeaderProblem Token)
 clientLogin = fmap (fmap sessionToToken) . clientLoginSession
@@ -260,24 +260,24 @@ clientLoginSession lf = do
     case res of
       Headers NoContent (HCons sessionHeader HNil) ->
         case sessionHeader of
-          MissingHeader -> Left ProblemMissingHeader
-          UndecodableHeader b -> Left $ ProblemUndecodableHeader b
+          MissingHeader -> Left HeaderProblemMissing
+          UndecodableHeader b -> Left $ HeaderProblemUndecodable b
           Header sessionText ->
             let cookies =
                   parseSetCookie . encodeUtf8 <$> T.lines sessionText
                 jwtCookie =
                   find ((== "JWT-Cookie") . setCookieName) cookies
              in case jwtCookie of
-                  Nothing -> Left ProblemMissingJWTCookie
+                  Nothing -> Left HeaderProblemMissingJWTCookie
                   Just setCookie -> Right setCookie
 
 sessionToToken :: SetCookie -> Token
 sessionToToken = Token . setCookieValue
 
 data HeaderProblem
-  = ProblemMissingHeader
-  | ProblemUndecodableHeader !ByteString
-  | ProblemMissingJWTCookie
+  = HeaderProblemMissing
+  | HeaderProblemUndecodable !ByteString
+  | HeaderProblemMissingJWTCookie
   deriving (Show, Eq, Generic)
 
 instance NFData HeaderProblem
@@ -289,13 +289,13 @@ login cenv lf = do
   errOrRes <- runClient cenv $ clientLogin lf
   pure $
     case errOrRes of
-      Left se -> Left $ LoginServantError se
-      Right (Left hp) -> Left $ LoginHeaderProblem hp
+      Left se -> Left $ LoginErrorServant se
+      Right (Left hp) -> Left $ LoginErrorHeaderProblem hp
       Right (Right t) -> Right t
 
 data LoginError
-  = LoginServantError !ClientError
-  | LoginHeaderProblem !HeaderProblem
+  = LoginErrorServant !ClientError
+  | LoginErrorHeaderProblem !HeaderProblem
   deriving (Show, Eq, Generic)
 
 runClient :: (NFData a) => ClientEnv -> ClientM a -> IO (Either ClientError a)

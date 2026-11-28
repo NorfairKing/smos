@@ -12,7 +12,7 @@ smosQueryOngoing OngoingSettings {..} = do
   sp <- getShouldPrint
   zone <- liftIO loadLocalTZ
   now <- liftIO getCurrentTime
-  report <- liftIO $ produceOngoingReport zone now ongoingSetFilter ongoingSetHideArchive sp dc
+  report <- liftIO $ produceOngoingReport zone now ongoingSettingsFilter ongoingSettingsHideArchive sp dc
 
   colourSettings <- asks envColourSettings
   outputChunks $ renderOngoingReport zone now colourSettings report
@@ -21,4 +21,4 @@ renderOngoingReport :: TZ -> UTCTime -> ColourSettings -> OngoingReport -> [Chun
 renderOngoingReport zone now colourSettings =
   formatAsBicolourTable colourSettings
     . map (formatOngoingEntry zone now)
-    . ongoingReportEntries
+    . unOngoingReport
