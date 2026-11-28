@@ -94,6 +94,8 @@ module Smos.Data.Types
     renderUTCTimeString,
     getLocalTime,
     parseTimeEither,
+    TimeParseError (..),
+    renderTimeParseError,
     mkImpreciseUTCTime,
     validateImpreciseUTCTime,
     mkImpreciseLocalTime,
@@ -101,6 +103,9 @@ module Smos.Data.Types
     mkImpreciseTimeOfDay,
     validateImpreciseTimeOfDay,
     parseTZLabel,
+    TZLabelParseError (..),
+    renderTZLabelParseError,
+    renderValidationChains,
     renderTZLabel,
   )
 where
@@ -349,7 +354,7 @@ instance NFData Header
 instance HasCodec Header where
   codec =
     named "Header" $
-      bimapCodec parseHeader headerText codec
+      bimapCodec (left renderValidationChains . parseHeader) headerText codec
 
 emptyHeader :: Header
 emptyHeader = Header ""
@@ -357,8 +362,8 @@ emptyHeader = Header ""
 header :: Text -> Maybe Header
 header = constructValid . Header
 
-parseHeader :: Text -> Either String Header
-parseHeader = prettyValidate . Header
+parseHeader :: Text -> Either [ValidationChain] Header
+parseHeader = checkValidity . Header
 
 validHeaderChar :: Char -> Bool
 validHeaderChar = validationIsValid . validateHeaderChar
@@ -390,7 +395,7 @@ instance NFData Contents
 instance HasCodec Contents where
   codec =
     named "Contents" $
-      bimapCodec parseContents contentsText codec
+      bimapCodec (left renderValidationChains . parseContents) contentsText codec
 
 emptyContents :: Contents
 emptyContents = Contents ""
@@ -401,8 +406,8 @@ nullContents = (== emptyContents)
 contents :: Text -> Maybe Contents
 contents = constructValid . Contents
 
-parseContents :: Text -> Either String Contents
-parseContents = prettyValidate . Contents
+parseContents :: Text -> Either [ValidationChain] Contents
+parseContents = checkValidity . Contents
 
 validContentsChar :: Char -> Bool
 validContentsChar = validationIsValid . validateContentsChar
@@ -434,7 +439,7 @@ instance FromJSONKey PropertyName where
 instance HasCodec PropertyName where
   codec =
     named "PropertyName" $
-      bimapCodec parsePropertyName propertyNameText codec
+      bimapCodec (left renderValidationChains . parsePropertyName) propertyNameText codec
 
 parseJSONPropertyName :: (MonadFail m) => Text -> m PropertyName
 parseJSONPropertyName t =
@@ -448,8 +453,8 @@ emptyPropertyName = PropertyName ""
 propertyName :: Text -> Maybe PropertyName
 propertyName = constructValid . PropertyName
 
-parsePropertyName :: Text -> Either String PropertyName
-parsePropertyName = prettyValidate . PropertyName
+parsePropertyName :: Text -> Either [ValidationChain] PropertyName
+parsePropertyName = checkValidity . PropertyName
 
 validPropertyNameChar :: Char -> Bool
 validPropertyNameChar = validationIsValid . validatePropertyNameChar
@@ -478,7 +483,7 @@ instance NFData PropertyValue
 instance HasCodec PropertyValue where
   codec =
     named "PropertyValue" $
-      bimapCodec parsePropertyValue propertyValueText codec
+      bimapCodec (left renderValidationChains . parsePropertyValue) propertyValueText codec
 
 emptyPropertyValue :: PropertyValue
 emptyPropertyValue = PropertyValue ""
@@ -486,8 +491,8 @@ emptyPropertyValue = PropertyValue ""
 propertyValue :: Text -> Maybe PropertyValue
 propertyValue = constructValid . PropertyValue
 
-parsePropertyValue :: Text -> Either String PropertyValue
-parsePropertyValue = prettyValidate . PropertyValue
+parsePropertyValue :: Text -> Either [ValidationChain] PropertyValue
+parsePropertyValue = checkValidity . PropertyValue
 
 validPropertyValueChar :: Char -> Bool
 validPropertyValueChar = validHeaderChar
@@ -515,7 +520,7 @@ instance FromJSONKey TimestampName where
 instance HasCodec TimestampName where
   codec =
     named "TimestampName" $
-      bimapCodec parseTimestampName timestampNameText codec
+      bimapCodec (left renderValidationChains . parseTimestampName) timestampNameText codec
         <??> [ "Name of a Timestamp",
                "You can any timestamp name you like, but by convention they are all upper-case.",
                "Some standard timestamp names provide semantics for timestamps:",
@@ -538,8 +543,8 @@ emptyTimestampName = TimestampName ""
 timestampName :: Text -> Maybe TimestampName
 timestampName = constructValid . TimestampName
 
-parseTimestampName :: Text -> Either String TimestampName
-parseTimestampName = prettyValidate . TimestampName
+parseTimestampName :: Text -> Either [ValidationChain] TimestampName
+parseTimestampName = checkValidity . TimestampName
 
 validTimestampNameChar :: Char -> Bool
 validTimestampNameChar = validationIsValid . validateTimestampNameChar
@@ -596,12 +601,12 @@ timestampPrettyString =
 timestampPrettyText :: Timestamp -> Text
 timestampPrettyText = T.pack . timestampPrettyString
 
-parseTimestampString :: String -> Either String Timestamp
+parseTimestampString :: String -> Either TimeParseError Timestamp
 parseTimestampString s =
   (TimestampDay <$> parseDayString s)
     `altEither` (TimestampLocalTime <$> parseLocalTimeString s)
 
-parseTimestampText :: Text -> Either String Timestamp
+parseTimestampText :: Text -> Either TimeParseError Timestamp
 parseTimestampText = parseTimestampString . T.unpack
 
 timestampDay :: Timestamp -> Day
@@ -636,13 +641,13 @@ instance NFData TodoState
 instance HasCodec TodoState where
   codec =
     named "TodoState" $
-      bimapCodec parseTodoState todoStateText codec
+      bimapCodec (left renderValidationChains . parseTodoState) todoStateText codec
 
 todoState :: Text -> Maybe TodoState
 todoState = constructValid . TodoState
 
-parseTodoState :: Text -> Either String TodoState
-parseTodoState = prettyValidate . TodoState
+parseTodoState :: Text -> Either [ValidationChain] TodoState
+parseTodoState = checkValidity . TodoState
 
 validTodoStateChar :: Char -> Bool
 validTodoStateChar = validationIsValid . validateTodoStateChar
@@ -747,7 +752,7 @@ instance NFData Tag
 instance HasCodec Tag where
   codec =
     named "Tag" $
-      bimapCodec parseTag tagText codec
+      bimapCodec (left renderValidationChains . parseTag) tagText codec
 
 emptyTag :: Tag
 emptyTag = Tag ""
@@ -755,8 +760,8 @@ emptyTag = Tag ""
 tag :: Text -> Maybe Tag
 tag = constructValid . Tag
 
-parseTag :: Text -> Either String Tag
-parseTag = prettyValidate . Tag
+parseTag :: Text -> Either [ValidationChain] Tag
+parseTag = checkValidity . Tag
 
 validTagChar :: Char -> Bool
 validTagChar = validationIsValid . validateTagChar
@@ -915,13 +920,13 @@ getLocalTime = (\zt -> utcToLocalTime (zonedTimeZone zt) (zonedTimeToUTC zt)) <$
 dayCodec :: JSONCodec Day
 dayCodec =
   named "Day" $
-    bimapCodec parseDayString renderDayString codec
+    bimapCodec (left renderTimeParseError . parseDayString) renderDayString codec
       <?> T.pack dayFormat
 
 dayFormat :: String
 dayFormat = "%F"
 
-parseDayString :: String -> Either String Day
+parseDayString :: String -> Either TimeParseError Day
 parseDayString = parseTimeEither defaultTimeLocale dayFormat
 
 renderDayString :: Day -> String
@@ -930,13 +935,13 @@ renderDayString = formatTime defaultTimeLocale dayFormat
 utctimeCodec :: JSONCodec UTCTime
 utctimeCodec =
   named "UTCTime" $
-    bimapCodec parseUTCTimeString renderUTCTimeString codec
+    bimapCodec (left renderTimeParseError . parseUTCTimeString) renderUTCTimeString codec
       <?> T.pack utctimeFormat
 
 utctimeFormat :: String
 utctimeFormat = "%F %T%Q"
 
-parseUTCTimeString :: String -> Either String UTCTime
+parseUTCTimeString :: String -> Either TimeParseError UTCTime
 parseUTCTimeString s = fmap mkImpreciseUTCTime $
   case parseTimeEither defaultTimeLocale utctimeFormat s of
     Right u -> Right u
@@ -951,13 +956,13 @@ renderUTCTimeString = formatTime defaultTimeLocale utctimeFormat
 localTimeCodec :: JSONCodec LocalTime
 localTimeCodec =
   named "LocalTime" $
-    bimapCodec parseLocalTimeString renderLocalTimeString codec
+    bimapCodec (left renderTimeParseError . parseLocalTimeString) renderLocalTimeString codec
       <?> T.pack localTimeFormat
 
 localTimeFormat :: String
 localTimeFormat = "%F %T%Q"
 
-parseLocalTimeString :: String -> Either String LocalTime
+parseLocalTimeString :: String -> Either TimeParseError LocalTime
 parseLocalTimeString s = fmap mkImpreciseLocalTime $
   case parseTimeEither defaultTimeLocale localTimeFormat s of
     Right u -> Right u
@@ -968,9 +973,25 @@ parseLocalTimeString s = fmap mkImpreciseLocalTime $
 renderLocalTimeString :: LocalTime -> String
 renderLocalTimeString = formatTime defaultTimeLocale localTimeFormat
 
-parseTimeEither :: (ParseTime a) => TimeLocale -> String -> String -> Either String a
+-- | A time that does not match the format it was parsed with.
+data TimeParseError = TimeParseError
+  { timeParseErrorInput :: !String,
+    timeParseErrorFormat :: !String
+  }
+  deriving (Show, Eq)
+
+renderTimeParseError :: TimeParseError -> String
+renderTimeParseError TimeParseError {..} =
+  concat ["Failed to parse time value: ", timeParseErrorInput, " via ", timeParseErrorFormat]
+
+parseTimeEither :: (ParseTime a) => TimeLocale -> String -> String -> Either TimeParseError a
 parseTimeEither locale format string = case parseTimeM True locale format string of
-  Nothing -> Left $ concat ["Failed to parse time value: ", string, " via ", format]
+  Nothing ->
+    Left
+      TimeParseError
+        { timeParseErrorInput = string,
+          timeParseErrorFormat = format
+        }
   Just r -> Right r
 
 instance HasCodec (Path Rel File) where
@@ -1010,14 +1031,25 @@ instance Validity TZLabel
 instance HasCodec TZLabel where
   codec =
     named "TZLabel" $
-      bimapCodec parseTZLabel renderTZLabel codec
+      bimapCodec (left renderTZLabelParseError . parseTZLabel) renderTZLabel codec
         <??> docs
     where
       docs = "All possible timezone labels:" : map renderTZLabel [minBound :: TZLabel .. maxBound]
 
-parseTZLabel :: Text -> Either String TZLabel
+-- | What a value that failed validation says about why, for a person to read.
+renderValidationChains :: [ValidationChain] -> String
+renderValidationChains = fromMaybe "" . prettyValidation . Validation
+
+newtype TZLabelParseError = TZLabelParseErrorUnknown Text
+  deriving (Show, Eq)
+
+renderTZLabelParseError :: TZLabelParseError -> String
+renderTZLabelParseError = \case
+  TZLabelParseErrorUnknown t -> concat ["Unknown TZ Label: ", show t]
+
+parseTZLabel :: Text -> Either TZLabelParseError TZLabel
 parseTZLabel t = case fromTZName (TE.encodeUtf8 t) of
-  Nothing -> Left $ concat ["Unknown TZ Label: ", show t]
+  Nothing -> Left $ TZLabelParseErrorUnknown t
   Just l -> Right l
 
 renderTZLabel :: TZLabel -> Text

@@ -15,13 +15,13 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
-  let parseFunction :: String -> ByteString -> Either String SmosFile
+  let parseFunction :: String -> Maybe (ByteString -> Either SmosFileParseError SmosFile)
       parseFunction = \case
-        ".smos" -> parseSmosFile
-        ".yaml" -> parseSmosFileYaml
-        ".json" -> parseSmosFileJSON
-        ".pretty-json" -> parseSmosFileJSON
-        e -> pure $ Left $ concat ["unknown file format: ", e]
+        ".smos" -> Just parseSmosFile
+        ".yaml" -> Just parseSmosFileYaml
+        ".json" -> Just parseSmosFileJSON
+        ".pretty-json" -> Just parseSmosFileJSON
+        _ -> Nothing
   let versionParsesSuccesfullySpec :: Version -> Spec
       versionParsesSuccesfullySpec v =
         do
@@ -31,9 +31,11 @@ spec = do
               let p = dir </> rf
               bs <- SB.readFile (fromRelFile p)
               ext <- fileExtension p
-              case parseFunction ext bs of
-                Left err -> expectationFailure err
-                Right r -> shouldBeValid r
+              case parseFunction ext of
+                Nothing -> expectationFailure $ concat ["unknown file format: ", ext]
+                Just parseFunc -> case parseFunc bs of
+                  Left err -> expectationFailure $ renderSmosFileParseError err
+                  Right r -> shouldBeValid r
   let versionFailsToParseNicelySpec :: Version -> Spec
       versionFailsToParseNicelySpec v =
         do
@@ -43,9 +45,11 @@ spec = do
               let p = dir </> rf
               bs <- SB.readFile (fromRelFile p)
               ext <- fileExtension p
-              case parseFunction ext bs of
-                Left _ -> pure ()
-                Right r -> shouldBeValid r
+              case parseFunction ext of
+                Nothing -> expectationFailure $ concat ["unknown file format: ", ext]
+                Just parseFunc -> case parseFunc bs of
+                  Left _ -> pure ()
+                  Right r -> shouldBeValid r
   let supportedVersions =
         S.fromList
           [ version 0 0 0 [] [],
@@ -64,7 +68,7 @@ spec = do
     case r of
       Nothing -> expectationFailure "File should have existed."
       Just errOrSmosFile -> case errOrSmosFile of
-        Left err -> pure $ pureGoldenStringFile "test_resources/version-too-new.error" err
+        Left err -> pure $ pureGoldenStringFile "test_resources/version-too-new.error" (renderSmosFileParseError err)
         Right res ->
           expectationFailure $
             unlines

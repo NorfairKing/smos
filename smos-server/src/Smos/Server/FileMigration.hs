@@ -38,7 +38,7 @@ refreshServerFile (Entity sfid ServerFile {..}) = do
                 "for user",
                 T.pack (show (fromSqlKey serverFileUser)),
                 "is not a valid smos file:",
-                T.pack err
+                T.pack (renderSmosFileParseError err)
               ]
         Right sf -> do
           let newContents = smosFileBS sf -- Re-render file

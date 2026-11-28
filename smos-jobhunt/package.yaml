@@ -18,6 +18,7 @@ library:
   ghc-options: -Wall
   build-tools: autoexporter
   dependencies:
+    - megaparsec
     - HaskellNet
     - HaskellNet-SSL
     - aeson

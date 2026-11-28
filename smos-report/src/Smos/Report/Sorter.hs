@@ -41,7 +41,7 @@ data Sorter
 instance Validity Sorter
 
 instance HasCodec Sorter where
-  codec = named "Sorter" (bimapCodec parseSorter renderSorter codec <??> sorterDocs)
+  codec = named "Sorter" (bimapCodec (left errorBundlePretty . parseSorter) renderSorter codec <??> sorterDocs)
 
 sorterDocs :: [Text]
 sorterDocs = ["A sorter is a string of one of the following forms:", ""] <> sorterFormsDocs
@@ -102,8 +102,8 @@ sorterOrdering s_ rpa fca_ rpb fcb_ = go s_ fca_ fcb_
             $ go s' ea eb
         AndThen s1 s2 -> go s1 ea eb <> go s2 ea eb
 
-parseSorter :: Text -> Either String Sorter
-parseSorter = left errorBundlePretty . parse sorterP ""
+parseSorter :: Text -> Either (ParseErrorBundle Text Void) Sorter
+parseSorter = parse sorterP ""
 
 type P = Parsec Void Text
 
@@ -171,17 +171,17 @@ andThenP = do
 tagP :: P Tag
 tagP = do
   s <- many (satisfy (\c -> validTagChar c && c /= ')'))
-  either fail pure $ parseTag $ T.pack s
+  either fail pure $ (left renderValidationChains . parseTag) $ T.pack s
 
 propertyNameP :: P PropertyName
 propertyNameP = do
   s <- many (satisfy (\c -> validPropertyNameChar c && c /= ')'))
-  either fail pure $ parsePropertyName $ T.pack s
+  either fail pure $ (left renderValidationChains . parsePropertyName) $ T.pack s
 
 timestampNameP :: P TimestampName
 timestampNameP = do
   s <- many (satisfy (\c -> validTimestampNameChar c && c /= ')'))
-  either fail pure $ parseTimestampName $ T.pack s
+  either fail pure $ (left renderValidationChains . parseTimestampName) $ T.pack s
 
 renderSorter :: Sorter -> Text
 renderSorter =

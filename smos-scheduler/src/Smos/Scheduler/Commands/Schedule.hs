@@ -21,6 +21,7 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Time
 import Data.Time.Zones
+import qualified Data.Yaml as Yaml
 import Path
 import Path.IO
 import Smos.CLI.Logging
@@ -136,7 +137,7 @@ performScheduleItem dc pretendTime sn ScheduleItem {..} = do
       mErrOrTemplate <- readScheduleTemplate from
       case mErrOrTemplate of
         Nothing -> pure $ ScheduleItemResultTemplateDoesNotExist from
-        Just (Left err) -> pure $ ScheduleItemResultYamlParseError from err
+        Just (Left err) -> pure $ ScheduleItemResultYamlParseError from (Yaml.prettyPrintParseException err)
         Just (Right template) -> do
           errOrRendered' <- runRenderAsIfAt pretendTime $ renderTemplate template
           case errOrRendered' of

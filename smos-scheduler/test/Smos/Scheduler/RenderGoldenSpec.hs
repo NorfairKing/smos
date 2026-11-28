@@ -6,6 +6,7 @@ module Smos.Scheduler.RenderGoldenSpec (spec) where
 
 import Autodocodec
 import Autodocodec.Yaml
+import Control.Arrow (left)
 import Control.Monad
 import Control.Monad.Reader
 import Data.Time
@@ -54,4 +55,4 @@ instance HasCodec GoldenTestCase where
         <*> requiredField' "template" .= goldenTestTemplate
     where
       timeFormat = "%F %T%Q"
-      timeCodec = bimapCodec (parseTimeEither defaultTimeLocale timeFormat) (formatTime defaultTimeLocale timeFormat) codec
+      timeCodec = bimapCodec (left renderTimeParseError . parseTimeEither defaultTimeLocale timeFormat) (formatTime defaultTimeLocale timeFormat) codec

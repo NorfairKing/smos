@@ -106,7 +106,7 @@ checkFromFile from = do
   mErrOrSF <- readSmosFile from
   pure $ case mErrOrSF of
     Nothing -> CheckFileToArchiveDoesNotExist
-    Just (Left err) -> CheckNotASmosFile err
+    Just (Left err) -> CheckNotASmosFile (renderSmosFileParseError err)
     Just (Right sf) ->
       let allDone =
             all

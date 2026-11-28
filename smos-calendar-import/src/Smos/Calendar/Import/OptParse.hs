@@ -1,4 +1,5 @@
 {-# LANGUAGE ApplicativeDo #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 
@@ -11,6 +12,7 @@ module Smos.Calendar.Import.OptParse
 where
 
 import Autodocodec
+import Control.Arrow (left)
 import Control.Monad.Logger
 import qualified Data.ByteString as SB
 import qualified Data.Text as T
@@ -55,7 +57,7 @@ parseSettings = withSmosConfig $ do
   setSources <-
     sub $
       checkWithRequiredCapability readSecretCapability $
-        checkMapIO resolveSources $
+        checkMapIO (fmap (left renderSourceResolutionError) . resolveSources) $
           setting
             [ help "Calendar sources to import from",
               conf "sources"
@@ -81,16 +83,22 @@ data Origin
   = WebOrigin !URI
   | FileOrigin !(Path Abs File)
 
-resolveSources :: [SourceConfiguration] -> IO (Either String [Source])
+data SourceResolutionError = SourceResolutionErrorNoOrigin
+
+renderSourceResolutionError :: SourceResolutionError -> String
+renderSourceResolutionError = \case
+  SourceResolutionErrorNoOrigin -> "Neither source nor source-file was set."
+
+resolveSources :: [SourceConfiguration] -> IO (Either SourceResolutionError [Source])
 resolveSources = fmap sequence . mapM resolveSource
 
-resolveSource :: SourceConfiguration -> IO (Either String Source)
+resolveSource :: SourceConfiguration -> IO (Either SourceResolutionError Source)
 resolveSource SourceConfiguration {..} = do
   mOriginURIString <- case sourceConfOrigin of
     Just uri -> pure $ Right uri
     Nothing -> case sourceConfOriginFile of
       Just uriFile -> Right . T.unpack . T.strip . TE.decodeUtf8 <$> SB.readFile uriFile
-      Nothing -> pure $ Left "Neither source nor source-file was set."
+      Nothing -> pure $ Left SourceResolutionErrorNoOrigin
   case mOriginURIString of
     Left e -> pure $ Left e
     Right originURIString -> do

@@ -7,15 +7,19 @@ module Smos.Report.Comparison
   ( Comparison (..),
     comparisonFunc,
     parseComparison,
+    ComparisonParseError (..),
+    renderComparisonParseError,
     renderComparison,
   )
 where
 
 import Autodocodec
+import Control.Arrow (left)
 import Data.Aeson
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Validity
+import Data.Validity.Text ()
 import GHC.Generics (Generic)
 
 data Comparison
@@ -30,7 +34,7 @@ data Comparison
 instance Validity Comparison
 
 instance HasCodec Comparison where
-  codec = bimapCodec parseComparison renderComparison codec
+  codec = bimapCodec (left renderComparisonParseError . parseComparison) renderComparison codec
 
 comparisonFunc :: (Ord a) => Comparison -> (a -> a -> Bool)
 comparisonFunc =
@@ -41,7 +45,16 @@ comparisonFunc =
     GEC -> (>=)
     GTC -> (<)
 
-parseComparison :: Text -> Either String Comparison
+newtype ComparisonParseError = ComparisonParseErrorUnknown Text
+  deriving (Show, Eq, Generic)
+
+instance Validity ComparisonParseError
+
+renderComparisonParseError :: ComparisonParseError -> String
+renderComparisonParseError = \case
+  ComparisonParseErrorUnknown c -> concat ["Unknown comparison: ", T.unpack c]
+
+parseComparison :: Text -> Either ComparisonParseError Comparison
 parseComparison c =
   case c of
     "lt" -> Right LTC
@@ -49,7 +62,7 @@ parseComparison c =
     "eq" -> Right EQC
     "ge" -> Right GEC
     "gt" -> Right GTC
-    _ -> Left $ concat ["Unknown comparison: ", T.unpack c]
+    _ -> Left $ ComparisonParseErrorUnknown c
 
 renderComparison :: Comparison -> Text
 renderComparison =

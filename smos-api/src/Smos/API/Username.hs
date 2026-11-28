@@ -28,6 +28,7 @@ import Data.Validity
 import Data.Validity.Text ()
 import Database.Persist.Sql
 import GHC.Generics (Generic)
+import Smos.Data (renderValidationChains)
 import Web.HttpApiData
 import Web.PathPieces
 
@@ -70,8 +71,8 @@ instance ToHttpApiData Username where
   toQueryParam = usernameText
 
 instance FromHttpApiData Username where
-  parseUrlPiece = left T.pack . parseUsernameWithError
-  parseQueryParam = left T.pack . parseUsernameWithError
+  parseUrlPiece = left (T.pack . renderValidationChains) . parseUsernameWithError
+  parseQueryParam = left (T.pack . renderValidationChains) . parseUsernameWithError
 
 usernameString :: Username -> String
 usernameString = T.unpack . usernameText
@@ -79,11 +80,11 @@ usernameString = T.unpack . usernameText
 parseUsername :: (MonadFail m) => Text -> m Username
 parseUsername t =
   case parseUsernameWithError t of
-    Left err -> Fail.fail err
+    Left err -> Fail.fail $ renderValidationChains err
     Right un -> pure un
 
-parseUsernameWithError :: Text -> Either String Username
-parseUsernameWithError t = prettyValidate $ Username t
+parseUsernameWithError :: Text -> Either [ValidationChain] Username
+parseUsernameWithError = checkValidity . Username
 
 newtype UsernameChar = UsernameChar
   { unUsernameChar :: Char

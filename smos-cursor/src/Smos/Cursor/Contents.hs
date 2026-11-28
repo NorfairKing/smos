@@ -53,7 +53,7 @@ instance Validity ContentsCursor where
       [ genericValidate cc,
         decorate "The resulting Contents is valid" $
           case parseContents (rebuildTextFieldCursor contentsCursorTextFieldCursor) of
-            Left err -> invalid err
+            Left err -> invalid (renderValidationChains err)
             Right t -> validate t
       ]
 

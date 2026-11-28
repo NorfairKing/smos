@@ -68,6 +68,7 @@ library
     , tz
     , validity
     , validity-path
+    , validity-text
     , validity-time
     , yaml
   default-language: Haskell2010

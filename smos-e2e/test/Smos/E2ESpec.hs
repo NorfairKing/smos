@@ -60,7 +60,7 @@ spec = do
                   mErrOrSmosFile <- readSmosFile p
                   case mErrOrSmosFile of
                     Nothing -> expectationFailure "File somehow did not exist. (Should not happen.)"
-                    Just (Left err) -> expectationFailure $ concat ["File was not a smos file: ", err]
+                    Just (Left err) -> expectationFailure $ concat ["File was not a smos file: ", renderSmosFileParseError err]
                     Just (Right sf) -> pure sf
           rs <- withSmosInstance testConf (Just startingPath) $ \terminalHandle -> do
             threadDelay 100_000 -- Let the TUI start

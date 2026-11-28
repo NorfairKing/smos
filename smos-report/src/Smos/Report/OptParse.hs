@@ -31,6 +31,7 @@ import Smos.Report.Filter
 import Smos.Report.Projection
 import Smos.Report.Sorter
 import Smos.Report.Time
+import Text.Megaparsec (errorBundlePretty)
 
 parseFilterOptions :: Parser EntryFilter
 parseFilterOptions =
@@ -104,14 +105,14 @@ parseSorterOptions =
               ( setting
                   [ h,
                     option,
-                    reader $ eitherReader $ parseSorter . T.pack,
+                    reader $ eitherReader $ (left errorBundlePretty . parseSorter) . T.pack,
                     long "sort",
                     metavar "SORTER"
                   ]
               ),
             setting
               [ h,
-                reader $ commaSeparated $ eitherReader $ parseSorter . T.pack,
+                reader $ commaSeparated $ eitherReader $ (left errorBundlePretty . parseSorter) . T.pack,
                 env "SORTER",
                 metavar "SORTER"
               ],
@@ -188,7 +189,7 @@ parseWaitingReportSettings = do
   waitingReportSettingThreshold <-
     setting
       [ help "waiting report threshold to consider waiting entries 'overdue'",
-        reader $ eitherReader $ parseTime . T.pack,
+        reader $ eitherReader $ (left errorBundlePretty . parseTime) . T.pack,
         name "threshold",
         metavar "TIME",
         value defaultWaitingThreshold
@@ -217,7 +218,7 @@ parseStuckReportSettings = do
   stuckReportSettingThreshold <-
     setting
       [ help "stuck report threshold to consider stuck projects 'overdue'",
-        reader $ eitherReader $ parseTime . T.pack,
+        reader $ eitherReader $ (left errorBundlePretty . parseTime) . T.pack,
         name "threshold",
         metavar "TIME",
         value defaultStuckThreshold
@@ -259,7 +260,7 @@ parseWorkReportSettings = do
       foldl1 AndThen
         <$> setting
           [ help "The sorter to use to sort the rows",
-            reader $ eitherReader $ fmap (:| []) . parseSorter . T.pack,
+            reader $ eitherReader $ fmap (:| []) . left errorBundlePretty . parseSorter . T.pack,
             option,
             long "sorter",
             env "SORTER",
@@ -318,7 +319,7 @@ parseProjectionOptions :: Parser (NonEmpty Projection)
 parseProjectionOptions =
   setting
     [ help "The columns in the report",
-      reader $ commaSeparated $ eitherReader $ parseProjection . T.pack,
+      reader $ commaSeparated $ eitherReader $ (left errorBundlePretty . parseProjection) . T.pack,
       name "columns",
       metavar "COLUMNS",
       value defaultProjection
@@ -332,7 +333,7 @@ parseWorkTimeProperty =
   optional $
     setting
       [ help "The property to use to filter by time",
-        reader $ eitherReader $ parsePropertyName . T.pack,
+        reader $ eitherReader $ (left renderValidationChains . parsePropertyName) . T.pack,
         name "time-filter",
         metavar "PROPERTY_NAME"
       ]

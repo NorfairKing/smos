@@ -132,7 +132,7 @@ instance PersistField TZLabel where
   toPersistValue = toPersistValue . renderTZLabel
   fromPersistValue pv = do
     bs <- fromPersistValue pv
-    left T.pack $ parseTZLabel bs
+    left (T.pack . renderTZLabelParseError) $ parseTZLabel bs
 
 instance PersistFieldSql TZLabel where
   sqlType Proxy = sqlType (Proxy :: Proxy Text)

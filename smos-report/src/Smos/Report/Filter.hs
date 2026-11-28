@@ -42,6 +42,7 @@ import Path
 import Smos.Data
 import Smos.Report.Comparison
 import Smos.Report.Time hiding (P)
+import qualified Text.Megaparsec as MP
 import Text.Parsec.Combinator
 import Text.Parsec.Error
 import Text.Parsec.Pos
@@ -554,9 +555,29 @@ instance FilterOrd Timestamp
 
 class FilterArgument a where
   renderArgument :: a -> Text
-  parseArgument :: Text -> Either String a
+  parseArgument :: Text -> Either FilterArgumentParseError a
 
-parseArgumentPiece :: (FilterArgument a) => Piece -> Either String a
+data FilterArgumentParseError
+  = FilterArgumentParseErrorBool !Text
+  | FilterArgumentParseErrorWord !Text
+  | FilterArgumentParseErrorComparison !ComparisonParseError
+  | FilterArgumentParseErrorRelFile !Text
+  | FilterArgumentParseErrorInvalid ![ValidationChain]
+  | FilterArgumentParseErrorTimestamp !TimeParseError
+  | FilterArgumentParseErrorTime !(MP.ParseErrorBundle Text Void)
+  deriving (Show, Eq)
+
+renderFilterArgumentParseError :: FilterArgumentParseError -> String
+renderFilterArgumentParseError = \case
+  FilterArgumentParseErrorBool _ -> "Invalid bool"
+  FilterArgumentParseErrorWord _ -> "Invalid word"
+  FilterArgumentParseErrorComparison err -> renderComparisonParseError err
+  FilterArgumentParseErrorRelFile t -> show (InvalidRelFile (T.unpack t))
+  FilterArgumentParseErrorInvalid err -> renderValidationChains err
+  FilterArgumentParseErrorTimestamp err -> renderTimeParseError err
+  FilterArgumentParseErrorTime err -> MP.errorBundlePretty err
+
+parseArgumentPiece :: (FilterArgument a) => Piece -> Either FilterArgumentParseError a
 parseArgumentPiece = parseArgument . pieceText
 
 instance FilterArgument Bool where
@@ -567,51 +588,51 @@ instance FilterArgument Bool where
       "false" -> pure False
       "True" -> pure True
       "False" -> pure False
-      _ -> Left "Invalid bool"
+      t -> Left $ FilterArgumentParseErrorBool t
 
 instance FilterArgument Word where
   renderArgument = T.pack . show
-  parseArgument = maybe (Left "Invalid word") Right . readMaybe . T.unpack
+  parseArgument t = maybe (Left $ FilterArgumentParseErrorWord t) Right $ readMaybe $ T.unpack t
 
 instance FilterArgument Comparison where
   renderArgument = renderComparison
-  parseArgument = parseComparison
+  parseArgument = left FilterArgumentParseErrorComparison . parseComparison
 
 instance FilterArgument (Path Rel File) where
   renderArgument = T.pack . fromRelFile
-  parseArgument = left show . parseRelFile . T.unpack
+  parseArgument t = maybe (Left $ FilterArgumentParseErrorRelFile t) Right $ parseRelFile $ T.unpack t
 
 instance FilterArgument Header where
   renderArgument = headerText
-  parseArgument = parseHeader
+  parseArgument = left FilterArgumentParseErrorInvalid . parseHeader
 
 instance FilterArgument TodoState where
   renderArgument = todoStateText
-  parseArgument = parseTodoState
+  parseArgument = left FilterArgumentParseErrorInvalid . parseTodoState
 
 instance FilterArgument PropertyName where
   renderArgument = propertyNameText
-  parseArgument = parsePropertyName
+  parseArgument = left FilterArgumentParseErrorInvalid . parsePropertyName
 
 instance FilterArgument PropertyValue where
   renderArgument = propertyValueText
-  parseArgument = parsePropertyValue
+  parseArgument = left FilterArgumentParseErrorInvalid . parsePropertyValue
 
 instance FilterArgument TimestampName where
   renderArgument = timestampNameText
-  parseArgument = parseTimestampName
+  parseArgument = left FilterArgumentParseErrorInvalid . parseTimestampName
 
 instance FilterArgument Timestamp where
   renderArgument = timestampText
-  parseArgument = parseTimestampText
+  parseArgument = left FilterArgumentParseErrorTimestamp . parseTimestampText
 
 instance FilterArgument Tag where
   renderArgument = tagText
-  parseArgument = parseTag
+  parseArgument = left FilterArgumentParseErrorInvalid . parseTag
 
 instance FilterArgument Time where
   renderArgument = renderTimeShort
-  parseArgument = parseTime
+  parseArgument = left FilterArgumentParseErrorTime . parseTime
 
 instance Validity (Filter a) where
   -- [allow:HsValidateExtendsGeneric] Filter is a GADT, so it has no Generic instance to validate with.
@@ -958,7 +979,7 @@ data FilterTypeError
   | FTEUnOpExpected !Ast
   | FTEKeyWordExpected !Piece
   | FTEThisKeyWordExpected ![KeyWord] !KeyWord -- Expected, actual
-  | FTEArgumentExpected !Piece !String
+  | FTEArgumentExpected !Piece !FilterArgumentParseError
   | FTENoChoices
   deriving (Show)
 
@@ -993,7 +1014,7 @@ prettyFilterTypeError =
             [ "Expected an argument, but this piece failed to parse as one:",
               ppShow piece
             ],
-          err
+          renderFilterArgumentParseError err
         ]
     FTENoChoices -> "No choices leftover."
 

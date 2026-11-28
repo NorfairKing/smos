@@ -9,6 +9,7 @@ import Control.Monad.Logger
 import qualified Data.Map as M
 import qualified Data.Text as T
 import Data.Time
+import qualified Data.Yaml as Yaml
 import Path
 import Path.IO
 import Smos.Directory.Resolution
@@ -58,7 +59,10 @@ spec = do
             f <- resolveFile tdir "example"
             writeScheduleTemplate f scheduleTemplate
             result <- readScheduleTemplate f
-            result `shouldBe` Just (Right scheduleTemplate)
+            case result of
+              Nothing -> expectationFailure "The schedule template was not written."
+              Just (Left err) -> expectationFailure $ Yaml.prettyPrintParseException err
+              Just (Right actual) -> actual `shouldBe` scheduleTemplate
 
     it "updates the last update to the most recent run after scheduling" $
       forAllValid $ \sn ->
