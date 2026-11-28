@@ -130,7 +130,7 @@ parseSmosFilesRel dir =
             Nothing -> Left $ FileDoesntExist af
             Just errOrSmosFile ->
               case errOrSmosFile of
-                Left err -> Left $ SmosFileParseError af err
+                Left err -> Left $ SmosFileParseError af (renderSmosFileParseError err)
                 Right sf -> Right sf
     pure (rf, ei)
 

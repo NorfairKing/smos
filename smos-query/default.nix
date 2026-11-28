@@ -1,6 +1,6 @@
 { mkDerivation, aeson, aeson-pretty, autoexporter, base, bytestring
-, conduit, containers, genvalidity-sydtest, IntervalMap, lib, mtl
-, opt-env-conf, opt-env-conf-test, path, path-io
+, conduit, containers, genvalidity-sydtest, IntervalMap, lib
+, megaparsec, mtl, opt-env-conf, opt-env-conf-test, path, path-io
 , pretty-relative-time, safe-coloured-text
 , safe-coloured-text-terminfo, smos-cli, smos-data, smos-directory
 , smos-directory-gen, smos-report, sydtest, sydtest-discover, text
@@ -14,9 +14,9 @@ mkDerivation {
   isExecutable = true;
   libraryHaskellDepends = [
     aeson aeson-pretty base bytestring conduit containers IntervalMap
-    mtl opt-env-conf path pretty-relative-time safe-coloured-text
-    safe-coloured-text-terminfo smos-cli smos-data smos-directory
-    smos-report text time tz validity-path yaml
+    megaparsec mtl opt-env-conf path pretty-relative-time
+    safe-coloured-text safe-coloured-text-terminfo smos-cli smos-data
+    smos-directory smos-report text time tz validity-path yaml
   ];
   libraryToolDepends = [ autoexporter ];
   executableHaskellDepends = [ base ];

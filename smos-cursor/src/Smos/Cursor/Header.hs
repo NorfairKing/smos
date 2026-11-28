@@ -46,7 +46,7 @@ instance Validity HeaderCursor where
       [ genericValidate tc,
         decorate "The resulting Header is valid" $
           case parseHeader (rebuildTextCursor headerCursorTextCursor) of
-            Left err -> invalid err
+            Left err -> invalid (renderValidationChains err)
             Right t -> validate t
       ]
 

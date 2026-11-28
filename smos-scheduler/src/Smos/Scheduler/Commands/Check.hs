@@ -10,6 +10,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Text (Text)
 import qualified Data.Text as T
+import qualified Data.Yaml as Yaml
 import Path
 import Path.IO
 import Smos.CLI.Logging
@@ -91,7 +92,7 @@ scheduleItemTemplateCheck wd tf = do
   mErrOrTemplate <- liftIO $ readScheduleTemplate f
   case mErrOrTemplate of
     Nothing -> emitScheduleError $ ScheduleErrorMissingTemplateFile f
-    Just (Left err) -> emitScheduleError $ ScheduleErrorUnreadableTemplateFile f err
+    Just (Left err) -> emitScheduleError $ ScheduleErrorUnreadableTemplateFile f (Yaml.prettyPrintParseException err)
     Just (Right template) -> do
       errOrRendered <- liftIO $ runRenderNow $ renderTemplate template
       case errOrRendered of

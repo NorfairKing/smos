@@ -188,6 +188,6 @@ postBookUserDetailsR username = do
 timeZoneLabelField :: Field Handler TZLabel
 timeZoneLabelField =
   checkMMap
-    (pure . left T.pack . parseTZLabel)
+    (pure . left (T.pack . renderTZLabelParseError) . parseTZLabel)
     renderTZLabel
     textField

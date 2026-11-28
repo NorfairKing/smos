@@ -50,7 +50,7 @@ instance HasCodec Time where
     named "Time" $
       dimapCodec f g $
         eitherCodec
-          ( bimapCodec parseTime renderTime codec
+          ( bimapCodec (left errorBundlePretty . parseTime) renderTime codec
               Autodocodec.<??> [ "Time string, for example:",
                                  " 2s",
                                  " 2 seconds",
@@ -80,7 +80,7 @@ instance HasParser Time where
     setting
       [ help "A filter to filter by time",
         argument,
-        reader $ eitherReader (parseTime . T.pack),
+        reader $ eitherReader ((left errorBundlePretty . parseTime) . T.pack),
         env "TIME",
         conf "time",
         metavar "TIME_FILTER"
@@ -105,8 +105,8 @@ timeNominalDiffTime = realToFrac . timeSeconds
 time :: Text -> Maybe Time
 time = parseMaybe timeP
 
-parseTime :: Text -> Either String Time
-parseTime = left errorBundlePretty . parse timeP "time string"
+parseTime :: Text -> Either (ParseErrorBundle Text Void) Time
+parseTime = parse timeP "time string"
 
 timeP :: P Time
 timeP = do

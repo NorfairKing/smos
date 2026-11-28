@@ -116,7 +116,7 @@ renderTagTemplate tg = do
 renderTextTemplate :: Text -> Render Text
 renderTextTemplate t =
   case parseTimeTemplate t of
-    Left err -> renderFail $ RenderErrorTemplateParseError t err
+    Left err -> renderFail $ RenderErrorTemplateParseError t (renderTimeTemplateParseError err)
     Right templ -> renderTimeTemplateNow templ
 
 renderDestinationPathTemplate :: DestinationPathTemplate -> Render (Path Rel File)
@@ -126,7 +126,7 @@ renderPathTemplate :: Path Rel File -> Render (Path Rel File)
 renderPathTemplate rf = do
   let s = fromRelFile rf
   case parseTimeTemplate (T.pack s) of
-    Left err -> renderFail $ RenderErrorTemplateParseError (T.pack s) err
+    Left err -> renderFail $ RenderErrorTemplateParseError (T.pack s) (renderTimeTemplateParseError err)
     Right templ -> do
       t' <- renderTimeTemplateNow templ
       case parseRelFile (T.unpack t') of

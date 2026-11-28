@@ -8,6 +8,7 @@
 module Smos.CLI.Colour where
 
 import Autodocodec
+import Control.Arrow (left)
 import OptEnvConf
 import Text.Colour
 import Text.Colour.Code
@@ -63,28 +64,7 @@ instance HasCodec Colour where
         Colour24Bit r g b -> Right (Right (r, g, b))
       colour8Codec =
         bimapCodec
-          ( \t -> do
-              let colourCase :: String -> Either String TerminalColour
-                  colourCase = \case
-                    "black" -> Right Black
-                    "red" -> Right Red
-                    "green" -> Right Green
-                    "yellow" -> Right Yellow
-                    "blue" -> Right Blue
-                    "magenta" -> Right Magenta
-                    "cyan" -> Right Cyan
-                    "white" -> Right White
-                    s -> Left $ concat ["Unknown colour: ", s]
-              case words t of
-                [colourStr] -> (,) Dull <$> colourCase colourStr
-                [intensityStr, colourStr] -> do
-                  intensity <- case intensityStr of
-                    "bright" -> Right Bright
-                    "dull" -> Right Dull
-                    _ -> Left $ concat ["Unknown colour intensity: ", intensityStr]
-                  (,) intensity <$> colourCase colourStr
-                _ -> Left "Specify a terminal colour as two words, e. g. 'dull red' or 'bright blue'."
-          )
+          (left renderColour8ParseError . parseColour8)
           ( \(intensity, colour8) ->
               mconcat
                 [ case intensity of
@@ -142,3 +122,37 @@ parseColourSettings = subAll "colour" $ do
         value $ colourSettingBackground defaultColourSettings
       ]
   pure ColourSettings {..}
+
+data Colour8ParseError
+  = Colour8ParseErrorUnknownColour !String
+  | Colour8ParseErrorUnknownIntensity !String
+  | Colour8ParseErrorNotOneOrTwoWords
+
+renderColour8ParseError :: Colour8ParseError -> String
+renderColour8ParseError = \case
+  Colour8ParseErrorUnknownColour s -> concat ["Unknown colour: ", s]
+  Colour8ParseErrorUnknownIntensity s -> concat ["Unknown colour intensity: ", s]
+  Colour8ParseErrorNotOneOrTwoWords -> "Specify a terminal colour as two words, e. g. 'dull red' or 'bright blue'."
+
+parseColour8 :: String -> Either Colour8ParseError (ColourIntensity, TerminalColour)
+parseColour8 t = do
+  let colourCase :: String -> Either Colour8ParseError TerminalColour
+      colourCase = \case
+        "black" -> Right Black
+        "red" -> Right Red
+        "green" -> Right Green
+        "yellow" -> Right Yellow
+        "blue" -> Right Blue
+        "magenta" -> Right Magenta
+        "cyan" -> Right Cyan
+        "white" -> Right White
+        s -> Left $ Colour8ParseErrorUnknownColour s
+  case words t of
+    [colourStr] -> (,) Dull <$> colourCase colourStr
+    [intensityStr, colourStr] -> do
+      intensity <- case intensityStr of
+        "bright" -> Right Bright
+        "dull" -> Right Dull
+        _ -> Left $ Colour8ParseErrorUnknownIntensity intensityStr
+      (,) intensity <$> colourCase colourStr
+    _ -> Left Colour8ParseErrorNotOneOrTwoWords

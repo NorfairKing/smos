@@ -12,6 +12,7 @@ module Smos.JobHunt.OptParse
   )
 where
 
+import Control.Arrow (left)
 import Control.Monad.Logger
 import Data.Maybe
 import Data.Password.Bcrypt
@@ -27,6 +28,7 @@ import Smos.CLI.OptParse
 import Smos.Data
 import Smos.Directory.Resolution
 import Smos.Report.Time
+import Text.Megaparsec (errorBundlePretty)
 
 getInstructions :: IO Instructions
 getInstructions = runSettingsParser version "Smos' jobhunt tool"
@@ -294,7 +296,7 @@ parseSettings = do
     optional $
       setting
         [ help "The goal for initialised projects",
-          reader $ eitherReader $ parsePropertyValue . T.pack,
+          reader $ eitherReader $ (left renderValidationChains . parsePropertyValue) . T.pack,
           name "goal",
           short 'g',
           metavar "PROPERTY_VALUE"
@@ -304,7 +306,7 @@ parseSettings = do
       sub $
         setting
           [ help "The waiting threshold initialised projects",
-            reader $ eitherReader $ parseTime . T.pack,
+            reader $ eitherReader $ (left errorBundlePretty . parseTime) . T.pack,
             name "waiting-threshold",
             short 'w',
             metavar "TIME"

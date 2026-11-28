@@ -19,7 +19,7 @@ main :: IO ()
 main = do
   here <- getCurrentDir
   Criterion.defaultMain
-    [ bench "readSmosFile" $ nfIO $ readSmosFile $ here </> [relfile|test_resources/golden/single-complex-entry.smos|],
+    [ bench "readSmosFile" $ nfIO $ fmap (fmap (either (Left . renderSmosFileParseError) Right)) $ readSmosFile $ here </> [relfile|test_resources/golden/single-complex-entry.smos|],
       bgroup
         "generators"
         [ genValidBench @Header,

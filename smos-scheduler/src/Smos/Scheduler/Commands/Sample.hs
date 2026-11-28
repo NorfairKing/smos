@@ -7,6 +7,7 @@ import Control.Monad.Logger
 import qualified Data.ByteString as SB
 import qualified Data.List.NonEmpty as NE
 import qualified Data.Text as T
+import qualified Data.Yaml as Yaml
 import Path
 import Smos.CLI.Logging
 import Smos.Data
@@ -30,7 +31,7 @@ sample Settings {..} templateFile mdpt = runFilteredLogger setLogLevel $ do
                   [ "unparseable template:",
                     fromAbsFile templateFile
                   ],
-                err
+                Yaml.prettyPrintParseException err
               ]
       Right template -> do
         let renderTemplateAndPath :: Render (SmosFile, Maybe (Path Rel File))

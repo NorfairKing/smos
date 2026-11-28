@@ -22,7 +22,7 @@ spec = do
         forall a.
         (FromJSON a) =>
         Path Abs File ->
-        IO (Either String a)
+        IO (Either SmosDataParseError a)
       readFileByExtension tf = do
         let p =
               case fileExtension tf of
@@ -41,7 +41,7 @@ spec = do
       shouldSucceedInParsingByExtension tf = do
         errOrSmosFile <- readFileByExtension @a tf
         case errOrSmosFile of
-          Left err -> expectationFailure err
+          Left err -> expectationFailure $ renderSmosDataParseError err
           Right sf -> shouldBeValid sf
   let shouldFailToParse ::
         forall a.
@@ -52,7 +52,7 @@ spec = do
         errOrSmosFile <- readFileByExtension @a tf
         errFile <- addExtension ".error" tf
         case errOrSmosFile of
-          Left err -> pure $ pureGoldenStringFile (fromAbsFile errFile) err
+          Left err -> pure $ pureGoldenStringFile (fromAbsFile errFile) (renderSmosDataParseError err)
           Right sf -> expectationFailure $ unwords ["Should have failed, but got this smos file:", ppShow sf]
   let matchingExtensions :: [String]
       matchingExtensions =
@@ -90,7 +90,7 @@ spec = do
         mErrOrSf <- readSmosFile tf
         case mErrOrSf of
           Nothing -> expectationFailure "Impossible, hopefully."
-          Just (Left err) -> expectationFailure err
+          Just (Left err) -> expectationFailure (renderSmosFileParseError err)
           Just (Right sf) -> shouldBeValid sf
   forMatchingFilesIn [reldir|test_resources/success/file|] $ \tf ->
     it (concat [fromAbsFile tf, " succesfully parses as .smos"]) $

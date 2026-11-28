@@ -78,5 +78,5 @@ spec = do
           parseSorter (renderSorter sorter) `shouldBe` Right sorter
         it "roundtrips and back" $
           case parseSorter (renderSorter sorter) of
-            Left err -> expectationFailure err
+            Left err -> expectationFailure (errorBundlePretty err)
             Right sorter' -> renderSorter sorter' `shouldBe` renderSorter sorter

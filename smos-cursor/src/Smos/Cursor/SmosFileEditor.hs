@@ -34,7 +34,7 @@ data SmosFileEditorCursor = SmosFileEditorCursor
   deriving (Generic)
 
 -- | Left if there was a problem while reading
-startSmosFileEditorCursor :: (MonadResource m) => Path Abs File -> m (Maybe (Either String SmosFileEditorCursor))
+startSmosFileEditorCursor :: (MonadResource m) => Path Abs File -> m (Maybe (Either SmosFileParseError SmosFileEditorCursor))
 startSmosFileEditorCursor p = do
   (rk, mfl) <- tryLockSmosFile p
   forM mfl $ \fl -> do

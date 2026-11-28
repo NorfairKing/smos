@@ -23,7 +23,6 @@ module Smos.Scheduler.Schedule
 where
 
 import Autodocodec
-import Control.Arrow (left)
 import Control.Monad
 import Data.Aeson (FromJSON, ToJSON)
 import qualified Data.ByteString as SB
@@ -201,8 +200,8 @@ writeScheduleTemplate p a = do
   ensureDir $ parent p
   writeBinaryFileDurableAtomic (fromAbsFile p) (Yaml.encode a)
 
-readScheduleTemplate :: Path Abs File -> IO (Maybe (Either String ScheduleTemplate))
+readScheduleTemplate :: Path Abs File -> IO (Maybe (Either Yaml.ParseException ScheduleTemplate))
 readScheduleTemplate f = do
   mContents <- forgivingAbsence $ SB.readFile $ fromAbsFile f
   forM mContents $ \cts ->
-    pure $ left Yaml.prettyPrintParseException $ Yaml.decodeEither' cts
+    pure $ Yaml.decodeEither' cts

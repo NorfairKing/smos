@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
@@ -8,6 +9,7 @@ module Smos.CLI.Logging
 where
 
 import Autodocodec
+import Control.Arrow (left)
 import Control.Monad.IO.Class
 import Control.Monad.Logger
 import qualified Data.Text as T
@@ -22,7 +24,7 @@ runFilteredLogger logLevel =
 instance HasCodec LogLevel where
   codec =
     named "LogLevel" $
-      bimapCodec parseLogLevel renderLogLevel codec
+      bimapCodec (left renderLogLevelParseError . parseLogLevel) renderLogLevel codec
         <??> [ "The log level to use, options:",
                T.pack $ show $ map renderLogLevel logLevelOptions
              ]
@@ -33,7 +35,7 @@ instance OptEnvConf.HasParser LogLevel where
       concat
         [ [ OptEnvConf.help "Minimal severity of log messages",
             name "log-level",
-            reader $ OptEnvConf.eitherReader parseLogLevel,
+            reader $ OptEnvConf.eitherReader (left renderLogLevelParseError . parseLogLevel),
             OptEnvConf.metavar "LOG_LEVEL",
             valueWithShown renderLogLevel LevelInfo
           ],
@@ -43,9 +45,15 @@ instance OptEnvConf.HasParser LogLevel where
 logLevelOptions :: [LogLevel]
 logLevelOptions = [LevelDebug, LevelInfo, LevelWarn, LevelError]
 
-parseLogLevel :: String -> Either String LogLevel
+newtype LogLevelParseError = LogLevelParseErrorUnknown String
+
+renderLogLevelParseError :: LogLevelParseError -> String
+renderLogLevelParseError = \case
+  LogLevelParseErrorUnknown s -> concat ["Unknown log level: ", show s]
+
+parseLogLevel :: String -> Either LogLevelParseError LogLevel
 parseLogLevel s = case readMaybe $ concat ["Level", s] of
-  Nothing -> Left $ unwords [concat ["Unknown log level: ", show s]]
+  Nothing -> Left $ LogLevelParseErrorUnknown s
   Just ll -> Right ll
 
 renderLogLevel :: LogLevel -> String

@@ -8,6 +8,7 @@ module Smos.Single.OptParse
   )
 where
 
+import Control.Arrow (left)
 import qualified Data.Text as T
 import OptEnvConf
 import Path
@@ -43,7 +44,7 @@ parseSettings = withSmosConfig $ do
     setting
       [ help "The task. Pass any number of arguments and they will be interpreted as the task together.",
         argument,
-        reader $ eitherReader $ parseHeader . T.pack,
+        reader $ eitherReader $ (left renderValidationChains . parseHeader) . T.pack,
         metavar "TASK"
       ]
   setTaskFile <-

@@ -1,5 +1,6 @@
 {-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
+{-# LANGUAGE LambdaCase #-}
 
 module Smos.Server.DB.Compressed where
 
@@ -7,7 +8,6 @@ import Codec.Compression.Zstd as Zstd
 import Data.ByteString
 import qualified Data.ByteString as SB
 import Data.Proxy
-import Data.Text (Text)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
 import Data.Word
@@ -22,15 +22,23 @@ newtype Compressed = Compressed {compressedByteString :: ByteString}
 compressByteString :: Int -> ByteString -> Compressed
 compressByteString level = Compressed . Zstd.compress level
 
-decompressByteString :: Compressed -> Either Text ByteString
+-- | What zstd says went wrong, which it only says as text.
+newtype DecompressionError = DecompressionErrorZstd String
+  deriving (Show, Eq)
+
+renderDecompressionError :: DecompressionError -> String
+renderDecompressionError = \case
+  DecompressionErrorZstd s -> s
+
+decompressByteString :: Compressed -> Either DecompressionError ByteString
 decompressByteString (Compressed bs) = case Zstd.decompress bs of
   Skip -> Right SB.empty
-  Error s -> Left (T.pack s)
+  Error s -> Left $ DecompressionErrorZstd s
   Decompress res -> Right res
 
 decompressByteStringOrErrorMessage :: Compressed -> ByteString
 decompressByteStringOrErrorMessage c = case decompressByteString c of
-  Left err -> TE.encodeUtf8 err
+  Left err -> TE.encodeUtf8 $ T.pack $ renderDecompressionError err
   Right res -> res
 
 -- The fromIntegral is safe because it is Int -> Word64
