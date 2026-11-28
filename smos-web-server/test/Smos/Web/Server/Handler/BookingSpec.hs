@@ -21,6 +21,44 @@ import Test.Syd.Yesod
 
 spec :: Spec
 spec = do
+  let dummyBookingSettings :: BookingSettings
+      dummyBookingSettings =
+        BookingSettings
+          { bookingSettingName = "John Doe",
+            bookingSettingEmailAddress = "user@example.com",
+            bookingSettingTimeZone = UTC,
+            bookingSettingAllowedDurations = S.singleton 30,
+            bookingSettingMinimumDaysAhead = 0,
+            bookingSettingMaximumDaysAhead = 7,
+            bookingSettingEarliestTimeOfDay = TimeOfDay 9 0 0,
+            bookingSettingLatestTimeOfDay = TimeOfDay 17 0 0,
+            bookingSettingAllowedDays = S.fromList [Monday, Tuesday, Wednesday, Thursday, Friday]
+          }
+  let setupBookingSettings :: Username -> Text -> BookingSettings -> YesodClientM App ()
+      setupBookingSettings username password bookingSettings = do
+        cenv <- asks $ appAPIClientEnv . yesodClientSite
+        let syncRequest =
+              SyncRequest
+                { syncRequestItems =
+                    Mergeful.initialSyncRequest
+                      { Mergeful.syncRequestNewItems =
+                          M.singleton
+                            bookingFilePath
+                            SyncFile {syncFileContents = Yaml.encode bookingSettings}
+                      }
+                }
+        _ <- liftIO $
+          testClient cenv $ do
+            errOrToken <-
+              clientLogin
+                Login
+                  { loginUsername = username,
+                    loginPassword = password
+                  }
+            case errOrToken of
+              Left err -> liftIO $ expectationFailure $ show err
+              Right token -> clientPostSync token syncRequest
+        pure ()
   smosWebServerSpec $ do
     it "is possible to fetch BookingsR and get a 200 response after loggin in" $ \yc ->
       withAnyFreshAccount_ yc $ do
@@ -105,43 +143,3 @@ spec = do
           addPostParam "utc-day" $ T.pack $ formatTime defaultTimeLocale "%F" day
           addPostParam "utc-time-of-day" $ T.pack $ formatTime defaultTimeLocale "%H:%M" $ TimeOfDay 16 00 00
         statusIs 200
-
-dummyBookingSettings :: BookingSettings
-dummyBookingSettings =
-  BookingSettings
-    { bookingSettingName = "John Doe",
-      bookingSettingEmailAddress = "user@example.com",
-      bookingSettingTimeZone = UTC,
-      bookingSettingAllowedDurations = S.singleton 30,
-      bookingSettingMinimumDaysAhead = 0,
-      bookingSettingMaximumDaysAhead = 7,
-      bookingSettingEarliestTimeOfDay = TimeOfDay 9 0 0,
-      bookingSettingLatestTimeOfDay = TimeOfDay 17 0 0,
-      bookingSettingAllowedDays = S.fromList [Monday, Tuesday, Wednesday, Thursday, Friday]
-    }
-
-setupBookingSettings :: Username -> Text -> BookingSettings -> YesodClientM App ()
-setupBookingSettings username password bookingSettings = do
-  cenv <- asks $ appAPIClientEnv . yesodClientSite
-  let syncRequest =
-        SyncRequest
-          { syncRequestItems =
-              Mergeful.initialSyncRequest
-                { Mergeful.syncRequestNewItems =
-                    M.singleton
-                      bookingFilePath
-                      SyncFile {syncFileContents = Yaml.encode bookingSettings}
-                }
-          }
-  _ <- liftIO $
-    testClient cenv $ do
-      errOrToken <-
-        clientLogin
-          Login
-            { loginUsername = username,
-              loginPassword = password
-            }
-      case errOrToken of
-        Left err -> liftIO $ expectationFailure $ show err
-        Right token -> clientPostSync token syncRequest
-  pure ()

@@ -20,6 +20,24 @@ import Text.Megaparsec
 
 spec :: Spec
 spec = do
+  let parseJust :: (Show a, Eq a) => P a -> Text -> a -> Expectation
+      parseJust p s res =
+        case parse (p <* eof) "test input" s of
+          Left err ->
+            expectationFailure $
+              unlines ["P failed on input", show s, "with error", errorBundlePretty err]
+          Right out -> out `shouldBe` res
+  let parseJustSpec :: (Show a, Eq a) => P a -> Text -> a -> Spec
+      parseJustSpec p s res = it (unwords ["parses", show s, "as", show res]) $ parseJust p s res
+  let parsesValid :: (Show a, Validity a) => P a -> Text -> Expectation
+      parsesValid p s =
+        case parse (p <* eof) "test input" s of
+          Left _ -> pure ()
+          Right out -> shouldBeValid out
+  let parsesValidSpec :: (Show a, Validity a) => P a -> Spec
+      parsesValidSpec p = do
+        it "only parses valid values" $ forAllValid $ parsesValid p
+        it "only parses valid values from rendered sorters" $ forAllValid $ \s -> parsesValid p (renderSorter s)
   genValidSpec @Sorter
   jsonSpec @Sorter
   describe "sorterOrdering" $
@@ -62,25 +80,3 @@ spec = do
           case parseSorter (renderSorter sorter) of
             Left err -> expectationFailure err
             Right sorter' -> renderSorter sorter' `shouldBe` renderSorter sorter
-
-parseJustSpec :: (Show a, Eq a) => P a -> Text -> a -> Spec
-parseJustSpec p s res = it (unwords ["parses", show s, "as", show res]) $ parseJust p s res
-
-parsesValidSpec :: (Show a, Validity a) => P a -> Spec
-parsesValidSpec p = do
-  it "only parses valid values" $ forAllValid $ parsesValid p
-  it "only parses valid values from rendered sorters" $ forAllValid $ \s -> parsesValid p (renderSorter s)
-
-parseJust :: (Show a, Eq a) => P a -> Text -> a -> Expectation
-parseJust p s res =
-  case parse (p <* eof) "test input" s of
-    Left err ->
-      expectationFailure $
-        unlines ["P failed on input", show s, "with error", errorBundlePretty err]
-    Right out -> out `shouldBe` res
-
-parsesValid :: (Show a, Validity a) => P a -> Text -> Expectation
-parsesValid p s =
-  case parse (p <* eof) "test input" s of
-    Left _ -> pure ()
-    Right out -> shouldBeValid out

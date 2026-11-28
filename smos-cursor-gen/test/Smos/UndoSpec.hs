@@ -17,6 +17,19 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  let composePops :: (a -> Maybe (b, c)) -> (c -> Maybe (d, e)) -> a -> Maybe e
+      composePops func1 func2 a = do
+        (_, c) <- func1 a
+        (_, e) <- func2 c
+        pure e
+  let applyIntRedo :: IntAction -> Int -> Int
+      applyIntRedo = \case
+        Add i -> (\x -> x + i)
+        Sub i -> (\x -> x - i)
+  let applyIntUndo :: IntAction -> Int -> Int
+      applyIntUndo = \case
+        Add i -> (\x -> x - i)
+        Sub i -> (\x -> x + i)
   genValidSpec @(UndoStack Int)
   describe "emptyUndoStack" $ it "is valid" $ shouldBeValid (emptyUndoStack @Int)
   describe "undoStackPush" $ do
@@ -65,12 +78,6 @@ spec = do
               Nothing -> pure () -- Stack too shont to check anything.
               Just (ra, _) -> applyIntRedo ra (applyIntUndo ua is) `shouldBe` is
 
-composePops :: (a -> Maybe (b, c)) -> (c -> Maybe (d, e)) -> a -> Maybe e
-composePops func1 func2 a = do
-  (_, c) <- func1 a
-  (_, e) <- func2 c
-  pure e
-
 data IntAction = Add !Int | Sub !Int
   deriving (Show, Generic)
 
@@ -79,13 +86,3 @@ instance Validity IntAction
 instance GenValid IntAction where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-applyIntRedo :: IntAction -> Int -> Int
-applyIntRedo = \case
-  Add i -> (\x -> x + i)
-  Sub i -> (\x -> x - i)
-
-applyIntUndo :: IntAction -> Int -> Int
-applyIntUndo = \case
-  Add i -> (\x -> x - i)
-  Sub i -> (\x -> x + i)

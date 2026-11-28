@@ -17,6 +17,25 @@ import Test.Syd
 
 spec :: Spec
 spec = do
+  let goldenFormatsSpec ::
+        String ->
+        Path Rel File ->
+        SmosFile ->
+        Spec
+      goldenFormatsSpec name f sf = do
+        let formats = [".smos", ".yaml", ".json", ".pretty-json"]
+        let encodeAs = \case
+              ".smos" -> smosFileYamlBS
+              ".yaml" -> smosFileYamlBS
+              ".json" -> LB.toStrict . smosFileJSONBS
+              ".pretty-json" -> LB.toStrict . smosFileJSONPrettyBS
+              s -> error $ concat ["unknown format:", s]
+        forM_ formats $ \format ->
+          it (unwords ["outputs the", show name, "as", format, "the same as before"]) $ do
+            versionDir <- parseRelDir (concat ["v", Version.toString currentDataVersion])
+            fileWithFormat <- addExtension format f
+            let goldenFile = [reldir|test_resources/compatibility|] </> versionDir </> fileWithFormat
+            pure (pureGoldenByteStringFile (fromRelFile goldenFile) (encodeAs format sf)) :: IO (GoldenTest ByteString)
   goldenFormatsSpec "Empty" [relfile|empty|] emptySmosFile
   goldenFormatsSpec
     "Single simple entry"
@@ -103,23 +122,3 @@ spec = do
             []
         ]
     )
-
-goldenFormatsSpec ::
-  String ->
-  Path Rel File ->
-  SmosFile ->
-  Spec
-goldenFormatsSpec name f sf = do
-  let formats = [".smos", ".yaml", ".json", ".pretty-json"]
-  let encodeAs = \case
-        ".smos" -> smosFileYamlBS
-        ".yaml" -> smosFileYamlBS
-        ".json" -> LB.toStrict . smosFileJSONBS
-        ".pretty-json" -> LB.toStrict . smosFileJSONPrettyBS
-        s -> error $ concat ["unknown format:", s]
-  forM_ formats $ \format ->
-    it (unwords ["outputs the", show name, "as", format, "the same as before"]) $ do
-      versionDir <- parseRelDir (concat ["v", Version.toString currentDataVersion])
-      fileWithFormat <- addExtension format f
-      let goldenFile = [reldir|test_resources/compatibility|] </> versionDir </> fileWithFormat
-      pure (pureGoldenByteStringFile (fromRelFile goldenFile) (encodeAs format sf)) :: IO (GoldenTest ByteString)

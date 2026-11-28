@@ -33,6 +33,43 @@ import Text.Parsec
 
 spec :: Spec
 spec = do
+  let tcSpec :: (Show a, Eq a) => TC a -> Ast -> a -> Spec
+      tcSpec tc ast a =
+        it (unwords ["succesfully type-checks", show ast, "into", show a]) $
+          case tc ast of
+            Left err -> expectationFailure $ T.unpack $ prettyFilterTypeError err
+            Right r -> r `shouldBe` a
+  let parsesValidSpec ::
+        (Show a, Validity a, Show s, Stream s Identity m, GenValid s) => Parsec s () a -> Spec
+      parsesValidSpec parser =
+        it "produces valid values whenever parsing succeeds" $
+          forAllValid $
+            \input ->
+              let isRight = \case
+                    Right _ -> True
+                    Left _ -> False
+                  res = parse parser "test input" input
+               in cover 10 (isRight res) "parses" $
+                    case res of
+                      Left _ -> pure ()
+                      Right actual -> shouldBeValid actual
+  let parseSuccess :: (Show a, Eq a, Stream s Identity m) => Parsec s () a -> s -> a -> Expectation
+      parseSuccess parser input expected =
+        case parse parser "test input" input of
+          Left pe -> expectationFailure $ show pe
+          Right actual -> actual `shouldBe` expected
+  let parseSuccessSpec :: (Show a, Eq a, Show s, Stream s Identity m) => Parsec s () a -> s -> a -> Spec
+      parseSuccessSpec parser input expected =
+        it (unwords ["succesfully parses", show input, "into", show expected]) $
+          parseSuccess parser input expected
+  let filterArgumentSpec ::
+        forall a.
+        (Show a, Eq a, GenValid a, FilterArgument a) =>
+        Spec
+      filterArgumentSpec =
+        specify "parseArgument and renderArgument are inverses" $
+          forAllValid $ \a ->
+            parseArgument (renderArgument (a :: a)) `shouldBe` Right (a :: a)
   genValidSpec @Paren
   genValidSpec @BinOp
   genValidSpec @Piece
@@ -867,45 +904,3 @@ spec = do
                      in context ctx $
                           filterPredicate (conciseFilter `asTypeOf` entryFilter) tup
                             `shouldBe` filterPredicate (explicitFilter `asTypeOf` entryFilter) tup
-
-tcSpec :: (Show a, Eq a) => TC a -> Ast -> a -> Spec
-tcSpec tc ast a =
-  it (unwords ["succesfully type-checks", show ast, "into", show a]) $
-    case tc ast of
-      Left err -> expectationFailure $ T.unpack $ prettyFilterTypeError err
-      Right r -> r `shouldBe` a
-
-parsesValidSpec ::
-  (Show a, Validity a, Show s, Stream s Identity m, GenValid s) => Parsec s () a -> Spec
-parsesValidSpec parser =
-  it "produces valid values whenever parsing succeeds" $
-    forAllValid $
-      \input ->
-        let isRight = \case
-              Right _ -> True
-              Left _ -> False
-            res = parse parser "test input" input
-         in cover 10 (isRight res) "parses" $
-              case res of
-                Left _ -> pure ()
-                Right actual -> shouldBeValid actual
-
-parseSuccessSpec :: (Show a, Eq a, Show s, Stream s Identity m) => Parsec s () a -> s -> a -> Spec
-parseSuccessSpec parser input expected =
-  it (unwords ["succesfully parses", show input, "into", show expected]) $
-    parseSuccess parser input expected
-
-parseSuccess :: (Show a, Eq a, Stream s Identity m) => Parsec s () a -> s -> a -> Expectation
-parseSuccess parser input expected =
-  case parse parser "test input" input of
-    Left pe -> expectationFailure $ show pe
-    Right actual -> actual `shouldBe` expected
-
-filterArgumentSpec ::
-  forall a.
-  (Show a, Eq a, GenValid a, FilterArgument a) =>
-  Spec
-filterArgumentSpec =
-  specify "parseArgument and renderArgument are inverses" $
-    forAllValid $ \a ->
-      parseArgument (renderArgument (a :: a)) `shouldBe` Right (a :: a)

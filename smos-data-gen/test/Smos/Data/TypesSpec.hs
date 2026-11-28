@@ -26,6 +26,24 @@ import Test.Syd.Validity.Utils
 
 spec :: Spec
 spec = do
+  let genJSONValid ::
+        forall a.
+        (Validity a, Show a, Typeable a, FromJSON a) =>
+        Gen JSON.Value ->
+        Spec
+      genJSONValid gen =
+        describe (unwords ["JSON", nameOf @a]) $
+          it "parses every value into a valid value" $
+            forAll gen $
+              \j ->
+                case fromJSON j of
+                  JSON.Error _ -> pure ()
+                  JSON.Success h -> shouldBeValid (h :: a)
+  let textLikeJSONValid ::
+        forall a.
+        (Validity a, Show a, Typeable a, FromJSON a) =>
+        Spec
+      textLikeJSONValid = genJSONValid @a $ JSON.String <$> genValid
   genValidSpec @Version
   jsonSpec @Version
   genValidSpec @(Versioned Header)
@@ -205,23 +223,3 @@ spec = do
   genValidSpec @SmosFile
   ordSpec @SmosFile
   jsonSpec @SmosFile
-
-textLikeJSONValid ::
-  forall a.
-  (Validity a, Show a, Typeable a, FromJSON a) =>
-  Spec
-textLikeJSONValid = genJSONValid @a $ JSON.String <$> genValid
-
-genJSONValid ::
-  forall a.
-  (Validity a, Show a, Typeable a, FromJSON a) =>
-  Gen JSON.Value ->
-  Spec
-genJSONValid gen =
-  describe (unwords ["JSON", nameOf @a]) $
-    it "parses every value into a valid value" $
-      forAll gen $
-        \j ->
-          case fromJSON j of
-            JSON.Error _ -> pure ()
-            JSON.Success h -> shouldBeValid (h :: a)
