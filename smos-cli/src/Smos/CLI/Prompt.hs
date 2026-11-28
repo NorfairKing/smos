@@ -17,15 +17,16 @@ where
 import Control.Exception
 import Control.Monad
 import Data.Maybe
-import Data.Text
-import qualified Data.Text.IO as T
+import Data.Text (Text)
+import qualified Data.Text as T
+import qualified Data.Text.IO as TIO
 import Data.Validity
 import GHC.Generics (Generic)
 import System.IO (hFlush, hGetEcho, hSetEcho, stdin, stdout)
 
 promptYesNo :: YesNo -> Text -> IO YesNo
 promptYesNo def p = do
-  rs <- prompt $ p <> " " <> yesNoPromptText def
+  rs <- prompt $ T.pack (concat [T.unpack p, " ", T.unpack (yesNoPromptText def)])
   pure $ fromMaybe def $ parseYesNo rs
 
 data YesNo
@@ -68,10 +69,10 @@ promptSecret = promptRaw False
 
 promptRaw :: Bool -> Text -> IO Text
 promptRaw b p = do
-  T.putStr p
-  T.putStr " > "
+  TIO.putStr p
+  TIO.putStr " > "
   hFlush stdout
-  pass <- withEcho b T.getLine
+  pass <- withEcho b TIO.getLine
   unless b $ putChar '\n'
   return pass
 

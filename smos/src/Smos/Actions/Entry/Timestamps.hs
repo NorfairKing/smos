@@ -48,7 +48,7 @@ allTimestampsUsingCharActions = [timestampsInsert, timestampsAppend]
 timestampsSelect :: TimestampName -> Action
 timestampsSelect tsn =
   Action
-    { actionName = "timestampsSelect_" <> ActionName t,
+    { actionName = mconcat ["timestampsSelect_", ActionName t],
       actionFunc = do
         modifyMTimestampsCursorSM $ \mtsc -> do
           lt <- liftIO getLocalTime
@@ -59,7 +59,7 @@ timestampsSelect tsn =
                 Just tsc -> timestampsCursorSelectOrAdd tsn lt tsc
         modifyEntryCursor entryCursorSelectTimestamps
         unrecordFileCursorHistory,
-      actionDescription = "Select a timestamp for name " <> t
+      actionDescription = mconcat ["Select a timestamp for name ", t]
     }
   where
     t = timestampNameText tsn

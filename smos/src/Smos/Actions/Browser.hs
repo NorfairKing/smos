@@ -5,6 +5,7 @@ module Smos.Actions.Browser where
 
 import Cursor.FileOrDir
 import Data.Text (Text)
+import qualified Data.Text as T
 import Path
 import Smos.Actions.File
 import Smos.Actions.Utils
@@ -275,7 +276,7 @@ selectBrowserSide = selectBrowserHelper "Side" (fmap (</> [reldir|side|]) . reso
 selectBrowserHelper :: Text -> (DirectorySettings -> IO (Path Abs Dir)) -> Action
 selectBrowserHelper dirName dirFunc =
   Action
-    { actionName = ActionName $ "selectBrowser" <> dirName,
+    { actionName = ActionName $ T.pack (concat ["selectBrowser", T.unpack dirName]),
       actionFunc = modifyEditorCursorS $ \ec -> do
         saveCurrentSmosFile
         closeCurrentFile
@@ -298,7 +299,7 @@ selectBrowserHelper dirName dirFunc =
               editorCursorFileCursor = Nothing,
               editorCursorBrowserCursor = Just browserCursor
             },
-      actionDescription = "Save the current file and switch to the file browser in the " <> dirName <> " directory."
+      actionDescription = T.pack (concat ["Save the current file and switch to the file browser in the ", T.unpack dirName, " directory."])
     }
 
 browserRemoveEmptyDir :: Action

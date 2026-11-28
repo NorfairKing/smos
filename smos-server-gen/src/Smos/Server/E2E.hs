@@ -15,7 +15,7 @@ runSmosServerEndToEndTest = do
   let varname = "SMOS_SERVER_URL"
   me <- lookupEnv varname
   su <- case me of
-    Nothing -> die $ varname <> " is not configured. Point it to the server to test. Example: api.testing.smos.online"
+    Nothing -> die $ concat [varname, " is not configured. Point it to the server to test. Example: api.testing.smos.online"]
     Just su -> pure su
 
   man <- newTlsManager

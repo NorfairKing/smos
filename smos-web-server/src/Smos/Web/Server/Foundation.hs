@@ -161,7 +161,7 @@ postNewAccountR = do
                 ( \t ->
                     pure $
                       case parseUsernameWithError t of
-                        Left err -> Left (T.pack $ unwords ["Invalid username:", show t ++ ";", err])
+                        Left err -> Left (T.pack $ unwords ["Invalid username:", concat [show t, ";"], err])
                         Right un -> Right un
                 )
                 usernameText
@@ -198,7 +198,7 @@ postNewAccountR = do
             FailureResponse _ resp ->
               case Http.statusCode $ responseStatusCode resp of
                 409 -> setMessage "An account with this username already exists"
-                i -> setMessage $ "Failed to register for unknown reasons, got exit code: " <> toHtml (show i)
+                i -> setMessage $ mconcat ["Failed to register for unknown reasons, got exit code: ", toHtml (show i)]
             _ -> setMessage "Failed to register for unknown reasons."
           liftHandler $ redirect $ AuthR registerR
         Right NoContent ->

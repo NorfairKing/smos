@@ -49,8 +49,8 @@ servePostInitiateStripeCheckoutSession ac iscs = do
                     }
             resp <- liftIO $ runWithConfiguration config $ postCustomers $ Just postCustomersRequest
             case responseBody resp of
-              PostCustomersResponseError err -> throwError err500 {errBody = LB.fromStrict $ TE.encodeUtf8 $ "Something went wrong while parsing stripe's response:\n" <> T.pack err}
-              PostCustomersResponseDefault err -> throwError err500 {errBody = "Error while calling stripe:\n" <> JSON.encodePretty err}
+              PostCustomersResponseError err -> throwError err500 {errBody = LB.fromStrict $ TE.encodeUtf8 $ T.pack (concat ["Something went wrong while parsing stripe's response:\n", T.unpack (T.pack err)])}
+              PostCustomersResponseDefault err -> throwError err500 {errBody = mconcat ["Error while calling stripe:\n", JSON.encodePretty err]}
               PostCustomersResponse200 Customer {..} ->
                 -- Keep track of it in our database for later
                 runDB $
@@ -89,8 +89,8 @@ servePostInitiateStripeCheckoutSession ac iscs = do
         -- Actually perform the request
         resp <- liftIO $ runWithConfiguration config $ postCheckoutSessions request :: ServerHandler (HTTP.Response PostCheckoutSessionsResponse)
         case responseBody resp of
-          PostCheckoutSessionsResponseError err -> throwError err500 {errBody = LB.fromStrict $ TE.encodeUtf8 $ "Something went wrong while parsing stripe's response:" <> T.pack err}
-          PostCheckoutSessionsResponseDefault err -> throwError err500 {errBody = "Error while calling stripe:\n" <> JSON.encodePretty err}
+          PostCheckoutSessionsResponseError err -> throwError err500 {errBody = LB.fromStrict $ TE.encodeUtf8 $ T.pack (concat ["Something went wrong while parsing stripe's response:", T.unpack (T.pack err)])}
+          PostCheckoutSessionsResponseDefault err -> throwError err500 {errBody = mconcat ["Error while calling stripe:\n", JSON.encodePretty err]}
           PostCheckoutSessionsResponse200 session -> do
             pure $
               InitiatedCheckoutSession

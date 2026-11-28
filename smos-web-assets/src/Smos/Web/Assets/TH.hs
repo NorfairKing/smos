@@ -28,7 +28,7 @@ mkAssets = do
         cs <- resolveDir' castsDir
         snd <$> listDirRecur cs
       mapM_ (qAddDependentFile . fromAbsFile) castFiles
-      pure $ map (\f -> (fromRelFile (filename f) <> ".cast", fromAbsFile f)) castFiles
+      pure $ map (\f -> (concat [fromRelFile (filename f), ".cast"], fromAbsFile f)) castFiles
 
   mkEmbeddedStatic
     development

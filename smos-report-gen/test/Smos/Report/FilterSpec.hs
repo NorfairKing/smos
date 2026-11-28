@@ -590,7 +590,7 @@ spec = do
         producesValid
           (renderFilter @(Path Rel File, ForestCursor Entry))
       let equivalentRender parseFuncName parseFunc =
-            it ("renders text that is functionally equivalent to renderFilterExplicit when parsed with " <> parseFuncName) $
+            it (concat (["renders text that is functionally equivalent to renderFilterExplicit when parsed with ", parseFuncName] :: [String])) $
               forAllValid $ \f ->
                 forAllValid $ \tup ->
                   let renderedConcise = renderFilter f
@@ -783,7 +783,7 @@ spec = do
         it "renders to the same ast as before" $
           pureGoldenStringFile
             astFile
-            (ppShow (renderFilterAst entryFilter) <> "\n")
+            (concat ([ppShow (renderFilterAst entryFilter), "\n"] :: [String]))
 
         it "roundtrips through an ast using renderFilterAstExplicit" $
           let rendered = renderFilterAstExplicit entryFilter
@@ -803,7 +803,7 @@ spec = do
         it "renders to the same parts as before" $
           pureGoldenStringFile
             partsFile
-            (ppShow (renderAstParts (renderFilterAst entryFilter)) <> "\n")
+            (concat ([ppShow (renderAstParts (renderFilterAst entryFilter)), "\n"] :: [String]))
 
         it "roundtrips through parts when rendered explicitly" $
           let rendered = renderAstParts $ renderFilterAstExplicit entryFilter
@@ -828,7 +828,7 @@ spec = do
         it "renders to the same text as before" $
           pureGoldenTextFile
             textFile
-            (renderFilter entryFilter <> "\n")
+            (T.pack (concat ([T.unpack (renderFilter entryFilter), "\n"] :: [String])))
 
         it "roundtrips through text when rendered explicitly" $
           let rendered = renderFilterExplicit entryFilter

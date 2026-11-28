@@ -74,5 +74,5 @@ spec = modifyMaxSuccess (`div` 50) . sequential $ do
                 res2 <- poll smos2Async
                 case res2 of
                   Nothing -> pure ()
-                  Just (Left e) -> expectationFailure $ "Smos two should not have failed, but got this exception: " <> displayException e
+                  Just (Left e) -> expectationFailure $ concat ["Smos two should not have failed, but got this exception: ", displayException e]
                   Just (Right ()) -> expectationFailure "Should not have errored."

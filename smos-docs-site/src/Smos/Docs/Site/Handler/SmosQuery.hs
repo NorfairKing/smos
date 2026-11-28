@@ -26,7 +26,7 @@ getSmosQueryFilterR :: Handler Html
 getSmosQueryFilterR = do
   DocPage {..} <- lookupPage' ["smos-query", "filter"]
   defaultLayout $ do
-    setTitle $ toHtml $ "Smos Query: " <> docPageTitle
+    setTitle $ toHtml $ T.pack (concat ["Smos Query: ", T.unpack docPageTitle])
     setDescriptionIdemp docPageDescription
     $(widgetFile "smos-query/filter")
 
@@ -34,7 +34,7 @@ getSmosQueryColumnR :: Handler Html
 getSmosQueryColumnR = do
   DocPage {..} <- lookupPage' ["smos-query", "column"]
   defaultLayout $ do
-    setTitle $ toHtml $ "Smos Query: " <> docPageTitle
+    setTitle $ toHtml $ T.pack (concat ["Smos Query: ", T.unpack docPageTitle])
     setDescriptionIdemp docPageDescription
     $(widgetFile "smos-query/column")
 
@@ -42,7 +42,7 @@ getSmosQuerySorterR :: Handler Html
 getSmosQuerySorterR = do
   DocPage {..} <- lookupPage' ["smos-query", "sorter"]
   defaultLayout $ do
-    setTitle $ toHtml $ "Smos Query: " <> docPageTitle
+    setTitle $ toHtml $ T.pack (concat ["Smos Query: ", T.unpack docPageTitle])
     setDescriptionIdemp docPageDescription
     $(widgetFile "smos-query/sorter")
 

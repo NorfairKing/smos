@@ -22,10 +22,10 @@ spec = do
     it "parses into valid values" $ producesValid parseTimeTemplate
     let s t ps =
           let r = Template ps
-           in it ("succesfully parses " <> show t <> " into " <> show r) $ parseTimeTemplate t `shouldBe` Right r
-    let f t = it ("correctly fails to parse " <> show t) $ case parseTimeTemplate t of
+           in it (concat ["succesfully parses ", show t, " into ", show r]) $ parseTimeTemplate t `shouldBe` Right r
+    let f t = it (concat ["correctly fails to parse ", show t]) $ case parseTimeTemplate t of
           Left _ -> pure ()
-          Right r -> expectationFailure $ "Should have failed to parse, but succeeded and parsed " <> show r
+          Right r -> expectationFailure $ concat ["Should have failed to parse, but succeeded and parsed ", show r]
     -- Literal
     s "" []
     s "hello" [TLit "hello"]

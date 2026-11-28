@@ -115,7 +115,7 @@ runCommandsOn ScenarioTestCase {..} =
             mErrOrSmosFile <- readSmosFile p
             case mErrOrSmosFile of
               Nothing -> expectationFailure "File somehow did not exist. (Should not happen.)"
-              Just (Left err) -> expectationFailure $ "File was not a smos file: " <> err
+              Just (Left err) -> expectationFailure $ concat ["File was not a smos file: ", err]
               Just (Right sf) -> pure sf
 
     rs <- withSmosInstance testConf (Just startingPath) $ \terminalHandle -> do
@@ -191,7 +191,7 @@ expectResults rf bf af CommandsRun {..} =
                     "by the following:"
                   ],
                 "---[START]---",
-                SB8.unpack (Yaml.encode finalResult) <> "---[END]---"
+                concat [SB8.unpack (Yaml.encode finalResult), "---[END]---"]
               ]
             ]
    in context ctx $ unless (finalResult `dEqForTest` af) $ mkNotEqualButShouldHaveBeenEqual (ppShow finalResult) (ppShow af) >>= throwIO

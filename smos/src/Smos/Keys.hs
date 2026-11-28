@@ -90,7 +90,7 @@ renderKey :: Key -> Text
 renderKey = \case
   (KChar '\t') -> "<tab>"
   (KChar ' ') -> "<space>"
-  (KFun i) -> "<F" <> T.pack (show i) <> ">"
+  (KFun i) -> T.pack (concat ["<F", T.unpack (T.pack (show i)), ">"])
   (KChar c) -> T.singleton c
   k -> T.pack $ go $ show k
     where
@@ -98,8 +98,8 @@ renderKey = \case
 
       go = \case
         [] -> []
-        ('K' : s) -> "<" <> s <> ">"
-        s -> "<" <> s <> ">"
+        ('K' : s) -> concat ["<", s, ">"]
+        s -> concat ["<", s, ">"]
 
 keyP :: P Key
 keyP =

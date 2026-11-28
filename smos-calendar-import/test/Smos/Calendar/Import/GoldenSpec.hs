@@ -59,13 +59,13 @@ mkGoldenTest cp = describe (fromAbsFile cp) $ do
         cts <- SB.readFile (fromAbsFile p)
         let errOrCal = ICal.runConform $ ICal.parseICalendarByteString cts
         case errOrCal of
-          Left err -> die $ unlines ["Failed to parse ical file: " <> fromAbsFile cp, displayException err]
+          Left err -> die $ unlines [concat ["Failed to parse ical file: ", fromAbsFile cp], displayException err]
           Right (cals, warns) -> do
             unless (null warns) $ mapM_ (putStrLn . displayException) warns
             case cals of
               [] -> die "Expected at least one calendar, got 0"
               [cal] -> pure cal
-              _ -> die $ "Expected exactly one calendar, got " <> show (length cals)
+              _ -> die $ concat ["Expected exactly one calendar, got ", show (length cals)]
 
   cal <- liftIO $ parseCalHere cp
 

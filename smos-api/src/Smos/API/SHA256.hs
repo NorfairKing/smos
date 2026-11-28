@@ -92,7 +92,7 @@ instance PersistFieldSql SHA256 where
 fromDigest :: Hash.Digest Hash.SHA256 -> SHA256
 fromDigest digest =
   case toStaticExact (Data.ByteArray.convert digest :: ByteString) of
-    Left e -> error $ "Impossible failure in fromDigest: " ++ show (digest, e)
+    Left e -> error $ concat ["Impossible failure in fromDigest: ", show (digest, e)]
     Right x -> SHA256 x
 
 -- | Convert a 'SHA256' into a raw binary representation.

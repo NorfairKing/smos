@@ -155,7 +155,7 @@ drawInfo km =
                     str "or visit https://docs.smos.online"
                   ],
               [ str " ",
-                str $ "Version " <> showVersion version
+                str $ concat ["Version ", showVersion version]
               ]
             ]
   where
@@ -187,7 +187,7 @@ drawHelpCursor :: KeyMap -> Select -> Maybe HelpCursor -> Widget ResourceName
 drawHelpCursor km _ Nothing = drawInfo km
 drawHelpCursor km s (Just HelpCursor {..}) =
   ( hBorderWithLabel
-      (withAttr selectedAttr $ txt ("[Help page for context: " <> helpCursorTitle <> "]"))
+      (withAttr selectedAttr $ txt (T.pack (concat ["[Help page for context: ", T.unpack helpCursorTitle, "]"])))
       <=>
   )
     $ vBox
@@ -515,7 +515,7 @@ collapsedForestNumbersWidget tc edc =
                 ]
 
 bracketed :: String -> String
-bracketed s = "[" ++ s ++ "]"
+bracketed s = concat ["[", s, "]"]
 
 data TreeCollapsing
   = TreeIsNotCollapsed
@@ -760,7 +760,7 @@ drawStateHistory (StateHistory ls)
                     strWrap $
                       unwords
                         [ formatTime defaultTimeLocale "%Y-%m-%d %H:%M:%S" stateHistoryEntryTimestamp,
-                          "(" ++ prettyTimeAuto now stateHistoryEntryTimestamp ++ ")"
+                          concat ["(", prettyTimeAuto now stateHistoryEntryTimestamp, ")"]
                         ]
                   ]
 

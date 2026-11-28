@@ -70,5 +70,5 @@ resizeConduit instanceHandle = awaitForever $ \bs -> do
 
 debugConduit :: (MonadHandler m) => String -> ConduitT ByteString ByteString m ()
 debugConduit name = iterMC $ \bs -> do
-  $(logDebug) (T.pack (name <> ": " <> show bs))
+  $(logDebug) (T.pack (concat [name, ": ", show bs]))
   pure ()

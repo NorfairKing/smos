@@ -44,6 +44,7 @@ where
 import Conduit
 import qualified Data.Conduit.Combinators as C
 import Data.Text (Text, toLower, toTitle)
+import qualified Data.Text as T
 import Data.Time
 import Lens.Micro
 import Path
@@ -303,9 +304,9 @@ forestToggleCollapseEntireEntry =
 mkForestToggleCollapseEntryPart :: Text -> Lens' (CollapseEntry EntryCursor) Bool -> Action
 mkForestToggleCollapseEntryPart name field =
   Action
-    { actionName = "forestToggleCollapseEntry" <> ActionName (toTitle name),
+    { actionName = mconcat ["forestToggleCollapseEntry", ActionName (toTitle name)],
       actionFunc = modifyFileCursor $ smosFileCursorToggleCollapseEntryLens field,
-      actionDescription = "Toggle the hiding of the " <> toLower name <> " of the current entry"
+      actionDescription = T.pack (concat ["Toggle the hiding of the ", T.unpack (toLower name), " of the current entry"])
     }
 
 forestToggleCollapseEntryContents :: Action

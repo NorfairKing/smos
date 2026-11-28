@@ -95,7 +95,7 @@ daysSinceWidgetWithThreshold :: Time -> UTCTime -> UTCTime -> Widget n
 daysSinceWidgetWithThreshold threshold = daysSinceWidget (floor $ timeNominalDiffTime threshold / nominalDay)
 
 daysSinceWidget :: Word -> UTCTime -> UTCTime -> Widget n
-daysSinceWidget threshold now t = withAttr style $ str $ show i <> " days"
+daysSinceWidget threshold now t = withAttr style $ str $ concat [show i, " days"]
   where
     th1 = fromIntegral threshold :: Int
     th2 = floor ((fromIntegral threshold :: Double) / 3 * 2) :: Int
@@ -322,7 +322,7 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
         w <- mkW
         pure $
           vBox
-            [ withAttr workReportWarningAttr $ str ("WARNING: " <> title),
+            [ withAttr workReportWarningAttr $ str (concat ["WARNING: ", title]),
               w
             ]
   let titleSection :: String -> Drawer' (Widget ResourceName) -> Drawer' (Widget ResourceName)
@@ -348,7 +348,7 @@ drawWorkReportCursor s wrc@WorkReportCursor {..} = do
                   workReportCursorEntriesWithoutContext
             | not $ workReportWithoutContextEmpty wrc
             ],
-            [ let filterSection f w = warningSection ("Check violation for " <> T.unpack (renderFilter f)) w
+            [ let filterSection f w = warningSection (concat ["Check violation for ", T.unpack (renderFilter f)]) w
                   go f erc =
                     filterSection f $
                       drawEntryReportCursorTableSimple

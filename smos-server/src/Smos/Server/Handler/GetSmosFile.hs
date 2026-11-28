@@ -24,7 +24,6 @@ serveGetSmosFile ac p = withUserId ac $ \uid -> do
           throwError $
             err400
               { errBody =
-                  "A file exits at this path but it is not a valid smos file: "
-                    <> LB.fromStrict (TE.encodeUtf8 (T.pack err))
+                  mconcat ["A file exits at this path but it is not a valid smos file: ", LB.fromStrict (TE.encodeUtf8 (T.pack err))]
               }
         Right sf -> pure sf

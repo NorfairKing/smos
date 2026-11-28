@@ -37,5 +37,5 @@ spec = do
 
 yamlSchemaSpec :: forall a. (Typeable a, HasCodec a) => Path Rel File -> Spec
 yamlSchemaSpec f = do
-  it ("outputs the same schema as before for " <> nameOf @a) $
+  it (concat ["outputs the same schema as before for ", nameOf @a]) $
     pureGoldenTextFile (fromRelFile ([reldir|test_resources/yaml-schema|] </> f)) (renderColouredSchemaViaCodec @a)

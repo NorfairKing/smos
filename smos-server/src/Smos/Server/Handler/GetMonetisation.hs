@@ -58,8 +58,8 @@ getStripePriceFromStripe MonetisationSettings {..} = do
   let req = mkGetPricesPriceParameters monetisationSetStripePrice
   resp <- liftIO $ runWithConfiguration config $ getPricesPrice req
   case HTTP.responseBody resp of
-    GetPricesPriceResponseError err -> throwError err500 {errBody = LB.fromStrict $ TE.encodeUtf8 $ "Something went wrong while parsing stripe's response:\n" <> T.pack err}
-    GetPricesPriceResponseDefault err -> throwError err500 {errBody = "Error while calling stripe:\n" <> JSON.encodePretty err}
+    GetPricesPriceResponseError err -> throwError err500 {errBody = LB.fromStrict $ TE.encodeUtf8 $ T.pack (concat ["Something went wrong while parsing stripe's response:\n", T.unpack (T.pack err)])}
+    GetPricesPriceResponseDefault err -> throwError err500 {errBody = mconcat ["Error while calling stripe:\n", JSON.encodePretty err]}
     GetPricesPriceResponse200 price -> do
-      logDebugN $ T.pack $ "Received this price from Stripe:\n" <> ppShow price
+      logDebugN $ T.pack $ concat ["Received this price from Stripe:\n", ppShow price]
       pure price

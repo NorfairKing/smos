@@ -151,9 +151,9 @@ data ParseSmosFileException
 
 instance Exception ParseSmosFileException where
   displayException = \case
-    (FileDoesntExist file) -> "The file " <> fromAbsFile file <> " does not exist."
+    (FileDoesntExist file) -> concat ["The file ", fromAbsFile file, " does not exist."]
     (SmosFileParseError file errMess) ->
-      "The file " <> fromAbsFile file <> " cannot be parsed:\n\t" <> errMess
+      concat ["The file ", fromAbsFile file, " cannot be parsed:\n\t", errMess]
 
 smosFileEntries :: (Monad m) => ConduitT (a, SmosFile) (a, Entry) m ()
 smosFileEntries = Conduit.concatMap $ uncurry go

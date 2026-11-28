@@ -31,7 +31,7 @@ daysSince now t = i
     diffInDays t1 t2 = floor $ diffUTCTime t1 t2 / nominalDay
 
 showDaysSince :: Word -> UTCTime -> UTCTime -> Chunk
-showDaysSince threshold now t = fore color $ chunk $ T.pack $ show i <> " days"
+showDaysSince threshold now t = fore color $ chunk $ T.pack $ concat [show i, " days"]
   where
     th1 = fromIntegral threshold :: Int
     th2 = floor ((fromIntegral threshold :: Double) / 3 * 2) :: Int
