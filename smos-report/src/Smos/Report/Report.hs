@@ -16,11 +16,11 @@ import Smos.Report.Projection
 import Smos.Report.Sorter
 
 data PreparedReport = PreparedReport
-  { preparedReportDescription :: Maybe Text,
-    perparedReportFilter :: Maybe EntryFilter,
-    perparedReportProjection :: Maybe (NonEmpty Projection),
-    preparedReportSorter :: Maybe Sorter,
-    preparedReportHideArchive :: Maybe HideArchive
+  { preparedReportDescription :: !(Maybe Text),
+    perparedReportFilter :: !(Maybe EntryFilter),
+    perparedReportProjection :: !(Maybe (NonEmpty Projection)),
+    preparedReportSorter :: !(Maybe Sorter),
+    preparedReportHideArchive :: !(Maybe HideArchive)
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec PreparedReport)

@@ -22,11 +22,11 @@ import Smos.Data
 import Smos.Data.Gen
 
 data InterestingStore = InterestingStore
-  { workflowFiles :: DirForest SmosFile,
-    projectFiles :: DirForest SmosFile,
-    archiveFiles :: DirForest SmosFile,
-    archivedProjectFiles :: DirForest SmosFile,
-    otherFiles :: DirForest ByteString
+  { workflowFiles :: !(DirForest SmosFile),
+    projectFiles :: !(DirForest SmosFile),
+    archiveFiles :: !(DirForest SmosFile),
+    archivedProjectFiles :: !(DirForest SmosFile),
+    otherFiles :: !(DirForest ByteString)
   }
   deriving (Show, Eq, Generic)
 

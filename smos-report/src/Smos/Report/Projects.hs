@@ -33,8 +33,8 @@ makeProjectsReport =
     . map (uncurry makeProjectEntry)
 
 data ProjectEntry = ProjectEntry
-  { projectEntryFilePath :: Path Rel File,
-    projectEntryCurrentEntry :: Maybe Entry
+  { projectEntryFilePath :: !(Path Rel File),
+    projectEntryCurrentEntry :: !(Maybe Entry)
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec ProjectEntry)

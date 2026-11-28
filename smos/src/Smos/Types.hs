@@ -182,11 +182,11 @@ fileKeyMapActions
       ]
 
 data BrowserKeyMap = BrowserKeyMap
-  { browserKeyMapExistentMatchers :: KeyMappings,
-    browserKeyMapInProgressMatchers :: KeyMappings,
-    browserKeyMapEmptyMatchers :: KeyMappings,
-    browserKeyMapFilterMatchers :: KeyMappings,
-    browserKeyMapAnyMatchers :: KeyMappings
+  { browserKeyMapExistentMatchers :: !KeyMappings,
+    browserKeyMapInProgressMatchers :: !KeyMappings,
+    browserKeyMapEmptyMatchers :: !KeyMappings,
+    browserKeyMapFilterMatchers :: !KeyMappings,
+    browserKeyMapAnyMatchers :: !KeyMappings
   }
 
 browserKeyMapActions :: BrowserKeyMap -> [AnyAction]
@@ -279,9 +279,9 @@ reportsKeyMapActions ReportsKeyMap {..} =
         ]
 
 data NextActionReportKeyMap = NextActionReportKeyMap
-  { nextActionReportMatchers :: KeyMappings,
-    nextActionReportSearchMatchers :: KeyMappings,
-    nextActionReportAnyMatchers :: KeyMappings
+  { nextActionReportMatchers :: !KeyMappings,
+    nextActionReportSearchMatchers :: !KeyMappings,
+    nextActionReportAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup NextActionReportKeyMap where
@@ -313,9 +313,9 @@ nextActionReportKeyMapActions NextActionReportKeyMap {..} =
         ]
 
 data WaitingReportKeyMap = WaitingReportKeyMap
-  { waitingReportMatchers :: KeyMappings,
-    waitingReportSearchMatchers :: KeyMappings,
-    waitingReportAnyMatchers :: KeyMappings
+  { waitingReportMatchers :: !KeyMappings,
+    waitingReportSearchMatchers :: !KeyMappings,
+    waitingReportAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup WaitingReportKeyMap where
@@ -347,9 +347,9 @@ waitingReportKeyMapActions WaitingReportKeyMap {..} =
         ]
 
 data OngoingReportKeyMap = OngoingReportKeyMap
-  { ongoingReportMatchers :: KeyMappings,
-    ongoingReportSearchMatchers :: KeyMappings,
-    ongoingReportAnyMatchers :: KeyMappings
+  { ongoingReportMatchers :: !KeyMappings,
+    ongoingReportSearchMatchers :: !KeyMappings,
+    ongoingReportAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup OngoingReportKeyMap where
@@ -381,9 +381,9 @@ ongoingReportKeyMapActions OngoingReportKeyMap {..} =
         ]
 
 data TimestampsReportKeyMap = TimestampsReportKeyMap
-  { timestampsReportMatchers :: KeyMappings,
-    timestampsReportSearchMatchers :: KeyMappings,
-    timestampsReportAnyMatchers :: KeyMappings
+  { timestampsReportMatchers :: !KeyMappings,
+    timestampsReportSearchMatchers :: !KeyMappings,
+    timestampsReportAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup TimestampsReportKeyMap where
@@ -415,8 +415,8 @@ timestampsReportKeyMapActions TimestampsReportKeyMap {..} =
         ]
 
 data StuckReportKeyMap = StuckReportKeyMap
-  { stuckReportMatchers :: KeyMappings,
-    stuckReportAnyMatchers :: KeyMappings
+  { stuckReportMatchers :: !KeyMappings,
+    stuckReportAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup StuckReportKeyMap where
@@ -445,9 +445,9 @@ stuckReportKeyMapActions StuckReportKeyMap {..} =
         ]
 
 data WorkReportKeyMap = WorkReportKeyMap
-  { workReportMatchers :: KeyMappings,
-    workReportSearchMatchers :: KeyMappings,
-    workReportAnyMatchers :: KeyMappings
+  { workReportMatchers :: !KeyMappings,
+    workReportSearchMatchers :: !KeyMappings,
+    workReportAnyMatchers :: !KeyMappings
   }
 
 instance Semigroup WorkReportKeyMap where
@@ -547,20 +547,20 @@ instance HasCodec ActionName where
   codec = dimapCodec ActionName actionNameText codec
 
 data Action = Action
-  { actionName :: ActionName,
-    actionFunc :: SmosM (),
-    actionDescription :: Text
+  { actionName :: !ActionName,
+    actionFunc :: !(SmosM ()),
+    actionDescription :: !Text
   }
 
 data ActionUsing a = ActionUsing
-  { actionUsingName :: ActionName,
-    actionUsingFunc :: a -> SmosM (),
-    actionUsingDescription :: Text
+  { actionUsingName :: !ActionName,
+    actionUsingFunc :: !(a -> SmosM ()),
+    actionUsingDescription :: !Text
   }
 
 data AnyAction
-  = PlainAction Action
-  | UsingCharAction (ActionUsing Char)
+  = PlainAction !Action
+  | UsingCharAction !(ActionUsing Char)
 
 anyActionName :: AnyAction -> ActionName
 anyActionName = \case
@@ -594,7 +594,7 @@ data SmosState = SmosState
     smosStateKeyHistory :: !(Seq KeyPress),
     smosStateAsyncs :: ![Async ()],
     smosStateDebugInfo :: !DebugInfo,
-    smosStateErrorMessages :: [Text] -- In reverse order
+    smosStateErrorMessages :: ![Text] -- In reverse order
   }
 
 addErrorMessage :: Text -> SmosM ()
@@ -606,14 +606,14 @@ runSmosAsync func = do
   modify (\ss -> ss {smosStateAsyncs = a : smosStateAsyncs ss})
 
 data DebugInfo = DebugInfo
-  { debugInfoLastMatches :: Maybe (NonEmpty ActivationDebug)
+  { debugInfoLastMatches :: !(Maybe (NonEmpty ActivationDebug))
   }
 
 data ActivationDebug = ActivationDebug
-  { activationDebugPrecedence :: Precedence,
-    activationDebugPriority :: Priority,
-    activationDebugMatch :: Seq KeyPress,
-    activationDebugName :: ActionName
+  { activationDebugPrecedence :: !Precedence,
+    activationDebugPriority :: !Priority,
+    activationDebugMatch :: !(Seq KeyPress),
+    activationDebugName :: !ActionName
   }
 
 data Priority
@@ -650,11 +650,11 @@ quit =
 --
 -- and EditorCursor depends on HelpCursor, so that has the same problem
 data HelpCursor = HelpCursor
-  { helpCursorTitle :: Text,
-    helpCursorSearchBar :: TextCursor,
-    helpCursorSelectedKeyHelpCursors :: Maybe (NonEmptyCursor KeyHelpCursor),
-    helpCursorKeyHelpCursors :: [KeyHelpCursor],
-    helpCursorSelection :: HelpCursorSelection
+  { helpCursorTitle :: !Text,
+    helpCursorSearchBar :: !TextCursor,
+    helpCursorSelectedKeyHelpCursors :: !(Maybe (NonEmptyCursor KeyHelpCursor)),
+    helpCursorKeyHelpCursors :: ![KeyHelpCursor],
+    helpCursorSelection :: !HelpCursorSelection
   }
   deriving (Show, Generic)
 
@@ -804,9 +804,9 @@ helpCursorDelete =
       Just (Updated hc) -> Just hc
 
 data KeyHelpCursor = KeyHelpCursor
-  { keyHelpCursorKeyBinding :: [KeyCombination],
-    keyHelpCursorName :: ActionName,
-    keyHelpCursorDescription :: Text
+  { keyHelpCursorKeyBinding :: ![KeyCombination],
+    keyHelpCursorName :: !ActionName,
+    keyHelpCursorDescription :: !Text
   }
   deriving (Show, Eq, Generic)
 
@@ -820,10 +820,10 @@ combineKeyHelpCursors (khc :| rest) =
     }
 
 data KeyCombination
-  = PressExactly KeyPress
+  = PressExactly !KeyPress
   | PressAnyChar
   | PressAny
-  | PressCombination KeyPress KeyCombination
+  | PressCombination !KeyPress !KeyCombination
   deriving (Show, Eq, Generic)
 
 instance Validity KeyCombination
@@ -856,17 +856,17 @@ keyPressComplexity (KeyPress key mods) = (+ genericLength mods) $ case key of
 --
 -- Cannot factor this out because of the problem with help cursor.
 data EditorCursor = EditorCursor
-  { editorCursorLastOpenedFile :: Maybe (Path Abs File),
-    editorCursorFileCursor :: Maybe SmosFileEditorCursor,
-    editorCursorBrowserCursor :: Maybe FileBrowserCursor,
-    editorCursorReportCursor :: Maybe ReportCursor,
-    editorCursorHelpCursor :: Maybe HelpCursor,
-    editorCursorSelection :: EditorSelection
+  { editorCursorLastOpenedFile :: !(Maybe (Path Abs File)),
+    editorCursorFileCursor :: !(Maybe SmosFileEditorCursor),
+    editorCursorBrowserCursor :: !(Maybe FileBrowserCursor),
+    editorCursorReportCursor :: !(Maybe ReportCursor),
+    editorCursorHelpCursor :: !(Maybe HelpCursor),
+    editorCursorSelection :: !EditorSelection
   }
 
 data StartingPath
-  = StartingFile (Path Abs File)
-  | StartingDir (Path Abs Dir)
+  = StartingFile !(Path Abs File)
+  | StartingDir !(Path Abs Dir)
 
 instance HasParser StartingPath where
   settingsParser =

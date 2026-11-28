@@ -14,8 +14,8 @@ import UnliftIO
 data TerminalHandle = TerminalHandle
   { terminalHandleMasterHandle :: !Handle,
     terminalHandleSlaveHandle :: !Handle,
-    terminalHandleResizeFd :: Fd,
-    terminalHandleAsync :: Async ()
+    terminalHandleResizeFd :: !Fd,
+    terminalHandleAsync :: !(Async ())
   }
 
 withTerminal :: (MonadUnliftIO m) => (Handle -> Fd -> m ()) -> (TerminalHandle -> m a) -> m a

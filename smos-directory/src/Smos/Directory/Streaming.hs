@@ -145,8 +145,8 @@ printShouldPrint sp =
       Right b -> pure $ Just (a, b)
 
 data ParseSmosFileException
-  = FileDoesntExist (Path Abs File)
-  | SmosFileParseError (Path Abs File) String
+  = FileDoesntExist !(Path Abs File)
+  | SmosFileParseError !(Path Abs File) !String
   deriving (Show)
 
 instance Exception ParseSmosFileException where

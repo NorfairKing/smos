@@ -254,11 +254,11 @@ instance HasParser EmptyDirs where
       ]
 
 data Settings = Settings
-  { setServerUrl :: BaseUrl,
-    setLogLevel :: LogLevel,
-    setUsername :: Maybe Username,
-    setPassword :: Maybe Password,
-    setSessionPath :: Path Abs File
+  { setServerUrl :: !BaseUrl,
+    setLogLevel :: !LogLevel,
+    setUsername :: !(Maybe Username),
+    setPassword :: !(Maybe Password),
+    setSessionPath :: !(Path Abs File)
   }
 
 instance HasParser Settings where

@@ -49,14 +49,14 @@ import Smos.Cursor.Timestamps
 import Smos.Data.Types
 
 data EntryCursor = EntryCursor
-  { entryCursorHeaderCursor :: HeaderCursor,
-    entryCursorContentsCursor :: Maybe ContentsCursor,
-    entryCursorTimestampsCursor :: Maybe TimestampsCursor,
-    entryCursorPropertiesCursor :: Maybe PropertiesCursor,
-    entryCursorStateHistoryCursor :: Maybe StateHistoryCursor,
-    entryCursorTagsCursor :: Maybe TagsCursor,
-    entryCursorLogbookCursor :: LogbookCursor,
-    entryCursorSelected :: EntryCursorSelection
+  { entryCursorHeaderCursor :: !HeaderCursor,
+    entryCursorContentsCursor :: !(Maybe ContentsCursor),
+    entryCursorTimestampsCursor :: !(Maybe TimestampsCursor),
+    entryCursorPropertiesCursor :: !(Maybe PropertiesCursor),
+    entryCursorStateHistoryCursor :: !(Maybe StateHistoryCursor),
+    entryCursorTagsCursor :: !(Maybe TagsCursor),
+    entryCursorLogbookCursor :: !LogbookCursor,
+    entryCursorSelected :: !EntryCursorSelection
   }
   deriving (Show, Eq, Generic)
 

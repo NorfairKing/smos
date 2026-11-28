@@ -22,17 +22,17 @@ import Safe
 import Smos.Data
 
 data StuckReport = StuckReport
-  { stuckReportEntries :: [StuckReportEntry]
+  { stuckReportEntries :: ![StuckReportEntry]
   }
   deriving (Show, Generic)
 
 instance Validity StuckReport
 
 data StuckReportEntry = StuckReportEntry
-  { stuckReportEntryFilePath :: Path Rel File,
-    stuckReportEntryState :: Maybe TodoState,
-    stuckReportEntryHeader :: Header,
-    stuckReportEntryLatestChange :: Maybe UTCTime
+  { stuckReportEntryFilePath :: !(Path Rel File),
+    stuckReportEntryState :: !(Maybe TodoState),
+    stuckReportEntryHeader :: !Header,
+    stuckReportEntryLatestChange :: !(Maybe UTCTime)
   }
   deriving (Show, Eq, Generic)
 

@@ -64,12 +64,12 @@ renderAgendaReportLines zone now = map $ \case
   EntryLine ae -> formatAgendaEntry zone now ae
 
 data AgendaReportLine
-  = TitleLine Text
+  = TitleLine !Text
   | NowLine
-  | HourLine Int
+  | HourLine !Int
   | TodayLine
   | SpaceLine
-  | EntryLine AgendaEntry
+  | EntryLine !AgendaEntry
 
 makeAgendaReportLines :: TZ -> UTCTime -> AgendaReport -> [AgendaReportLine]
 makeAgendaReportLines zone now AgendaReport {..} =

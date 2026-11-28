@@ -140,10 +140,10 @@ processSource Settings {..} today man Source {..} = do
       pure fine
 
 data ProcessConf = ProcessConf
-  { processConfDebug :: Bool,
-    processConfStart :: Day,
-    processConfLimit :: Day,
-    processConfName :: Maybe String
+  { processConfDebug :: !Bool,
+    processConfStart :: !Day,
+    processConfLimit :: !Day,
+    processConfName :: !(Maybe String)
   }
   deriving (ToJSON) via (Autodocodec ProcessConf)
 

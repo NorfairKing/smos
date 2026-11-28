@@ -52,10 +52,10 @@ spec = do
 
 data ScenarioTestCase = ScenarioTestCase
   { -- [allow:HsNoFilePath] It is handed to the editor the way a user would type it.
-    scenarioTestCaseStartingFile :: FilePath,
-    scenarioTestCaseBefore :: DirForest SmosFile,
-    scenarioTestCaseCommands :: [Text],
-    scenarioTestCaseAfter :: DirForest SmosFile
+    scenarioTestCaseStartingFile :: !FilePath,
+    scenarioTestCaseBefore :: !(DirForest SmosFile),
+    scenarioTestCaseCommands :: ![Text],
+    scenarioTestCaseAfter :: !(DirForest SmosFile)
   }
   deriving (Show, Generic)
 
@@ -85,8 +85,8 @@ makeTestcase rf = sequential $ -- Because otherwise it segfaults (?!)
     expectResults rf scenarioTestCaseBefore scenarioTestCaseAfter run
 
 data CommandsRun = CommandsRun
-  { intermidiaryResults :: [(Text, DirForest SmosFile)],
-    finalResult :: DirForest SmosFile
+  { intermidiaryResults :: ![(Text, DirForest SmosFile)],
+    finalResult :: !(DirForest SmosFile)
   }
 
 runCommandsOn :: ScenarioTestCase -> IO CommandsRun

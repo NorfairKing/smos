@@ -181,8 +181,8 @@ runRenderRaw ctx func = case runReaderT func ctx of
   Failure errs -> Left errs
 
 data RenderValidation a
-  = Success a
-  | Failure (NonEmpty RenderError)
+  = Success !a
+  | Failure !(NonEmpty RenderError)
   deriving (Show, Eq, Generic, Functor)
 
 instance (Validity a) => Validity (RenderValidation a)
@@ -199,16 +199,16 @@ instance Monad RenderValidation where
   (Failure errs) >>= _ = Failure errs
 
 data RenderError
-  = RenderErrorPathValidity (Path Rel File) String
-  | RenderErrorHeaderValidity Header Text
-  | RenderErrorContentsValidity Contents Text
-  | RenderErrorTagValidity Tag Text
-  | RenderErrorPropertyValueValidity PropertyValue Text
-  | RenderErrorUTCTimeParseError Text Text String
-  | RenderErrorTimestampParseError Text Text String
-  | RenderErrorEntrySetState Entry UTCTime
-  | RenderErrorTemplateParseError Text String
-  | RenderErrorRelativeTimeParserError Text String
+  = RenderErrorPathValidity !(Path Rel File) !String
+  | RenderErrorHeaderValidity !Header !Text
+  | RenderErrorContentsValidity !Contents !Text
+  | RenderErrorTagValidity !Tag !Text
+  | RenderErrorPropertyValueValidity !PropertyValue !Text
+  | RenderErrorUTCTimeParseError !Text !Text !String
+  | RenderErrorTimestampParseError !Text !Text !String
+  | RenderErrorEntrySetState !Entry !UTCTime
+  | RenderErrorTemplateParseError !Text !String
+  | RenderErrorRelativeTimeParserError !Text !String
   deriving (Show, Eq, Generic)
 
 instance Validity RenderError

@@ -48,8 +48,8 @@ instance HasParser TimeBlock where
       ]
 
 data Block a b = Block
-  { blockTitle :: a,
-    blockEntries :: [b]
+  { blockTitle :: !a,
+    blockEntries :: ![b]
   }
   deriving (Show, Eq, Generic)
 
@@ -103,8 +103,8 @@ formatYearTitle = T.pack . printf "%04d" . unYearNumber
 -- TODO get rid of this once we can use 'Data.Time.Calendar.Month'
 -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
 data MonthNumber = MonthNumber
-  { monthNumberYear :: Integer,
-    monthNumberMonth :: Int
+  { monthNumberYear :: !Integer,
+    monthNumberMonth :: !Int
   }
   deriving (Eq, Ord)
 
@@ -128,8 +128,8 @@ formatMonthTitle MonthNumber {..} =
   T.pack $ concat [printf "%04d" monthNumberYear, "-", printf "%02d" monthNumberMonth]
 
 data WeekNumber = WeekNumber
-  { weekNumberYear :: Integer,
-    weekNumberWeek :: Int
+  { weekNumberYear :: !Integer,
+    weekNumberWeek :: !Int
   }
   deriving (Eq, Ord)
 

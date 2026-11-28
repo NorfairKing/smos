@@ -73,9 +73,9 @@ smosAPI = Proxy
 type SmosAPI = ToServantApi APIRoutes
 
 data APIRoutes route = APIRoutes
-  { unprotectedRoutes :: route :- ToServantApi UnprotectedRoutes,
-    protectedRoutes :: route :- ToServantApi ProtectedRoutes,
-    adminRoutes :: route :- "admin" :> ToServantApi AdminRoutes
+  { unprotectedRoutes :: !(route :- ToServantApi UnprotectedRoutes),
+    protectedRoutes :: !(route :- ToServantApi ProtectedRoutes),
+    adminRoutes :: !(route :- "admin" :> ToServantApi AdminRoutes)
   }
   deriving (Generic)
 
@@ -95,7 +95,7 @@ data UnprotectedRoutes route = UnprotectedRoutes
 type ProtectAPI = Auth '[JWT] AuthNCookie
 
 data AuthNCookie = AuthNCookie
-  { authNCookieUsername :: Username
+  { authNCookieUsername :: !Username
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec AuthNCookie)
@@ -170,8 +170,8 @@ instance HasCodec Monetisation where
 type PostRegister = "register" :> ReqBody '[JSON] Register :> Verb 'POST 204 '[JSON] NoContent
 
 data Register = Register
-  { registerUsername :: Username,
-    registerPassword :: Text
+  { registerUsername :: !Username,
+    registerPassword :: !Text
   }
   deriving (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec Register)
@@ -199,8 +199,8 @@ type PostLogin =
     :> Verb 'POST 204 '[JSON] (Headers '[Header "Set-Cookie" T.Text] NoContent)
 
 data Login = Login
-  { loginUsername :: Username,
-    loginPassword :: Text
+  { loginUsername :: !Username,
+    loginPassword :: !Text
   }
   deriving (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec Login)
@@ -227,7 +227,7 @@ type PostStripeHook = "stripe" :> ReqBody '[JSON] JSON.Value :> Verb 'POST 204 '
 type GetUserPermissions = "user" :> "permissions" :> Get '[JSON] UserPermissions
 
 data UserPermissions = UserPermissions
-  { userPermissionsIsAdmin :: Bool
+  { userPermissionsIsAdmin :: !Bool
   }
   deriving (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec UserPermissions)
@@ -247,7 +247,7 @@ type GetUserSubscription = "user" :> "subscription" :> Get '[JSON] SubscriptionS
 
 data SubscriptionStatus
   = NoSubscriptionNecessary
-  | SubscribedUntil UTCTime
+  | SubscribedUntil !UTCTime
   | NotSubscribed
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec SubscriptionStatus)
@@ -293,8 +293,8 @@ instance HasCodec SubscriptionStatus where
 type PostInitiateStripeCheckoutSession = "checkout" :> "stripe" :> "session" :> ReqBody '[JSON] InitiateStripeCheckoutSession :> Post '[JSON] InitiatedCheckoutSession
 
 data InitiateStripeCheckoutSession = InitiateStripeCheckoutSession
-  { initiateStripeCheckoutSessionSuccessUrl :: Text,
-    initiateStripeCheckoutSessionCanceledUrl :: Text
+  { initiateStripeCheckoutSessionSuccessUrl :: !Text,
+    initiateStripeCheckoutSessionCanceledUrl :: !Text
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec InitiateStripeCheckoutSession)
@@ -311,8 +311,8 @@ instance HasCodec InitiateStripeCheckoutSession where
           .= initiateStripeCheckoutSessionCanceledUrl
 
 data InitiatedCheckoutSession = InitiatedCheckoutSession
-  { initiatedCheckoutSessionId :: Text,
-    initiatedCheckoutSessionCustomerId :: Maybe Text
+  { initiatedCheckoutSessionId :: !Text,
+    initiatedCheckoutSessionCustomerId :: !(Maybe Text)
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec InitiatedCheckoutSession)
@@ -415,7 +415,7 @@ instance HasCodec SyncFile where
           .= syncFileContents
 
 data SyncRequest = SyncRequest
-  { syncRequestItems :: Mergeful.SyncRequest (Path Rel File) (Path Rel File) SyncFile
+  { syncRequestItems :: !(Mergeful.SyncRequest (Path Rel File) (Path Rel File) SyncFile)
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec SyncRequest)
@@ -432,8 +432,8 @@ instance HasCodec SyncRequest where
           .= syncRequestItems
 
 data SyncResponse = SyncResponse
-  { syncResponseServerId :: ServerUUID,
-    syncResponseItems :: Mergeful.SyncResponse (Path Rel File) (Path Rel File) SyncFile
+  { syncResponseServerId :: !ServerUUID,
+    syncResponseItems :: !(Mergeful.SyncResponse (Path Rel File) (Path Rel File) SyncFile)
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec SyncResponse)
@@ -469,11 +469,11 @@ data BookingSettings = BookingSettings
   { bookingSettingName :: !Text,
     bookingSettingEmailAddress :: !Text,
     bookingSettingTimeZone :: !TZLabel,
-    bookingSettingAllowedDurations :: Set Word8,
-    bookingSettingMinimumDaysAhead :: Word8,
-    bookingSettingMaximumDaysAhead :: Word8,
-    bookingSettingEarliestTimeOfDay :: TimeOfDay,
-    bookingSettingLatestTimeOfDay :: TimeOfDay,
+    bookingSettingAllowedDurations :: !(Set Word8),
+    bookingSettingMinimumDaysAhead :: !Word8,
+    bookingSettingMaximumDaysAhead :: !Word8,
+    bookingSettingEarliestTimeOfDay :: !TimeOfDay,
+    bookingSettingLatestTimeOfDay :: !TimeOfDay,
     bookingSettingAllowedDays :: !(Set DayOfWeek)
   }
   deriving stock (Show, Eq, Generic)
@@ -518,7 +518,7 @@ type GetBookingSettings = "book" :> Capture "username" Username :> "settings" :>
 
 type GetBookingSlots = "book" :> Capture "username" Username :> "slots" :> Capture "duration" Word8 :> Get '[JSON] BookingSlots
 
-data BookingSlots = BookingSlots {bookingSlots :: Map LocalTime NominalDiffTime}
+data BookingSlots = BookingSlots {bookingSlots :: !(Map LocalTime NominalDiffTime)}
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec BookingSlots)
 

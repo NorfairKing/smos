@@ -241,11 +241,11 @@ keyPressMatch :: KeyPress -> KeyPress -> Bool
 keyPressMatch (KeyPress k1 mods1) (KeyPress k2 mods2) = k1 == k2 && sort mods1 == sort mods2
 
 data Activation = Activation
-  { activationPrecedence :: Precedence,
-    activationPriority :: Priority,
-    activationMatch :: Seq KeyPress,
-    activationName :: ActionName,
-    activationFunc :: SmosM ()
+  { activationPrecedence :: !Precedence,
+    activationPriority :: !Priority,
+    activationMatch :: !(Seq KeyPress),
+    activationName :: !ActionName,
+    activationFunc :: !(SmosM ())
   }
 
 sortActivations :: [Activation] -> [Activation]

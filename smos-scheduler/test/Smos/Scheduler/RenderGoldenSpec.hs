@@ -40,8 +40,8 @@ spec = do
           Failure res -> expectationFailure $ show res
 
 data GoldenTestCase = GoldenTestCase
-  { goldenTestNow :: UTCTime,
-    goldenTestTemplate :: ScheduleTemplate
+  { goldenTestNow :: !UTCTime,
+    goldenTestTemplate :: !ScheduleTemplate
   }
 
 instance HasCodec GoldenTestCase where

@@ -65,10 +65,10 @@ finishWaitingReport :: [WaitingEntry] -> WaitingReport
 finishWaitingReport = WaitingReport . sortWaitingEntries
 
 data WaitingEntry = WaitingEntry
-  { waitingEntryHeader :: Header,
-    waitingEntryTimestamp :: UTCTime,
-    waitingEntryThreshold :: Maybe Time,
-    waitingEntryFilePath :: Path Rel File
+  { waitingEntryHeader :: !Header,
+    waitingEntryTimestamp :: !UTCTime,
+    waitingEntryThreshold :: !(Maybe Time),
+    waitingEntryFilePath :: !(Path Rel File)
   }
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec WaitingEntry)

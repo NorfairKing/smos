@@ -27,8 +27,8 @@ parseGitHubUrl url = do
     _ -> Nothing
 
 data GitHubUrl
-  = PullRequestUrl (Name Owner) (Name Repo) IssueNumber
-  | IssueUrl (Name Owner) (Name Repo) IssueNumber
+  = PullRequestUrl !(Name Owner) !(Name Repo) !IssueNumber
+  | IssueUrl !(Name Owner) !(Name Repo) !IssueNumber
   deriving (Show, Eq, Generic)
 
 instance Validity GitHubUrl

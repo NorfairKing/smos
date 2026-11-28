@@ -7,7 +7,7 @@ import System.IO
 
 data ShouldPrint
   = PrintError
-  | PrintWarning Handle
+  | PrintWarning !Handle
   | DontPrint
 
 printErrorMessage :: (MonadIO m) => ShouldPrint -> String -> m ()
