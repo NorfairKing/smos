@@ -68,7 +68,11 @@ handleScheduleItem dc rh nowLocal sn si = do
         logResult displayName r
         case r of
           ScheduleItemResultSuccess -> pure $ Just time
-          _ -> pure Nothing
+          ScheduleItemResultPathRenderError {} -> pure Nothing
+          ScheduleItemResultTemplateDoesNotExist {} -> pure Nothing
+          ScheduleItemResultYamlParseError {} -> pure Nothing
+          ScheduleItemResultFileRenderError {} -> pure Nothing
+          ScheduleItemResultDestinationAlreadyExists {} -> pure Nothing
   let activateImmediately = activateAsIfAt nowLocal
   case computeNextRun nowLocal rh sn si of
     Left hnr -> case hnr of

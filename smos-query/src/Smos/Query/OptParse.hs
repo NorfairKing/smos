@@ -284,7 +284,18 @@ parseAgendaSettings =
                     LastWeek -> DayBlock
                     ThisWeek -> DayBlock
                     NextWeek -> DayBlock
-                    _ -> OneBlock
+                    Yesterday {} -> OneBlock
+                    Today {} -> OneBlock
+                    Tomorrow {} -> OneBlock
+                    BeginOnly {} -> OneBlock
+                    EndOnly {} -> OneBlock
+                    BeginEnd {} -> OneBlock
+                    PastWeek {} -> OneBlock
+                    ComingWeek {} -> OneBlock
+                    PastMonth {} -> OneBlock
+                    ComingMonth {} -> OneBlock
+                    PastYear {} -> OneBlock
+                    ComingYear {} -> OneBlock
                in (period, fromMaybe defaultBlock mBlock)
           )
           ( (,)

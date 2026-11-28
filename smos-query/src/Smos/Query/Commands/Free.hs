@@ -29,7 +29,9 @@ smosQueryFree FreeSettings {..} = do
           { slotBegin = LocalTime begin midnight,
             slotEnd = LocalTime end midnight
           }
-    _ -> liftIO $ die "Can only compute the free slots in a period that is bounded on both ends."
+    EverythingInterval {} -> liftIO $ die "Can only compute the free slots in a period that is bounded on both ends."
+    BeginOnlyInterval {} -> liftIO $ die "Can only compute the free slots in a period that is bounded on both ends."
+    EndOnlyInterval {} -> liftIO $ die "Can only compute the free slots in a period that is bounded on both ends."
   freeReport <-
     produceFreeReport
       freeSetHideArchive
@@ -79,8 +81,12 @@ renderFreeTup Slot {..} b =
       Between e _ -> headerChunk (entryHeader e),
     fore white $ case b of
       Between _ _ -> "and"
-      _ -> "",
+      Free {} -> ""
+      Before {} -> ""
+      After {} -> "",
     case b of
       Between _ e -> headerChunk (entryHeader e)
-      _ -> ""
+      Free {} -> ""
+      Before {} -> ""
+      After {} -> ""
   ]

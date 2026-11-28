@@ -92,7 +92,11 @@ enterWaitingFile =
               case waitingReportCursorBuildSmosFileCursor wd wrc of
                 Nothing -> pure ()
                 Just (fp, sfc) -> void $ switchToCursor fp (Just sfc)
-            _ -> pure ()
+            ReportNextActions {} -> pure ()
+            ReportOngoing {} -> pure ()
+            ReportTimestamps {} -> pure ()
+            ReportStuck {} -> pure ()
+            ReportWork {} -> pure ()
           Nothing -> pure (),
       actionDescription = "Enter the currently selected waiting entry"
     }

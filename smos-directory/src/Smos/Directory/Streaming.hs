@@ -48,7 +48,14 @@ streamSmosFilesFromWorkflowRel ha dc = do
               HideArchive -> sourceFilesInNonHiddenDirsRecursivelyExceptSubdirRel rf wd
               Don'tHideArchive -> sourceFilesInNonHiddenDirsRecursivelyRel wd
       source .| filterSmosFilesRel
-    _ -> do
+    ArchiveInHome {} -> do
+      ad <- liftIO $ resolveDirArchiveDir dc
+      let maybeFilterOutArchived =
+            case ha of
+              HideArchive -> (Conduit.filter (not . isProperPrefixOf ad . (wd </>)) .|)
+              Don'tHideArchive -> id
+      sourceFilesInNonHiddenDirsRecursivelyRel wd .| maybeFilterOutArchived filterSmosFilesRel
+    ArchiveAbsolute {} -> do
       ad <- liftIO $ resolveDirArchiveDir dc
       let maybeFilterOutArchived =
             case ha of

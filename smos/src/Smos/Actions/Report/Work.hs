@@ -156,7 +156,11 @@ enterWorkFile =
                   Nothing -> pure ()
                   Just nec -> switchToFile $ wd </> nonEmptyCursorCurrent nec
                 ResultsSelected -> switchToSelectedInEntryReportCursor wd (workReportCursorResultEntries wrc)
-            _ -> pure ()
+            ReportNextActions {} -> pure ()
+            ReportWaiting {} -> pure ()
+            ReportOngoing {} -> pure ()
+            ReportTimestamps {} -> pure ()
+            ReportStuck {} -> pure ()
           Nothing -> pure (),
       actionDescription = "Select the last entry in the work report"
     }

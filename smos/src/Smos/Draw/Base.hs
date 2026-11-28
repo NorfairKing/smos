@@ -50,7 +50,9 @@ data Select
 
 instance Semigroup Select where
   MaybeSelected <> MaybeSelected = MaybeSelected
-  _ <> _ = NotSelected
+  MaybeSelected <> NotSelected = NotSelected
+  NotSelected <> MaybeSelected = NotSelected
+  NotSelected <> NotSelected = NotSelected
 
 withHeading :: Widget n -> Widget n -> Widget n
 withHeading hw w =
@@ -226,10 +228,10 @@ drawTextFieldCursor :: Select -> TextFieldCursor -> Widget ResourceName
 drawTextFieldCursor =
   \case
     MaybeSelected -> selectedTextFieldCursorWidget ResourceTextCursor
-    _ -> textFieldCursorWidget
+    NotSelected {} -> textFieldCursorWidget
 
 drawTextCursor :: Select -> TextCursor -> Widget ResourceName
 drawTextCursor =
   \case
     MaybeSelected -> selectedTextCursorWidget ResourceTextCursor
-    _ -> textCursorWidget
+    NotSelected {} -> textCursorWidget
