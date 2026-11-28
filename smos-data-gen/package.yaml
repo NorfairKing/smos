@@ -20,8 +20,10 @@ library:
   - genvalidity-containers
   - genvalidity-text
   - genvalidity-time
+  - microlens
   - path
   - containers
+  - semver
   - smos-data
   - sydtest
   - text

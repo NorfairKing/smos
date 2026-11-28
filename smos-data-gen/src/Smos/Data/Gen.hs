@@ -4,6 +4,7 @@
 
 module Smos.Data.Gen where
 
+import Data.Char (isDigit)
 import Data.GenValidity
 import Data.GenValidity.Containers
 import Data.GenValidity.Text
@@ -12,11 +13,15 @@ import Data.List
 import qualified Data.List.NonEmpty as NE
 import Data.Map (Map)
 import qualified Data.Map as M
+import Data.SemVer (Version)
+import qualified Data.SemVer as Version
 import Data.Set (Set)
 import qualified Data.Set as S
+import qualified Data.Text as T
 import Data.Time
 import Data.Time.Zones
 import Data.Time.Zones.All
+import Lens.Micro ((^.))
 import Smos.Data
 import Test.QuickCheck
 
@@ -330,3 +335,37 @@ genInterestingMaybeOf g =
     [ (1, pure Nothing),
       (9, Just <$> g)
     ]
+
+instance GenValid Version where
+  genValid =
+    sized $ \n -> do
+      let genPart :: Gen Int
+          genPart = choose (0, n)
+      -- Only textual identifiers, and none of only digits, because those do not always parse back to themselves:
+      -- one of only digits is read back as a numeric one, and a numeric one right before the metadata as a textual one.
+      let genTextual :: Gen Version.Identifier
+          genTextual =
+            listOf1 (elements (concat [['0' .. '9'], ['A' .. 'Z'], ['a' .. 'z'], "-"]))
+              `suchThatMap` \s -> if all isDigit s then Nothing else Version.textual (T.pack s)
+      let genIdentifiers :: Gen [Version.Identifier]
+          genIdentifiers =
+            frequency
+              [ (3, pure []),
+                (1, listOf1 genTextual)
+              ]
+      Version.version <$> genPart <*> genPart <*> genPart <*> genIdentifiers <*> genIdentifiers
+  shrinkValid v =
+    [ Version.version a b c r m
+    | ((a, b, c), (r, m)) <-
+        shrinkTuple
+          shrinkValid
+          (shrinkTuple (shrinkList (const [])) (shrinkList (const [])))
+          ( (v ^. Version.major, v ^. Version.minor, v ^. Version.patch),
+            (v ^. Version.release, v ^. Version.metadata)
+          ),
+      all (>= 0) [a, b, c]
+    ]
+
+instance (GenValid a) => GenValid (Versioned a) where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

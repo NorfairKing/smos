@@ -159,7 +159,7 @@ spec = do
     genValidSpec @(Filter PropertyValue)
     eqSpec @EntryFilter
     genValidSpec @EntryFilter
-    jsonSpec @EntryFilter
+    jsonSpec @(Filter (Path Rel File, ForestCursor Entry))
     describe "tcWithTopLevelBranches" $ do
       tcSpec
         (tcWithTopLevelBranches tcSub)

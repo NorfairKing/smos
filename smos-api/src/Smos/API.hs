@@ -97,7 +97,10 @@ type ProtectAPI = Auth '[JWT] AuthNCookie
 data AuthNCookie = AuthNCookie
   { authNCookieUsername :: Username
   }
+  deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec AuthNCookie)
+
+instance Validity AuthNCookie
 
 instance HasCodec AuthNCookie where
   codec =
@@ -146,6 +149,8 @@ data Monetisation = Monetisation
   deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec Monetisation)
 
+instance Validity Monetisation
+
 instance NFData Monetisation
 
 instance HasCodec Monetisation where
@@ -168,7 +173,7 @@ data Register = Register
   { registerUsername :: Username,
     registerPassword :: Text
   }
-  deriving (Show, Generic)
+  deriving (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec Register)
 
 instance Validity Register
@@ -197,7 +202,7 @@ data Login = Login
   { loginUsername :: Username,
     loginPassword :: Text
   }
-  deriving (Show, Generic)
+  deriving (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec Login)
 
 instance Validity Login
@@ -224,7 +229,7 @@ type GetUserPermissions = "user" :> "permissions" :> Get '[JSON] UserPermissions
 data UserPermissions = UserPermissions
   { userPermissionsIsAdmin :: Bool
   }
-  deriving (Show, Generic)
+  deriving (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec UserPermissions)
 
 instance Validity UserPermissions
@@ -291,7 +296,10 @@ data InitiateStripeCheckoutSession = InitiateStripeCheckoutSession
   { initiateStripeCheckoutSessionSuccessUrl :: Text,
     initiateStripeCheckoutSessionCanceledUrl :: Text
   }
+  deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec InitiateStripeCheckoutSession)
+
+instance Validity InitiateStripeCheckoutSession
 
 instance HasCodec InitiateStripeCheckoutSession where
   codec =
@@ -306,8 +314,10 @@ data InitiatedCheckoutSession = InitiatedCheckoutSession
   { initiatedCheckoutSessionId :: Text,
     initiatedCheckoutSessionCustomerId :: Maybe Text
   }
-  deriving stock (Generic)
+  deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec InitiatedCheckoutSession)
+
+instance Validity InitiatedCheckoutSession
 
 instance NFData InitiatedCheckoutSession
 
@@ -406,7 +416,7 @@ instance HasCodec SyncFile where
 data SyncRequest = SyncRequest
   { syncRequestItems :: Mergeful.SyncRequest (Path Rel File) (Path Rel File) SyncFile
   }
-  deriving stock (Show, Generic)
+  deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec SyncRequest)
 
 instance Validity SyncRequest
@@ -424,7 +434,7 @@ data SyncResponse = SyncResponse
   { syncResponseServerId :: ServerUUID,
     syncResponseItems :: Mergeful.SyncResponse (Path Rel File) (Path Rel File) SyncFile
   }
-  deriving stock (Show, Generic)
+  deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec SyncResponse)
 
 instance Validity SyncResponse
@@ -508,7 +518,7 @@ type GetBookingSettings = "book" :> Capture "username" Username :> "settings" :>
 type GetBookingSlots = "book" :> Capture "username" Username :> "slots" :> Capture "duration" Word8 :> Get '[JSON] BookingSlots
 
 data BookingSlots = BookingSlots {bookingSlots :: Map LocalTime NominalDiffTime}
-  deriving stock (Show, Generic)
+  deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec BookingSlots)
 
 instance Validity BookingSlots
@@ -536,7 +546,7 @@ data Booking = Booking
     bookingDuration :: !Word8,
     bookingExtraInfo :: !(Maybe Text)
   }
-  deriving stock (Show, Generic)
+  deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec Booking)
 
 instance Validity Booking
@@ -603,7 +613,7 @@ data UserInfo = UserInfo
     userInfoLastUse :: !(Maybe UTCTime),
     userInfoSubscribed :: !SubscriptionStatus
   }
-  deriving stock (Show, Generic)
+  deriving stock (Show, Eq, Generic)
   deriving (FromJSON, ToJSON) via (Autodocodec UserInfo)
 
 instance Validity UserInfo

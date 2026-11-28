@@ -295,6 +295,7 @@ test-suite smos-calendar-import-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
+      ICal.ExtendedSpec
       Smos.Calendar.Import.Event.Gen
       Smos.Calendar.Import.EventSpec
       Smos.Calendar.Import.GoldenSpec
@@ -315,6 +316,7 @@ test-suite smos-calendar-import-test
       sydtest-discover:sydtest-discover
   build-depends:
       QuickCheck
+    , aeson
     , autodocodec
     , autodocodec-yaml
     , base
