@@ -3,11 +3,11 @@
     "autodocodec": {
       "flake": false,
       "locked": {
-        "lastModified": 1780340207,
-        "narHash": "sha256-ghOzTq/h22exSP9CEoNKtKNA08mNBkFGBFU9m4PFnC0=",
+        "lastModified": 1794919842,
+        "narHash": "sha256-Q8euyaBL9rqpJiA/phIiAPRd2MrrnEZvOmvt9tj+wxw=",
         "owner": "NorfairKing",
         "repo": "autodocodec",
-        "rev": "29b57dc2d425d732ce75143ecf3fc6411df0347b",
+        "rev": "4abd5bdb102a5bb72c8e9f1bf0dd42db5e689fc3",
         "type": "github"
       },
       "original": {
@@ -346,15 +346,16 @@
     "ical": {
       "flake": false,
       "locked": {
-        "lastModified": 1787756278,
-        "narHash": "sha256-sLjchNjVCPWkc1plespyQYZOdR92UuTgi7tYN5sjJow=",
+        "lastModified": 1795896947,
+        "narHash": "sha256-gtif2xEay3NwScLtTlHbZFoil9ET0kmT2Sr53URxpmY=",
         "owner": "NorfairKing",
         "repo": "ical",
-        "rev": "b6b199c079358fc35c4e751e853233584e77e564",
+        "rev": "7bf6c36c77d46984105e65728325fdb29f63707d",
         "type": "github"
       },
       "original": {
         "owner": "NorfairKing",
+        "ref": "new-sydtest-scenarios",
         "repo": "ical",
         "type": "github"
       }
@@ -378,15 +379,16 @@
     "looper": {
       "flake": false,
       "locked": {
-        "lastModified": 1780340331,
-        "narHash": "sha256-1agbSDGbP+DHE/biELPjUhCPbp3NHmCDpX0WtlHgfmU=",
+        "lastModified": 1795899139,
+        "narHash": "sha256-YvAM6FIZ13HHlUarp63TKtZtf9p+JQUpVn9D+3agc58=",
         "owner": "NorfairKing",
         "repo": "looper",
-        "rev": "a48f7ce2c8067c14d0ad7ac549735962f19b066e",
+        "rev": "8013943694cd0383cb6b2a637025f015faef690e",
         "type": "github"
       },
       "original": {
         "owner": "NorfairKing",
+        "ref": "opt-env-conf-codec-defaults",
         "repo": "looper",
         "type": "github"
       }
@@ -510,15 +512,16 @@
     "opt-env-conf": {
       "flake": false,
       "locked": {
-        "lastModified": 1780340332,
-        "narHash": "sha256-FnHU+1d4+MABorp9+IRgOl1XUYpj+JJ7XFKrz5NkQlk=",
+        "lastModified": 1795895927,
+        "narHash": "sha256-aQ2c0wR3i7Lj0L2MbAjf7UdUlQPMUJP5v3nJsf0o6rQ=",
         "owner": "NorfairKing",
         "repo": "opt-env-conf",
-        "rev": "de7ac850e960c28e5182810515a87fbe1d6daede",
+        "rev": "b321dd11ab909bc78a232152e4d82c2816715922",
         "type": "github"
       },
       "original": {
         "owner": "NorfairKing",
+        "ref": "codec-rendered-defaults",
         "repo": "opt-env-conf",
         "type": "github"
       }
@@ -668,11 +671,11 @@
     "sydtest": {
       "flake": false,
       "locked": {
-        "lastModified": 1780340332,
-        "narHash": "sha256-RzKxAZO+p5v6pmH5B5X2q5L2oFBZ2jiRkB3zpeostnw=",
+        "lastModified": 1795000374,
+        "narHash": "sha256-tuRUqWR/H/lXqtcfjPGpFB41OwAOdcfCWvwdOz25gao=",
         "owner": "NorfairKing",
         "repo": "sydtest",
-        "rev": "4c0b2699e4a3ded86dad312086f553ef45969820",
+        "rev": "755b4552b01b45b69e6228c001a82a3cdf0960c2",
         "type": "github"
       },
       "original": {

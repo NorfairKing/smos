@@ -312,7 +312,7 @@ parseAgendaSettings =
               -- By the time users figure out how to use smos-calendar-import, they will probably
               -- either already use "smos-query work" or have an alias for 'smos-query agenda --today'
               -- if they need it.
-              <$> withShownDefault (const "all") PeriodAllTime settingsParser
+              <$> withDefault PeriodAllTime settingsParser
               <*> optional settingsParser
           )
 
@@ -484,10 +484,11 @@ data OutputFormat
   | OutputFormatYaml
   | OutputFormatJSON
   | OutputFormatJSONPretty
+  deriving (Show)
 
 instance HasParser OutputFormat where
   settingsParser =
-    withShownDefault (const "pretty") OutputFormatPretty $
+    withDefault OutputFormatPretty $
       choice
         [ setting
             [ help "pretty text",

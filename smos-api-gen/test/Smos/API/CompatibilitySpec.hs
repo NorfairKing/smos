@@ -40,9 +40,9 @@ spec = do
         let inputDir = [reldir|test_resources|] </> d </> [reldir|input|]
         it "input" $
           pureGoldenJSONFile (concat [fromRelDir inputDir, "v", Version.toString apiVersion, ".json"]) (toJSON current)
-        scenarioDir (fromRelDir inputDir) $ \p ->
+        scenarioDir inputDir $ \rf ->
           it "can still parse the old input" $ do
-            bs <- SB.readFile p
+            bs <- SB.readFile (fromRelFile (inputDir </> rf))
             case JSON.eitherDecode (LB.fromStrict bs) of
               Left err -> expectationFailure err
               Right r -> shouldBeValid (r :: a)

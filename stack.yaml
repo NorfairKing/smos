@@ -55,7 +55,7 @@ extra-deps:
     - token-limiter-concurrent
 
 - github: NorfairKing/opt-env-conf
-  commit: de7ac850e960c28e5182810515a87fbe1d6daede
+  commit: b321dd11ab909bc78a232152e4d82c2816715922
   subdirs:
     - opt-env-conf
     - opt-env-conf-test
@@ -72,7 +72,7 @@ extra-deps:
   - conformance-gen
 
 - github: NorfairKing/ical
-  commit: b6b199c079358fc35c4e751e853233584e77e564
+  commit: 7bf6c36c77d46984105e65728325fdb29f63707d
   subdirs:
   - ical
   - ical-gen
@@ -93,7 +93,7 @@ extra-deps:
     - genvalidity-mergeful
   
 - github: NorfairKing/looper
-  commit: a48f7ce2c8067c14d0ad7ac549735962f19b066e
+  commit: 8013943694cd0383cb6b2a637025f015faef690e
   subdirs:
     - looper
   
@@ -137,7 +137,7 @@ extra-deps:
     - cursor-gen
 
 - github: NorfairKing/autodocodec
-  commit: 29b57dc2d425d732ce75143ecf3fc6411df0347b
+  commit: 4abd5bdb102a5bb72c8e9f1bf0dd42db5e689fc3
   subdirs:
     - autodocodec
     - autodocodec-nix
@@ -155,7 +155,7 @@ extra-deps:
   - safe-coloured-text-terminfo
 
 - github: NorfairKing/sydtest
-  commit: 4c0b2699e4a3ded86dad312086f553ef45969820
+  commit: 755b4552b01b45b69e6228c001a82a3cdf0960c2
   subdirs:
     - sydtest
     - sydtest-aeson

@@ -54,7 +54,7 @@ extra-source-files:
     assets/tom-sydney-kerckhove_twitter-icon.svg
     assets/tom-sydney-kerckhove_youtube-icon.svg
     documentation.txt
-    options.nix
+    option-type.nix
 
 library
   exposed-modules:

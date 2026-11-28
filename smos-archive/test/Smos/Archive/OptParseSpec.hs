@@ -10,4 +10,4 @@ spec :: Spec
 spec = do
   settingsLintSpec @Instructions
   goldenSettingsReferenceDocumentationSpec @Instructions "documentation.txt" "smos-archive"
-  goldenSettingsNixOptionsSpec @Instructions "options.nix"
+  goldenSettingsNixOptionTypeSpec @Instructions "option-type.nix"

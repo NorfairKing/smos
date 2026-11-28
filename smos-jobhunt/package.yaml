@@ -10,7 +10,7 @@ dependencies:
 
 extra-source-files:
 - documentation.txt
-- options.nix
+- option-type.nix
 - test_resources/**/*
 
 library:

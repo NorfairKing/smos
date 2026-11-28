@@ -13,7 +13,7 @@ license:        MIT
 build-type:     Simple
 extra-source-files:
     documentation.txt
-    options.nix
+    option-type.nix
     test_resources/cancelled-override.config
     test_resources/cancelled-override.events
     test_resources/cancelled-override.ics

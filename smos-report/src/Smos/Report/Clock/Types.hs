@@ -21,7 +21,7 @@ data TemporalClockResolution
   = TemporalClockResolutionSeconds
   | TemporalClockResolutionMinutes
   | TemporalClockResolutionHours
-  deriving (Eq, Ord)
+  deriving (Eq, Ord, Show)
 
 instance HasParser TemporalClockResolution where
   settingsParser =
@@ -61,13 +61,15 @@ instance HasParser DecimalClockResolution where
             switch DecimalClockResolutionQuarter,
             long "quarters"
           ],
-        setting
-          [ help "Show clocks in a decimal manner, with this many decimals",
-            option,
-            reader $ DecimalClockResolutionResolution <$> auto,
-            long "decimals",
-            metavar "DIGITS"
-          ]
+        DecimalClockResolutionResolution
+          <$> setting
+            [ help "Show clocks in a decimal manner, with this many decimals",
+              option,
+              reader auto,
+              long "decimals",
+              metavar "DIGITS",
+              value 2
+            ]
       ]
 
 data ClockFormat
@@ -76,29 +78,30 @@ data ClockFormat
 
 instance HasParser ClockFormat where
   settingsParser =
-    withShownDefault (const "minutes") (ClockFormatTemporal TemporalClockResolutionMinutes) $
-      choice
-        [ setting
-            [ help "Show the clocks with a temporal resolution (hours and minutes)",
-              switch (),
-              long "temporal"
-            ]
-            *> (ClockFormatTemporal <$> withShownDefault (const "minutes") TemporalClockResolutionMinutes settingsParser),
-          setting
-            [ help "Show the clocks with a decimal resolution (hours and tenths of hours)",
-              switch (),
-              long "decimal"
-            ]
-            *> (ClockFormatDecimal <$> withShownDefault (const "2") (DecimalClockResolutionResolution 2) settingsParser)
-        ]
+    choice
+      [ setting
+          [ help "Show the clocks with a temporal resolution (hours and minutes)",
+            switch (),
+            long "temporal"
+          ]
+          *> (ClockFormatTemporal <$> withDefault TemporalClockResolutionMinutes settingsParser),
+        setting
+          [ help "Show the clocks with a decimal resolution (hours and tenths of hours)",
+            switch (),
+            long "decimal"
+          ]
+          *> (ClockFormatDecimal <$> settingsParser),
+        pure (ClockFormatTemporal TemporalClockResolutionMinutes)
+      ]
 
 data ClockReportStyle
   = ClockReportStyleForest
   | ClockReportStyleFlat
+  deriving (Show)
 
 instance HasParser ClockReportStyle where
   settingsParser =
-    withShownDefault (const "forest") ClockReportStyleForest $
+    withDefault ClockReportStyleForest $
       choice
         [ setting
             [ help "Show the clocks as a forest",

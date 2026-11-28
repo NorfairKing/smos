@@ -73,7 +73,7 @@
           # [32mor null[m
           [36mref: Colour[m
       ]
-  default: [33mTableBackgroundConfigurationUse (Bicolour (Just (Colour8Bit 234)) (Just (Colour8Bit 235)))[m
+  default: [33m{even: 234, odd: 235}[m
 
 [36mAll commands[m:
   [34mRun a custom report with given filter, sorter, ...[m
@@ -100,7 +100,7 @@
           # timestamp:<timestamp-name>
           # ancestor:<projection>
           [33m<string>[m
-    default: [33mProjectionOntoFile :| [ProjectionOntoState,ProjectionOntoHeader][m
+    default: [33m[file, state, header][m
     
     [34mA sorter to sort entries by[m
     option: [37m--sort[m [33mSORTER[m
@@ -131,6 +131,7 @@
   
     [34mHide archived files[m
     switch: [37m--hide-archive[m
+    default: [33m--hide-archive[m
   
     [34mDo not hide archived files[m
     switch: [37m--show-archive[m[36m|[m[37m-a[m
@@ -140,10 +141,10 @@
     config:
       [37mentry.hide-archive[m: # [32mor null[m
         [33m<boolean>[m
-    default: [33mHideArchive[m
     
     [34mpretty text[m
     switch: [37m--pretty[m
+    default: [33m--pretty[m
   
     [34mYaml[m
     switch: [37m--yaml[m
@@ -153,7 +154,6 @@
   
     [34mpretty JSON[m
     switch: [37m--pretty-json[m
-    default: [33mpretty[m
     
   
   [34mRun a prepared report[m
@@ -226,10 +226,11 @@
             # Whether to consider the archive for the report
             # [32mor null[m
             [33m<boolean>[m
-    default: [33mfromList [][m
+    default: [33m{}[m
     
     [34mpretty text[m
     switch: [37m--pretty[m
+    default: [33m--pretty[m
   
     [34mYaml[m
     switch: [37m--yaml[m
@@ -239,7 +240,6 @@
   
     [34mpretty JSON[m
     switch: [37m--pretty-json[m
-    default: [33mpretty[m
     
   
   [34mRun the waiting report[m
@@ -252,6 +252,7 @@
     
     [34mHide archived files[m
     switch: [37m--hide-archive[m
+    default: [33m--hide-archive[m
   
     [34mDo not hide archived files[m
     switch: [37m--show-archive[m[36m|[m[37m-a[m
@@ -261,7 +262,6 @@
     config:
       [37mwaiting.hide-archive[m: # [32mor null[m
         [33m<boolean>[m
-    default: [33mHideArchive[m
     
     [34mThe threshold at which to color waiting entries red[m
     option: [37m--threshold[m [33mTIME[m
@@ -289,7 +289,7 @@
         , # Interpreted as a number of days
           [33m<integer>[m # [32m64 bit unsigned integer[m
         ]
-    default: [33mTimeDays 7[m
+    default: [33m7 days[m
     
   
   [34mRun the next actions report[m
@@ -302,6 +302,7 @@
     
     [34mHide archived files[m
     switch: [37m--hide-archive[m
+    default: [33m--hide-archive[m
   
     [34mDo not hide archived files[m
     switch: [37m--show-archive[m[36m|[m[37m-a[m
@@ -311,7 +312,6 @@
     config:
       [37mnext.hide-archive[m: # [32mor null[m
         [33m<boolean>[m
-    default: [33mHideArchive[m
     
   
   [34mShow ongoing entries[m
@@ -324,6 +324,7 @@
     
     [34mHide archived files[m
     switch: [37m--hide-archive[m
+    default: [33m--hide-archive[m
   
     [34mDo not hide archived files[m
     switch: [37m--show-archive[m[36m|[m[37m-a[m
@@ -333,7 +334,6 @@
     config:
       [37mongoing.hide-archive[m: # [32mor null[m
         [33m<boolean>[m
-    default: [33mHideArchive[m
     
   
   [34mRun the clock report[m
@@ -406,7 +406,7 @@
   
     [34mall time[m
     switch: [37m--all-time[m
-    default: [33mPeriodAllTime[m
+    default: [33m--all-time[m
     
     [34mblocks of one day[m
     switch: [37m--day-block[m
@@ -422,10 +422,11 @@
   
     [34ma single block[m
     switch: [37m--one-block[m
-    default: [33mTimeBlockOne[m
+    default: [33m--one-block[m
     
     [34mpretty text[m
     switch: [37m--pretty[m
+    default: [33m--pretty[m
   
     [34mYaml[m
     switch: [37m--yaml[m
@@ -435,7 +436,6 @@
   
     [34mpretty JSON[m
     switch: [37m--pretty-json[m
-    default: [33mpretty[m
     
     [34mShow the clocks with a temporal resolution (hours and minutes)[m
     switch: [37m--temporal[m
@@ -445,10 +445,10 @@
   
     [34mShow clocks in minutes[m
     switch: [37m--minutes[m
+    default: [33m--minutes[m
   
     [34mShow clocks in hours[m
     switch: [37m--hours[m
-    default: [33mminutes[m
     
     [34mShow the clocks with a decimal resolution (hours and tenths of hours)[m
     switch: [37m--decimal[m
@@ -465,23 +465,23 @@
     
     [34mShow the clocks as a forest[m
     switch: [37m--forest[m
+    default: [33m--forest[m
   
     [34mShow the clocks line by line[m
     switch: [37m--flat[m
-    default: [33mforest[m
     
     [34mHide archived files[m
     switch: [37m--hide-archive[m
   
     [34mDo not hide archived files[m
     switch: [37m--show-archive[m[36m|[m[37m-a[m
+    default: [33m--show-archive[m
   
     [34mWhether to consider archived entries[m
     env: [37mSMOS_CLOCK_IGNORE_ARCHIVE[m [33mBOOL[m
     config:
       [37mclock.hide-archive[m: # [32mor null[m
         [33m<boolean>[m
-    default: [33mHideArchiveDon't[m
     
   
   [34mShow timestamps in an agenda[m
@@ -494,13 +494,14 @@
     
     [34mSelect all entries[m
     switch: [37m--historical[m
+    default: [33m--historical[m
   
     [34mSelect only entries in the future[m
     switch: [37m--future[m
-    default: [33mAgendaHistoricityHistorical[m
     
     [34mHide archived files[m
     switch: [37m--hide-archive[m
+    default: [33m--hide-archive[m
   
     [34mDo not hide archived files[m
     switch: [37m--show-archive[m[36m|[m[37m-a[m
@@ -510,7 +511,6 @@
     config:
       [37magenda.hide-archive[m: # [32mor null[m
         [33m<boolean>[m
-    default: [33mHideArchive[m
     
     [34mstart date (inclusive)[m
     option: [37m--begin[m [33mDAY[m
@@ -574,7 +574,7 @@
   
     [34mall time[m
     switch: [37m--all-time[m
-    default: [33mall[m
+    default: [33m--all-time[m
     
     [34mblocks of one day[m
     switch: [37m--day-block[m
@@ -629,7 +629,7 @@
         , # Interpreted as a number of days
           [33m<integer>[m # [32m64 bit unsigned integer[m
         ]
-    default: [33mTimeWeeks 3[m
+    default: [33m3 weeks[m
     
   
   [34mRun the work report[m
@@ -664,7 +664,7 @@
           # (<filter> and <filter>)
           # (<filter> or <filter>)
           [33m<string>[m
-    default: [33mfromList [][m
+    default: [33m{}[m
     
     [34mChecks for the work report[m
     config:
@@ -688,7 +688,7 @@
           # (<filter> and <filter>)
           # (<filter> or <filter>)
           [33m<string>[m
-    default: [33mfromList [][m
+    default: [33m[][m
     
     [34mA filter to filter by time[m
     argument: [33mTIME_FILTER[m
@@ -749,7 +749,7 @@
         # (<filter> and <filter>)
         # (<filter> or <filter>)
         [33m<string>[m
-    default: [33mFilterSnd (FilterWithinCursor (FilterEntryTodoState (FilterMaybe False (FilterOr (FilterSub (TodoState {unTodoState = "NEXT"})) (FilterSub (TodoState {unTodoState = "STARTED"}))))))[m
+    default: [33msnd:cursor:state:maybe:False:(sub:NEXT or sub:STARTED)[m
     
     [34mA filter to filter entries by[m
     option: [37m-f[m[36m|[m[37m--filter[m [33mFILTER[m
@@ -800,7 +800,7 @@
           # timestamp:<timestamp-name>
           # ancestor:<projection>
           [33m<string>[m
-    default: [33mProjectionOntoFile :| [ProjectionOntoState,ProjectionOntoHeader][m
+    default: [33m[file, state, header][m
     
     [34mA sorter to sort entries by[m
     option: [37m--sort[m [33mSORTER[m
@@ -831,6 +831,7 @@
   
     [34mHide archived files[m
     switch: [37m--hide-archive[m
+    default: [33m--hide-archive[m
   
     [34mDo not hide archived files[m
     switch: [37m--show-archive[m[36m|[m[37m-a[m
@@ -840,7 +841,6 @@
     config:
       [37mwork.hide-archive[m: # [32mor null[m
         [33m<boolean>[m
-    default: [33mHideArchive[m
     
     [34mThe threshold at which to color waiting entries red[m
     option: [37m--waiting-threshold[m [33mTIME[m
@@ -868,7 +868,7 @@
         , # Interpreted as a number of days
           [33m<integer>[m # [32m64 bit unsigned integer[m
         ]
-    default: [33mTimeDays 7[m
+    default: [33m7 days[m
     
     [34mThe threshold at which to color stuck projects red[m
     option: [37m--stuck-threshold[m [33mTIME[m
@@ -896,7 +896,7 @@
         , # Interpreted as a number of days
           [33m<integer>[m # [32m64 bit unsigned integer[m
         ]
-    default: [33mTimeWeeks 3[m
+    default: [33m3 weeks[m
     
   
   [34mFind a free slot for a meeting[m
@@ -927,6 +927,7 @@
   
     [34mthe coming week[m
     switch: [37m--coming-week[m
+    default: [33m--coming-week[m
   
     [34mnext week[m
     switch: [37m--next-week[m
@@ -963,13 +964,13 @@
   
     [34mall time[m
     switch: [37m--all-time[m
-    default: [33mPeriodComingWeek[m
     
     [34mMinimum amount of free time to show a free time slot[m
     argument: [33mTIME[m
     
     [34mHide archived files[m
     switch: [37m--hide-archive[m
+    default: [33m--hide-archive[m
   
     [34mDo not hide archived files[m
     switch: [37m--show-archive[m[36m|[m[37m-a[m
@@ -979,7 +980,6 @@
     config:
       [37mfree.hide-archive[m: # [32mor null[m
         [33m<boolean>[m
-    default: [33mHideArchive[m
     
     [34mEarliest time of day[m
     option: [37m--earliest[m [33mTIME_OF_DAY[m
@@ -1007,6 +1007,7 @@
   
     [34mtoday[m
     switch: [37m--today[m
+    default: [33m--today[m
   
     [34mtomorrow[m
     switch: [37m--tomorrow[m
@@ -1058,10 +1059,10 @@
   
     [34mall time[m
     switch: [37m--all-time[m
-    default: [33mPeriodToday[m
     
     [34mblocks of one day[m
     switch: [37m--day-block[m
+    default: [33m--day-block[m
   
     [34mblocks of one week[m
     switch: [37m--week-block[m
@@ -1074,20 +1075,19 @@
   
     [34ma single block[m
     switch: [37m--one-block[m
-    default: [33mTimeBlockDay[m
     
     [34mHide archived files[m
     switch: [37m--hide-archive[m
   
     [34mDo not hide archived files[m
     switch: [37m--show-archive[m[36m|[m[37m-a[m
+    default: [33m--show-archive[m
   
     [34mWhether to consider archived entries[m
     env: [37mSMOS_LOG_IGNORE_ARCHIVE[m [33mBOOL[m
     config:
       [37mlog.hide-archive[m: # [32mor null[m
         [33m<boolean>[m
-    default: [33mHideArchiveDon't[m
     
   
   [34mShow statitistics about entries being changed[m
@@ -1154,7 +1154,7 @@
   
     [34mall time[m
     switch: [37m--all-time[m
-    default: [33mPeriodAllTime[m
+    default: [33m--all-time[m
     
   
   [34mList all the tags that are in use[m
@@ -1167,6 +1167,7 @@
     
     [34mHide archived files[m
     switch: [37m--hide-archive[m
+    default: [33m--hide-archive[m
   
     [34mDo not hide archived files[m
     switch: [37m--show-archive[m[36m|[m[37m-a[m
@@ -1176,7 +1177,6 @@
     config:
       [37mtags.hide-archive[m: # [32mor null[m
         [33m<boolean>[m
-    default: [33mHideArchive[m
     
   
 
@@ -1185,259 +1185,259 @@
   [37m--version[m [34mOutput version information[m
   [37m--config-file[m [34mPath to the configuration file[m
   [35mentry[m [34mRun a custom report with given filter, sorter, ...[m
-      [33mFILTER[m            [34mA filter to filter entries by[m                                                                          
-      [33mFILTER[m            [34mA filter to filter entries by[m                                                                          
-      [37m--columns[m         [34mThe columns in the report[m     default: [33mProjectionOntoFile :| [ProjectionOntoState,ProjectionOntoHeader][m
-      [37m--sort[m            [34mA sorter to sort entries by[m                                                                            
-      [37m--sort[m            [34mA sorter to sort entries by[m                                                                            
-      [37m--hide-archive[m    [34mHide archived files[m                                                                                    
-      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                                                                             
-      [37m--pretty[m          [34mpretty text[m                                                                                            
-      [37m--yaml[m            [34mYaml[m                                                                                                   
-      [37m--json[m            [34msingle-line JSON[m                                                                                       
-      [37m--pretty-json[m     [34mpretty JSON[m                   default: [33mpretty[m                                                          
+      [33mFILTER[m            [34mA filter to filter entries by[m                               
+      [33mFILTER[m            [34mA filter to filter entries by[m                               
+      [37m--columns[m         [34mThe columns in the report[m     default: [33m[file, state, header][m
+      [37m--sort[m            [34mA sorter to sort entries by[m                                 
+      [37m--sort[m            [34mA sorter to sort entries by[m                                 
+      [37m--hide-archive[m    [34mHide archived files[m           default: [33m--hide-archive[m       
+      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                                  
+      [37m--pretty[m          [34mpretty text[m                   default: [33m--pretty[m             
+      [37m--yaml[m            [34mYaml[m                                                        
+      [37m--json[m            [34msingle-line JSON[m                                            
+      [37m--pretty-json[m     [34mpretty JSON[m                                                 
   [35mreport[m [34mRun a prepared report[m
-      [33mNAME[m          [34mname of the report[m                
-      [37m--pretty[m      [34mpretty text[m                       
-      [37m--yaml[m        [34mYaml[m                              
-      [37m--json[m        [34msingle-line JSON[m                  
-      [37m--pretty-json[m [34mpretty JSON[m        default: [33mpretty[m
+      [33mNAME[m          [34mname of the report[m                  
+      [37m--pretty[m      [34mpretty text[m        default: [33m--pretty[m
+      [37m--yaml[m        [34mYaml[m                                
+      [37m--json[m        [34msingle-line JSON[m                    
+      [37m--pretty-json[m [34mpretty JSON[m                         
   [35mwaiting[m [34mRun the waiting report[m
-      [33mFILTER[m            [34mA filter to filter entries by[m                                          
-      [33mFILTER[m            [34mA filter to filter entries by[m                                          
-      [37m--hide-archive[m    [34mHide archived files[m                                                    
-      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                                             
-      [37m--threshold[m       [34mThe threshold at which to color waiting entries red[m default: [33mTimeDays 7[m
+      [33mFILTER[m            [34mA filter to filter entries by[m                                              
+      [33mFILTER[m            [34mA filter to filter entries by[m                                              
+      [37m--hide-archive[m    [34mHide archived files[m                                 default: [33m--hide-archive[m
+      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                                                 
+      [37m--threshold[m       [34mThe threshold at which to color waiting entries red[m default: [33m7 days[m        
   [35mnext[m [34mRun the next actions report[m
-      [33mFILTER[m            [34mA filter to filter entries by[m
-      [33mFILTER[m            [34mA filter to filter entries by[m
-      [37m--hide-archive[m    [34mHide archived files[m          
-      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m   
+      [33mFILTER[m            [34mA filter to filter entries by[m                        
+      [33mFILTER[m            [34mA filter to filter entries by[m                        
+      [37m--hide-archive[m    [34mHide archived files[m           default: [33m--hide-archive[m
+      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                           
   [35mongoing[m [34mShow ongoing entries[m
-      [33mFILTER[m            [34mA filter to filter entries by[m
-      [33mFILTER[m            [34mA filter to filter entries by[m
-      [37m--hide-archive[m    [34mHide archived files[m          
-      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m   
+      [33mFILTER[m            [34mA filter to filter entries by[m                        
+      [33mFILTER[m            [34mA filter to filter entries by[m                        
+      [37m--hide-archive[m    [34mHide archived files[m           default: [33m--hide-archive[m
+      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                           
   [35mclock[m [34mRun the clock report[m
-      [33mFILTER[m            [34mA filter to filter entries by[m                                                               
-      [33mFILTER[m            [34mA filter to filter entries by[m                                                               
-      [37m--begin[m           [34mstart date (inclusive)[m                                                                      
-      [37m--end[m             [34mend time (inclusive)[m                                                                        
-      [37m--yesterday[m       [34myesterday[m                                                                                   
-      [37m--today[m           [34mtoday[m                                                                                       
-      [37m--tomorrow[m        [34mtomorrow[m                                                                                    
-      [37m--last-week[m       [34mlast week[m                                                                                   
-      [37m--past-week[m       [34mthe past week[m                                                                               
-      [37m--this-week[m       [34mthis week[m                                                                                   
-      [37m--coming-week[m     [34mthe coming week[m                                                                             
-      [37m--next-week[m       [34mnext week[m                                                                                   
-      [37m--last-month[m      [34mlast month[m                                                                                  
-      [37m--past-month[m      [34mthe past month[m                                                                              
-      [37m--this-month[m      [34mthis month[m                                                                                  
-      [37m--coming-month[m    [34mthe coming month[m                                                                            
-      [37m--next-month[m      [34mnext month[m                                                                                  
-      [37m--last-year[m       [34mlast year[m                                                                                   
-      [37m--past-year[m       [34mthe past year[m                                                                               
-      [37m--this-year[m       [34mthis year[m                                                                                   
-      [37m--coming-year[m     [34mthe coming year[m                                                                             
-      [37m--next-year[m       [34mnext year[m                                                                                   
-      [37m--all-time[m        [34mall time[m                                                              default: [33mPeriodAllTime[m
-      [37m--day-block[m       [34mblocks of one day[m                                                                           
-      [37m--week-block[m      [34mblocks of one week[m                                                                          
-      [37m--month-block[m     [34mblocks of one month[m                                                                         
-      [37m--year-block[m      [34mblocks of one year[m                                                                          
-      [37m--one-block[m       [34ma single block[m                                                        default: [33mTimeBlockOne[m 
-      [37m--pretty[m          [34mpretty text[m                                                                                 
-      [37m--yaml[m            [34mYaml[m                                                                                        
-      [37m--json[m            [34msingle-line JSON[m                                                                            
-      [37m--pretty-json[m     [34mpretty JSON[m                                                           default: [33mpretty[m       
-      [37m--temporal[m        [34mShow the clocks with a temporal resolution (hours and minutes)[m                              
-      [37m--seconds[m         [34mShow clocks in seconds[m                                                                      
-      [37m--minutes[m         [34mShow clocks in minutes[m                                                                      
-      [37m--hours[m           [34mShow clocks in hours[m                                                  default: [33mminutes[m      
-      [37m--decimal[m         [34mShow the clocks with a decimal resolution (hours and tenths of hours)[m                       
-      [37m--hours[m           [34mShow clocks in a decimal number of hours[m                                                    
-      [37m--quarters[m        [34mShow clocks in a decimal number of quarter hours[m                                            
-      [37m--decimals[m        [34mShow clocks in a decimal manner, with this many decimals[m              default: [33m2[m            
-      [37m--forest[m          [34mShow the clocks as a forest[m                                                                 
-      [37m--flat[m            [34mShow the clocks line by line[m                                          default: [33mforest[m       
-      [37m--hide-archive[m    [34mHide archived files[m                                                                         
-      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                                                                  
+      [33mFILTER[m            [34mA filter to filter entries by[m                                                                
+      [33mFILTER[m            [34mA filter to filter entries by[m                                                                
+      [37m--begin[m           [34mstart date (inclusive)[m                                                                       
+      [37m--end[m             [34mend time (inclusive)[m                                                                         
+      [37m--yesterday[m       [34myesterday[m                                                                                    
+      [37m--today[m           [34mtoday[m                                                                                        
+      [37m--tomorrow[m        [34mtomorrow[m                                                                                     
+      [37m--last-week[m       [34mlast week[m                                                                                    
+      [37m--past-week[m       [34mthe past week[m                                                                                
+      [37m--this-week[m       [34mthis week[m                                                                                    
+      [37m--coming-week[m     [34mthe coming week[m                                                                              
+      [37m--next-week[m       [34mnext week[m                                                                                    
+      [37m--last-month[m      [34mlast month[m                                                                                   
+      [37m--past-month[m      [34mthe past month[m                                                                               
+      [37m--this-month[m      [34mthis month[m                                                                                   
+      [37m--coming-month[m    [34mthe coming month[m                                                                             
+      [37m--next-month[m      [34mnext month[m                                                                                   
+      [37m--last-year[m       [34mlast year[m                                                                                    
+      [37m--past-year[m       [34mthe past year[m                                                                                
+      [37m--this-year[m       [34mthis year[m                                                                                    
+      [37m--coming-year[m     [34mthe coming year[m                                                                              
+      [37m--next-year[m       [34mnext year[m                                                                                    
+      [37m--all-time[m        [34mall time[m                                                              default: [33m--all-time[m    
+      [37m--day-block[m       [34mblocks of one day[m                                                                            
+      [37m--week-block[m      [34mblocks of one week[m                                                                           
+      [37m--month-block[m     [34mblocks of one month[m                                                                          
+      [37m--year-block[m      [34mblocks of one year[m                                                                           
+      [37m--one-block[m       [34ma single block[m                                                        default: [33m--one-block[m   
+      [37m--pretty[m          [34mpretty text[m                                                           default: [33m--pretty[m      
+      [37m--yaml[m            [34mYaml[m                                                                                         
+      [37m--json[m            [34msingle-line JSON[m                                                                             
+      [37m--pretty-json[m     [34mpretty JSON[m                                                                                  
+      [37m--temporal[m        [34mShow the clocks with a temporal resolution (hours and minutes)[m                               
+      [37m--seconds[m         [34mShow clocks in seconds[m                                                                       
+      [37m--minutes[m         [34mShow clocks in minutes[m                                                default: [33m--minutes[m     
+      [37m--hours[m           [34mShow clocks in hours[m                                                                         
+      [37m--decimal[m         [34mShow the clocks with a decimal resolution (hours and tenths of hours)[m                        
+      [37m--hours[m           [34mShow clocks in a decimal number of hours[m                                                     
+      [37m--quarters[m        [34mShow clocks in a decimal number of quarter hours[m                                             
+      [37m--decimals[m        [34mShow clocks in a decimal manner, with this many decimals[m              default: [33m2[m             
+      [37m--forest[m          [34mShow the clocks as a forest[m                                           default: [33m--forest[m      
+      [37m--flat[m            [34mShow the clocks line by line[m                                                                 
+      [37m--hide-archive[m    [34mHide archived files[m                                                                          
+      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                                            default: [33m--show-archive[m
   [35magenda[m [34mShow timestamps in an agenda[m
-      [33mFILTER[m            [34mA filter to filter entries by[m                                         
-      [33mFILTER[m            [34mA filter to filter entries by[m                                         
-      [37m--historical[m      [34mSelect all entries[m                                                    
-      [37m--future[m          [34mSelect only entries in the future[m default: [33mAgendaHistoricityHistorical[m
-      [37m--hide-archive[m    [34mHide archived files[m                                                   
-      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                                            
-      [37m--begin[m           [34mstart date (inclusive)[m                                                
-      [37m--end[m             [34mend time (inclusive)[m                                                  
-      [37m--yesterday[m       [34myesterday[m                                                             
-      [37m--today[m           [34mtoday[m                                                                 
-      [37m--tomorrow[m        [34mtomorrow[m                                                              
-      [37m--last-week[m       [34mlast week[m                                                             
-      [37m--past-week[m       [34mthe past week[m                                                         
-      [37m--this-week[m       [34mthis week[m                                                             
-      [37m--coming-week[m     [34mthe coming week[m                                                       
-      [37m--next-week[m       [34mnext week[m                                                             
-      [37m--last-month[m      [34mlast month[m                                                            
-      [37m--past-month[m      [34mthe past month[m                                                        
-      [37m--this-month[m      [34mthis month[m                                                            
-      [37m--coming-month[m    [34mthe coming month[m                                                      
-      [37m--next-month[m      [34mnext month[m                                                            
-      [37m--last-year[m       [34mlast year[m                                                             
-      [37m--past-year[m       [34mthe past year[m                                                         
-      [37m--this-year[m       [34mthis year[m                                                             
-      [37m--coming-year[m     [34mthe coming year[m                                                       
-      [37m--next-year[m       [34mnext year[m                                                             
-      [37m--all-time[m        [34mall time[m                          default: [33mall[m                        
-      [37m--day-block[m       [34mblocks of one day[m                                                     
-      [37m--week-block[m      [34mblocks of one week[m                                                    
-      [37m--month-block[m     [34mblocks of one month[m                                                   
-      [37m--year-block[m      [34mblocks of one year[m                                                    
-      [37m--one-block[m       [34ma single block[m                                                        
+      [33mFILTER[m            [34mA filter to filter entries by[m                            
+      [33mFILTER[m            [34mA filter to filter entries by[m                            
+      [37m--historical[m      [34mSelect all entries[m                default: [33m--historical[m  
+      [37m--future[m          [34mSelect only entries in the future[m                        
+      [37m--hide-archive[m    [34mHide archived files[m               default: [33m--hide-archive[m
+      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                               
+      [37m--begin[m           [34mstart date (inclusive)[m                                   
+      [37m--end[m             [34mend time (inclusive)[m                                     
+      [37m--yesterday[m       [34myesterday[m                                                
+      [37m--today[m           [34mtoday[m                                                    
+      [37m--tomorrow[m        [34mtomorrow[m                                                 
+      [37m--last-week[m       [34mlast week[m                                                
+      [37m--past-week[m       [34mthe past week[m                                            
+      [37m--this-week[m       [34mthis week[m                                                
+      [37m--coming-week[m     [34mthe coming week[m                                          
+      [37m--next-week[m       [34mnext week[m                                                
+      [37m--last-month[m      [34mlast month[m                                               
+      [37m--past-month[m      [34mthe past month[m                                           
+      [37m--this-month[m      [34mthis month[m                                               
+      [37m--coming-month[m    [34mthe coming month[m                                         
+      [37m--next-month[m      [34mnext month[m                                               
+      [37m--last-year[m       [34mlast year[m                                                
+      [37m--past-year[m       [34mthe past year[m                                            
+      [37m--this-year[m       [34mthis year[m                                                
+      [37m--coming-year[m     [34mthe coming year[m                                          
+      [37m--next-year[m       [34mnext year[m                                                
+      [37m--all-time[m        [34mall time[m                          default: [33m--all-time[m    
+      [37m--day-block[m       [34mblocks of one day[m                                        
+      [37m--week-block[m      [34mblocks of one week[m                                       
+      [37m--month-block[m     [34mblocks of one month[m                                      
+      [37m--year-block[m      [34mblocks of one year[m                                       
+      [37m--one-block[m       [34ma single block[m                                           
   [35mprojects[m [34mRun the projects overview[m
       [33mFILTER[m [34mA filter to filter projects by[m
   [35mstuck[m [34mRun the stuck projects report[m
-      [33mFILTER[m      [34mA filter to filter projects by[m                                         
-      [37m--threshold[m [34mThe threshold at which to color stuck projects red[m default: [33mTimeWeeks 3[m
+      [33mFILTER[m      [34mA filter to filter projects by[m                                     
+      [37m--threshold[m [34mThe threshold at which to color stuck projects red[m default: [33m3 weeks[m
   [35mwork[m [34mRun the work report[m
-      [33mCONTEXT[m             [34mThe context that you are in[m                                                                                                                                                                                                                       
-      [33mTIME_FILTER[m         [34mA filter to filter by time[m                                                                                                                                                                                                                        
-      [37m--time-filter[m       [34mThe property to use to filter by time[m                                                                                                                                                                                                             
-      [37m--base-filter[m       [34mThe base work filter[m                                default: [33mFilterSnd (FilterWithinCursor (FilterEntryTodoState (FilterMaybe False (FilterOr (FilterSub (TodoState {unTodoState = "NEXT"})) (FilterSub (TodoState {unTodoState = "STARTED"}))))))[m
-      [37m-f[m[36m|[m[37m--filter[m         [34mA filter to filter entries by[m                                                                                                                                                                                                                     
-      [37m-f[m[36m|[m[37m--filter[m         [34mA filter to filter entries by[m                                                                                                                                                                                                                     
-      [37m--columns[m           [34mThe columns in the report[m                           default: [33mProjectionOntoFile :| [ProjectionOntoState,ProjectionOntoHeader][m                                                                                                                     
-      [37m--sort[m              [34mA sorter to sort entries by[m                                                                                                                                                                                                                       
-      [37m--sort[m              [34mA sorter to sort entries by[m                                                                                                                                                                                                                       
-      [37m--hide-archive[m      [34mHide archived files[m                                                                                                                                                                                                                               
-      [37m--show-archive[m[36m|[m[37m-a[m   [34mDo not hide archived files[m                                                                                                                                                                                                                        
-      [37m--waiting-threshold[m [34mThe threshold at which to color waiting entries red[m default: [33mTimeDays 7[m                                                                                                                                                                           
-      [37m--stuck-threshold[m   [34mThe threshold at which to color stuck projects red[m  default: [33mTimeWeeks 3[m                                                                                                                                                                          
+      [33mCONTEXT[m             [34mThe context that you are in[m                                                                                        
+      [33mTIME_FILTER[m         [34mA filter to filter by time[m                                                                                         
+      [37m--time-filter[m       [34mThe property to use to filter by time[m                                                                              
+      [37m--base-filter[m       [34mThe base work filter[m                                default: [33msnd:cursor:state:maybe:False:(sub:NEXT or sub:STARTED)[m
+      [37m-f[m[36m|[m[37m--filter[m         [34mA filter to filter entries by[m                                                                                      
+      [37m-f[m[36m|[m[37m--filter[m         [34mA filter to filter entries by[m                                                                                      
+      [37m--columns[m           [34mThe columns in the report[m                           default: [33m[file, state, header][m                                 
+      [37m--sort[m              [34mA sorter to sort entries by[m                                                                                        
+      [37m--sort[m              [34mA sorter to sort entries by[m                                                                                        
+      [37m--hide-archive[m      [34mHide archived files[m                                 default: [33m--hide-archive[m                                        
+      [37m--show-archive[m[36m|[m[37m-a[m   [34mDo not hide archived files[m                                                                                         
+      [37m--waiting-threshold[m [34mThe threshold at which to color waiting entries red[m default: [33m7 days[m                                                
+      [37m--stuck-threshold[m   [34mThe threshold at which to color stuck projects red[m  default: [33m3 weeks[m                                               
   [35mfree[m [34mFind a free slot for a meeting[m
-      [37m--begin[m           [34mstart date (inclusive)[m                                                        
-      [37m--end[m             [34mend time (inclusive)[m                                                          
-      [37m--yesterday[m       [34myesterday[m                                                                     
-      [37m--today[m           [34mtoday[m                                                                         
-      [37m--tomorrow[m        [34mtomorrow[m                                                                      
-      [37m--last-week[m       [34mlast week[m                                                                     
-      [37m--past-week[m       [34mthe past week[m                                                                 
-      [37m--this-week[m       [34mthis week[m                                                                     
-      [37m--coming-week[m     [34mthe coming week[m                                                               
-      [37m--next-week[m       [34mnext week[m                                                                     
-      [37m--last-month[m      [34mlast month[m                                                                    
-      [37m--past-month[m      [34mthe past month[m                                                                
-      [37m--this-month[m      [34mthis month[m                                                                    
-      [37m--coming-month[m    [34mthe coming month[m                                                              
-      [37m--next-month[m      [34mnext month[m                                                                    
-      [37m--last-year[m       [34mlast year[m                                                                     
-      [37m--past-year[m       [34mthe past year[m                                                                 
-      [37m--this-year[m       [34mthis year[m                                                                     
-      [37m--coming-year[m     [34mthe coming year[m                                                               
-      [37m--next-year[m       [34mnext year[m                                                                     
-      [37m--all-time[m        [34mall time[m                                             default: [33mPeriodComingWeek[m
-      [33mTIME[m              [34mMinimum amount of free time to show a free time slot[m                          
-      [37m--hide-archive[m    [34mHide archived files[m                                                           
-      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                                                    
-      [37m--earliest[m        [34mEarliest time of day[m                                                          
-      [37m--latest[m          [34mLatest time of day[m                                                            
+      [37m--begin[m           [34mstart date (inclusive)[m                                                      
+      [37m--end[m             [34mend time (inclusive)[m                                                        
+      [37m--yesterday[m       [34myesterday[m                                                                   
+      [37m--today[m           [34mtoday[m                                                                       
+      [37m--tomorrow[m        [34mtomorrow[m                                                                    
+      [37m--last-week[m       [34mlast week[m                                                                   
+      [37m--past-week[m       [34mthe past week[m                                                               
+      [37m--this-week[m       [34mthis week[m                                                                   
+      [37m--coming-week[m     [34mthe coming week[m                                      default: [33m--coming-week[m 
+      [37m--next-week[m       [34mnext week[m                                                                   
+      [37m--last-month[m      [34mlast month[m                                                                  
+      [37m--past-month[m      [34mthe past month[m                                                              
+      [37m--this-month[m      [34mthis month[m                                                                  
+      [37m--coming-month[m    [34mthe coming month[m                                                            
+      [37m--next-month[m      [34mnext month[m                                                                  
+      [37m--last-year[m       [34mlast year[m                                                                   
+      [37m--past-year[m       [34mthe past year[m                                                               
+      [37m--this-year[m       [34mthis year[m                                                                   
+      [37m--coming-year[m     [34mthe coming year[m                                                             
+      [37m--next-year[m       [34mnext year[m                                                                   
+      [37m--all-time[m        [34mall time[m                                                                    
+      [33mTIME[m              [34mMinimum amount of free time to show a free time slot[m                        
+      [37m--hide-archive[m    [34mHide archived files[m                                  default: [33m--hide-archive[m
+      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                                                  
+      [37m--earliest[m        [34mEarliest time of day[m                                                        
+      [37m--latest[m          [34mLatest time of day[m                                                          
   [35mlog[m [34mShow a log of what has happened[m
-      [33mFILTER[m            [34mA filter to filter entries by[m                      
-      [33mFILTER[m            [34mA filter to filter entries by[m                      
-      [37m--begin[m           [34mstart date (inclusive)[m                             
-      [37m--end[m             [34mend time (inclusive)[m                               
-      [37m--yesterday[m       [34myesterday[m                                          
-      [37m--today[m           [34mtoday[m                                              
-      [37m--tomorrow[m        [34mtomorrow[m                                           
-      [37m--last-week[m       [34mlast week[m                                          
-      [37m--past-week[m       [34mthe past week[m                                      
-      [37m--this-week[m       [34mthis week[m                                          
-      [37m--coming-week[m     [34mthe coming week[m                                    
-      [37m--next-week[m       [34mnext week[m                                          
-      [37m--last-month[m      [34mlast month[m                                         
-      [37m--past-month[m      [34mthe past month[m                                     
-      [37m--this-month[m      [34mthis month[m                                         
-      [37m--coming-month[m    [34mthe coming month[m                                   
-      [37m--next-month[m      [34mnext month[m                                         
-      [37m--last-year[m       [34mlast year[m                                          
-      [37m--past-year[m       [34mthe past year[m                                      
-      [37m--this-year[m       [34mthis year[m                                          
-      [37m--coming-year[m     [34mthe coming year[m                                    
-      [37m--next-year[m       [34mnext year[m                                          
-      [37m--all-time[m        [34mall time[m                      default: [33mPeriodToday[m 
-      [37m--day-block[m       [34mblocks of one day[m                                  
-      [37m--week-block[m      [34mblocks of one week[m                                 
-      [37m--month-block[m     [34mblocks of one month[m                                
-      [37m--year-block[m      [34mblocks of one year[m                                 
-      [37m--one-block[m       [34ma single block[m                default: [33mTimeBlockDay[m
-      [37m--hide-archive[m    [34mHide archived files[m                                
-      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                         
+      [33mFILTER[m            [34mA filter to filter entries by[m                        
+      [33mFILTER[m            [34mA filter to filter entries by[m                        
+      [37m--begin[m           [34mstart date (inclusive)[m                               
+      [37m--end[m             [34mend time (inclusive)[m                                 
+      [37m--yesterday[m       [34myesterday[m                                            
+      [37m--today[m           [34mtoday[m                         default: [33m--today[m       
+      [37m--tomorrow[m        [34mtomorrow[m                                             
+      [37m--last-week[m       [34mlast week[m                                            
+      [37m--past-week[m       [34mthe past week[m                                        
+      [37m--this-week[m       [34mthis week[m                                            
+      [37m--coming-week[m     [34mthe coming week[m                                      
+      [37m--next-week[m       [34mnext week[m                                            
+      [37m--last-month[m      [34mlast month[m                                           
+      [37m--past-month[m      [34mthe past month[m                                       
+      [37m--this-month[m      [34mthis month[m                                           
+      [37m--coming-month[m    [34mthe coming month[m                                     
+      [37m--next-month[m      [34mnext month[m                                           
+      [37m--last-year[m       [34mlast year[m                                            
+      [37m--past-year[m       [34mthe past year[m                                        
+      [37m--this-year[m       [34mthis year[m                                            
+      [37m--coming-year[m     [34mthe coming year[m                                      
+      [37m--next-year[m       [34mnext year[m                                            
+      [37m--all-time[m        [34mall time[m                                             
+      [37m--day-block[m       [34mblocks of one day[m             default: [33m--day-block[m   
+      [37m--week-block[m      [34mblocks of one week[m                                   
+      [37m--month-block[m     [34mblocks of one month[m                                  
+      [37m--year-block[m      [34mblocks of one year[m                                   
+      [37m--one-block[m       [34ma single block[m                                       
+      [37m--hide-archive[m    [34mHide archived files[m                                  
+      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m    default: [33m--show-archive[m
   [35mstats[m [34mShow statitistics about entries being changed[m
-      [37m--begin[m        [34mstart date (inclusive)[m                       
-      [37m--end[m          [34mend time (inclusive)[m                         
-      [37m--yesterday[m    [34myesterday[m                                    
-      [37m--today[m        [34mtoday[m                                        
-      [37m--tomorrow[m     [34mtomorrow[m                                     
-      [37m--last-week[m    [34mlast week[m                                    
-      [37m--past-week[m    [34mthe past week[m                                
-      [37m--this-week[m    [34mthis week[m                                    
-      [37m--coming-week[m  [34mthe coming week[m                              
-      [37m--next-week[m    [34mnext week[m                                    
-      [37m--last-month[m   [34mlast month[m                                   
-      [37m--past-month[m   [34mthe past month[m                               
-      [37m--this-month[m   [34mthis month[m                                   
-      [37m--coming-month[m [34mthe coming month[m                             
-      [37m--next-month[m   [34mnext month[m                                   
-      [37m--last-year[m    [34mlast year[m                                    
-      [37m--past-year[m    [34mthe past year[m                                
-      [37m--this-year[m    [34mthis year[m                                    
-      [37m--coming-year[m  [34mthe coming year[m                              
-      [37m--next-year[m    [34mnext year[m                                    
-      [37m--all-time[m     [34mall time[m               default: [33mPeriodAllTime[m
+      [37m--begin[m        [34mstart date (inclusive)[m                    
+      [37m--end[m          [34mend time (inclusive)[m                      
+      [37m--yesterday[m    [34myesterday[m                                 
+      [37m--today[m        [34mtoday[m                                     
+      [37m--tomorrow[m     [34mtomorrow[m                                  
+      [37m--last-week[m    [34mlast week[m                                 
+      [37m--past-week[m    [34mthe past week[m                             
+      [37m--this-week[m    [34mthis week[m                                 
+      [37m--coming-week[m  [34mthe coming week[m                           
+      [37m--next-week[m    [34mnext week[m                                 
+      [37m--last-month[m   [34mlast month[m                                
+      [37m--past-month[m   [34mthe past month[m                            
+      [37m--this-month[m   [34mthis month[m                                
+      [37m--coming-month[m [34mthe coming month[m                          
+      [37m--next-month[m   [34mnext month[m                                
+      [37m--last-year[m    [34mlast year[m                                 
+      [37m--past-year[m    [34mthe past year[m                             
+      [37m--this-year[m    [34mthis year[m                                 
+      [37m--coming-year[m  [34mthe coming year[m                           
+      [37m--next-year[m    [34mnext year[m                                 
+      [37m--all-time[m     [34mall time[m               default: [33m--all-time[m
   [35mtags[m [34mList all the tags that are in use[m
-      [33mFILTER[m            [34mA filter to filter entries by[m
-      [33mFILTER[m            [34mA filter to filter entries by[m
-      [37m--hide-archive[m    [34mHide archived files[m          
-      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m   
+      [33mFILTER[m            [34mA filter to filter entries by[m                        
+      [33mFILTER[m            [34mA filter to filter entries by[m                        
+      [37m--hide-archive[m    [34mHide archived files[m           default: [33m--hide-archive[m
+      [37m--show-archive[m[36m|[m[37m-a[m [34mDo not hide archived files[m                           
   [37m--workflow-dir[m [34mThe workflow directory[m
   [37m--archive-dir[m [34mThe archive directory[m
   [37m--projects-dir[m [34mThe projects directory[m
   [37m--archived-projects-dir[m [34mThe archived projects directory[m
 
 [36mEnvironment Variables[m:
-  [37mSMOS_CONFIG_FILE[m [33mFILE_PATH[m                  [34mPath to the configuration file[m                                                                                                                                                                                                                      
-  [37mSMOS_ENTRY_COLUMNS[m [33mCOLUMNS[m                  [34mThe columns in the report[m                             default: [33mProjectionOntoFile :| [ProjectionOntoState,ProjectionOntoHeader][m                                                                                                                     
-  [37mSMOS_ENTRY_SORTER[m [33mSORTER[m                    [34mA sorter to sort entries by[m                                                                                                                                                                                                                         
-  [37mSMOS_ENTRY_IGNORE_ARCHIVE[m [33mBOOL[m              [34mWhether to consider archived entries[m                  default: [33mHideArchive[m                                                                                                                                                                          
-  [37mSMOS_WAITING_IGNORE_ARCHIVE[m [33mBOOL[m            [34mWhether to consider archived entries[m                  default: [33mHideArchive[m                                                                                                                                                                          
-  [37mSMOS_WAITING_THRESHOLD[m [33mTIME[m                 [34mThe threshold at which to color waiting entries red[m   default: [33mTimeDays 7[m                                                                                                                                                                           
-  [37mSMOS_NEXT_IGNORE_ARCHIVE[m [33mBOOL[m               [34mWhether to consider archived entries[m                  default: [33mHideArchive[m                                                                                                                                                                          
-  [37mSMOS_ONGOING_IGNORE_ARCHIVE[m [33mBOOL[m            [34mWhether to consider archived entries[m                  default: [33mHideArchive[m                                                                                                                                                                          
-  [37mSMOS_CLOCK_IGNORE_ARCHIVE[m [33mBOOL[m              [34mWhether to consider archived entries[m                  default: [33mHideArchiveDon't[m                                                                                                                                                                     
-  [37mSMOS_AGENDA_IGNORE_ARCHIVE[m [33mBOOL[m             [34mWhether to consider archived entries[m                  default: [33mHideArchive[m                                                                                                                                                                          
-  [37mSMOS_STUCK_THRESHOLD[m [33mTIME[m                   [34mThe threshold at which to color stuck projects red[m    default: [33mTimeWeeks 3[m                                                                                                                                                                          
-  [37mSMOS_WORK_CONTEXT[m [33mCONTEXT[m                   [34mThe context that you are in[m                                                                                                                                                                                                                         
-  [37mSMOS_WORK_TIME[m [33mTIME_FILTER[m                  [34mA filter to filter by time[m                                                                                                                                                                                                                          
-  [37mSMOS_WORK_TIME_FILTER[m [33mPROPERTY_NAME[m         [34mThe property to use to filter by time[m                                                                                                                                                                                                               
-  [37mSMOS_WORK_BASE_FILTER[m [33mFILTER[m                [34mThe base work filter[m                                  default: [33mFilterSnd (FilterWithinCursor (FilterEntryTodoState (FilterMaybe False (FilterOr (FilterSub (TodoState {unTodoState = "NEXT"})) (FilterSub (TodoState {unTodoState = "STARTED"}))))))[m
-  [37mSMOS_WORK_FILTER[m [33mFILTER[m                     [34mA filter to filter entries by[m                                                                                                                                                                                                                       
-  [37mSMOS_WORK_COLUMNS[m [33mCOLUMNS[m                   [34mThe columns in the report[m                             default: [33mProjectionOntoFile :| [ProjectionOntoState,ProjectionOntoHeader][m                                                                                                                     
-  [37mSMOS_WORK_SORTER[m [33mSORTER[m                     [34mA sorter to sort entries by[m                                                                                                                                                                                                                         
-  [37mSMOS_WORK_IGNORE_ARCHIVE[m [33mBOOL[m               [34mWhether to consider archived entries[m                  default: [33mHideArchive[m                                                                                                                                                                          
-  [37mSMOS_WAITING_THRESHOLD[m [33mTIME[m                 [34mThe threshold at which to color waiting entries red[m   default: [33mTimeDays 7[m                                                                                                                                                                           
-  [37mSMOS_STUCK_THRESHOLD[m [33mTIME[m                   [34mThe threshold at which to color stuck projects red[m    default: [33mTimeWeeks 3[m                                                                                                                                                                          
-  [37mSMOS_FREE_IGNORE_ARCHIVE[m [33mBOOL[m               [34mWhether to consider archived entries[m                  default: [33mHideArchive[m                                                                                                                                                                          
-  [37mSMOS_LOG_IGNORE_ARCHIVE[m [33mBOOL[m                [34mWhether to consider archived entries[m                  default: [33mHideArchiveDon't[m                                                                                                                                                                     
-  [37mSMOS_TAGS_IGNORE_ARCHIVE[m [33mBOOL[m               [34mWhether to consider archived entries[m                  default: [33mHideArchive[m                                                                                                                                                                          
-  [37mSMOS_WORKFLOW_DIR[m [33mDIRECTORY_PATH[m            [34mThe workflow directory[m                                                                                                                                                                                                                              
-  [37mSMOS_ARCHIVE_DIR[m [33mDIRECTORY_PATH[m             [34mThe archive directory[m                                                                                                                                                                                                                               
-  [37mSMOS_PROJECTS_DIR[m [33mDIRECTORY_PATH[m            [34mThe projects directory[m                                                                                                                                                                                                                              
-  [37mSMOS_ARCHIVED_PROJECTS_DIR[m [33mDIRECTORY_PATH[m   [34mThe archived projects directory[m                                                                                                                                                                                                                     
+  [37mSMOS_CONFIG_FILE[m [33mFILE_PATH[m                  [34mPath to the configuration file[m                                                                                       
+  [37mSMOS_ENTRY_COLUMNS[m [33mCOLUMNS[m                  [34mThe columns in the report[m                             default: [33m[file, state, header][m                                 
+  [37mSMOS_ENTRY_SORTER[m [33mSORTER[m                    [34mA sorter to sort entries by[m                                                                                          
+  [37mSMOS_ENTRY_IGNORE_ARCHIVE[m [33mBOOL[m              [34mWhether to consider archived entries[m                                                                                 
+  [37mSMOS_WAITING_IGNORE_ARCHIVE[m [33mBOOL[m            [34mWhether to consider archived entries[m                                                                                 
+  [37mSMOS_WAITING_THRESHOLD[m [33mTIME[m                 [34mThe threshold at which to color waiting entries red[m   default: [33m7 days[m                                                
+  [37mSMOS_NEXT_IGNORE_ARCHIVE[m [33mBOOL[m               [34mWhether to consider archived entries[m                                                                                 
+  [37mSMOS_ONGOING_IGNORE_ARCHIVE[m [33mBOOL[m            [34mWhether to consider archived entries[m                                                                                 
+  [37mSMOS_CLOCK_IGNORE_ARCHIVE[m [33mBOOL[m              [34mWhether to consider archived entries[m                                                                                 
+  [37mSMOS_AGENDA_IGNORE_ARCHIVE[m [33mBOOL[m             [34mWhether to consider archived entries[m                                                                                 
+  [37mSMOS_STUCK_THRESHOLD[m [33mTIME[m                   [34mThe threshold at which to color stuck projects red[m    default: [33m3 weeks[m                                               
+  [37mSMOS_WORK_CONTEXT[m [33mCONTEXT[m                   [34mThe context that you are in[m                                                                                          
+  [37mSMOS_WORK_TIME[m [33mTIME_FILTER[m                  [34mA filter to filter by time[m                                                                                           
+  [37mSMOS_WORK_TIME_FILTER[m [33mPROPERTY_NAME[m         [34mThe property to use to filter by time[m                                                                                
+  [37mSMOS_WORK_BASE_FILTER[m [33mFILTER[m                [34mThe base work filter[m                                  default: [33msnd:cursor:state:maybe:False:(sub:NEXT or sub:STARTED)[m
+  [37mSMOS_WORK_FILTER[m [33mFILTER[m                     [34mA filter to filter entries by[m                                                                                        
+  [37mSMOS_WORK_COLUMNS[m [33mCOLUMNS[m                   [34mThe columns in the report[m                             default: [33m[file, state, header][m                                 
+  [37mSMOS_WORK_SORTER[m [33mSORTER[m                     [34mA sorter to sort entries by[m                                                                                          
+  [37mSMOS_WORK_IGNORE_ARCHIVE[m [33mBOOL[m               [34mWhether to consider archived entries[m                                                                                 
+  [37mSMOS_WAITING_THRESHOLD[m [33mTIME[m                 [34mThe threshold at which to color waiting entries red[m   default: [33m7 days[m                                                
+  [37mSMOS_STUCK_THRESHOLD[m [33mTIME[m                   [34mThe threshold at which to color stuck projects red[m    default: [33m3 weeks[m                                               
+  [37mSMOS_FREE_IGNORE_ARCHIVE[m [33mBOOL[m               [34mWhether to consider archived entries[m                                                                                 
+  [37mSMOS_LOG_IGNORE_ARCHIVE[m [33mBOOL[m                [34mWhether to consider archived entries[m                                                                                 
+  [37mSMOS_TAGS_IGNORE_ARCHIVE[m [33mBOOL[m               [34mWhether to consider archived entries[m                                                                                 
+  [37mSMOS_WORKFLOW_DIR[m [33mDIRECTORY_PATH[m            [34mThe workflow directory[m                                                                                               
+  [37mSMOS_ARCHIVE_DIR[m [33mDIRECTORY_PATH[m             [34mThe archive directory[m                                                                                                
+  [37mSMOS_PROJECTS_DIR[m [33mDIRECTORY_PATH[m            [34mThe projects directory[m                                                                                               
+  [37mSMOS_ARCHIVED_PROJECTS_DIR[m [33mDIRECTORY_PATH[m   [34mThe archived projects directory[m                                                                                      
 
 [36mConfiguration Values[m:
   [34mThe columns in the report[m
-  default: [33mProjectionOntoFile :| [ProjectionOntoState,ProjectionOntoHeader][m
+  default: [33m[file, state, header][m
   [37mentry.columns[m:
     # [32mor null[m
     - [36mdef: Projection[m
@@ -1471,12 +1471,11 @@
     , - [36mref: Sorter[m
     ]
   [34mWhether to consider archived entries[m
-  default: [33mHideArchive[m
   [37mentry.hide-archive[m:
     # [32mor null[m
     [33m<boolean>[m
   [34mavailable reports[m
-  default: [33mfromList [][m
+  default: [33m{}[m
   [37mreport.reports[m:
     # [32mor null[m
     [37m<key>[m: 
@@ -1542,12 +1541,11 @@
         # [32mor null[m
         [33m<boolean>[m
   [34mWhether to consider archived entries[m
-  default: [33mHideArchive[m
   [37mwaiting.hide-archive[m:
     # [32mor null[m
     [33m<boolean>[m
   [34mThe threshold at which to color waiting entries red[m
-  default: [33mTimeDays 7[m
+  default: [33m7 days[m
   [37mwaiting.threshold[m:
     # [32mor null[m
     [36mdef: Time[m
@@ -1572,27 +1570,23 @@
       [33m<integer>[m # [32m64 bit unsigned integer[m
     ]
   [34mWhether to consider archived entries[m
-  default: [33mHideArchive[m
   [37mnext.hide-archive[m:
     # [32mor null[m
     [33m<boolean>[m
   [34mWhether to consider archived entries[m
-  default: [33mHideArchive[m
   [37mongoing.hide-archive[m:
     # [32mor null[m
     [33m<boolean>[m
   [34mWhether to consider archived entries[m
-  default: [33mHideArchiveDon't[m
   [37mclock.hide-archive[m:
     # [32mor null[m
     [33m<boolean>[m
   [34mWhether to consider archived entries[m
-  default: [33mHideArchive[m
   [37magenda.hide-archive[m:
     # [32mor null[m
     [33m<boolean>[m
   [34mThe threshold at which to color stuck projects red[m
-  default: [33mTimeWeeks 3[m
+  default: [33m3 weeks[m
   [37mstuck.threshold[m:
     # [32mor null[m
     [36mdef: Time[m
@@ -1621,7 +1615,7 @@
     # [32mor null[m
     [33m<string>[m
   [34mContexts for the work report[m
-  default: [33mfromList [][m
+  default: [33m{}[m
   [37mwork.contexts[m:
     # [32mor null[m
     [37m<key>[m: 
@@ -1645,7 +1639,7 @@
       # (<filter> or <filter>)
       [33m<string>[m
   [34mChecks for the work report[m
-  default: [33mfromList [][m
+  default: [33m[][m
   [37mwork.checks[m:
     # [32mor null[m
     - [36mdef: EntryFilter[m
@@ -1697,7 +1691,7 @@
     [36mdef: PropertyName[m
     [33m<string>[m
   [34mThe base work filter[m
-  default: [33mFilterSnd (FilterWithinCursor (FilterEntryTodoState (FilterMaybe False (FilterOr (FilterSub (TodoState {unTodoState = "NEXT"})) (FilterSub (TodoState {unTodoState = "STARTED"}))))))[m
+  default: [33msnd:cursor:state:maybe:False:(sub:NEXT or sub:STARTED)[m
   [37mwork.base-filter[m:
     # [32mor null[m
     [36mdef: EntryFilter[m
@@ -1745,7 +1739,7 @@
     , - [36mref: EntryFilter[m
     ]
   [34mThe columns in the report[m
-  default: [33mProjectionOntoFile :| [ProjectionOntoState,ProjectionOntoHeader][m
+  default: [33m[file, state, header][m
   [37mwork.columns[m:
     # [32mor null[m
     - [36mdef: Projection[m
@@ -1779,12 +1773,11 @@
     , - [36mref: Sorter[m
     ]
   [34mWhether to consider archived entries[m
-  default: [33mHideArchive[m
   [37mwork.hide-archive[m:
     # [32mor null[m
     [33m<boolean>[m
   [34mThe threshold at which to color waiting entries red[m
-  default: [33mTimeDays 7[m
+  default: [33m7 days[m
   [37mwaiting.threshold[m:
     # [32mor null[m
     [36mdef: Time[m
@@ -1809,7 +1802,7 @@
       [33m<integer>[m # [32m64 bit unsigned integer[m
     ]
   [34mThe threshold at which to color stuck projects red[m
-  default: [33mTimeWeeks 3[m
+  default: [33m3 weeks[m
   [37mstuck.threshold[m:
     # [32mor null[m
     [36mdef: Time[m
@@ -1834,17 +1827,14 @@
       [33m<integer>[m # [32m64 bit unsigned integer[m
     ]
   [34mWhether to consider archived entries[m
-  default: [33mHideArchive[m
   [37mfree.hide-archive[m:
     # [32mor null[m
     [33m<boolean>[m
   [34mWhether to consider archived entries[m
-  default: [33mHideArchiveDon't[m
   [37mlog.hide-archive[m:
     # [32mor null[m
     [33m<boolean>[m
   [34mWhether to consider archived entries[m
-  default: [33mHideArchive[m
   [37mtags.hide-archive[m:
     # [32mor null[m
     [33m<boolean>[m
@@ -1865,7 +1855,7 @@
     # [32mor null[m
     [33m<string>[m
   [34mTable background colours[m
-  default: [33mTableBackgroundConfigurationUse (Bicolour (Just (Colour8Bit 234)) (Just (Colour8Bit 235)))[m
+  default: [33m{even: 234, odd: 235}[m
   [37mcolour.background[m:
     # [32many of[m
     [ [33mnull[m

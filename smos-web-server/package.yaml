@@ -10,7 +10,7 @@ extra-source-files:
 - templates/**/*
 - assets/**/*
 - documentation.txt
-- options.nix
+- option-type.nix
 
 dependencies:
 - base

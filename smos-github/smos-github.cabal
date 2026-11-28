@@ -13,7 +13,7 @@ license:        MIT
 build-type:     Simple
 extra-source-files:
     documentation.txt
-    options.nix
+    option-type.nix
     test_resources/project-path.txt
     test_resources/pull-request-with-details.smos
     test_resources/pull-request-without-details.smos

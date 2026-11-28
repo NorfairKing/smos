@@ -63,7 +63,7 @@
   config:
     [37msync.session-path[m: # [32mor null[m
       [33m<string>[m
-  default: [33m"sync-session.dat"[m
+  default: [33msync-session.dat[m
 
 [36mAll commands[m:
   [34mRegister at a sync server[m
@@ -101,7 +101,7 @@
     config:
       [37msync.uuid-file[m: # [32mor null[m
         [33m<string>[m
-    default: [33m"server-uuid.json"[m
+    default: [33mserver-uuid.json[m
     
     [34mThe file to store the synchronisation metadata database in[m
     option: [37m--metadata-db[m [33mFILE_PATH[m
@@ -109,7 +109,7 @@
     config:
       [37msync.metadata-db[m: # [32mor null[m
         [33m<string>[m
-    default: [33m"sync-metadata.sqlite3"[m
+    default: [33msync-metadata.sqlite3[m
     
     [34mThe directory to store backups in when a sync conflict happens[m
     option: [37m--backup-dir[m [33mFILE_PATH[m
@@ -117,7 +117,7 @@
     config:
       [37msync.backup-dir[m: # [32mor null[m
         [33m<string>[m
-    default: [33m"conflict-backups"[m
+    default: [33mconflict-backups[m
     
     [34mDo not ignore hidden files[m
     switch: [37m--ignore-nothing[m
@@ -165,32 +165,32 @@
   [35mregister[m [34mRegister at a sync server[m
   [35mlogin[m [34mLogin at a sync server[m
   [35msync[m (default) [34mSync with a sync server[m
-      [37m--workflow-dir[m        [34mThe workflow directory[m                                                                         
-      [37m--contents-dir[m        [34mThe directory to synchronise[m                                                                   
-      [37m--data-dir[m            [34mThe directory to store state data in[m                                                           
-      [37m--uuid-file[m           [34mThe file to store the server uuid in[m                           default: [33m"server-uuid.json"[m     
-      [37m--metadata-db[m         [34mThe file to store the synchronisation metadata database in[m     default: [33m"sync-metadata.sqlite3"[m
-      [37m--backup-dir[m          [34mThe directory to store backups in when a sync conflict happens[m default: [33m"conflict-backups"[m     
-      [37m--ignore-nothing[m      [34mDo not ignore hidden files[m                                                                     
-      [37m--ignore-hidden-files[m [34mIgnore hidden files[m                                                                            
-      [37m--remove-empty-dirs[m   [34mRemove empty directories after syncing[m                                                         
-      [37m--keep-empty-dirs[m     [34mKeep empty directories after syncing[m                                                           
+      [37m--workflow-dir[m        [34mThe workflow directory[m                                                                       
+      [37m--contents-dir[m        [34mThe directory to synchronise[m                                                                 
+      [37m--data-dir[m            [34mThe directory to store state data in[m                                                         
+      [37m--uuid-file[m           [34mThe file to store the server uuid in[m                           default: [33mserver-uuid.json[m     
+      [37m--metadata-db[m         [34mThe file to store the synchronisation metadata database in[m     default: [33msync-metadata.sqlite3[m
+      [37m--backup-dir[m          [34mThe directory to store backups in when a sync conflict happens[m default: [33mconflict-backups[m     
+      [37m--ignore-nothing[m      [34mDo not ignore hidden files[m                                                                   
+      [37m--ignore-hidden-files[m [34mIgnore hidden files[m                                                                          
+      [37m--remove-empty-dirs[m   [34mRemove empty directories after syncing[m                                                       
+      [37m--keep-empty-dirs[m     [34mKeep empty directories after syncing[m                                                         
   [37m--server-url[m [34mThe server to sync with[m example: [33mhttps://api.smos.online[m
   [37m--log-level[m [34mMinimal severity of log messages[m default: [33mInfo[m examples: [33m"Debug", "Info", "Warn", "Error"[m
   [37m--username[m [34mThe username to login to the sync server[m
   [37m--password[m      [34mThe password to login to the sync server[m
   [37m--password-file[m [34mThe password to login to the sync server[m
   [37m--cache-dir[m [34mThe directory to cache state data in[m
-  [37m--session-path[m [34mThe path to store the login session[m default: [33m"sync-session.dat"[m
+  [37m--session-path[m [34mThe path to store the login session[m default: [33msync-session.dat[m
 
 [36mEnvironment Variables[m:
   [37mSMOS_CONFIG_FILE[m [33mFILE_PATH[m                     [34mPath to the configuration file[m                                                                                                                   
   [37mSMOS_WORKFLOW_DIR[m [33mDIRECTORY_PATH[m               [34mThe workflow directory[m                                                                                                                           
   [37mSMOS_SYNC_CLIENT_CONTENTS_DIR[m [33mDIRECTORY_PATH[m   [34mThe directory to synchronise[m                                                                                                                     
   [37mSMOS_SYNC_CLIENT_DATA_DIR[m [33mDIRECTORY_PATH[m       [34mThe directory to store state data in[m                                                                                                             
-  [37mSMOS_SYNC_CLIENT_UUID_FILE[m [33mFILE_PATH[m           [34mThe file to store the server uuid in[m                             default: [33m"server-uuid.json"[m                                                     
-  [37mSMOS_SYNC_CLIENT_METADATA_DB[m [33mFILE_PATH[m         [34mThe file to store the synchronisation metadata database in[m       default: [33m"sync-metadata.sqlite3"[m                                                
-  [37mSMOS_SYNC_CLIENT_BACKUP_DIR[m [33mFILE_PATH[m          [34mThe directory to store backups in when a sync conflict happens[m   default: [33m"conflict-backups"[m                                                     
+  [37mSMOS_SYNC_CLIENT_UUID_FILE[m [33mFILE_PATH[m           [34mThe file to store the server uuid in[m                             default: [33mserver-uuid.json[m                                                       
+  [37mSMOS_SYNC_CLIENT_METADATA_DB[m [33mFILE_PATH[m         [34mThe file to store the synchronisation metadata database in[m       default: [33msync-metadata.sqlite3[m                                                  
+  [37mSMOS_SYNC_CLIENT_BACKUP_DIR[m [33mFILE_PATH[m          [34mThe directory to store backups in when a sync conflict happens[m   default: [33mconflict-backups[m                                                       
   [37mSMOS_SYNC_CLIENT_IGNORE_FILES[m [33mIGNORE_FILES[m     [34mWhich files to ignore[m                                            examples: [33m"no", "nothing", "hidden"[m                                             
   [37mSMOS_SYNC_CLIENT_EMPTY_DIRS[m [33mEMPTY_DIR[m          [34mWhat to do with empty directories after syncing[m                                                                                                  
   [37mSMOS_SYNC_CLIENT_SERVER_URL[m [33mURL[m                [34mThe server to sync with[m                                          example: [33mhttps://api.smos.online[m                                                
@@ -199,7 +199,7 @@
   [37mSMOS_SYNC_CLIENT_PASSWORD[m [33mPASSWORD[m             [34mThe password to login to the sync server[m                                                                                                         
   [37mSMOS_SYNC_CLIENT_PASSWORD_FILE[m [33mPASSWORD[m        [34mThe password to login to the sync server[m                                                                                                         
   [37mSMOS_SYNC_CLIENT_CACHE_DIR[m [33mDIRECTORY_PATH[m      [34mThe directory to cache state data in[m                                                                                                             
-  [37mSMOS_SYNC_CLIENT_SESSION_PATH[m [33mFILE_PATH[m        [34mThe path to store the login session[m                              default: [33m"sync-session.dat"[m                                                     
+  [37mSMOS_SYNC_CLIENT_SESSION_PATH[m [33mFILE_PATH[m        [34mThe path to store the login session[m                              default: [33msync-session.dat[m                                                       
 
 [36mConfiguration Values[m:
   [34mThe workflow directory[m
@@ -215,17 +215,17 @@
     # [32mor null[m
     [33m<string>[m
   [34mThe file to store the server uuid in[m
-  default: [33m"server-uuid.json"[m
+  default: [33mserver-uuid.json[m
   [37msync.uuid-file[m:
     # [32mor null[m
     [33m<string>[m
   [34mThe file to store the synchronisation metadata database in[m
-  default: [33m"sync-metadata.sqlite3"[m
+  default: [33msync-metadata.sqlite3[m
   [37msync.metadata-db[m:
     # [32mor null[m
     [33m<string>[m
   [34mThe directory to store backups in when a sync conflict happens[m
-  default: [33m"conflict-backups"[m
+  default: [33mconflict-backups[m
   [37msync.backup-dir[m:
     # [32mor null[m
     [33m<string>[m
@@ -278,7 +278,7 @@
     # [32mor null[m
     [33m<string>[m
   [34mThe path to store the login session[m
-  default: [33m"sync-session.dat"[m
+  default: [33msync-session.dat[m
   [37msync.session-path[m:
     # [32mor null[m
     [33m<string>[m

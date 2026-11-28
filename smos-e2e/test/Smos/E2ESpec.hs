@@ -211,10 +211,10 @@ spec = do
             [_] -> pure () -- fine
             (an : _) -> expectationFailure $ unwords ["This action name occurred more than once: ", T.unpack (unActionName an)]
 
-  scenarioDir "test_resources/e2e" $ \scenarioFile ->
-    case parseRelFile scenarioFile of
-      Just rf | fileExtension rf == Just ".yaml" -> makeTestcase rf
-      _ -> pure ()
+  let dir = [reldir|test_resources/e2e|]
+  scenarioDir dir $ \rf ->
+    when (fileExtension rf == Just ".yaml") $
+      makeTestcase (dir </> rf)
 
 data ScenarioTestCase = ScenarioTestCase
   { -- [allow:HsNoFilePath] It is handed to the editor the way a user would type it.

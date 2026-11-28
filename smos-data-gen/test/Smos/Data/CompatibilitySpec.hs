@@ -24,28 +24,32 @@ spec = do
         _ -> Nothing
   let versionParsesSuccesfullySpec :: Version -> Spec
       versionParsesSuccesfullySpec v =
-        scenarioDir (concat ["test_resources/compatibility/v", Version.toString v]) $ \fp ->
-          it "parses succesfully" $ do
-            p <- resolveFile' fp
-            bs <- SB.readFile (fromAbsFile p)
-            ext <- fileExtension p
-            case parseFunction ext of
-              Nothing -> expectationFailure $ concat ["unknown file format: ", ext]
-              Just parseFunc -> case parseFunc bs of
-                Left err -> expectationFailure $ renderSmosFileParseError err
-                Right r -> shouldBeValid r
+        do
+          dir <- liftIO $ parseRelDir (concat ["test_resources/compatibility/v", Version.toString v])
+          scenarioDir dir $ \rf ->
+            it "parses succesfully" $ do
+              let p = dir </> rf
+              bs <- SB.readFile (fromRelFile p)
+              ext <- fileExtension p
+              case parseFunction ext of
+                Nothing -> expectationFailure $ concat ["unknown file format: ", ext]
+                Just parseFunc -> case parseFunc bs of
+                  Left err -> expectationFailure $ renderSmosFileParseError err
+                  Right r -> shouldBeValid r
   let versionFailsToParseNicelySpec :: Version -> Spec
       versionFailsToParseNicelySpec v =
-        scenarioDir (concat ["test_resources/compatibility/v", Version.toString v]) $ \fp ->
-          it "fails to parse, nicely" $ do
-            p <- resolveFile' fp
-            bs <- SB.readFile (fromAbsFile p)
-            ext <- fileExtension p
-            case parseFunction ext of
-              Nothing -> expectationFailure $ concat ["unknown file format: ", ext]
-              Just parseFunc -> case parseFunc bs of
-                Left _ -> pure ()
-                Right r -> shouldBeValid r
+        do
+          dir <- liftIO $ parseRelDir (concat ["test_resources/compatibility/v", Version.toString v])
+          scenarioDir dir $ \rf ->
+            it "fails to parse, nicely" $ do
+              let p = dir </> rf
+              bs <- SB.readFile (fromRelFile p)
+              ext <- fileExtension p
+              case parseFunction ext of
+                Nothing -> expectationFailure $ concat ["unknown file format: ", ext]
+                Just parseFunc -> case parseFunc bs of
+                  Left _ -> pure ()
+                  Right r -> shouldBeValid r
   let supportedVersions =
         S.fromList
           [ version 0 0 0 [] [],

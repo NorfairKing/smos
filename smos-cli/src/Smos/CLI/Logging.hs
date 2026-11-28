@@ -37,7 +37,7 @@ instance OptEnvConf.HasParser LogLevel where
             name "log-level",
             reader $ OptEnvConf.eitherReader (left renderLogLevelParseError . parseLogLevel),
             OptEnvConf.metavar "LOG_LEVEL",
-            valueWithShown renderLogLevel LevelInfo
+            value LevelInfo
           ],
           map (example . renderLogLevel) logLevelOptions
         ]

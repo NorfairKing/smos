@@ -47,9 +47,7 @@ in
             config = mkOption {
               default = { };
               description = "Typed contents of the config file";
-              type = types.submodule {
-                options = import ../smos-docs-site/options.nix { inherit lib; };
-              };
+              type = import ../smos-docs-site/option-type.nix { inherit lib; };
             };
             extraConfig = mkOption {
               description = "Extra contents of the config file";
@@ -83,9 +81,7 @@ in
             config = mkOption {
               default = { };
               description = "Typed contents of the config file";
-              type = types.submodule {
-                options = import ../smos-server-gen/options.nix { inherit lib; };
-              };
+              type = import ../smos-server-gen/option-type.nix { inherit lib; };
             };
             extraConfig = mkOption {
               description = "Extra contents of the config file";
@@ -119,9 +115,7 @@ in
             config = mkOption {
               default = { };
               description = "Typed contents of the config file";
-              type = types.submodule {
-                options = import ../smos-web-server/options.nix { inherit lib; };
-              };
+              type = import ../smos-web-server/option-type.nix { inherit lib; };
             };
             extraConfig = mkOption {
               description = "Extra contents of the config file";

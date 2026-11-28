@@ -23,7 +23,7 @@
     fast-myers-diff.flake = false;
     sydtest.url = "github:NorfairKing/sydtest";
     sydtest.flake = false;
-    opt-env-conf.url = "github:NorfairKing/opt-env-conf";
+    opt-env-conf.url = "github:NorfairKing/opt-env-conf/codec-rendered-defaults";
     opt-env-conf.flake = false;
     prometheus-wai.url = "github:NorfairKing/prometheus-wai";
     prometheus-wai.flake = false;
@@ -31,7 +31,7 @@
     prometheus-ghc-stats.flake = false;
     mergeful.url = "github:NorfairKing/mergeful";
     mergeful.flake = false;
-    looper.url = "github:NorfairKing/looper";
+    looper.url = "github:NorfairKing/looper/opt-env-conf-codec-defaults";
     looper.flake = false;
     cursor.url = "github:NorfairKing/cursor";
     cursor.flake = false;
@@ -47,7 +47,7 @@
     cursor-dirforest.flake = false;
     conformance.url = "github:NorfairKing/conformance";
     conformance.flake = false;
-    ical.url = "github:NorfairKing/ical";
+    ical.url = "github:NorfairKing/ical/new-sydtest-scenarios";
     ical.flake = false;
     yesod-autoreload.url = "github:NorfairKing/yesod-autoreload";
     yesod-autoreload.flake = false;
@@ -255,7 +255,7 @@
                 "scripts/make-release-tags.hs"
               ];
               nixpkgs-fmt.enable = true;
-              nixpkgs-fmt.excludes = [ ".*/default.nix" ];
+              nixpkgs-fmt.excludes = [ ".*/default.nix" ".*option-type.nix" ];
               deadnix.enable = true;
               deadnix.excludes = [ ".*/default.nix" ];
               cabal2nix.enable = true;

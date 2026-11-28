@@ -25,19 +25,7 @@ in
     config = mkOption {
       default = { };
       description = "Typed contents of the config file";
-      type = types.submodule {
-        options = mergeListRecursively [
-          (import ../smos/options.nix { inherit lib; })
-          (import ../smos-archive/options.nix { inherit lib; })
-          (import ../smos-calendar-import/options.nix { inherit lib; })
-          (import ../smos-github/options.nix { inherit lib; })
-          (import ../smos-jobhunt/options.nix { inherit lib; })
-          (import ../smos-notify/options.nix { inherit lib; })
-          (import ../smos-query/options.nix { inherit lib; })
-          (import ../smos-scheduler/options.nix { inherit lib; })
-          (import ../smos-sync-gen/options.nix { inherit lib; })
-        ];
-      };
+      type = import ../smos-docs-site/smos-config-option-type.nix { inherit lib; };
     };
     extraConfig = mkOption {
       description = "Extra contents of the config file";

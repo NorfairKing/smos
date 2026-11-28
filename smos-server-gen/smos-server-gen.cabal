@@ -13,7 +13,7 @@ license:        MIT
 build-type:     Simple
 extra-source-files:
     documentation.txt
-    options.nix
+    option-type.nix
     test_resources/booking/calendar.ics
     test_resources/booking/email.html
     test_resources/booking/email.mime
