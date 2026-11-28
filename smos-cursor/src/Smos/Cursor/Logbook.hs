@@ -20,8 +20,8 @@ import GHC.Generics (Generic)
 import Smos.Data
 
 data LogbookCursor
-  = LogbookCursorOpen UTCTime (Maybe (NonEmptyCursor LogbookEntry))
-  | LogbookCursorClosed (Maybe (NonEmptyCursor LogbookEntry))
+  = LogbookCursorOpen !UTCTime !(Maybe (NonEmptyCursor LogbookEntry))
+  | LogbookCursorClosed !(Maybe (NonEmptyCursor LogbookEntry))
   deriving (Show, Eq, Generic)
 
 instance Validity LogbookCursor where

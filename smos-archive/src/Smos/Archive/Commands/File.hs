@@ -83,7 +83,7 @@ parseArchiveFileTimestamp f = do
 archiveTimeFormat :: String
 archiveTimeFormat = "%F_%H%M%S"
 
-data NotInWorkflowDir = NotInWorkflowDir (Path Abs Dir) (Path Abs File)
+data NotInWorkflowDir = NotInWorkflowDir !(Path Abs Dir) !(Path Abs File)
   deriving (Show)
 
 instance Exception NotInWorkflowDir where
@@ -97,9 +97,9 @@ instance Exception NotInWorkflowDir where
 
 data ArchiveCheckResult
   = CheckFileToArchiveDoesNotExist
-  | CheckNotASmosFile String
-  | NotAllDone SmosFile
-  | ReadyToArchive SmosFile
+  | CheckNotASmosFile !String
+  | NotAllDone !SmosFile
+  | ReadyToArchive !SmosFile
 
 checkFromFile :: Path Abs File -> IO ArchiveCheckResult
 checkFromFile from = do
@@ -135,7 +135,7 @@ dealWithArchiveCheckResult from = \case
       No -> die "Not archiving."
 
 data ArchiveMoveResult
-  = MoveDestinationAlreadyExists (Path Abs File)
+  = MoveDestinationAlreadyExists !(Path Abs File)
   | ArchivedSuccesfully
 
 moveToArchive :: (MonadIO m) => Path Abs File -> Path Abs File -> SmosFile -> m ArchiveMoveResult

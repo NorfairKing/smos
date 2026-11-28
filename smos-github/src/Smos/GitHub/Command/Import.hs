@@ -145,7 +145,7 @@ renderSmosProject now urlString gitHubUrl mDetails = do
       ]
 
 data ImportDetails = ImportDetails
-  { importDetailTitle :: Text
+  { importDetailTitle :: !Text
   }
   deriving (Show, Generic)
 

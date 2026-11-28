@@ -39,7 +39,7 @@ data Settings = Settings
   { setDirectorySettings :: !DirectorySettings,
     setLogLevel :: !LogLevel,
     setSources :: ![Source],
-    setDebug :: Bool
+    setDebug :: !Bool
   }
 
 instance HasParser Settings where
@@ -72,14 +72,14 @@ parseSettings = withSmosConfig $ do
   pure Settings {..}
 
 data Source = Source
-  { sourceName :: Maybe String,
+  { sourceName :: !(Maybe String),
     sourceDestinationFile :: !(Path Rel File),
     sourceOrigin :: !Origin
   }
 
 data Origin
-  = WebOrigin URI
-  | FileOrigin (Path Abs File)
+  = WebOrigin !URI
+  | FileOrigin !(Path Abs File)
 
 resolveSources :: [SourceConfiguration] -> IO (Either String [Source])
 resolveSources = fmap sequence . mapM resolveSource

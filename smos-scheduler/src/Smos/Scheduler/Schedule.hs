@@ -100,12 +100,12 @@ instance HasCodec ScheduleTemplate where
       entryForestCodec "EntryTemplate" codec
 
 data EntryTemplate = EntryTemplate
-  { entryTemplateHeader :: Header,
-    entryTemplateContents :: Maybe Contents,
-    entryTemplateTimestamps :: Map TimestampName TimestampTemplate,
-    entryTemplateProperties :: Map PropertyName PropertyValue,
-    entryTemplateState :: Maybe (Maybe TodoState),
-    entryTemplateTags :: Set Tag
+  { entryTemplateHeader :: !Header,
+    entryTemplateContents :: !(Maybe Contents),
+    entryTemplateTimestamps :: !(Map TimestampName TimestampTemplate),
+    entryTemplateProperties :: !(Map PropertyName PropertyValue),
+    entryTemplateState :: !(Maybe (Maybe TodoState)),
+    entryTemplateTags :: !(Set Tag)
   }
   deriving (Show, Eq, Generic)
 

@@ -46,8 +46,8 @@ entryReportConduit ef p s =
         )
 
 data EntryReport = EntryReport
-  { entryReportHeaders :: NonEmpty Projection,
-    entryReportCells :: [NonEmpty Projectee]
+  { entryReportHeaders :: !(NonEmpty Projection),
+    entryReportCells :: ![NonEmpty Projectee]
   }
   deriving (Show, Generic)
 

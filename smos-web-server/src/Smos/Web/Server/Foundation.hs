@@ -147,9 +147,9 @@ getNewAccountR = do
   liftHandler $ defaultLayout $(widgetFile "auth/register")
 
 data NewAccount = NewAccount
-  { newAccountUsername :: Username,
-    newAccountPassword1 :: Text,
-    newAccountPassword2 :: Text
+  { newAccountUsername :: !Username,
+    newAccountPassword1 :: !Text,
+    newAccountPassword2 :: !Text
   }
 
 postNewAccountR :: AuthHandler App TypedContent

@@ -102,8 +102,8 @@ keyMapFunc s e km = handleRaw $ currentKeyMappings km $ smosStateCursor s
         _ -> NothingActivated
 
 data EventResult
-  = KeyActivated (SmosM ())
-  | EventActivated (SmosM ())
+  = KeyActivated !(SmosM ())
+  | EventActivated !(SmosM ())
   | NothingActivated
 
 activationDebug :: Activation -> ActivationDebug

@@ -133,8 +133,8 @@ renderNotification now = \case
 
 -- | What we send to notify-send
 data Notification = Notification
-  { notificationSummary :: Text,
-    notificationBody :: Maybe Text
+  { notificationSummary :: !Text,
+    notificationBody :: !(Maybe Text)
   }
 
 parseNotificationEvent :: ZonedTime -> Path Rel File -> Entry -> [NotificationEvent]

@@ -75,7 +75,7 @@ parseStuckThresholdOption =
     ]
 
 data Instructions
-  = Instructions Dispatch Settings
+  = Instructions !Dispatch !Settings
 
 instance HasParser Instructions where
   settingsParser =

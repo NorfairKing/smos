@@ -36,8 +36,8 @@ import UnliftIO
 type C = ReaderT SyncClientEnv (LoggingT IO)
 
 data SyncClientEnv = SyncClientEnv
-  { syncClientEnvServantClientEnv :: ClientEnv,
-    syncClientEnvConnection :: DB.ConnectionPool
+  { syncClientEnvServantClientEnv :: !ClientEnv,
+    syncClientEnvConnection :: !DB.ConnectionPool
   }
 
 withClientEnv :: (MonadIO m) => BaseUrl -> (ClientEnv -> m a) -> m a
@@ -162,8 +162,8 @@ runDB func = do
   DB.runSqlPool func pool
 
 data ClientStore = ClientStore
-  { clientStoreServerUUID :: ServerUUID,
-    clientStoreItems :: Mergeful.ClientStore (Path Rel File) (Path Rel File) SyncFile
+  { clientStoreServerUUID :: !ServerUUID,
+    clientStoreItems :: !(Mergeful.ClientStore (Path Rel File) (Path Rel File) SyncFile)
   }
   deriving (Show, Generic)
 
@@ -172,8 +172,8 @@ instance Validity ClientStore
 instance NFData ClientStore
 
 data SyncFileMeta = SyncFileMeta
-  { syncFileMetaHash :: SHA256,
-    syncFileMetaTime :: Mergeful.ServerTime
+  { syncFileMetaHash :: !SHA256,
+    syncFileMetaTime :: !Mergeful.ServerTime
   }
   deriving (Show, Eq, Ord, Generic)
 
