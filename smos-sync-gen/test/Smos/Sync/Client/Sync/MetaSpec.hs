@@ -20,6 +20,8 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  let testDB :: Pool SqlBackend -> SqlPersistT IO a -> IO a
+      testDB = flip DB.runSqlPool
   clientDBSpec $
     describe "writeClientMetadata" $ do
       it "can read exactly what was just written" $ \pool ->
@@ -52,6 +54,3 @@ spec = do
             ]
           readClientMetadata
         shouldBeValid m
-
-testDB :: Pool SqlBackend -> SqlPersistT IO a -> IO a
-testDB = flip DB.runSqlPool

@@ -15,6 +15,37 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  let parseFunction :: String -> ByteString -> Either String SmosFile
+      parseFunction = \case
+        ".smos" -> parseSmosFile
+        ".yaml" -> parseSmosFileYaml
+        ".json" -> parseSmosFileJSON
+        ".pretty-json" -> parseSmosFileJSON
+        e -> pure $ Left $ concat ["unknown file format: ", e]
+  let versionParsesSuccesfullySpec :: Version -> Spec
+      versionParsesSuccesfullySpec v =
+        do
+          dir <- liftIO $ parseRelDir (concat ["test_resources/compatibility/v", Version.toString v])
+          scenarioDir dir $ \rf ->
+            it "parses succesfully" $ do
+              let p = dir </> rf
+              bs <- SB.readFile (fromRelFile p)
+              ext <- fileExtension p
+              case parseFunction ext bs of
+                Left err -> expectationFailure err
+                Right r -> shouldBeValid r
+  let versionFailsToParseNicelySpec :: Version -> Spec
+      versionFailsToParseNicelySpec v =
+        do
+          dir <- liftIO $ parseRelDir (concat ["test_resources/compatibility/v", Version.toString v])
+          scenarioDir dir $ \rf ->
+            it "fails to parse, nicely" $ do
+              let p = dir </> rf
+              bs <- SB.readFile (fromRelFile p)
+              ext <- fileExtension p
+              case parseFunction ext bs of
+                Left _ -> pure ()
+                Right r -> shouldBeValid r
   let supportedVersions =
         S.fromList
           [ version 0 0 0 [] [],
@@ -40,35 +71,3 @@ spec = do
               [ "Should have failed to parse, but parsed this instead:",
                 ppShow res
               ]
-
-parseFunction :: String -> ByteString -> Either String SmosFile
-parseFunction = \case
-  ".smos" -> parseSmosFile
-  ".yaml" -> parseSmosFileYaml
-  ".json" -> parseSmosFileJSON
-  ".pretty-json" -> parseSmosFileJSON
-  e -> pure $ Left $ concat ["unknown file format: ", e]
-
-versionParsesSuccesfullySpec :: Version -> Spec
-versionParsesSuccesfullySpec v = do
-  dir <- liftIO $ parseRelDir $ concat ["test_resources/compatibility/v", Version.toString v]
-  scenarioDir dir $ \scenarioFile ->
-    it "parses succesfully" $ do
-      let p = dir </> scenarioFile
-      bs <- SB.readFile (fromRelFile p)
-      ext <- fileExtension p
-      case parseFunction ext bs of
-        Left err -> expectationFailure err
-        Right r -> shouldBeValid r
-
-versionFailsToParseNicelySpec :: Version -> Spec
-versionFailsToParseNicelySpec v = do
-  dir <- liftIO $ parseRelDir $ concat ["test_resources/compatibility/v", Version.toString v]
-  scenarioDir dir $ \scenarioFile ->
-    it "fails to parse, nicely" $ do
-      let p = dir </> scenarioFile
-      bs <- SB.readFile (fromRelFile p)
-      ext <- fileExtension p
-      case parseFunction ext bs of
-        Left _ -> pure ()
-        Right r -> shouldBeValid r

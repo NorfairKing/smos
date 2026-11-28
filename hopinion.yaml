@@ -1,4 +1,3 @@
 disabled-rules:
   - HsNoStringError
   - HsPrefixNaming
-  - TestNoTestHelpers

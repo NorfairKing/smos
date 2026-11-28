@@ -35,105 +35,94 @@ import Test.Syd
 
 spec :: Spec
 spec = do
+  let goldenYamlValueFile :: (Show a, Eq a, HasCodec a) => Path Abs File -> IO a -> GoldenTest a
+      goldenYamlValueFile p produceActualValue =
+        GoldenTest
+          { goldenTestRead = do
+              mContents <- forgivingAbsence $ SB.readFile (fromAbsFile p)
+              pure $ case mContents of
+                Nothing -> Nothing
+                Just cts ->
+                  case eitherDecodeYamlViaCodec cts of
+                    Left _ -> Nothing -- If decoding fails, reset the golden output.
+                    Right r -> Just r,
+            goldenTestProduce = produceActualValue,
+            goldenTestWrite = \v -> do
+              cts <- evaluate $ force $ Yaml.toByteString $ toYamlViaCodec v
+              ensureDir (parent p)
+              SB.writeFile (fromAbsFile p) cts,
+            goldenTestCompare = \actual expected ->
+              if actual == expected
+                then pure Nothing
+                else do
+                  assertion <- stringsNotEqualButShouldHaveBeenEqual (ppShow actual) (ppShow expected)
+                  pure $ Just (Context assertion (goldenContext (fromAbsFile p)))
+          }
+  let pureGoldenYamlValueFile :: (Show a, Eq a, HasCodec a) => Path Abs File -> a -> GoldenTest a
+      pureGoldenYamlValueFile p value = goldenYamlValueFile p (pure value)
+  let mkGoldenTest :: Path Abs File -> Spec
+      mkGoldenTest cp = describe (fromAbsFile cp) $ do
+        ProcessConf {..} <- liftIO $ do
+          confP <- replaceExtension ".config" cp
+          mpc <- readYamlConfigFile confP
+          case mpc of
+            Nothing ->
+              die $
+                unlines
+                  [ "No process conf for golden test:",
+                    fromAbsFile cp,
+                    "Expected one at:",
+                    fromAbsFile confP
+                  ]
+            Just pc -> pure pc
+        let parseCalHere p = do
+              cts <- SB.readFile (fromAbsFile p)
+              let errOrCal = ICal.runConform $ ICal.parseICalendarByteString cts
+              case errOrCal of
+                Left err -> die $ unlines [concat ["Failed to parse ical file: ", fromAbsFile cp], displayException err]
+                Right (cals, warns) -> do
+                  unless (null warns) $ mapM_ (putStrLn . displayException) warns
+                  case cals of
+                    [] -> die "Expected at least one calendar, got 0"
+                    [cal] -> pure cal
+                    _ -> die $ concat ["Expected exactly one calendar, got ", show (length cals)]
+        cal <- liftIO $ parseCalHere cp
+        pp <- liftIO $ replaceExtension ".parsed" cp
+        it "parses the ical calendar correctly" $ do
+          pureGoldenTextFile (fromAbsFile pp) $ ICal.renderVCalendar cal
+        let timezones = pickTimeZones cal
+        zp <- liftIO $ replaceExtension ".zones" cp
+        it "parses the ical timezones correctly" $ do
+          pureGoldenYamlValueFile zp timezones
+        let recurringEvents :: RecurringEvents
+            recurringEvents = pickEvents False cal
+        rp <- liftIO $ replaceExtension ".recurring" cp
+        it "picks the correct recurring events" $
+          pureGoldenYamlValueFile rp recurringEvents
+        (unresolvedEvents, utcEvents) <-
+          liftIO $
+            shouldConformLenient $
+              ICal.runR processConfLimit timezones $ do
+                unresolvedEvents <- recurRecurringEvents processConfLimit (recurringEvents :: RecurringEvents)
+                utcEvents <- resolveUnresolvedEvents unresolvedEvents
+                pure (unresolvedEvents, utcEvents)
+        up <- liftIO $ replaceExtension ".unresolved" cp
+        it "recurs the correct unresolved events" $
+          pureGoldenYamlValueFile up (unresolvedEvents :: UnresolvedEvents)
+        uep <- liftIO $ replaceExtension ".utcevents" cp
+        it "resolves the correct utc events" $
+          pureGoldenYamlValueFile uep (utcEvents :: Set UTCEvents)
+        ep <- liftIO $ replaceExtension ".events" cp
+        let events :: Set Events
+            events = resolveUTCEventsInUTC utcEvents
+        it "resolves the correct events" $
+          pureGoldenYamlValueFile ep events
+        let smosFile :: SmosFile
+            smosFile = renderAllEvents events
+        sfp <- liftIO $ replaceExtension ".smos" cp
+        it "renders the correct smosFile" $
+          pureGoldenSmosFile sfp smosFile
   fs <- liftIO $ do
     testResourcesDir <- resolveDir' "test_resources"
     filter ((== Just ".ics") . fileExtension) . snd <$> listDirRecur testResourcesDir
   doNotRandomiseExecutionOrder $ mapM_ mkGoldenTest fs
-
-mkGoldenTest :: Path Abs File -> Spec
-mkGoldenTest cp = describe (fromAbsFile cp) $ do
-  ProcessConf {..} <- liftIO $ do
-    confP <- replaceExtension ".config" cp
-    mpc <- readYamlConfigFile confP
-    case mpc of
-      Nothing ->
-        die $
-          unlines
-            [ "No process conf for golden test:",
-              fromAbsFile cp,
-              "Expected one at:",
-              fromAbsFile confP
-            ]
-      Just pc -> pure pc
-  let parseCalHere p = do
-        cts <- SB.readFile (fromAbsFile p)
-        let errOrCal = ICal.runConform $ ICal.parseICalendarByteString cts
-        case errOrCal of
-          Left err -> die $ unlines [concat ["Failed to parse ical file: ", fromAbsFile cp], displayException err]
-          Right (cals, warns) -> do
-            unless (null warns) $ mapM_ (putStrLn . displayException) warns
-            case cals of
-              [] -> die "Expected at least one calendar, got 0"
-              [cal] -> pure cal
-              _ -> die $ concat ["Expected exactly one calendar, got ", show (length cals)]
-
-  cal <- liftIO $ parseCalHere cp
-
-  pp <- liftIO $ replaceExtension ".parsed" cp
-  it "parses the ical calendar correctly" $ do
-    pureGoldenTextFile (fromAbsFile pp) $ ICal.renderVCalendar cal
-
-  let timezones = pickTimeZones cal
-  zp <- liftIO $ replaceExtension ".zones" cp
-  it "parses the ical timezones correctly" $ do
-    pureGoldenYamlValueFile zp timezones
-
-  let recurringEvents :: RecurringEvents
-      recurringEvents = pickEvents False cal
-  rp <- liftIO $ replaceExtension ".recurring" cp
-  it "picks the correct recurring events" $
-    pureGoldenYamlValueFile rp recurringEvents
-
-  (unresolvedEvents, utcEvents) <-
-    liftIO $
-      shouldConformLenient $
-        ICal.runR processConfLimit timezones $ do
-          unresolvedEvents <- recurRecurringEvents processConfLimit (recurringEvents :: RecurringEvents)
-          utcEvents <- resolveUnresolvedEvents unresolvedEvents
-          pure (unresolvedEvents, utcEvents)
-  up <- liftIO $ replaceExtension ".unresolved" cp
-  it "recurs the correct unresolved events" $
-    pureGoldenYamlValueFile up (unresolvedEvents :: UnresolvedEvents)
-
-  uep <- liftIO $ replaceExtension ".utcevents" cp
-  it "resolves the correct utc events" $
-    pureGoldenYamlValueFile uep (utcEvents :: Set UTCEvents)
-
-  ep <- liftIO $ replaceExtension ".events" cp
-  let events :: Set Events
-      events = resolveUTCEventsInUTC utcEvents
-  it "resolves the correct events" $
-    pureGoldenYamlValueFile ep events
-
-  let smosFile :: SmosFile
-      smosFile = renderAllEvents events
-  sfp <- liftIO $ replaceExtension ".smos" cp
-  it "renders the correct smosFile" $
-    pureGoldenSmosFile sfp smosFile
-
-pureGoldenYamlValueFile :: (Show a, Eq a, HasCodec a) => Path Abs File -> a -> GoldenTest a
-pureGoldenYamlValueFile p value = goldenYamlValueFile p (pure value)
-
-goldenYamlValueFile :: (Show a, Eq a, HasCodec a) => Path Abs File -> IO a -> GoldenTest a
-goldenYamlValueFile p produceActualValue =
-  GoldenTest
-    { goldenTestRead = do
-        mContents <- forgivingAbsence $ SB.readFile (fromAbsFile p)
-        pure $ case mContents of
-          Nothing -> Nothing
-          Just cts ->
-            case eitherDecodeYamlViaCodec cts of
-              Left _ -> Nothing -- If decoding fails, reset the golden output.
-              Right r -> Just r,
-      goldenTestProduce = produceActualValue,
-      goldenTestWrite = \v -> do
-        cts <- evaluate $ force $ Yaml.toByteString $ toYamlViaCodec v
-        ensureDir (parent p)
-        SB.writeFile (fromAbsFile p) cts,
-      goldenTestCompare = \actual expected ->
-        if actual == expected
-          then pure Nothing
-          else do
-            assertion <- stringsNotEqualButShouldHaveBeenEqual (ppShow actual) (ppShow expected)
-            pure $ Just (Context assertion (goldenContext (fromAbsFile p)))
-    }

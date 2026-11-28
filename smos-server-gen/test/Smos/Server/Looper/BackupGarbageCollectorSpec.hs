@@ -16,6 +16,138 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  let beginState :: Day -> S
+      beginState d =
+        S
+          { sDateTime = UTCTime d 0,
+            sNextBackupId = toSqlKey 0,
+            sBackups = S.empty
+          }
+  let nextTime :: NominalDiffTime -> State S ()
+      nextTime diff = modify $ \s -> s {sDateTime = addUTCTime diff $ sDateTime s}
+  let nextBackupId :: State S BackupId
+      nextBackupId = do
+        next <- gets sNextBackupId
+        modify $ \s -> s {sNextBackupId = toSqlKey $ succ $ fromSqlKey $ sNextBackupId s}
+        pure next
+  let makeBackup :: State S ()
+      makeBackup = do
+        dateTime <- gets sDateTime
+        next <- nextBackupId
+        modify $ \s ->
+          s
+            { sBackups =
+                S.insert
+                  (next, dateTime)
+                  (sBackups s)
+            }
+  let collectGarbage :: [(NominalDiffTime, Word)] -> State S ()
+      collectGarbage periods = modify $ \s ->
+        s
+          { sBackups =
+              let backups = S.toList $ sBackups s
+                  backupsToKeep = decideBackupsToKeep (sDateTime s) periods backups
+               in S.filter (\(bid, _) -> bid `S.member` backupsToKeep) (sBackups s)
+          }
+  let iteration :: NominalDiffTime -> [(NominalDiffTime, Word)] -> State S ()
+      iteration diff periods = do
+        nextTime diff
+        makeBackup
+        collectGarbage periods
+  let iterationSpec :: Spec
+      iterationSpec = do
+        it "works with iterations when keeping 3 backups in the last 3 days" $ do
+          let endState =
+                flip execState (beginState (fromGregorian 2022 01 30)) $
+                  replicateM_ 9 $
+                    iteration nominalDay [(nominalDay * 3, 3)]
+          let b :: Int64 -> Int -> (BackupId, UTCTime)
+              b i d = (toSqlKey i, UTCTime (fromGregorian 2022 02 d) 0)
+          sBackups endState
+            `shouldBe` S.fromList
+              [ b 6 06,
+                b 7 07,
+                b 8 08
+              ]
+        it "works with iterations when keeping a backup every other day and one per 4 days" $ do
+          let endState =
+                flip execState (beginState (fromGregorian 2022 01 30)) $
+                  replicateM_ 12 $
+                    iteration
+                      nominalDay
+                      [ (nominalDay * 2, 1),
+                        (nominalDay * 4, 1)
+                      ]
+          let b :: Int64 -> Int -> (BackupId, UTCTime)
+              b i d = (toSqlKey i, UTCTime (fromGregorian 2022 02 d) 0)
+          sBackups endState
+            `shouldBe` S.fromList
+              [ b 8 08,
+                b 10 10
+              ]
+        it "works with the default period for a day" $ do
+          let endState =
+                flip execState (beginState (fromGregorian 2022 05 27)) $
+                  replicateM_ 23 $
+                    iteration
+                      3600 -- Backup every hour
+                      defaultPeriods
+          let b :: Int64 -> Int -> (BackupId, UTCTime)
+              b i h = (toSqlKey i, UTCTime (fromGregorian 2022 05 27) (fromIntegral (h * 3600)))
+          sBackups endState
+            `shouldBe` S.fromList
+              [ b 0 01,
+                b 6 07,
+                b 12 13,
+                b 18 19,
+                b 19 20,
+                b 20 21,
+                b 21 22,
+                b 22 23
+              ]
+        it "works with the default period for a year" $ do
+          let endState =
+                flip execState (beginState (fromGregorian 2022 01 01)) $
+                  replicateM_ (365 * 24 - 1) $
+                    iteration
+                      3600 -- Backup every hour
+                      defaultPeriods
+          let b :: Int64 -> Int -> Int -> Int -> (BackupId, UTCTime)
+              b i m d h = (toSqlKey i, UTCTime (fromGregorian 2022 m d) (fromIntegral (h * 3600)))
+          sBackups endState
+            `shouldBe` S.fromList
+              [ b 0000 01 01 01,
+                b 0840 02 05 01,
+                b 1680 03 12 01,
+                b 2520 04 16 01,
+                b 3360 05 21 01,
+                b 4200 06 25 01,
+                b 5040 07 30 01,
+                b 5880 09 03 01,
+                b 6720 10 08 01,
+                b 7392 11 05 01,
+                b 7560 11 12 01,
+                b 7728 11 19 01,
+                b 7896 11 26 01,
+                b 8064 12 03 01,
+                b 8232 12 10 01,
+                b 8400 12 17 01,
+                b 8568 12 24 01,
+                b 8592 12 25 01,
+                b 8616 12 26 01,
+                b 8640 12 27 01,
+                b 8664 12 28 01,
+                b 8688 12 29 01,
+                b 8712 12 30 01,
+                b 8736 12 31 01,
+                b 8742 12 31 07,
+                b 8748 12 31 13,
+                b 8754 12 31 19,
+                b 8755 12 31 20,
+                b 8756 12 31 21,
+                b 8757 12 31 22,
+                b 8758 12 31 23
+              ]
   describe "decideBackupsToDelete" $ do
     it "only ever selects backups to delete, from the list" $
       forAllValid $ \now ->
@@ -123,143 +255,3 @@ data S = S
     sNextBackupId :: !BackupId,
     sBackups :: !(Set (BackupId, UTCTime))
   }
-
-beginState :: Day -> S
-beginState d =
-  S
-    { sDateTime = UTCTime d 0,
-      sNextBackupId = toSqlKey 0,
-      sBackups = S.empty
-    }
-
-nextTime :: NominalDiffTime -> State S ()
-nextTime diff = modify $ \s -> s {sDateTime = addUTCTime diff $ sDateTime s}
-
-nextBackupId :: State S BackupId
-nextBackupId = do
-  next <- gets sNextBackupId
-  modify $ \s -> s {sNextBackupId = toSqlKey $ succ $ fromSqlKey $ sNextBackupId s}
-  pure next
-
-makeBackup :: State S ()
-makeBackup = do
-  dateTime <- gets sDateTime
-  next <- nextBackupId
-  modify $ \s ->
-    s
-      { sBackups =
-          S.insert
-            (next, dateTime)
-            (sBackups s)
-      }
-
-collectGarbage :: [(NominalDiffTime, Word)] -> State S ()
-collectGarbage periods = modify $ \s ->
-  s
-    { sBackups =
-        let backups = S.toList $ sBackups s
-            backupsToKeep = decideBackupsToKeep (sDateTime s) periods backups
-         in S.filter (\(bid, _) -> bid `S.member` backupsToKeep) (sBackups s)
-    }
-
-iteration :: NominalDiffTime -> [(NominalDiffTime, Word)] -> State S ()
-iteration diff periods = do
-  nextTime diff
-  makeBackup
-  collectGarbage periods
-
-iterationSpec :: Spec
-iterationSpec = do
-  it "works with iterations when keeping 3 backups in the last 3 days" $ do
-    let endState =
-          flip execState (beginState (fromGregorian 2022 01 30)) $
-            replicateM_ 9 $
-              iteration nominalDay [(nominalDay * 3, 3)]
-    let b :: Int64 -> Int -> (BackupId, UTCTime)
-        b i d = (toSqlKey i, UTCTime (fromGregorian 2022 02 d) 0)
-    sBackups endState
-      `shouldBe` S.fromList
-        [ b 6 06,
-          b 7 07,
-          b 8 08
-        ]
-  it "works with iterations when keeping a backup every other day and one per 4 days" $ do
-    let endState =
-          flip execState (beginState (fromGregorian 2022 01 30)) $
-            replicateM_ 12 $
-              iteration
-                nominalDay
-                [ (nominalDay * 2, 1),
-                  (nominalDay * 4, 1)
-                ]
-    let b :: Int64 -> Int -> (BackupId, UTCTime)
-        b i d = (toSqlKey i, UTCTime (fromGregorian 2022 02 d) 0)
-    sBackups endState
-      `shouldBe` S.fromList
-        [ b 8 08,
-          b 10 10
-        ]
-  it "works with the default period for a day" $ do
-    let endState =
-          flip execState (beginState (fromGregorian 2022 05 27)) $
-            replicateM_ 23 $
-              iteration
-                3600 -- Backup every hour
-                defaultPeriods
-    let b :: Int64 -> Int -> (BackupId, UTCTime)
-        b i h = (toSqlKey i, UTCTime (fromGregorian 2022 05 27) (fromIntegral (h * 3600)))
-    sBackups endState
-      `shouldBe` S.fromList
-        [ b 0 01,
-          b 6 07,
-          b 12 13,
-          b 18 19,
-          b 19 20,
-          b 20 21,
-          b 21 22,
-          b 22 23
-        ]
-
-  it "works with the default period for a year" $ do
-    let endState =
-          flip execState (beginState (fromGregorian 2022 01 01)) $
-            replicateM_ (365 * 24 - 1) $
-              iteration
-                3600 -- Backup every hour
-                defaultPeriods
-    let b :: Int64 -> Int -> Int -> Int -> (BackupId, UTCTime)
-        b i m d h = (toSqlKey i, UTCTime (fromGregorian 2022 m d) (fromIntegral (h * 3600)))
-    sBackups endState
-      `shouldBe` S.fromList
-        [ b 0000 01 01 01,
-          b 0840 02 05 01,
-          b 1680 03 12 01,
-          b 2520 04 16 01,
-          b 3360 05 21 01,
-          b 4200 06 25 01,
-          b 5040 07 30 01,
-          b 5880 09 03 01,
-          b 6720 10 08 01,
-          b 7392 11 05 01,
-          b 7560 11 12 01,
-          b 7728 11 19 01,
-          b 7896 11 26 01,
-          b 8064 12 03 01,
-          b 8232 12 10 01,
-          b 8400 12 17 01,
-          b 8568 12 24 01,
-          b 8592 12 25 01,
-          b 8616 12 26 01,
-          b 8640 12 27 01,
-          b 8664 12 28 01,
-          b 8688 12 29 01,
-          b 8712 12 30 01,
-          b 8736 12 31 01,
-          b 8742 12 31 07,
-          b 8748 12 31 13,
-          b 8754 12 31 19,
-          b 8755 12 31 20,
-          b 8756 12 31 21,
-          b 8757 12 31 22,
-          b 8758 12 31 23
-        ]

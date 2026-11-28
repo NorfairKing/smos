@@ -24,7 +24,16 @@ import Test.Syd.Validity hiding (check)
 import Test.Syd.Validity.Aeson
 
 spec :: Spec
-spec = modifyMaxSuccess (`div` 10) $ do
+spec = do
+  let evaluatingLog :: Loc -> LogSource -> LogLevel -> LogStr -> IO ()
+      evaluatingLog loc source level str = do
+        _ <- evaluate loc
+        _ <- evaluate source
+        _ <- evaluate level
+        _ <- evaluate str
+        pure ()
+  let runEvaluatingLogT :: LoggingT m a -> m a
+      runEvaluatingLogT = flip runLoggingT evaluatingLog
   genValidSpec @MinuteSpec
   genValidSpec @HourSpec
   genValidSpec @DayOfMonthSpec
@@ -36,70 +45,60 @@ spec = modifyMaxSuccess (`div` 10) $ do
   genValidSpec @SpecificField
   genValidSpec @RangeField
   genValidSpec @CronSchedule
-  genValidSpec @ScheduleItem
-  jsonSpec @ScheduleItem
-  genValidSpec @ScheduleTemplate
-  jsonSpec @ScheduleTemplate
+  modifyMaxSuccess (`div` 10) $ do
+    genValidSpec @ScheduleItem
+    jsonSpec @ScheduleItem
+    genValidSpec @ScheduleTemplate
+    jsonSpec @ScheduleTemplate
 
-  describe "readScheduleTemplate" $
-    it "roundtrips what writeScheduleTemplate writes" $
-      forAllValid $ \scheduleTemplate ->
-        withSystemTempDir "smos-scheduler" $ \tdir -> do
-          f <- resolveFile tdir "example"
-          writeScheduleTemplate f scheduleTemplate
-          result <- readScheduleTemplate f
-          result `shouldBe` Just (Right scheduleTemplate)
+    describe "readScheduleTemplate" $
+      it "roundtrips what writeScheduleTemplate writes" $
+        forAllValid $ \scheduleTemplate ->
+          withSystemTempDir "smos-scheduler" $ \tdir -> do
+            f <- resolveFile tdir "example"
+            writeScheduleTemplate f scheduleTemplate
+            result <- readScheduleTemplate f
+            result `shouldBe` Just (Right scheduleTemplate)
 
-  it "updates the last update to the most recent run after scheduling" $
-    forAllValid $ \sn ->
-      forAllValid $ \templatePath ->
-        withInterestingStore $ \dc -> do
-          let scheduleTemplate = ScheduleTemplate []
-          wd <- resolveDirWorkflowDir dc
-          writeScheduleTemplate (wd </> templatePath) scheduleTemplate
-          let item =
-                ScheduleItem
-                  { scheduleItemDescription = Just "Rent example",
-                    scheduleItemTemplateFile = T.pack $ fromRelFile templatePath,
-                    scheduleItemDestination = DestinationPathTemplate [relfile|projects/rent-[ %F ].smos|],
-                    scheduleItemRecurrence = RentRecurrence daily
-                  }
+    it "updates the last update to the most recent run after scheduling" $
+      forAllValid $ \sn ->
+        forAllValid $ \templatePath ->
+          withInterestingStore $ \dc -> do
+            let scheduleTemplate = ScheduleTemplate []
+            wd <- resolveDirWorkflowDir dc
+            writeScheduleTemplate (wd </> templatePath) scheduleTemplate
+            let item =
+                  ScheduleItem
+                    { scheduleItemDescription = Just "Rent example",
+                      scheduleItemTemplateFile = T.pack $ fromRelFile templatePath,
+                      scheduleItemDestination = DestinationPathTemplate [relfile|projects/rent-[ %F ].smos|],
+                      scheduleItemRecurrence = RentRecurrence daily
+                    }
 
-          today <- utctDay <$> getCurrentTime
-          let tonight = LocalTime today midnight
-          let yesterday = addDays (-1) today
-          let yesterdayNight = LocalTime yesterday midnight
-          let twoDaysAgo = addDays (-2) today
-          let twoDaysAgoNight = LocalTime twoDaysAgo midnight
+            today <- utctDay <$> getCurrentTime
+            let tonight = LocalTime today midnight
+            let yesterday = addDays (-1) today
+            let yesterdayNight = LocalTime yesterday midnight
+            let twoDaysAgo = addDays (-2) today
+            let twoDaysAgoNight = LocalTime twoDaysAgo midnight
 
-          historyBefore <- readReccurrenceHistory dc
-          context "yesterday schedule" $
-            runEvaluatingLogT (handleScheduleItem dc historyBefore twoDaysAgoNight sn item) `shouldReturn` Just yesterdayNight
-          historyAfter <- readReccurrenceHistory dc
+            historyBefore <- readReccurrenceHistory dc
+            context "yesterday schedule" $
+              runEvaluatingLogT (handleScheduleItem dc historyBefore twoDaysAgoNight sn item) `shouldReturn` Just yesterdayNight
+            historyAfter <- readReccurrenceHistory dc
 
-          context "yesterday history" $ case M.lookup sn historyAfter of
-            Nothing -> expectationFailure "Should have found the result in the recurrence history"
-            Just lt -> lt `shouldBe` LatestActivation yesterdayNight Nothing
-
-          context "today schedule" $
-            runEvaluatingLogT (handleScheduleItem dc historyAfter tonight sn item) `shouldReturn` Just tonight
-          historyEnd <- readReccurrenceHistory dc
-
-          context "today history" $
-            case M.lookup sn historyEnd of
+            context "yesterday history" $ case M.lookup sn historyAfter of
               Nothing -> expectationFailure "Should have found the result in the recurrence history"
-              Just lt -> lt `shouldBe` LatestActivation tonight Nothing
+              Just lt -> lt `shouldBe` LatestActivation yesterdayNight Nothing
 
-          context "today schedule again" $
-            runEvaluatingLogT (handleScheduleItem dc historyAfter tonight sn item) `shouldReturn` Nothing
+            context "today schedule" $
+              runEvaluatingLogT (handleScheduleItem dc historyAfter tonight sn item) `shouldReturn` Just tonight
+            historyEnd <- readReccurrenceHistory dc
 
-runEvaluatingLogT :: LoggingT m a -> m a
-runEvaluatingLogT = flip runLoggingT evaluatingLog
+            context "today history" $
+              case M.lookup sn historyEnd of
+                Nothing -> expectationFailure "Should have found the result in the recurrence history"
+                Just lt -> lt `shouldBe` LatestActivation tonight Nothing
 
-evaluatingLog :: Loc -> LogSource -> LogLevel -> LogStr -> IO ()
-evaluatingLog loc source level str = do
-  _ <- evaluate loc
-  _ <- evaluate source
-  _ <- evaluate level
-  _ <- evaluate str
-  pure ()
+            context "today schedule again" $
+              runEvaluatingLogT (handleScheduleItem dc historyAfter tonight sn item) `shouldReturn` Nothing
