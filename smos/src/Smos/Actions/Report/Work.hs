@@ -130,7 +130,7 @@ enterWorkFile =
               dc <- asks $ reportSettingDirectorySettings . configReportSettings
               wd <- liftIO $ resolveDirWorkflowDir dc
               let switchToEntryReportEntryCursor ad EntryReportEntryCursor {..} = switchToCursor (ad </> entryReportEntryCursorFilePath) $ Just $ makeSmosFileCursorFromSimpleForestCursor entryReportEntryCursorForestCursor
-                  switchToSelectedInEntryReportCursor ad erc =
+              let switchToSelectedInEntryReportCursor ad erc =
                     case entryReportCursorBuildSmosFileCursor ad erc of
                       Nothing -> pure ()
                       Just (afp, sfc) -> switchToCursor afp $ Just sfc

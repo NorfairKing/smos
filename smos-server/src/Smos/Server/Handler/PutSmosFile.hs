@@ -11,13 +11,13 @@ import Smos.Server.Handler.Import
 servePutSmosFile :: AuthNCookie -> Path Rel File -> SmosFile -> ServerHandler NoContent
 servePutSmosFile ac p sf = withUserId ac $ \uid -> do
   let contentsBS = smosFileYamlBS sf
-      record =
+  let record =
         ServerFile
           { serverFileUser = uid,
             serverFilePath = p,
             serverFileContents = contentsBS,
             serverFileTime = Mergeful.initialServerTime
           }
-      updates = [ServerFileContents =. contentsBS, ServerFileTime +=. Mergeful.ServerTime 1]
+  let updates = [ServerFileContents =. contentsBS, ServerFileTime +=. Mergeful.ServerTime 1]
   void $ runDB $ upsertBy (UniqueServerFilePath uid p) record updates
   pure NoContent

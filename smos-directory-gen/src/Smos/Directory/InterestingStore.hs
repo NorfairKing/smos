@@ -61,9 +61,9 @@ writeInterestingStore :: (MonadIO m) => Path Abs Dir -> InterestingStore -> m ()
 writeInterestingStore dir is@InterestingStore {..} = do
   let writeSBF :: Path Abs File -> ByteString -> IO ()
       writeSBF p c = SB.writeFile (fromAbsFile p) c
-      writeSF :: Path Abs File -> SmosFile -> IO ()
+  let writeSF :: Path Abs File -> SmosFile -> IO ()
       writeSF p c = writeSBF (fromMaybe p $ replaceExtension ".smos" p) (smosFileYamlBS c)
-      smosFileDf = interestingStoreSmosFileDF is
+  let smosFileDf = interestingStoreSmosFileDF is
   liftIO $ DF.write dir smosFileDf writeSF
   liftIO $ DF.write dir otherFiles writeSBF
 

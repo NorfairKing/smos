@@ -612,7 +612,7 @@ twoClientsNastySyncSpec =
             withSyncClient cenv r $ \c1 ->
               withSyncClient cenv r $ \c2 -> do
                 let cm1 = CM.singleton [relfile|foo|] bs1
-                    cm2 = CM.singleton [relfile|foo/bar|] bs2
+                let cm2 = CM.singleton [relfile|foo/bar|] bs2
                 setupClientContents c1 cm1
                 setupClientContents c2 cm2
                 fullySyncTwoClients c1 c2
@@ -627,7 +627,7 @@ twoClientsNastySyncSpec =
             withSyncClient cenv r $ \c1 ->
               withSyncClient cenv r $ \c2 -> do
                 let cm1 = CM.singleton [relfile|foo|] bs1
-                    cm2 = CM.singleton [relfile|foo/bar/quux|] bs2
+                let cm2 = CM.singleton [relfile|foo/bar/quux|] bs2
                 setupClientContents c1 cm1
                 setupClientContents c2 cm2
                 fullySyncTwoClients c1 c2
@@ -642,7 +642,7 @@ twoClientsNastySyncSpec =
             withSyncClient cenv r $ \c1 ->
               withSyncClient cenv r $ \c2 -> do
                 let cm1 = CM.singleton [relfile|foo/bar|] bs2
-                    cm2 = CM.singleton [relfile|foo|] bs1
+                let cm2 = CM.singleton [relfile|foo|] bs1
                 setupClientContents c1 cm1
                 setupClientContents c2 cm2
                 fullySyncTwoClients c1 c2
@@ -657,7 +657,7 @@ twoClientsNastySyncSpec =
             withSyncClient cenv r $ \c1 ->
               withSyncClient cenv r $ \c2 -> do
                 let cm1 = CM.singleton [relfile|foo/bar/quux|] bs2
-                    cm2 = CM.singleton [relfile|foo|] bs1
+                let cm2 = CM.singleton [relfile|foo|] bs1
                 setupClientContents c1 cm1
                 setupClientContents c2 cm2
                 fullySyncTwoClients c1 c2

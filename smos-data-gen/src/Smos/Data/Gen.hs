@@ -248,7 +248,7 @@ instance GenValid Logbook where
                             ndt1 <- resize a genPositiveNominalDiffTime
                             ndt2 <- resize b genPositiveNominalDiffTime
                             let start = addUTCTime ndt1 (logbookEntryEnd p)
-                                end = addUTCTime ndt2 start
+                            let end = addUTCTime ndt2 start
                             pure $
                               LogbookEntry
                                 { logbookEntryStart = start,

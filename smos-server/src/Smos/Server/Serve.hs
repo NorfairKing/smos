@@ -97,7 +97,7 @@ serveSmosServer ss@Settings {..} = do
                       looperEnvCompressionLevel = compressionLevel,
                       looperEnvMaxBackupsPerPeriodPerUser = settingMaxBackupsPerPeriodPerUser
                     }
-                looperRunner LooperDef {..} = do
+            let looperRunner LooperDef {..} = do
                   logInfoNS looperDefName "Starting"
                   begin <- liftIO getCurrentTime
                   looperDefFunc

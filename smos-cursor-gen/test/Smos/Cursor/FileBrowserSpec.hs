@@ -83,7 +83,7 @@ spec = do
                           Deleted -> Nothing
                           Updated Nothing -> Just c
                           Updated (Just c') -> goDown c'
-                        df = DF.singletonFile rf ()
+                    let df = DF.singletonFile rf ()
                     let dfc :: Maybe (DirForestCursor ())
                         dfc = ((\c -> fromMaybe c (dirForestCursorOpenRecursively c)) <$> makeDirForestCursor df) >>= goDown
                     dfc `shouldSatisfy` isJust -- Sanity test

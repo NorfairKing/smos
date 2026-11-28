@@ -89,8 +89,8 @@ spec = do
 
   describe "Golden" $ do
     let t = UTCTime (fromGregorian 2023 04 22) (timeOfDayToTime (TimeOfDay 13 00 00))
-        u = Typed.UUID $ UUID.fromWords 1 2 3 4
-        bc =
+    let u = Typed.UUID $ UUID.fromWords 1 2 3 4
+    let bc =
           BookingSettings
             { bookingSettingName = "Example User Name",
               bookingSettingEmailAddress = "user@example.com",
@@ -102,7 +102,7 @@ spec = do
               bookingSettingMaximumDaysAhead = 15,
               bookingSettingAllowedDays = S.fromList [Monday, Tuesday, Wednesday, Thursday, Friday]
             }
-        b =
+    let b =
           Booking
             { bookingClientName = "Example Client Name",
               bookingClientEmailAddress = "client@example.com",

@@ -70,8 +70,8 @@ servePostInitiateStripeCheckoutSession ac iscs = do
                     postCheckoutSessionsRequestBodyLineItems'Price = Just monetisationSetStripePrice
                   }
               ]
-            successUrl = initiateStripeCheckoutSessionSuccessUrl iscs
-            cancelUrl = initiateStripeCheckoutSessionCanceledUrl iscs
+        let successUrl = initiateStripeCheckoutSessionSuccessUrl iscs
+        let cancelUrl = initiateStripeCheckoutSessionCanceledUrl iscs
         let request =
               (mkPostCheckoutSessionsRequestBody cancelUrl successUrl)
                 { postCheckoutSessionsRequestBodyCustomer = Just $ stripeCustomerCustomer stripeCustomer,

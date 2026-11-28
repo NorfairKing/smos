@@ -26,7 +26,7 @@ goldenSmosFile absFile produceSmosFile =
           then pure Nothing
           else do
             let actualBS = smosFileBS actual
-                expectedBS = smosFileBS expected
+            let expectedBS = smosFileBS expected
             assertion <- case (,) <$> TE.decodeUtf8' actualBS <*> TE.decodeUtf8' expectedBS of
               Left _ -> bytestringsNotEqualButShouldHaveBeenEqual actualBS expectedBS
               Right (actualText, expectedText) -> textsNotEqualButShouldHaveBeenEqual actualText expectedText

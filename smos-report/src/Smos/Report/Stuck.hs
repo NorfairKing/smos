@@ -50,8 +50,8 @@ makeStuckReportEntry :: TZ -> Path Rel File -> SmosFile -> Maybe StuckReportEntr
 makeStuckReportEntry zone stuckReportEntryFilePath sf = do
   e <- latestEntryInSmosFile zone sf
   let stuckReportEntryHeader = entryHeader e
-      stuckReportEntryState = entryState e
-      stuckReportEntryLatestChange = latestTimestampInEntry zone e
+  let stuckReportEntryState = entryState e
+  let stuckReportEntryLatestChange = latestTimestampInEntry zone e
   pure StuckReportEntry {..}
 
 latestEntryInSmosFile :: TZ -> SmosFile -> Maybe Entry

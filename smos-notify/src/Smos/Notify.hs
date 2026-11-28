@@ -149,7 +149,7 @@ parseNotificationEvent now rf e = do
   let tsUTC = localTimeToUTC (zonedTimeZone now) lt
   let d = diffUTCTime tsUTC nowUTC
   let minutesAhead = 5
-      timestampIsSoon = d >= 0 && d <= minutesAhead * 60
+  let timestampIsSoon = d >= 0 && d <= minutesAhead * 60
   guard timestampIsSoon
   guard $ case entryContents e of
     Nothing -> True
