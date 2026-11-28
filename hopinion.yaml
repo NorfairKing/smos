@@ -1,5 +1,4 @@
 disabled-rules:
-  - HsNoCatchAllOwnSum
   - HsNoSemigroupOnText
   - HsNoStringError
   - HsPrefixNaming

@@ -167,8 +167,13 @@ instance Validity Parts where
                             case p2 of
                               PartPiece _ -> False
                               PartBinOp _ -> False
-                              _ -> True
-                          _ -> True
+                              PartParen {} -> True
+                              PartSpace {} -> True
+                              PartColumn {} -> True
+                          PartParen {} -> True
+                          PartSpace {} -> True
+                          PartColumn {} -> True
+                          PartBinOp {} -> True
                    in b && go (p2 : rest)
            in go ps
       ]
@@ -236,7 +241,10 @@ pieceP = do
   p <- part (const True)
   case p of
     PartPiece t -> pure t
-    _ -> fail "expected piece"
+    PartParen {} -> fail "expected piece"
+    PartSpace {} -> fail "expected piece"
+    PartColumn {} -> fail "expected piece"
+    PartBinOp {} -> fail "expected piece"
 
 data KeyWord
   = KeyWordFile
@@ -372,7 +380,10 @@ binOpP = do
     part
       ( \case
           PartBinOp _ -> True
-          _ -> False
+          PartParen {} -> False
+          PartSpace {} -> False
+          PartColumn {} -> False
+          PartPiece {} -> False
       )
   pure bo
 
@@ -389,7 +400,10 @@ parenP p =
     part
       ( \case
           PartParen p' -> p' == p
-          _ -> False
+          PartSpace {} -> False
+          PartColumn {} -> False
+          PartPiece {} -> False
+          PartBinOp {} -> False
       )
 
 columnP :: PP ()
@@ -398,7 +412,10 @@ columnP =
     part
       ( \case
           PartColumn -> True
-          _ -> False
+          PartParen {} -> False
+          PartSpace {} -> False
+          PartPiece {} -> False
+          PartBinOp {} -> False
       )
 
 spaceP :: PP ()
@@ -407,7 +424,10 @@ spaceP =
     part
       ( \case
           PartSpace -> True
-          _ -> False
+          PartParen {} -> False
+          PartColumn {} -> False
+          PartPiece {} -> False
+          PartBinOp {} -> False
       )
 
 type EntryFilter = Filter (Path Rel File, ForestCursor Entry)
@@ -991,7 +1011,8 @@ tcPiece :: (Piece -> TCE a) -> TC a
 tcPiece func =
   \case
     AstPiece p -> func p
-    ast -> Left $ FTEPieceExpected ast
+    ast@(AstBinOp {}) -> Left $ FTEPieceExpected ast
+    ast@(AstUnOp {}) -> Left $ FTEPieceExpected ast
 
 tcArgumentPiece :: (FilterArgument a) => (a -> TCE b) -> TC b
 tcArgumentPiece func =
@@ -1004,7 +1025,8 @@ tcUnOp :: (Piece -> TC a) -> TC a
 tcUnOp func =
   \case
     AstUnOp p a -> func p a
-    ast -> Left $ FTEUnOpExpected ast
+    ast@(AstBinOp {}) -> Left $ FTEUnOpExpected ast
+    ast@(AstPiece {}) -> Left $ FTEUnOpExpected ast
 
 tcArgumentOp :: (FilterArgument a) => (a -> TC b) -> TC b
 tcArgumentOp func =
@@ -1041,7 +1063,7 @@ tcWithTopLevelBranches func ast =
       case parseKeywordPiece p of
         Just KeyWordNot -> FilterNot <$> tcWithTopLevelBranches func a
         _ -> func ast
-    _ -> func ast
+    AstPiece {} -> func ast
 
 tcFilePathFilter :: TC (Filter (Path Rel File))
 tcFilePathFilter = tcWithTopLevelBranches $
@@ -1110,7 +1132,26 @@ tcMapFilter func =
               case kw of
                 KeyWordVal -> valTC
                 KeyWordHas -> hasTC
-                _ -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw,
+                KeyWordFile {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordTime {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordHeader {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordTodoState {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordProperties {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordTags {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordCursor {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordLevel {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordParent {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordAncestor {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordChild {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordLegacy {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordAny {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordAll {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordFst {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordSnd {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordMaybe {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordSub {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordOrd {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw
+                KeyWordNot {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordVal, KeyWordHas] kw,
             valTC,
             hasTC
           ]
@@ -1128,7 +1169,26 @@ tcSetFilter func =
               case kw of
                 KeyWordAny -> anyTC
                 KeyWordAll -> allTC
-                _ -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw,
+                KeyWordFile {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordTime {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordHeader {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordTodoState {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordProperties {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordTags {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordCursor {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordLevel {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordParent {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordAncestor {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordChild {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordLegacy {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordHas {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordVal {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordFst {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordSnd {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordMaybe {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordSub {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordOrd {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw
+                KeyWordNot {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordAny, KeyWordAll] kw,
             anyTC
           ]
 
@@ -1144,7 +1204,75 @@ tcEntryFilter =
         KeyWordTodoState -> fmap FilterEntryTodoState . tcMaybeFilter tcTodoStateFilter
         KeyWordProperties -> fmap FilterEntryProperties . tcPropertiesFilter
         KeyWordTags -> fmap FilterEntryTags . tcTagsFilter
-        _ ->
+        KeyWordFile {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordTime {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordCursor {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordLevel {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordParent {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordAncestor {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordChild {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordLegacy {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordAny {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordAll {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordHas {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordVal {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordFst {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordSnd {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordMaybe {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordSub {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordOrd {} ->
+          const $
+            Left $
+              FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
+        KeyWordNot {} ->
           const $
             Left $
               FTEThisKeyWordExpected [KeyWordHeader, KeyWordTodoState, KeyWordProperties, KeyWordTags] kw
@@ -1162,7 +1290,187 @@ tcForestCursorFilter tc =
                 KeyWordLegacy -> fmap FilterLegacy . tcForestCursorFilter tc
                 KeyWordLevel -> fmap FilterLevel . tcArgumentPiece pure
                 KeyWordCursor -> withinCursorTC
-                _ ->
+                KeyWordFile {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordTime {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordHeader {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordTodoState {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordProperties {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordTags {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordAny {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordAll {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordHas {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordVal {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordFst {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordSnd {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordMaybe {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordSub {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordOrd {} ->
+                  const $
+                    Left $
+                      FTEThisKeyWordExpected
+                        [ KeyWordParent,
+                          KeyWordAncestor,
+                          KeyWordChild,
+                          KeyWordLegacy,
+                          KeyWordLevel,
+                          KeyWordCursor
+                        ]
+                        kw
+                KeyWordNot {} ->
                   const $
                     Left $
                       FTEThisKeyWordExpected
@@ -1187,7 +1495,26 @@ tcTupleFilter tc1 tc2 =
               case kw of
                 KeyWordFst -> fstTC
                 KeyWordSnd -> sndTC
-                _ -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw,
+                KeyWordFile {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordTime {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordHeader {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordTodoState {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordProperties {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordTags {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordCursor {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordLevel {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordParent {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordAncestor {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordChild {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordLegacy {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordAny {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordAll {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordHas {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordVal {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordMaybe {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordSub {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordOrd {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw
+                KeyWordNot {} -> const $ Left $ FTEThisKeyWordExpected [KeyWordFst, KeyWordSnd] kw,
             fstTC,
             sndTC
           ]
