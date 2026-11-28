@@ -381,11 +381,12 @@ deriving instance PersistField (Path Rel File) -- TODO Not entirely safe
 
 instance PersistField (UUID a) where
   toPersistValue (UUID uuid) = PersistByteString $ LB.toStrict $ UUID.toByteString uuid
-  fromPersistValue (PersistByteString bs) =
-    case UUID.fromByteString $ LB.fromStrict bs of
-      Nothing -> Left "Invalidy Bytestring to convert to UUID"
-      Just uuid -> Right $ UUID uuid
-  fromPersistValue pv = Left $ "Invalid Persist value to parse to UUID: " <> T.pack (show pv)
+  fromPersistValue = \case
+    (PersistByteString bs) ->
+      case UUID.fromByteString $ LB.fromStrict bs of
+        Nothing -> Left "Invalidy Bytestring to convert to UUID"
+        Just uuid -> Right $ UUID uuid
+    pv -> Left $ "Invalid Persist value to parse to UUID: " <> T.pack (show pv)
 
 instance PersistFieldSql (UUID a) where
   sqlType Proxy = SqlBlob

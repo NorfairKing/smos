@@ -218,13 +218,14 @@ eqForTest = forestEqForTest `on` smosFileForest
     listEq1 :: (a -> a -> Bool) -> [a] -> [a] -> Bool
     listEq1 eq as bs = go $ zip (map Just as ++ repeat Nothing) (map Just bs ++ repeat Nothing)
       where
-        go [] = True
-        go (a : rest) =
-          case a of
-            (Nothing, Nothing) -> True
-            (Just _, Nothing) -> False
-            (Nothing, Just _) -> False
-            (Just t1, Just t2) -> eq t1 t2 && go rest
+        go = \case
+          [] -> True
+          (a : rest) ->
+            case a of
+              (Nothing, Nothing) -> True
+              (Just _, Nothing) -> False
+              (Nothing, Just _) -> False
+              (Just t1, Just t2) -> eq t1 t2 && go rest
     entryEqForTest :: Entry -> Entry -> Bool
     entryEqForTest =
       ((==) `on` entryHeader)

@@ -135,8 +135,8 @@ renderProjectees :: [Projectee] -> [Chunk]
 renderProjectees = map projecteeChunk
 
 projecteeChunk :: Projectee -> Chunk
-projecteeChunk p =
-  case p of
+projecteeChunk =
+  \case
     FileProjection rp -> pathChunk rp
     HeaderProjection h -> headerChunk h
     StateProjection s -> mTodoStateChunk s

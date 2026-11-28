@@ -310,7 +310,7 @@ drawFileBrowserCursor workflowDir keyMap s FileBrowserCursor {..} =
     addLister :: Widget n -> Widget n
     addLister = (str [listerChar, ' '] <+>)
     goFod :: FileOrDir () -> Widget ResourceName
-    goFod fod = case fod of
+    goFod = \case
       FodFile rf () -> fileStyle rf $ drawFilePath rf
       FodDir rd -> drawDirPath rd
     fileStyle :: Path Rel File -> Widget n -> Widget n
@@ -365,8 +365,8 @@ drawSmosTreeCursor s tc = fst <$> traverseTreeCursor wrap cur tc
       CollapseEntry EntryCursor ->
       CForest (CollapseEntry Entry) ->
       Drawer' (Widget ResourceName, (Entry, EntryDrawContext))
-    cur ec cf =
-      case cf of
+    cur ec =
+      \case
         EmptyCForest ->
           let edc = emptyEntryDrawContext
            in (,)
@@ -455,11 +455,12 @@ completedForestNumbersWidget edc =
         else Just $ str $ bracketed $ concat [show entryStatsDone, "/", show entryStatsTotal]
   where
     countDone :: Maybe TodoState -> Word
-    countDone (Just "DONE") = 1
-    countDone (Just "CANCELLED") = 1
-    countDone (Just "FAILED") = 1
-    countDone Nothing = 0
-    countDone _ = 0
+    countDone = \case
+      (Just "DONE") -> 1
+      (Just "CANCELLED") -> 1
+      (Just "FAILED") -> 1
+      Nothing -> 0
+      _ -> 0
     countTotal :: Maybe TodoState -> Word
     countTotal m =
       if isJust m
@@ -793,8 +794,8 @@ drawTagCursor s =
     . tagCursorTextCursor
 
 drawLogbookCursor :: Select -> LogbookCursor -> MDrawer
-drawLogbookCursor _ lbc =
-  case lbc of
+drawLogbookCursor _ =
+  \case
     LogbookCursorClosed Nothing -> pure Nothing
     LogbookCursorClosed (Just ne) -> do
       let lbes = NE.toList $ rebuildNonEmptyCursor ne
@@ -810,20 +811,22 @@ drawLogbookCursor _ lbc =
       pure $ Just $ vBox $ [ow, fromMaybe emptyWidget md] ++ maybeToList tw
 
 drawLogbook :: Logbook -> MDrawer
-drawLogbook (LogClosed ls) = do
-  md <- drawLogbookEntries ls
-  tw <- drawLogbookTotal Nothing ls
-  pure $ Just $ vBox $ maybeToList md ++ maybeToList tw
-drawLogbook (LogOpen u ls) = do
-  ow <- drawLogOpen u
-  md <- drawLogbookEntries ls
-  tw <- drawLogbookTotal (Just u) ls
-  -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
-  pure $ Just $ vBox $ [ow, fromMaybe emptyWidget md] ++ maybeToList tw -- TODO don't use empty widgets
+drawLogbook = \case
+  (LogClosed ls) -> do
+    md <- drawLogbookEntries ls
+    tw <- drawLogbookTotal Nothing ls
+    pure $ Just $ vBox $ maybeToList md ++ maybeToList tw
+  (LogOpen u ls) -> do
+    ow <- drawLogOpen u
+    md <- drawLogbookEntries ls
+    tw <- drawLogbookTotal (Just u) ls
+    -- [allow:CommentBareTodo] Kept as a note, with no issue filed for it.
+    pure $ Just $ vBox $ [ow, fromMaybe emptyWidget md] ++ maybeToList tw -- TODO don't use empty widgets
 
 drawLogbookEntries :: [LogbookEntry] -> MDrawer
-drawLogbookEntries [] = pure Nothing
-drawLogbookEntries lbes = Just . vBox <$> mapM drawLogbookEntry lbes
+drawLogbookEntries = \case
+  [] -> pure Nothing
+  lbes -> Just . vBox <$> mapM drawLogbookEntry lbes
 
 drawLogbookTotal :: Maybe UTCTime -> [LogbookEntry] -> MDrawer
 drawLogbookTotal Nothing [] = pure Nothing

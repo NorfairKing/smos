@@ -578,8 +578,8 @@ instance HasCodec Timestamp where
         TimestampLocalTime lt -> Right lt
 
 timestampString :: Timestamp -> String
-timestampString ts =
-  case ts of
+timestampString =
+  \case
     TimestampDay d -> renderDayString d
     TimestampLocalTime lt -> renderLocalTimeString lt
 
@@ -587,8 +587,8 @@ timestampText :: Timestamp -> Text
 timestampText = T.pack . timestampString
 
 timestampPrettyString :: Timestamp -> String
-timestampPrettyString ts =
-  case ts of
+timestampPrettyString =
+  \case
     TimestampDay d -> renderDayString d
     TimestampLocalTime lt -> formatTime defaultTimeLocale "%F %T" lt
 
@@ -604,14 +604,14 @@ parseTimestampText :: Text -> Either String Timestamp
 parseTimestampText = parseTimestampString . T.unpack
 
 timestampDay :: Timestamp -> Day
-timestampDay ts =
-  case ts of
+timestampDay =
+  \case
     TimestampDay d -> d
     TimestampLocalTime (LocalTime d _) -> d
 
 timestampLocalTime :: Timestamp -> LocalTime
-timestampLocalTime ts =
-  case ts of
+timestampLocalTime =
+  \case
     TimestampDay d -> LocalTime d midnight
     TimestampLocalTime lt -> lt
 
@@ -800,9 +800,10 @@ instance Validity Logbook where
       ]
 
 conseqs :: [a] -> [(a, a)]
-conseqs [] = []
-conseqs [_] = []
-conseqs (a : b : as) = (a, b) : conseqs (b : as)
+conseqs = \case
+  [] -> []
+  [_] -> []
+  (a : b : as) -> (a, b) : conseqs (b : as)
 
 instance NFData Logbook
 

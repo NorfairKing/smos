@@ -1,4 +1,5 @@
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE LambdaCase #-}
 
 module Smos.Cursor.Tags
   ( TagsCursor (..),
@@ -73,8 +74,8 @@ rebuildTagsCursor :: TagsCursor -> NonEmpty Tag
 rebuildTagsCursor = rebuildNonEmptyCursor rebuildTagCursor . tagsCursorNonEmptyCursor
 
 tagsCursorSetTag :: Tag -> Maybe TagsCursor -> Maybe TagsCursor
-tagsCursorSetTag t mtc =
-  case mtc of
+tagsCursorSetTag t =
+  \case
     Nothing -> Just $ singletonTagsCursor t
     Just tc ->
       if t `elem` rebuildTagsCursor tc
@@ -94,8 +95,8 @@ tagsCursorUnsetTag t tc =
         else Nothing
 
 tagsCursorToggleTag :: Tag -> Maybe TagsCursor -> DeleteOrUpdate TagsCursor
-tagsCursorToggleTag t mtc =
-  case mtc of
+tagsCursorToggleTag t =
+  \case
     Nothing -> Updated $ singletonTagsCursor t
     Just tc ->
       let ne = rebuildTagsCursor tc
@@ -108,14 +109,16 @@ tagsCursorToggleTag t mtc =
             else Updated $ tc & tagsCursorNonEmptyCursorL %~ nonEmptyCursorAppendAtEnd t
 
 tagsCursorInsert :: Char -> TagsCursor -> Maybe TagsCursor
-tagsCursorInsert '\t' =
-  tagsCursorNonEmptyCursorL $ pure . nonEmptyCursorAppendAndSelect rebuildTagCursor emptyTagCursor
-tagsCursorInsert c = tagsCursorSelectedTagL $ tagCursorInsert c
+tagsCursorInsert = \case
+  '\t' ->
+    tagsCursorNonEmptyCursorL $ pure . nonEmptyCursorAppendAndSelect rebuildTagCursor emptyTagCursor
+  c -> tagsCursorSelectedTagL $ tagCursorInsert c
 
 tagsCursorAppend :: Char -> TagsCursor -> Maybe TagsCursor
-tagsCursorAppend '\t' =
-  tagsCursorNonEmptyCursorL $ pure . nonEmptyCursorInsertAndSelect rebuildTagCursor emptyTagCursor
-tagsCursorAppend c = tagsCursorSelectedTagL $ tagCursorAppend c
+tagsCursorAppend = \case
+  '\t' ->
+    tagsCursorNonEmptyCursorL $ pure . nonEmptyCursorInsertAndSelect rebuildTagCursor emptyTagCursor
+  c -> tagsCursorSelectedTagL $ tagCursorAppend c
 
 tagsCursorInsertTag :: Tag -> TagsCursor -> TagsCursor
 tagsCursorInsertTag t = tagsCursorNonEmptyCursorL %~ nonEmptyCursorInsert t

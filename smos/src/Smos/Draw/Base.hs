@@ -149,20 +149,20 @@ drawTimestampName tsn =
     timestampNameText tsn
 
 drawTimestamp :: Timestamp -> Widget n
-drawTimestamp ts =
-  case ts of
+drawTimestamp =
+  \case
     TimestampDay d -> drawDay d
     TimestampLocalTime lt -> drawLocalTime lt
 
 drawTimestampPrettyRelative :: Timestamp -> Drawer
-drawTimestampPrettyRelative ts =
-  case ts of
+drawTimestampPrettyRelative =
+  \case
     TimestampDay d -> drawDayPrettyRelative d
     TimestampLocalTime lt -> drawLocalTimePrettyRelative lt
 
 drawTimestampWithPrettyRelative :: Timestamp -> Drawer
-drawTimestampWithPrettyRelative ts =
-  case ts of
+drawTimestampWithPrettyRelative =
+  \case
     TimestampDay d -> drawDayWithPrettyRelative d
     TimestampLocalTime lt -> drawLocalTimeWithPrettyRelative lt
 
@@ -223,13 +223,13 @@ drawDirPath :: Path b Dir -> Widget n
 drawDirPath = withAttr dirAttr . str . toFilePath
 
 drawTextFieldCursor :: Select -> TextFieldCursor -> Widget ResourceName
-drawTextFieldCursor s =
-  case s of
+drawTextFieldCursor =
+  \case
     MaybeSelected -> selectedTextFieldCursorWidget ResourceTextCursor
     _ -> textFieldCursorWidget
 
 drawTextCursor :: Select -> TextCursor -> Widget ResourceName
-drawTextCursor s =
-  case s of
+drawTextCursor =
+  \case
     MaybeSelected -> selectedTextCursorWidget ResourceTextCursor
     _ -> textCursorWidget

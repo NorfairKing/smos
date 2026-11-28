@@ -1,5 +1,6 @@
 {-# LANGUAGE ApplicativeDo #-}
 {-# LANGUAGE DerivingVia #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# OPTIONS_GHC -fno-warn-unused-pattern-binds #-}
@@ -37,171 +38,184 @@ getInstructions sc@SmosConfig {..} = do
   pure (msp, sc')
 
 combineKeymap :: KeyMap -> Maybe KeybindingsConfiguration -> Comb KeyMap
-combineKeymap km Nothing = pure km
-combineKeymap km (Just kbc) =
-  let KeyMap _ _ _ _ _ = undefined
-      startingPoint =
-        case confReset kbc of
-          Just True -> mempty
-          Just False -> km
-          Nothing -> km
-   in KeyMap
-        <$> combineFileKeymap (keyMapFileKeyMap startingPoint) (confFileKeyConfig kbc)
-        <*> combineBrowserKeyMap (keyMapBrowserKeyMap startingPoint) (confBrowserKeyConfig kbc)
-        <*> combineReportsKeymap (keyMapReportsKeyMap startingPoint) (confReportsKeyConfig kbc)
-        <*> combineHelpKeymap (keyMapHelpKeyMap startingPoint) (confHelpKeyConfig kbc)
-        <*> combineKeyMappings (keyMapAnyKeyMap startingPoint) (confAnyKeyConfig kbc)
+combineKeymap km = \case
+  Nothing -> pure km
+  (Just kbc) ->
+    let KeyMap _ _ _ _ _ = undefined
+        startingPoint =
+          case confReset kbc of
+            Just True -> mempty
+            Just False -> km
+            Nothing -> km
+     in KeyMap
+          <$> combineFileKeymap (keyMapFileKeyMap startingPoint) (confFileKeyConfig kbc)
+          <*> combineBrowserKeyMap (keyMapBrowserKeyMap startingPoint) (confBrowserKeyConfig kbc)
+          <*> combineReportsKeymap (keyMapReportsKeyMap startingPoint) (confReportsKeyConfig kbc)
+          <*> combineHelpKeymap (keyMapHelpKeyMap startingPoint) (confHelpKeyConfig kbc)
+          <*> combineKeyMappings (keyMapAnyKeyMap startingPoint) (confAnyKeyConfig kbc)
 
 combineFileKeymap :: FileKeyMap -> Maybe FileKeyConfigs -> Comb FileKeyMap
-combineFileKeymap fkm Nothing = pure fkm
-combineFileKeymap fkm (Just fkc) =
-  let FileKeyMap _ _ _ _ _ _ _ _ _ _ = undefined
-   in FileKeyMap
-        <$> combineKeyMappings (fileKeyMapEmptyMatchers fkm) (emptyKeyConfigs fkc)
-        <*> combineKeyMappings (fileKeyMapEntryMatchers fkm) (entryKeyConfigs fkc)
-        <*> combineKeyMappings (fileKeyMapHeaderMatchers fkm) (headerKeyConfigs fkc)
-        <*> combineKeyMappings (fileKeyMapContentsMatchers fkm) (contentsKeyConfigs fkc)
-        <*> combineKeyMappings (fileKeyMapTimestampsMatchers fkm) (timestampsKeyConfigs fkc)
-        <*> combineKeyMappings (fileKeyMapPropertiesMatchers fkm) (propertiesKeyConfigs fkc)
-        <*> combineKeyMappings (fileKeyMapStateHistoryMatchers fkm) (stateHistoryKeyConfigs fkc)
-        <*> combineKeyMappings (fileKeyMapTagsMatchers fkm) (tagsKeyConfigs fkc)
-        <*> combineKeyMappings (fileKeyMapLogbookMatchers fkm) (logbookKeyConfigs fkc)
-        <*> combineKeyMappings (fileKeyMapAnyMatchers fkm) (anyKeyConfigs fkc)
+combineFileKeymap fkm = \case
+  Nothing -> pure fkm
+  (Just fkc) ->
+    let FileKeyMap _ _ _ _ _ _ _ _ _ _ = undefined
+     in FileKeyMap
+          <$> combineKeyMappings (fileKeyMapEmptyMatchers fkm) (emptyKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapEntryMatchers fkm) (entryKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapHeaderMatchers fkm) (headerKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapContentsMatchers fkm) (contentsKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapTimestampsMatchers fkm) (timestampsKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapPropertiesMatchers fkm) (propertiesKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapStateHistoryMatchers fkm) (stateHistoryKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapTagsMatchers fkm) (tagsKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapLogbookMatchers fkm) (logbookKeyConfigs fkc)
+          <*> combineKeyMappings (fileKeyMapAnyMatchers fkm) (anyKeyConfigs fkc)
 
 combineBrowserKeyMap :: BrowserKeyMap -> Maybe BrowserKeyConfigs -> Comb BrowserKeyMap
-combineBrowserKeyMap bkm Nothing = pure bkm
-combineBrowserKeyMap bkm (Just bkc) =
-  let BrowserKeyMap _ _ _ _ _ = undefined
-   in BrowserKeyMap
-        <$> combineKeyMappings (browserKeyMapExistentMatchers bkm) (browserExistentKeyConfigs bkc)
-        <*> combineKeyMappings (browserKeyMapInProgressMatchers bkm) (browserInProgressKeyConfigs bkc)
-        <*> combineKeyMappings (browserKeyMapEmptyMatchers bkm) (browserEmptyKeyConfigs bkc)
-        <*> combineKeyMappings (browserKeyMapFilterMatchers bkm) (browserFilterKeyConfigs bkc)
-        <*> combineKeyMappings (browserKeyMapAnyMatchers bkm) (browserAnyKeyConfigs bkc)
+combineBrowserKeyMap bkm = \case
+  Nothing -> pure bkm
+  (Just bkc) ->
+    let BrowserKeyMap _ _ _ _ _ = undefined
+     in BrowserKeyMap
+          <$> combineKeyMappings (browserKeyMapExistentMatchers bkm) (browserExistentKeyConfigs bkc)
+          <*> combineKeyMappings (browserKeyMapInProgressMatchers bkm) (browserInProgressKeyConfigs bkc)
+          <*> combineKeyMappings (browserKeyMapEmptyMatchers bkm) (browserEmptyKeyConfigs bkc)
+          <*> combineKeyMappings (browserKeyMapFilterMatchers bkm) (browserFilterKeyConfigs bkc)
+          <*> combineKeyMappings (browserKeyMapAnyMatchers bkm) (browserAnyKeyConfigs bkc)
 
 combineReportsKeymap :: ReportsKeyMap -> Maybe ReportsKeyConfigs -> Comb ReportsKeyMap
-combineReportsKeymap rkm Nothing = pure rkm
-combineReportsKeymap rkm (Just rkc) =
-  ReportsKeyMap
-    <$> combineNextActionReportKeyMap (reportsKeymapNextActionReportKeyMap rkm) (nextActionReportKeyConfigs rkc)
-    <*> combineWaitingReportKeyMap (reportsKeymapWaitingReportKeyMap rkm) (waitingReportKeyConfigs rkc)
-    <*> combineOngoingReportKeyMap (reportsKeymapOngoingReportKeyMap rkm) (ongoingReportKeyConfigs rkc)
-    <*> combineTimestampsReportKeyMap (reportsKeymapTimestampsReportKeyMap rkm) (timestampsReportKeyConfigs rkc)
-    <*> combineStuckReportKeyMap (reportsKeymapStuckReportKeyMap rkm) (stuckReportKeyConfigs rkc)
-    <*> combineWorkReportKeyMap (reportsKeymapWorkReportKeyMap rkm) (workReportKeyConfigs rkc)
-    <*> combineKeyMappings (reportsKeymapAnyMatchers rkm) (anyReportKeyConfigs rkc)
+combineReportsKeymap rkm = \case
+  Nothing -> pure rkm
+  (Just rkc) ->
+    ReportsKeyMap
+      <$> combineNextActionReportKeyMap (reportsKeymapNextActionReportKeyMap rkm) (nextActionReportKeyConfigs rkc)
+      <*> combineWaitingReportKeyMap (reportsKeymapWaitingReportKeyMap rkm) (waitingReportKeyConfigs rkc)
+      <*> combineOngoingReportKeyMap (reportsKeymapOngoingReportKeyMap rkm) (ongoingReportKeyConfigs rkc)
+      <*> combineTimestampsReportKeyMap (reportsKeymapTimestampsReportKeyMap rkm) (timestampsReportKeyConfigs rkc)
+      <*> combineStuckReportKeyMap (reportsKeymapStuckReportKeyMap rkm) (stuckReportKeyConfigs rkc)
+      <*> combineWorkReportKeyMap (reportsKeymapWorkReportKeyMap rkm) (workReportKeyConfigs rkc)
+      <*> combineKeyMappings (reportsKeymapAnyMatchers rkm) (anyReportKeyConfigs rkc)
 
 combineNextActionReportKeyMap :: NextActionReportKeyMap -> Maybe NextActionReportKeyConfigs -> Comb NextActionReportKeyMap
-combineNextActionReportKeyMap narkm Nothing = pure narkm
-combineNextActionReportKeyMap narkm (Just narkc) =
-  NextActionReportKeyMap
-    <$> combineKeyMappings (nextActionReportMatchers narkm) (nextActionReportNormalKeyConfigs narkc)
-    <*> combineKeyMappings (nextActionReportSearchMatchers narkm) (nextActionReportSearchKeyConfigs narkc)
-    <*> combineKeyMappings (nextActionReportAnyMatchers narkm) (nextActionReportAnyKeyConfigs narkc)
+combineNextActionReportKeyMap narkm = \case
+  Nothing -> pure narkm
+  (Just narkc) ->
+    NextActionReportKeyMap
+      <$> combineKeyMappings (nextActionReportMatchers narkm) (nextActionReportNormalKeyConfigs narkc)
+      <*> combineKeyMappings (nextActionReportSearchMatchers narkm) (nextActionReportSearchKeyConfigs narkc)
+      <*> combineKeyMappings (nextActionReportAnyMatchers narkm) (nextActionReportAnyKeyConfigs narkc)
 
 combineWaitingReportKeyMap :: WaitingReportKeyMap -> Maybe WaitingReportKeyConfigs -> Comb WaitingReportKeyMap
-combineWaitingReportKeyMap narkm Nothing = pure narkm
-combineWaitingReportKeyMap narkm (Just narkc) =
-  WaitingReportKeyMap
-    <$> combineKeyMappings (waitingReportMatchers narkm) (waitingReportNormalKeyConfigs narkc)
-    <*> combineKeyMappings (waitingReportSearchMatchers narkm) (waitingReportSearchKeyConfigs narkc)
-    <*> combineKeyMappings (waitingReportAnyMatchers narkm) (waitingReportAnyKeyConfigs narkc)
+combineWaitingReportKeyMap narkm = \case
+  Nothing -> pure narkm
+  (Just narkc) ->
+    WaitingReportKeyMap
+      <$> combineKeyMappings (waitingReportMatchers narkm) (waitingReportNormalKeyConfigs narkc)
+      <*> combineKeyMappings (waitingReportSearchMatchers narkm) (waitingReportSearchKeyConfigs narkc)
+      <*> combineKeyMappings (waitingReportAnyMatchers narkm) (waitingReportAnyKeyConfigs narkc)
 
 combineOngoingReportKeyMap :: OngoingReportKeyMap -> Maybe OngoingReportKeyConfigs -> Comb OngoingReportKeyMap
-combineOngoingReportKeyMap narkm Nothing = pure narkm
-combineOngoingReportKeyMap narkm (Just narkc) =
-  OngoingReportKeyMap
-    <$> combineKeyMappings (ongoingReportMatchers narkm) (ongoingReportNormalKeyConfigs narkc)
-    <*> combineKeyMappings (ongoingReportSearchMatchers narkm) (ongoingReportSearchKeyConfigs narkc)
-    <*> combineKeyMappings (ongoingReportAnyMatchers narkm) (ongoingReportAnyKeyConfigs narkc)
+combineOngoingReportKeyMap narkm = \case
+  Nothing -> pure narkm
+  (Just narkc) ->
+    OngoingReportKeyMap
+      <$> combineKeyMappings (ongoingReportMatchers narkm) (ongoingReportNormalKeyConfigs narkc)
+      <*> combineKeyMappings (ongoingReportSearchMatchers narkm) (ongoingReportSearchKeyConfigs narkc)
+      <*> combineKeyMappings (ongoingReportAnyMatchers narkm) (ongoingReportAnyKeyConfigs narkc)
 
 combineTimestampsReportKeyMap :: TimestampsReportKeyMap -> Maybe TimestampsReportKeyConfigs -> Comb TimestampsReportKeyMap
-combineTimestampsReportKeyMap narkm Nothing = pure narkm
-combineTimestampsReportKeyMap narkm (Just narkc) =
-  TimestampsReportKeyMap
-    <$> combineKeyMappings (timestampsReportMatchers narkm) (timestampsReportNormalKeyConfigs narkc)
-    <*> combineKeyMappings (timestampsReportSearchMatchers narkm) (timestampsReportSearchKeyConfigs narkc)
-    <*> combineKeyMappings (timestampsReportAnyMatchers narkm) (timestampsReportAnyKeyConfigs narkc)
+combineTimestampsReportKeyMap narkm = \case
+  Nothing -> pure narkm
+  (Just narkc) ->
+    TimestampsReportKeyMap
+      <$> combineKeyMappings (timestampsReportMatchers narkm) (timestampsReportNormalKeyConfigs narkc)
+      <*> combineKeyMappings (timestampsReportSearchMatchers narkm) (timestampsReportSearchKeyConfigs narkc)
+      <*> combineKeyMappings (timestampsReportAnyMatchers narkm) (timestampsReportAnyKeyConfigs narkc)
 
 combineStuckReportKeyMap :: StuckReportKeyMap -> Maybe StuckReportKeyConfigs -> Comb StuckReportKeyMap
-combineStuckReportKeyMap narkm Nothing = pure narkm
-combineStuckReportKeyMap narkm (Just narkc) =
-  StuckReportKeyMap
-    <$> combineKeyMappings (stuckReportMatchers narkm) (stuckReportNormalKeyConfigs narkc)
-    <*> combineKeyMappings (stuckReportAnyMatchers narkm) (stuckReportAnyKeyConfigs narkc)
+combineStuckReportKeyMap narkm = \case
+  Nothing -> pure narkm
+  (Just narkc) ->
+    StuckReportKeyMap
+      <$> combineKeyMappings (stuckReportMatchers narkm) (stuckReportNormalKeyConfigs narkc)
+      <*> combineKeyMappings (stuckReportAnyMatchers narkm) (stuckReportAnyKeyConfigs narkc)
 
 combineWorkReportKeyMap :: WorkReportKeyMap -> Maybe WorkReportKeyConfigs -> Comb WorkReportKeyMap
-combineWorkReportKeyMap narkm Nothing = pure narkm
-combineWorkReportKeyMap narkm (Just narkc) =
-  WorkReportKeyMap
-    <$> combineKeyMappings (workReportMatchers narkm) (workReportNormalKeyConfigs narkc)
-    <*> combineKeyMappings (workReportSearchMatchers narkm) (workReportSearchKeyConfigs narkc)
-    <*> combineKeyMappings (workReportAnyMatchers narkm) (workReportAnyKeyConfigs narkc)
+combineWorkReportKeyMap narkm = \case
+  Nothing -> pure narkm
+  (Just narkc) ->
+    WorkReportKeyMap
+      <$> combineKeyMappings (workReportMatchers narkm) (workReportNormalKeyConfigs narkc)
+      <*> combineKeyMappings (workReportSearchMatchers narkm) (workReportSearchKeyConfigs narkc)
+      <*> combineKeyMappings (workReportAnyMatchers narkm) (workReportAnyKeyConfigs narkc)
 
 combineHelpKeymap :: HelpKeyMap -> Maybe HelpKeyConfigs -> Comb HelpKeyMap
-combineHelpKeymap hkm Nothing = pure hkm
-combineHelpKeymap hkm (Just hkc) =
-  HelpKeyMap
-    <$> combineKeyMappings (helpKeyMapHelpMatchers hkm) (helpHelpKeyConfigs hkc)
-    <*> combineKeyMappings (helpKeyMapSearchMatchers hkm) (helpSearchKeyConfigs hkc)
-    <*> combineKeyMappings (helpKeyMapAnyMatchers hkm) (helpAnyKeyConfigs hkc)
+combineHelpKeymap hkm = \case
+  Nothing -> pure hkm
+  (Just hkc) ->
+    HelpKeyMap
+      <$> combineKeyMappings (helpKeyMapHelpMatchers hkm) (helpHelpKeyConfigs hkc)
+      <*> combineKeyMappings (helpKeyMapSearchMatchers hkm) (helpSearchKeyConfigs hkc)
+      <*> combineKeyMappings (helpKeyMapAnyMatchers hkm) (helpAnyKeyConfigs hkc)
 
 combineKeyMappings :: KeyMappings -> Maybe KeyConfigs -> Comb KeyMappings
-combineKeyMappings kms Nothing = pure kms
-combineKeyMappings kms (Just kcs) = (++ kms) <$> traverse go (keyConfigs kcs)
-  where
-    go :: KeyConfig -> Comb KeyMapping
-    go KeyConfig {..} =
-      case keyConfigMatcher of
-        MatchConfKeyPress kp ->
-          MapVtyExactly kp
-            <$> case findAction keyConfigAction of
-              Just (PlainAction a) -> pure a
-              Just _ -> CombErr [ActionWrongType keyConfigAction]
-              Nothing -> CombErr [ActionNotFound keyConfigAction]
-        MatchConfCatchAll ->
-          MapCatchAll
-            <$> case findAction keyConfigAction of
-              Just (PlainAction a) -> pure a
-              Just _ -> CombErr [ActionWrongType keyConfigAction]
-              Nothing -> CombErr [ActionNotFound keyConfigAction]
-        MatchConfAnyChar ->
-          MapAnyTypeableChar
-            <$> case findAction keyConfigAction of
-              Just (UsingCharAction a) -> pure a
-              Just _ -> CombErr [ActionWrongType keyConfigAction]
-              Nothing -> CombErr [ActionNotFound keyConfigAction]
-        MatchConfCombination kp mc ->
-          let go' :: MatcherConfig -> Comb KeyMapping
-              go' mc_ =
-                case mc_ of
-                  MatchConfKeyPress kp_ ->
-                    MapVtyExactly kp_
-                      <$> case findAction keyConfigAction of
-                        Just (PlainAction a) -> pure a
-                        Just _ -> CombErr [ActionWrongType keyConfigAction]
-                        Nothing -> CombErr [ActionNotFound keyConfigAction]
-                  MatchConfAnyChar ->
-                    MapAnyTypeableChar
-                      <$> case findAction keyConfigAction of
-                        Just (UsingCharAction a) -> pure a
-                        Just _ -> CombErr [ActionWrongType keyConfigAction]
-                        Nothing -> CombErr [ActionNotFound keyConfigAction]
-                  MatchConfCatchAll ->
-                    MapCatchAll
-                      <$> case findAction keyConfigAction of
-                        Just (PlainAction a) -> pure a
-                        Just _ -> CombErr [ActionWrongType keyConfigAction]
-                        Nothing -> CombErr [ActionNotFound keyConfigAction]
-                  MatchConfCombination kp_ mc__ -> MapCombination kp_ <$> go' mc__
-           in MapCombination kp <$> go' mc
-    findAction :: ActionName -> Maybe AnyAction
-    findAction an = find ((== an) . anyActionName) allActions
+combineKeyMappings kms = \case
+  Nothing -> pure kms
+  (Just kcs) -> (++ kms) <$> traverse go (keyConfigs kcs)
+    where
+      go :: KeyConfig -> Comb KeyMapping
+      go KeyConfig {..} =
+        case keyConfigMatcher of
+          MatchConfKeyPress kp ->
+            MapVtyExactly kp
+              <$> case findAction keyConfigAction of
+                Just (PlainAction a) -> pure a
+                Just _ -> CombErr [ActionWrongType keyConfigAction]
+                Nothing -> CombErr [ActionNotFound keyConfigAction]
+          MatchConfCatchAll ->
+            MapCatchAll
+              <$> case findAction keyConfigAction of
+                Just (PlainAction a) -> pure a
+                Just _ -> CombErr [ActionWrongType keyConfigAction]
+                Nothing -> CombErr [ActionNotFound keyConfigAction]
+          MatchConfAnyChar ->
+            MapAnyTypeableChar
+              <$> case findAction keyConfigAction of
+                Just (UsingCharAction a) -> pure a
+                Just _ -> CombErr [ActionWrongType keyConfigAction]
+                Nothing -> CombErr [ActionNotFound keyConfigAction]
+          MatchConfCombination kp mc ->
+            let go' :: MatcherConfig -> Comb KeyMapping
+                go' =
+                  \case
+                    MatchConfKeyPress kp_ ->
+                      MapVtyExactly kp_
+                        <$> case findAction keyConfigAction of
+                          Just (PlainAction a) -> pure a
+                          Just _ -> CombErr [ActionWrongType keyConfigAction]
+                          Nothing -> CombErr [ActionNotFound keyConfigAction]
+                    MatchConfAnyChar ->
+                      MapAnyTypeableChar
+                        <$> case findAction keyConfigAction of
+                          Just (UsingCharAction a) -> pure a
+                          Just _ -> CombErr [ActionWrongType keyConfigAction]
+                          Nothing -> CombErr [ActionNotFound keyConfigAction]
+                    MatchConfCatchAll ->
+                      MapCatchAll
+                        <$> case findAction keyConfigAction of
+                          Just (PlainAction a) -> pure a
+                          Just _ -> CombErr [ActionWrongType keyConfigAction]
+                          Nothing -> CombErr [ActionNotFound keyConfigAction]
+                    MatchConfCombination kp_ mc__ -> MapCombination kp_ <$> go' mc__
+             in MapCombination kp <$> go' mc
+      findAction :: ActionName -> Maybe AnyAction
+      findAction an = find ((== an) . anyActionName) allActions
 
 prettyCombError :: CombineError -> String
-prettyCombError (ActionNotFound a) = unwords ["Action not found:", T.unpack $ actionNameText a]
-prettyCombError (ActionWrongType a) =
-  unwords ["Action found, but of the wrong type:", T.unpack $ actionNameText a]
+prettyCombError = \case
+  (ActionNotFound a) -> unwords ["Action not found:", T.unpack $ actionNameText a]
+  (ActionWrongType a) ->
+    unwords ["Action found, but of the wrong type:", T.unpack $ actionNameText a]
 
 data KeybindingsConfiguration = KeybindingsConfiguration
   { confReset :: !(Maybe Bool),

@@ -198,8 +198,8 @@ timestampNameP = do
   either fail pure $ parseTimestampName $ T.pack s
 
 renderProjection :: Projection -> Text
-renderProjection f =
-  case f of
+renderProjection =
+  \case
     OntoFile -> "file"
     OntoHeader -> "header"
     OntoState -> "state"

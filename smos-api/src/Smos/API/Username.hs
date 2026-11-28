@@ -2,6 +2,7 @@
 {-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE ExistentialQuantification #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE MultiParamTypeClasses #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TypeFamilies #-}
@@ -47,11 +48,12 @@ instance Validity Username where
 
 instance PersistField Username where
   toPersistValue (Username t) = PersistText t
-  fromPersistValue (PersistText t) =
-    case parseUsername t of
-      Nothing -> Left "Text isn't a valid username"
-      Just un -> Right un
-  fromPersistValue _ = Left "Not text"
+  fromPersistValue = \case
+    (PersistText t) ->
+      case parseUsername t of
+        Nothing -> Left "Text isn't a valid username"
+        Just un -> Right un
+    _ -> Left "Not text"
 
 instance PersistFieldSql Username where
   sqlType _ = SqlString

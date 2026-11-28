@@ -881,8 +881,9 @@ parsesValidSpec parser =
   it "produces valid values whenever parsing succeeds" $
     forAllValid $
       \input ->
-        let isRight (Right _) = True
-            isRight _ = False
+        let isRight = \case
+              Right _ -> True
+              Left _ -> False
             res = parse parser "test input" input
          in cover 10 (isRight res) "parses" $
               case res of

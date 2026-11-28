@@ -563,12 +563,14 @@ data AnyAction
   | UsingCharAction (ActionUsing Char)
 
 anyActionName :: AnyAction -> ActionName
-anyActionName (PlainAction a) = actionName a
-anyActionName (UsingCharAction au) = actionUsingName au
+anyActionName = \case
+  (PlainAction a) -> actionName a
+  (UsingCharAction au) -> actionUsingName au
 
 anyActionDescription :: AnyAction -> Text
-anyActionDescription (PlainAction a) = actionDescription a
-anyActionDescription (UsingCharAction au) = actionUsingDescription au
+anyActionDescription = \case
+  (PlainAction a) -> actionDescription a
+  (UsingCharAction au) -> actionUsingDescription au
 
 type Event = BrickEvent ResourceName SmosEvent
 
@@ -690,8 +692,8 @@ makeKeyHelpCursors = sortKeyHelpCursors . combine . map makeKeyHelpCursor
         . sortBy (compare `on` keyHelpCursorName)
 
 makeKeyHelpCursor :: KeyMapping -> KeyHelpCursor
-makeKeyHelpCursor km =
-  case km of
+makeKeyHelpCursor =
+  \case
     MapVtyExactly kp a ->
       KeyHelpCursor
         { keyHelpCursorKeyBinding = [PressExactly kp],
@@ -830,10 +832,11 @@ renderKeyCombination :: KeyCombination -> Text
 renderKeyCombination = go
   where
     go :: KeyCombination -> Text
-    go (PressExactly kp) = renderKeyPress kp
-    go PressAnyChar = "<any char>"
-    go PressAny = "<any key>"
-    go (PressCombination kp km) = renderKeyPress kp <> go km
+    go = \case
+      (PressExactly kp) -> renderKeyPress kp
+      PressAnyChar -> "<any char>"
+      PressAny -> "<any key>"
+      (PressCombination kp km) -> renderKeyPress kp <> go km
 
 -- Some measure of the complexity of a key combination.
 -- This is only for ordering them in the help cursor
@@ -893,7 +896,7 @@ resolveStartingPath curDir fp = do
         Just _ -> pure p
 
 startEditorCursor :: (MonadResource m) => StartingPath -> m (Maybe (Either String EditorCursor))
-startEditorCursor st = case st of
+startEditorCursor = \case
   StartingFile fp -> do
     mErrOrCursor <- startSmosFileEditorCursor fp
     let go sfec =

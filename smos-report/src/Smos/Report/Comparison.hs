@@ -1,5 +1,6 @@
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DerivingVia #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 module Smos.Report.Comparison
@@ -32,8 +33,8 @@ instance HasCodec Comparison where
   codec = bimapCodec parseComparison renderComparison codec
 
 comparisonFunc :: (Ord a) => Comparison -> (a -> a -> Bool)
-comparisonFunc c =
-  case c of
+comparisonFunc =
+  \case
     LTC -> (<)
     LEC -> (<=)
     EQC -> (==)
@@ -51,8 +52,8 @@ parseComparison c =
     _ -> Left $ "Unknown comparison: " <> T.unpack c
 
 renderComparison :: Comparison -> Text
-renderComparison c =
-  case c of
+renderComparison =
+  \case
     LTC -> "lt"
     LEC -> "le"
     EQC -> "eq"

@@ -89,8 +89,8 @@ instance HasParser Time where
 type P = Parsec Void Text
 
 timeSeconds :: Time -> Natural
-timeSeconds t =
-  case t of
+timeSeconds =
+  \case
     Seconds i -> fromIntegral i
     Minutes i -> timeSeconds $ Seconds (60 * i)
     Hours i -> timeSeconds $ Minutes (60 * i)

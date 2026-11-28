@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# OPTIONS_GHC -fno-warn-orphans #-}
@@ -233,26 +234,27 @@ instance GenValid Logbook where
     let listOfLogbookEntries =
           sized $ \n -> do
             ss <- arbPartition n
-            let go [] = pure []
-                go (s : rest) = do
-                  lbes <- go rest
-                  cur <-
-                    resize s $
-                      case lbes of
-                        [] -> genValid
-                        (p : _) ->
-                          sized $ \m -> do
-                            (a, b) <- genSplit m
-                            ndt1 <- resize a genPositiveNominalDiffTime
-                            ndt2 <- resize b genPositiveNominalDiffTime
-                            let start = addUTCTime ndt1 (logbookEntryEnd p)
-                            let end = addUTCTime ndt2 start
-                            pure $
-                              LogbookEntry
-                                { logbookEntryStart = start,
-                                  logbookEntryEnd = end
-                                }
-                  pure $ cur : lbes
+            let go = \case
+                  [] -> pure []
+                  (s : rest) -> do
+                    lbes <- go rest
+                    cur <-
+                      resize s $
+                        case lbes of
+                          [] -> genValid
+                          (p : _) ->
+                            sized $ \m -> do
+                              (a, b) <- genSplit m
+                              ndt1 <- resize a genPositiveNominalDiffTime
+                              ndt2 <- resize b genPositiveNominalDiffTime
+                              let start = addUTCTime ndt1 (logbookEntryEnd p)
+                              let end = addUTCTime ndt2 start
+                              pure $
+                                LogbookEntry
+                                  { logbookEntryStart = start,
+                                    logbookEntryEnd = end
+                                  }
+                    pure $ cur : lbes
             go ss
      in oneof
           [ LogClosed <$> listOfLogbookEntries,
