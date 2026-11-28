@@ -77,7 +77,11 @@ withLogin cenv sessionPath mun mpw func = do
         errOrErrOrSession <-
           liftIO $
             runClient cenv $
-              clientLoginSession Login {loginUsername = un, loginPassword = unsafeShowPassword pw}
+              clientLoginSession
+                Login
+                  { loginUsername = un,
+                    loginPassword = unsafeShowPassword pw
+                  }
         case errOrErrOrSession of
           Left ce -> do
             logErrorN $

@@ -63,7 +63,11 @@ fullfillSubscription subscription = do
         runDB $
           upsertBy
             (UniqueSubscriptionUser uid)
-            (Smos.Subscription {subscriptionUser = uid, subscriptionEnd = end})
+            ( Smos.Subscription
+                { subscriptionUser = uid,
+                  subscriptionEnd = end
+                }
+            )
             [ SubscriptionEnd =. end
             ]
     Just otherProduct -> logInfoNS "stripe-hook" $ "Not fulfilling subscription for other product: " <> TE.decodeUtf8 (LB.toStrict (JSON.encodePretty otherProduct))

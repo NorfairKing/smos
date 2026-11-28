@@ -71,7 +71,12 @@ mapBlockTitle func b = b {blockTitle = func $ blockTitle b}
 divideIntoBlocks :: forall b. (b -> Day) -> TimeBlock -> [b] -> [Block Text b]
 divideIntoBlocks func tb es =
   case tb of
-    OneBlock -> [Block {blockTitle = "All Time", blockEntries = es}]
+    OneBlock ->
+      [ Block
+          { blockTitle = "All Time",
+            blockEntries = es
+          }
+      ]
     YearBlock -> map (mapBlockTitle formatYearTitle) $ divideIntoTitledBlocks yearFunc es
     MonthBlock -> map (mapBlockTitle formatMonthTitle) $ divideIntoTitledBlocks monthFunc es
     WeekBlock -> map (mapBlockTitle formatWeekTitle) $ divideIntoTitledBlocks weekFunc es
@@ -108,7 +113,14 @@ instance Enum MonthNumber where
     fromEnum $ toModifiedJulianDay $ fromGregorian monthNumberYear monthNumberMonth 1
 
 dayMonth :: Day -> MonthNumber
-dayMonth = (\(y, mn, _) -> MonthNumber {monthNumberYear = y, monthNumberMonth = mn}) . toGregorian
+dayMonth =
+  ( \(y, mn, _) ->
+      MonthNumber
+        { monthNumberYear = y,
+          monthNumberMonth = mn
+        }
+  )
+    . toGregorian
 
 formatMonthTitle :: MonthNumber -> Text
 formatMonthTitle MonthNumber {..} =
@@ -126,7 +138,14 @@ instance Enum WeekNumber where
     fromEnum $ toModifiedJulianDay $ fromWeekDate weekNumberYear weekNumberWeek 1
 
 dayWeek :: Day -> WeekNumber
-dayWeek = (\(y, wn, _) -> WeekNumber {weekNumberYear = y, weekNumberWeek = wn}) . toWeekDate
+dayWeek =
+  ( \(y, wn, _) ->
+      WeekNumber
+        { weekNumberYear = y,
+          weekNumberWeek = wn
+        }
+  )
+    . toWeekDate
 
 formatWeekTitle :: WeekNumber -> Text
 formatWeekTitle WeekNumber {..} =
@@ -140,11 +159,19 @@ divideIntoTitledBlocks func =
   sortOn blockTitle . combineBlocksByName . map (turnIntoSingletonBlock func)
 
 turnIntoSingletonBlock :: (b -> t) -> b -> Block t b
-turnIntoSingletonBlock func b = Block {blockTitle = func b, blockEntries = [b]}
+turnIntoSingletonBlock func b =
+  Block
+    { blockTitle = func b,
+      blockEntries = [b]
+    }
 
 combineBlocksByName :: (Ord a) => [Block a b] -> [Block a b]
 combineBlocksByName = map comb . groupBy ((==) `on` blockTitle) . sortOn blockTitle
   where
     comb :: [Block a b] -> Block a b
     comb [] = error "cannot happen due to 'groupBy' above"
-    comb bs@(b : _) = Block {blockTitle = blockTitle b, blockEntries = concatMap blockEntries bs}
+    comb bs@(b : _) =
+      Block
+        { blockTitle = blockTitle b,
+          blockEntries = concatMap blockEntries bs
+        }

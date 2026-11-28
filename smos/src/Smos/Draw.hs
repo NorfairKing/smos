@@ -466,7 +466,11 @@ completedForestNumbersWidget edc =
         then 1
         else 0
     countTodo :: Maybe TodoState -> EntryStats
-    countTodo m = EntryStats {entryStatsDone = countDone m, entryStatsTotal = countTotal m}
+    countTodo m =
+      EntryStats
+        { entryStatsDone = countDone m,
+          entryStatsTotal = countTotal m
+        }
     countEntry :: Entry -> EntryStats
     countEntry = countTodo . entryState
     goT :: Tree Entry -> EntryStats

@@ -11,6 +11,10 @@ registerSmosSyncClient Settings {..} =
   withClientEnv setServerUrl $ \cenv -> do
     un <- promptUsername setUsername
     pw <- promptPassword setPassword
-    let reg = Register {registerUsername = un, registerPassword = unsafeShowPassword pw}
+    let reg =
+          Register
+            { registerUsername = un,
+              registerPassword = unsafeShowPassword pw
+            }
     NoContent <- runClientOrDie cenv $ clientWithVersionCheck $ clientPostRegister reg
     pure ()

@@ -141,7 +141,11 @@ entrySlot e =
            in case (,) <$> mBeginTime <*> mEndTime of
                 Just (begin, end)
                   | begin <= end ->
-                      Just Slot {slotBegin = begin, slotEnd = end}
+                      Just
+                        Slot
+                          { slotBegin = begin,
+                            slotEnd = end
+                          }
                 _ -> Nothing
         else Nothing
 
@@ -389,7 +393,10 @@ clampSlotToEarlierThan lt (s, b) =
    in if newBegin < newEnd
         then
           Just
-            ( Slot {slotBegin = newBegin, slotEnd = newEnd},
+            ( Slot
+                { slotBegin = newBegin,
+                  slotEnd = newEnd
+                },
               if newEnd /= oldEnd then clampBetweenEnd b else b
             )
         else Nothing
@@ -403,7 +410,10 @@ clampSlotToLaterThan lt (s, b) =
    in if newBegin < newEnd
         then
           Just
-            ( Slot {slotBegin = newBegin, slotEnd = newEnd},
+            ( Slot
+                { slotBegin = newBegin,
+                  slotEnd = newEnd
+                },
               if newBegin /= oldBegin then clampBetweenBegin b else b
             )
         else Nothing

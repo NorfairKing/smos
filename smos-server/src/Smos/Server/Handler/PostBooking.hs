@@ -102,7 +102,11 @@ sendBookingEmail bookingSettings@BookingSettings {..} booking@Booking {..} ical 
 
 makeBookingEmail :: Text -> BookingSettings -> Booking -> ICalendar -> Mail
 makeBookingEmail sendEmailAddress bookingSetting@BookingSettings {..} booking@Booking {..} ical =
-  let sendAddress = Address {addressName = Nothing, addressEmail = sendEmailAddress}
+  let sendAddress =
+        Address
+          { addressName = Nothing,
+            addressEmail = sendEmailAddress
+          }
       userAddress =
         Address
           { addressName = Just bookingSettingName,

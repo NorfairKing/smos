@@ -128,7 +128,13 @@ postLoginR :: AuthHandler App TypedContent
 postLoginR = do
   let loginInputForm = Login <$> ireq usernameField "user" <*> ireq passwordField "passphrase"
   Login ukey pwd <- runInputPost loginInputForm
-  _ <- liftHandler $ loginWeb $ Login {loginUsername = ukey, loginPassword = pwd}
+  _ <-
+    liftHandler $
+      loginWeb $
+        Login
+          { loginUsername = ukey,
+            loginPassword = pwd
+          }
   setCredsRedirect $ Creds smosAuthPluginName (usernameText ukey) []
 
 registerR :: AuthRoute
@@ -197,7 +203,12 @@ postNewAccountR = do
           liftHandler $ redirect $ AuthR registerR
         Right NoContent ->
           liftHandler $ do
-            _ <- loginWeb Login {loginUsername = registerUsername reg, loginPassword = registerPassword reg}
+            _ <-
+              loginWeb
+                Login
+                  { loginUsername = registerUsername reg,
+                    loginPassword = registerPassword reg
+                  }
             setCredsRedirect $ Creds smosAuthPluginName (usernameText $ registerUsername reg) []
 
 loginWeb :: Login -> Handler Token

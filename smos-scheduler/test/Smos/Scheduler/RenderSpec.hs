@@ -29,7 +29,12 @@ spec = do
           forAllValid $ \pretendTime ->
             forAllValid $ \zone -> do
               realNowBefore <- getCurrentTime
-              let ctx = RenderContext {renderContextNow = realNowBefore, renderContextPretendTime = pretendTime, renderContextTimeZone = zone}
+              let ctx =
+                    RenderContext
+                      { renderContextNow = realNowBefore,
+                        renderContextPretendTime = pretendTime,
+                        renderContextTimeZone = zone
+                      }
               case runRenderRaw ctx $ renderStateHistoryTemplate stateHistoryTemplate of
                 Left _ -> expectationFailure "Should not fail"
                 Right stateHistory -> do
@@ -60,7 +65,12 @@ spec = do
       forAllValid $ \now -> do
         forAllValid $ \zone -> do
           let rel lt fs ft out =
-                let ctx = RenderContext {renderContextNow = now, renderContextPretendTime = lt, renderContextTimeZone = zone}
+                let ctx =
+                      RenderContext
+                        { renderContextNow = now,
+                          renderContextPretendTime = lt,
+                          renderContextTimeZone = zone
+                        }
                  in runRenderRaw ctx (renderTimeTemplateNow (Template [TRelTime fs ft]))
                       `shouldBe` Right out
           rel (LocalTime (fromGregorian 2020 7 19) (TimeOfDay 12 0 0)) "%F" "monday" "2020-07-20"
