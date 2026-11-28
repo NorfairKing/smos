@@ -867,13 +867,13 @@ logbookOpen :: Logbook -> Bool
 logbookOpen =
   \case
     LogOpen _ _ -> True
-    _ -> False
+    LogClosed {} -> False
 
 logbookClosed :: Logbook -> Bool
 logbookClosed =
   \case
     LogClosed _ -> True
-    _ -> False
+    LogOpen {} -> False
 
 data LogbookEntry = LogbookEntry
   { logbookEntryStart :: !UTCTime,

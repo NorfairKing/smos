@@ -88,7 +88,11 @@ enterStuckFile =
               case stuckReportCursorSelectedFile src of
                 Nothing -> pure ()
                 Just rp -> void $ switchToFile $ pd </> rp
-            _ -> pure ()
+            ReportNextActions {} -> pure ()
+            ReportWaiting {} -> pure ()
+            ReportOngoing {} -> pure ()
+            ReportTimestamps {} -> pure ()
+            ReportWork {} -> pure ()
           Nothing -> pure (),
       actionDescription = "Enter the currently selected stuck project"
     }

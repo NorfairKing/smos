@@ -163,7 +163,13 @@ parseWithVersionCheck parseFunc sb =
                   ]
                     ++ versionsErrorHelp oldestParsableDataVersion versionedVersion newestParsableDataVersion
             -- MAYBE Allow showing warnings when a minor version is too old or new
-            _ -> case parseEither parseJSON versionedValue of
+            OlderThanSupportedMinor {} -> case parseEither parseJSON versionedValue of
+              Left err -> Left err
+              Right sf -> Right sf
+            Supported {} -> case parseEither parseJSON versionedValue of
+              Left err -> Left err
+              Right sf -> Right sf
+            NewerThanSupportedMinor {} -> case parseEither parseJSON versionedValue of
               Left err -> Left err
               Right sf -> Right sf
 

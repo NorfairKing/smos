@@ -280,7 +280,8 @@ fileBrowserArchiveFile workflowDir archiveDir fbc =
               case acr of
                 ReadyToArchive sf -> goOn sf
                 NotAllDone sf -> goOn sf
-                _ -> pure fbc
+                CheckFileToArchiveDoesNotExist {} -> pure fbc
+                CheckNotASmosFile {} -> pure fbc
 
 fileBrowserCompleteToDir :: (MonadIO m) => FileBrowserCursor -> m FileBrowserCursor
 fileBrowserCompleteToDir fbc =
@@ -329,7 +330,16 @@ fileBrowserUndo fbc = do
       let fbc' = fbc {fileBrowserCursorUndoStack = us'}
        in case a of
             Movement _ -> fileBrowserUndo fbc' -- Just a movement, don't undo it.
-            _ -> Just $ do
+            DirCreation {} -> Just $ do
+              mdfc' <- fileBrowserUndoAction a (fileBrowserCursorDirForestCursor fbc)
+              pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
+            FileCreation {} -> Just $ do
+              mdfc' <- fileBrowserUndoAction a (fileBrowserCursorDirForestCursor fbc)
+              pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
+            RmEmptyDir {} -> Just $ do
+              mdfc' <- fileBrowserUndoAction a (fileBrowserCursorDirForestCursor fbc)
+              pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
+            ArchiveSmosFile {} -> Just $ do
               mdfc' <- fileBrowserUndoAction a (fileBrowserCursorDirForestCursor fbc)
               pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
 
@@ -352,7 +362,16 @@ fileBrowserRedo fbc = do
       let fbc' = fbc {fileBrowserCursorUndoStack = us'}
        in case a of
             Movement _ -> fileBrowserRedo fbc' -- Just a movement, don't redo it.
-            _ -> Just $ do
+            DirCreation {} -> Just $ do
+              mdfc' <- fileBrowserRedoAction a (fileBrowserCursorDirForestCursor fbc)
+              pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
+            FileCreation {} -> Just $ do
+              mdfc' <- fileBrowserRedoAction a (fileBrowserCursorDirForestCursor fbc)
+              pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
+            RmEmptyDir {} -> Just $ do
+              mdfc' <- fileBrowserRedoAction a (fileBrowserCursorDirForestCursor fbc)
+              pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
+            ArchiveSmosFile {} -> Just $ do
               mdfc' <- fileBrowserRedoAction a (fileBrowserCursorDirForestCursor fbc)
               pure fbc' {fileBrowserCursorDirForestCursor = mdfc'}
 

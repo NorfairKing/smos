@@ -76,7 +76,13 @@ modifyHeaderCursorWhenSelected func =
   modifyEntryCursor $ \ec ->
     case entryCursorSelected ec of
       HeaderSelected -> ec & entryCursorHeaderCursorL %~ func
-      _ -> ec
+      WholeEntrySelected {} -> ec
+      ContentsSelected {} -> ec
+      TimestampsSelected {} -> ec
+      PropertiesSelected {} -> ec
+      StateHistorySelected {} -> ec
+      TagsSelected {} -> ec
+      LogbookSelected {} -> ec
 
 modifyContentsCursorWhenSelectedDM ::
   (ContentsCursor -> Maybe (DeleteOrUpdate ContentsCursor)) -> SmosM ()
@@ -122,7 +128,13 @@ modifyMContentsCursorRawS func =
           if isNothing mcc'
             then ec' {entryCursorSelected = WholeEntrySelected}
             else ec'
-      _ -> pure ec
+      WholeEntrySelected {} -> pure ec
+      HeaderSelected {} -> pure ec
+      TimestampsSelected {} -> pure ec
+      PropertiesSelected {} -> pure ec
+      StateHistorySelected {} -> pure ec
+      TagsSelected {} -> pure ec
+      LogbookSelected {} -> pure ec
 
 modifyTagsCursorMD :: (TagsCursor -> Maybe (DeleteOrUpdate TagsCursor)) -> SmosM ()
 modifyTagsCursorMD func = modifyMTagsCursorMD (>>= func)
@@ -355,7 +367,11 @@ modifyWaitingReportCursorS ::
 modifyWaitingReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
     ReportWaiting narc -> ReportWaiting <$> func narc
-    _ -> pure rc
+    ReportNextActions {} -> pure rc
+    ReportOngoing {} -> pure rc
+    ReportTimestamps {} -> pure rc
+    ReportStuck {} -> pure rc
+    ReportWork {} -> pure rc
 
 modifyOngoingReportCursorM ::
   (OngoingReportCursor -> Maybe OngoingReportCursor) -> SmosM ()
@@ -369,7 +385,11 @@ modifyOngoingReportCursorS ::
 modifyOngoingReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
     ReportOngoing narc -> ReportOngoing <$> func narc
-    _ -> pure rc
+    ReportNextActions {} -> pure rc
+    ReportWaiting {} -> pure rc
+    ReportTimestamps {} -> pure rc
+    ReportStuck {} -> pure rc
+    ReportWork {} -> pure rc
 
 modifyTimestampsReportCursorM ::
   (TimestampsReportCursor -> Maybe TimestampsReportCursor) -> SmosM ()
@@ -383,7 +403,11 @@ modifyTimestampsReportCursorS ::
 modifyTimestampsReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
     ReportTimestamps narc -> ReportTimestamps <$> func narc
-    _ -> pure rc
+    ReportNextActions {} -> pure rc
+    ReportWaiting {} -> pure rc
+    ReportOngoing {} -> pure rc
+    ReportStuck {} -> pure rc
+    ReportWork {} -> pure rc
 
 modifyStuckReportCursorM ::
   (StuckReportCursor -> Maybe StuckReportCursor) -> SmosM ()
@@ -397,7 +421,11 @@ modifyStuckReportCursorS ::
 modifyStuckReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
     ReportStuck narc -> ReportStuck <$> func narc
-    _ -> pure rc
+    ReportNextActions {} -> pure rc
+    ReportWaiting {} -> pure rc
+    ReportOngoing {} -> pure rc
+    ReportTimestamps {} -> pure rc
+    ReportWork {} -> pure rc
 
 modifyNextActionReportCursorM ::
   (NextActionReportCursor -> Maybe NextActionReportCursor) -> SmosM ()
@@ -411,7 +439,11 @@ modifyNextActionReportCursorS ::
 modifyNextActionReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
     ReportNextActions narc -> ReportNextActions <$> func narc
-    _ -> pure rc
+    ReportWaiting {} -> pure rc
+    ReportOngoing {} -> pure rc
+    ReportTimestamps {} -> pure rc
+    ReportStuck {} -> pure rc
+    ReportWork {} -> pure rc
 
 modifyWorkReportCursorM ::
   (WorkReportCursor -> Maybe WorkReportCursor) -> SmosM ()
@@ -425,7 +457,11 @@ modifyWorkReportCursorS ::
 modifyWorkReportCursorS func =
   modifyReportCursorS $ \rc -> case rc of
     ReportWork narc -> ReportWork <$> func narc
-    _ -> pure rc
+    ReportNextActions {} -> pure rc
+    ReportWaiting {} -> pure rc
+    ReportOngoing {} -> pure rc
+    ReportTimestamps {} -> pure rc
+    ReportStuck {} -> pure rc
 
 modifyReportCursorM :: (ReportCursor -> Maybe ReportCursor) -> SmosM ()
 modifyReportCursorM func = modifyReportCursor $ \hc -> fromMaybe hc $ func hc

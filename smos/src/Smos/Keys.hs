@@ -199,7 +199,8 @@ renderMatcherConfig =
             case rest of
               MatchConfCombination kp' _ -> Just kp'
               MatchConfKeyPress kp' -> Just kp'
-              _ -> Nothing
+              MatchConfAnyChar {} -> Nothing
+              MatchConfCatchAll {} -> Nothing
        in T.concat
             [ renderKeyPress kp,
               case mkp' of

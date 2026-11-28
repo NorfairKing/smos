@@ -92,7 +92,11 @@ enterNextActionFile =
               case nextActionReportCursorBuildSmosFileCursor wd narc of
                 Nothing -> pure ()
                 Just (fp, sfc) -> void $ switchToCursor fp (Just sfc)
-            _ -> pure ()
+            ReportWaiting {} -> pure ()
+            ReportOngoing {} -> pure ()
+            ReportTimestamps {} -> pure ()
+            ReportStuck {} -> pure ()
+            ReportWork {} -> pure ()
           Nothing -> pure (),
       actionDescription = "Enter the currently selected next action"
     }

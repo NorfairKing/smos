@@ -204,12 +204,12 @@ drawHelpCursor km s (Just HelpCursor {..}) =
                         Just hcs -> verticalNonEmptyCursorTable (go NotSelected) (go s) (go NotSelected) hcs,
                   ( case helpCursorSelection of
                       HelpCursorSearchSelected -> withAttr selectedAttr
-                      _ -> id
+                      HelpCursorHelpSelected {} -> id
                   )
                     $ let ms =
                             case helpCursorSelection of
                               HelpCursorSearchSelected -> MaybeSelected
-                              _ -> NotSelected
+                              HelpCursorHelpSelected {} -> NotSelected
                        in hBox [textLineWidget "Search:", txt " ", drawTextCursor ms helpCursorSearchBar]
                 ],
               vBorder,
