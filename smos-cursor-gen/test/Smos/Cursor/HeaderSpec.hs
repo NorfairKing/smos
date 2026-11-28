@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.HeaderSpec where
+module Smos.Cursor.HeaderSpec (spec) where
 
 import Smos.Cursor.Header
 import Smos.Cursor.Header.Gen ()

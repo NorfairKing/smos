@@ -1,6 +1,6 @@
 {-# LANGUAGE NumericUnderscores #-}
 
-module Smos.LaunchSpec where
+module Smos.LaunchSpec (spec) where
 
 import Data.GenValidity.Path ()
 import Path

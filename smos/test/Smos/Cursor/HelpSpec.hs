@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.HelpSpec where
+module Smos.Cursor.HelpSpec (spec) where
 
 import Data.List
 import Smos.Cursor.Help.Gen ()

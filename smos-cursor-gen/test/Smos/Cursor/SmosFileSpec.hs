@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.SmosFileSpec where
+module Smos.Cursor.SmosFileSpec (spec) where
 
 import Data.Maybe
 import Smos.Cursor.SmosFile

@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.Report.TimestampsSpec where
+module Smos.Cursor.Report.TimestampsSpec (spec) where
 
 import Smos.Cursor.Report.Timestamps
 import Smos.Cursor.Report.Timestamps.Gen ()

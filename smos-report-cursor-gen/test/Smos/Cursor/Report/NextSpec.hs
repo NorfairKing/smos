@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.Report.NextSpec where
+module Smos.Cursor.Report.NextSpec (spec) where
 
 import Smos.Cursor.Report.Next
 import Smos.Cursor.Report.Next.Gen ()

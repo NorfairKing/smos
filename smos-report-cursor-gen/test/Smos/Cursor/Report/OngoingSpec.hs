@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.Report.OngoingSpec where
+module Smos.Cursor.Report.OngoingSpec (spec) where
 
 import Smos.Cursor.Report.Ongoing
 import Smos.Cursor.Report.Ongoing.Gen ()

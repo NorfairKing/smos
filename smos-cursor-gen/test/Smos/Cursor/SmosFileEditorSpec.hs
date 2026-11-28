@@ -1,6 +1,6 @@
 {-# LANGUAGE RecordWildCards #-}
 
-module Smos.Cursor.SmosFileEditorSpec where
+module Smos.Cursor.SmosFileEditorSpec (spec) where
 
 import Control.Monad
 import Control.Monad.IO.Class

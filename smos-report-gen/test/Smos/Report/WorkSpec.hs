@@ -2,7 +2,7 @@
 {-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Report.WorkSpec where
+module Smos.Report.WorkSpec (spec) where
 
 import Data.DList (DList)
 import qualified Data.DirForest as DF

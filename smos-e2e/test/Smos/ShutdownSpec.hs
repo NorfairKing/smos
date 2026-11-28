@@ -1,6 +1,6 @@
 {-# LANGUAGE NumericUnderscores #-}
 
-module Smos.ShutdownSpec where
+module Smos.ShutdownSpec (spec) where
 
 import Control.Exception
 import Data.GenValidity.Path ()

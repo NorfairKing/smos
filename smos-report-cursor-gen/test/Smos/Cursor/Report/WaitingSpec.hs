@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.Report.WaitingSpec where
+module Smos.Cursor.Report.WaitingSpec (spec) where
 
 import Smos.Cursor.Report.Waiting
 import Smos.Cursor.Report.Waiting.Gen ()

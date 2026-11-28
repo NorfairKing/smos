@@ -1,6 +1,6 @@
 {-# LANGUAGE TypeApplications #-}
 
-module Smos.Cursor.Report.WorkSpec where
+module Smos.Cursor.Report.WorkSpec (spec) where
 
 import Smos.Cursor.Report.Work
 import Smos.Cursor.Report.Work.Gen ()

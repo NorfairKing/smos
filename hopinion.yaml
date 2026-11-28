@@ -4,5 +4,4 @@ disabled-rules:
   - HsNoStringError
   - HsPrefixNaming
   - HsStrictFields
-  - HsTestOneSpecPerFile
   - TestNoTestHelpers
