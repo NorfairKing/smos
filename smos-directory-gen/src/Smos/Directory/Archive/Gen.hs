@@ -12,5 +12,5 @@ import Data.GenValidity
 import Smos.Directory.Archive
 
 instance GenValid HideArchive where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

@@ -10,5 +10,5 @@ import Smos.Cursor.Tags
 import Smos.Data.Gen ()
 
 instance GenValid TagsCursor where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

@@ -35,9 +35,7 @@ genHiddenFile =
         pure $ d </> hideFile f
     ]
 
-instance GenValid ContentsMap where
-  shrinkValid = shrinkValidStructurally
-  genValid = genValidStructurally
+instance GenValid ContentsMap
 
 sizedContentsMap :: Int -> Gen ContentsMap
 sizedContentsMap 0 = pure CM.empty

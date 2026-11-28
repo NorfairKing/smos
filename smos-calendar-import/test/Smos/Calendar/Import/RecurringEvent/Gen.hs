@@ -15,9 +15,9 @@ instance GenValid Inclusion where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid RecurringEvents where
-  shrinkValid = shrinkValidStructurally
-  genValid = genValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid RecurringEvent where
-  shrinkValid = shrinkValidStructurally
-  genValid = genValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

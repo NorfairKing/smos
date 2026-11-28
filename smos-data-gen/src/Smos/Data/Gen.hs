@@ -87,14 +87,12 @@ genInterestingTags = genInterestingSetOf genInterestingTag
 
 instance GenValid Header where
   genValid = Header <$> genTextBy genHeaderChar
-  shrinkValid = shrinkValidStructurally
 
 genHeaderChar :: Gen Char
 genHeaderChar = choose (minBound, maxBound) `suchThat` validHeaderChar
 
 instance GenValid Contents where
   genValid = Contents <$> genTextBy genContentsChar
-  shrinkValid = shrinkValidStructurally
 
 genContentsChar :: Gen Char
 genContentsChar = choose (minBound, maxBound) `suchThat` validContentsChar
@@ -105,7 +103,6 @@ instance GenValid PropertyName where
       [ PropertyName <$> genTextBy genPropertyNameChar,
         genInterestingPropertyName
       ]
-  shrinkValid = shrinkValidStructurally
 
 genPropertyNameChar :: Gen Char
 genPropertyNameChar = choose (minBound, maxBound) `suchThat` validPropertyNameChar
@@ -126,7 +123,6 @@ genInterestingPropertyName =
 
 instance GenValid PropertyValue where
   genValid = PropertyValue <$> genTextBy genPropertyValueChar
-  shrinkValid = shrinkValidStructurally
 
 genPropertyValueChar :: Gen Char
 genPropertyValueChar = choose (minBound, maxBound) `suchThat` validPropertyValueChar
@@ -137,7 +133,6 @@ instance GenValid TimestampName where
       [ TimestampName <$> genTextBy genTimestampNameChar,
         genInterestingTimestampName
       ]
-  shrinkValid = shrinkValidStructurally
 
 genTimestampNameChar :: Gen Char
 genTimestampNameChar = choose (minBound, maxBound) `suchThat` validTimestampNameChar
@@ -153,7 +148,6 @@ genInterestingTimestampName =
     ]
 
 instance GenValid Timestamp where
-  shrinkValid = shrinkValidStructurally
   genValid =
     oneof
       [ TimestampDay <$> genValid,
@@ -166,7 +160,6 @@ instance GenValid TodoState where
       [ TodoState <$> genTextBy genTodoStateChar,
         genInterestingTodoState
       ]
-  shrinkValid = shrinkValidStructurally
 
 genTodoStateChar :: Gen Char
 genTodoStateChar = choose (minBound, maxBound) `suchThat` validTodoStateChar
@@ -218,7 +211,6 @@ instance GenValid Tag where
       [ Tag <$> genTextBy genTagChar,
         genInterestingTag
       ]
-  shrinkValid = shrinkValidStructurally
 
 genTagChar :: Gen Char
 genTagChar = choose (minBound, maxBound) `suchThat` validTagChar

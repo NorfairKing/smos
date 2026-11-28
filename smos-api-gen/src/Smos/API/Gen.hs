@@ -20,13 +20,11 @@ instance GenValid SHA256 where
 
 instance GenValid UsernameChar where
   genValid = UsernameChar <$> elements (['a' .. 'z'] ++ ['A' .. 'Z'] ++ ['0' .. '9'])
-  shrinkValid = shrinkValidStructurally
 
 instance GenValid Username where
   genValid =
     Username . T.pack . map unUsernameChar
       <$> ((:) <$> genValid <*> ((:) <$> genValid <*> ((:) <$> genValid <*> genValid)))
-  shrinkValid = shrinkValidStructurally
 
 instance GenValid UserPermissions where
   genValid = genValidStructurallyWithoutExtraChecking
@@ -49,8 +47,8 @@ instance GenValid SyncFile where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid SyncRequest where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid SyncResponse where
   genValid = genValidStructurallyWithoutExtraChecking

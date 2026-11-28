@@ -30,7 +30,6 @@ instance GenValid Piece where
       <$> ( genListOf (genValid `suchThat` (validationIsValid . validateRestrictedChar))
               `suchThat` (not . null)
           )
-  shrinkValid = shrinkValidStructurally
 
 instance GenValid BinOp where
   genValid = genValidStructurallyWithoutExtraChecking
@@ -41,15 +40,12 @@ instance GenValid Paren where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid Part where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
-instance GenValid Parts where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+instance GenValid Parts
 
 instance GenValid Ast where
-  shrinkValid = shrinkValidStructurally
   genValid =
     sized $ \n ->
       case n of
@@ -63,6 +59,7 @@ instance GenValid Ast where
                 (a, b, c) <- genSplit3 n
                 AstBinOp <$> resize a genValid <*> resize b genValid <*> resize c genValid
             ]
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid (Filter (Path Rel File)) where
   genValid =

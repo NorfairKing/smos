@@ -8,6 +8,4 @@ import Smos.API.Gen ()
 import Smos.Sync.Client.MetaMap
 import Smos.Sync.Client.Sync.Gen ()
 
-instance GenValid MetaMap where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+instance GenValid MetaMap
