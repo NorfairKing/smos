@@ -18,60 +18,35 @@ Smos is not a program as much as it is a library to write your own version of sm
 ### Set up a Haskell project
 
 To customise Smos within Haskell for yourself, you will need to set up your own little Haskell project.
-You can do this with either [stack](https://haskellstack.org) or with Nix.
-In this tutorial we will use stack, because I assume that if you want to use Nix, you know what you are doing and you will be able to figure it out.
-
-To get started, have `stack` setup a new project:
-
-```
-stack new my-smos
-cd my-smos
-```
+Smos and several of its dependencies are not on Hackage, so the easiest way to get them is with Nix.
 
 #### Getting the smos dependency
 
-Next, you need to make sure that `stack` knows where to find `smos`.
-By the time you read this, the relevant packages may already be on stackage so this step may not be necessary, but to make sure that this guide gives reproducible results, we add get the sources directly:
-
-To make that happen, copy the "extra-deps" section of [Smos' `stack.yaml`](https://github.com/NorfairKing/smos/blob/master/stack.yaml) to your `stack.yaml`.
-
-```
-extra-deps:
-```
-
-Add `smos` to the project dependencies in `package.yaml`:
+Smos' flake provides an overlay, `overlays.x86_64-linux`, that adds `smos` and its dependencies to `haskellPackages`.
+Note that this overlay expects the overlays of Smos' own dependencies to be applied as well, as Smos' `flake.nix` does.
+Use the resulting `haskellPackages` to build a project with a `my-smos.cabal` file like this:
 
 ```
-library:
-  source-dirs: src
-  dependencies:
-  - smos
-```
-
-Compile the project with this extra dependency:
-
-```
-stack build
+executable my-smos
+  main-is: Main.hs
+  build-depends: base, smos
 ```
 
 #### Remaking the default smos
 
-In `src/Lib.hs`, replace the contents by this:
+Write this in `Main.hs`:
 
 ``` haskell
-module Lib
-    ( someFunc
-    ) where
+module Main where
 
 import Smos
 import Smos.Default
 
-someFunc :: IO ()
-someFunc = smos defaultConfig
+main :: IO ()
+main = smos defaultConfig
 ```
 
-Compile this with `stack build`.
-Now you should be able to run `stack exec my-smos-exe`.
+Build this with `haskellPackages.callCabal2nix "my-smos" ./. { }`.
 Now you can start customising the configuration that you pass to the `smos` function to your heart's content.
 If you are unsure where to start, you can have a look at [the default configuration](https://github.com/NorfairKing/smos/blob/master/smos/src/Smos/Default.hs).
 

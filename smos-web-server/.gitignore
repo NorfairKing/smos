@@ -1,4 +1,3 @@
-.stack-work/
 *.sqlite3*
 *.json
 data/

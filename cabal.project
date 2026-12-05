@@ -1,2 +1,9 @@
-packages: */*.cabal
+packages: smos*/*.cabal
+
+program-options
+  ghc-options: -Wall -Wincomplete-uni-patterns -Wincomplete-record-updates -Wpartial-fields -Widentities -Wredundant-constraints -Wcpp-undef -Wunused-packages -Werror -O0
+
+package smos-stripe-client
+  ghc-options: -w
+
 test-show-details: direct

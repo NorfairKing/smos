@@ -19,8 +19,9 @@ description: An contribution guide for developers that are new to the smos proje
 1. We use Nix for CI and deployment.
    Make sure you can run `nix develop`.
    This also ensures that the pre-commit hooks are installed.
-1. We use stack for development.
-   Make sure you can run `stack test smos` after following the steps in [the stack installation guide](/installation/stack). 
+1. We use cabal, inside `nix develop`, for development.
+   Make sure you can run `cabal test smos` in that shell.
+   To build `smos-server`, you will first need to generate the Stripe client with `./scripts/generate-stripe.sh`.
 1. Checkout the `development` branch:
 
    ```
@@ -37,13 +38,13 @@ description: An contribution guide for developers that are new to the smos proje
    When developing in a single smos package, you can use
 
    ```
-   nix $ stack test <thepackage> --pedantic --file-watch
+   nix $ cabal test <thepackage>
    ```
 
    When developing accross multiple smos packages, you can use
 
    ```
-   nix $ stack test --pedantic --file-watch --no-rerun-tests
+   nix $ cabal test all
    ```
 
    Some feedback loops are provided, as you should have seen when you ran `nix develop`.
@@ -60,8 +61,8 @@ description: An contribution guide for developers that are new to the smos proje
 1. Make sure the following commands succeeds locally:
 
    ```
-   nix $ stack clean
-   nix $ stack build --test --bench --no-run-benchmarks --pedantic`
+   nix $ cabal build all --enable-tests --enable-benchmarks
+   nix $ cabal test all
    ```
 
 1. Make sure `nix flake check` succeeds locally.

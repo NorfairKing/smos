@@ -9,12 +9,12 @@ When a given commit on the `development` branch is supposedly ready for release,
 1. Make sure that the version number of the data format has been changed if the data format has been changed.
 1. Make sure that the version number of the API has been changed if the API has been changed.
 1. Add new release section in the changelog.
-1. Run `stack runhaskell scripts/gen-changelog-release-section.hs` to add all the version numbers to the changelog.
+1. Run `runhaskell scripts/gen-changelog-release-section.hs` inside `nix develop` to add all the version numbers to the changelog.
 1. Make sure that CI passes locally using `nix flake check`.
 1. Make a release candidate commit.
 1. Make sure that CI passes remotely.
 1. Merge `development` into `release`.
-1. Run the release script to create the appropriate tags: `stack runhaskell scripts/make-release-tags.hs`.
+1. Run the release script to create the appropriate tags: `runhaskell scripts/make-release-tags.hs` inside `nix develop`.
 1. Push to github with `git push`.
 1. Push the tags with `git push --tags`
 1. Make a GitHub release with the contents of the changelog using `./scripts/make-github-release.sh`.

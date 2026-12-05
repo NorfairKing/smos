@@ -6,7 +6,7 @@ loops:
   server-e2e:
     description: Work on the server's end-to-end tests
     script: |
-      stack install smos-server smos-server-gen
+      cabal install smos-server smos-server-gen --installdir ~/.local/bin --overwrite-policy=always
       killall smos-server >/dev/null 2>&1 || true
       cd /tmp
       ~/.local/bin/smos-server & disown
@@ -22,7 +22,7 @@ loops:
     description: Work on the web server
     script: |
       set -e
-      stack install smos-server smos-web-server
+      cabal install smos-server smos-web-server --installdir ~/.local/bin --overwrite-policy=always
       killall smos-server >/dev/null 2>&1 || true
       killall smos-web-server >/dev/null 2>&1 || true
       ~/.local/bin/smos-server & disown
@@ -46,7 +46,7 @@ loops:
   docs:
     description: Work on the documentation server
     script: |
-      stack install smos-docs-site
+      cabal install smos-docs-site --installdir ~/.local/bin --overwrite-policy=always
       killall smos-docs-site >/dev/null 2>&1 || true
       ~/.local/bin/smos-docs-site & disown
     working-dir: smos-docs-site

@@ -5,10 +5,11 @@ description: How to contribute to the Smos Web Server
 
 ## Setting up a feedback loop
 
-To run a feedback loop for the web server tests, you can use stack:
+To run the web server tests, you can use cabal:
 
 ```
-$ stack test smos-web-server --file-watch
+$ nix develop
+nix $ cabal test smos-web-server
 ```
 
 To run the server itself, so you can try things in the browser, you can use `feedback`:

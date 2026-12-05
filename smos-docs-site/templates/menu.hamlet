@@ -37,9 +37,6 @@
           <a href=@{PageR ["installation", "download"]}>
             Download Release
         <li>
-          <a href=@{PageR ["installation", "stack"]}>
-            Building with Stack
-        <li>
           <a href=@{PageR ["installation", "nix"]}>
             Building with Nix
         <li>

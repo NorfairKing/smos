@@ -14,4 +14,4 @@ However, it is possible to use Smos on windows via the Windows Subsystem for Lin
 3. [Install Ubuntu on WSL](https://ubuntu.com/wsl)
 4. Update the local package database: `sudo apt-get update`.
 5. Install `libtinfo`: `sudo apt-get install libtinfo-dev`.
-6. Follow [the stack installation instructions](/installation/stack).
+6. Follow [the Nix installation instructions](/installation/nix).
