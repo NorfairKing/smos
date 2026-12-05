@@ -3,293 +3,279 @@
 # smos-query:test/Smos/Query/OptParseSpec.hs:13
 # To update this it, run the test with --golden-reset
 { lib }:
-{
+let
+  definedSubmodule = required: declarations: definedType required (lib.types.submodule {
+    options = declarations;
+  });
+  definedType = required: submodule: submodule // {
+    emptyValue = { };
+    functor = submodule.functor // {
+      name = "definedSubmodule";
+    };
+    merge = submodule.merge // {
+      v2 = args: let
+        configValue = name: lib.getAttr name merged.value;
+        isDefined = name: (lib.getAttr name options).isDefined;
+        merged = submodule.merge.v2 args;
+        options = merged.valueMeta.configuration.options;
+        requiredValue = name: if isDefined name then configValue name else throw (lib.concatStrings [
+          "The option `"
+          (lib.showOption (lib.getAttr name options).loc)
+          "' is required but was not defined."
+        ]);
+      in
+      merged // {
+        value = lib.genAttrs required requiredValue // lib.genAttrs (lib.filter isDefined (lib.attrNames (lib.removeAttrs options ["_module"]))) configValue;
+      };
+    };
+    substSubModules = modules: definedType required (submodule.substSubModules modules);
+    typeMerge = _: null;
+  };
+in
+definedSubmodule [] {
   agenda = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        hide-archive = lib.mkOption {
-          default = null;
-          description = "Whether to consider archived entries";
-          type = lib.types.nullOr lib.types.bool;
-        };
+    type = definedSubmodule [] {
+      hide-archive = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `true`";
+        description = "Whether to consider archived entries";
+        type = lib.types.nullOr lib.types.bool;
       };
     };
   };
   archive-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The archive directory";
     type = lib.types.nullOr lib.types.str;
   };
   archived-projects-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The archived projects directory";
     type = lib.types.nullOr lib.types.str;
   };
   clock = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        hide-archive = lib.mkOption {
-          default = null;
-          description = "Whether to consider archived entries";
-          type = lib.types.nullOr lib.types.bool;
-        };
+    type = definedSubmodule [] {
+      hide-archive = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `false`";
+        description = "Whether to consider archived entries";
+        type = lib.types.nullOr lib.types.bool;
       };
     };
   };
   colour = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        background = lib.mkOption {
-          default = null;
-          description = "Table background colours";
-          type = lib.types.nullOr (lib.types.oneOf [
-            lib.types.anything
-            (lib.types.submodule {
-              options = {
-                even = lib.mkOption {
-                  default = null;
-                  description = "background for even-numbered table-rows (0-indexed)";
-                  type = lib.types.nullOr lib.types.anything;
-                };
-                odd = lib.mkOption {
-                  default = null;
-                  description = "background for odd-numbered table-rows";
-                  type = lib.types.nullOr lib.types.anything;
-                };
-              };
-            })
-          ]);
-        };
+    type = definedSubmodule [] {
+      background = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `{ even = 234; odd = 235; }`";
+        description = "Table background colours";
+        type = lib.types.nullOr (lib.types.oneOf [
+          lib.types.anything
+          (definedSubmodule [] {
+            even = lib.mkOption {
+              defaultText = lib.literalMD "Unspecified";
+              description = "background for even-numbered table-rows (0-indexed)";
+              type = lib.types.nullOr lib.types.anything;
+            };
+            odd = lib.mkOption {
+              defaultText = lib.literalMD "Unspecified";
+              description = "background for odd-numbered table-rows";
+              type = lib.types.nullOr lib.types.anything;
+            };
+          })
+        ]);
       };
     };
   };
   entry = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        columns = lib.mkOption {
-          default = null;
-          description = "The columns in the report";
-          type = lib.types.nullOr (lib.types.listOf lib.types.anything);
-        };
-        hide-archive = lib.mkOption {
-          default = null;
-          description = "Whether to consider archived entries";
-          type = lib.types.nullOr lib.types.bool;
-        };
-        sorter = lib.mkOption {
-          default = null;
-          description = "A sorter to sort entries by";
-          type = lib.types.nullOr (lib.types.oneOf [
-            lib.types.anything
-            (lib.types.listOf lib.types.anything)
-          ]);
-        };
+    type = definedSubmodule [] {
+      columns = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `[ \"file\" \"state\" \"header\" ]`";
+        description = "The columns in the report";
+        type = lib.types.nullOr (lib.types.listOf lib.types.anything);
+      };
+      hide-archive = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `true`";
+        description = "Whether to consider archived entries";
+        type = lib.types.nullOr lib.types.bool;
+      };
+      sorter = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "A sorter to sort entries by";
+        type = lib.types.nullOr (lib.types.oneOf [
+          lib.types.anything
+          (lib.types.listOf lib.types.anything)
+        ]);
       };
     };
   };
   free = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        hide-archive = lib.mkOption {
-          default = null;
-          description = "Whether to consider archived entries";
-          type = lib.types.nullOr lib.types.bool;
-        };
+    type = definedSubmodule [] {
+      hide-archive = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `true`";
+        description = "Whether to consider archived entries";
+        type = lib.types.nullOr lib.types.bool;
       };
     };
   };
   log = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        hide-archive = lib.mkOption {
-          default = null;
-          description = "Whether to consider archived entries";
-          type = lib.types.nullOr lib.types.bool;
-        };
+    type = definedSubmodule [] {
+      hide-archive = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `false`";
+        description = "Whether to consider archived entries";
+        type = lib.types.nullOr lib.types.bool;
       };
     };
   };
   next = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        hide-archive = lib.mkOption {
-          default = null;
-          description = "Whether to consider archived entries";
-          type = lib.types.nullOr lib.types.bool;
-        };
+    type = definedSubmodule [] {
+      hide-archive = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `true`";
+        description = "Whether to consider archived entries";
+        type = lib.types.nullOr lib.types.bool;
       };
     };
   };
   ongoing = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        hide-archive = lib.mkOption {
-          default = null;
-          description = "Whether to consider archived entries";
-          type = lib.types.nullOr lib.types.bool;
-        };
+    type = definedSubmodule [] {
+      hide-archive = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `true`";
+        description = "Whether to consider archived entries";
+        type = lib.types.nullOr lib.types.bool;
       };
     };
   };
   projects-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The projects directory";
     type = lib.types.nullOr lib.types.str;
   };
   report = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        reports = lib.mkOption {
-          default = null;
-          description = "available reports";
-          type = lib.types.nullOr (lib.types.attrsOf (lib.types.submodule {
-            options = {
-              columns = lib.mkOption {
-                default = null;
-                description = "The columns of the report";
-                type = lib.types.nullOr (lib.types.listOf lib.types.anything);
-              };
-              description = lib.mkOption {
-                default = null;
-                description = "A description of the report";
-                type = lib.types.nullOr lib.types.str;
-              };
-              filter = lib.mkOption {
-                default = null;
-                description = "The entry filter to get the results in the report";
-                type = lib.types.nullOr lib.types.anything;
-              };
-              hide-archive = lib.mkOption {
-                default = null;
-                description = "Whether to consider the archive for the report";
-                type = lib.types.nullOr lib.types.bool;
-              };
-              sorter = lib.mkOption {
-                default = null;
-                description = "The sorter to sort the rows of the report by";
-                type = lib.types.nullOr lib.types.anything;
-              };
-            };
-          }));
-        };
+    type = definedSubmodule [] {
+      reports = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `{ }`";
+        description = "available reports";
+        type = lib.types.nullOr (lib.types.attrsOf (definedSubmodule [] {
+          columns = lib.mkOption {
+            defaultText = lib.literalMD "Unspecified";
+            description = "The columns of the report";
+            type = lib.types.nullOr (lib.types.listOf lib.types.anything);
+          };
+          description = lib.mkOption {
+            defaultText = lib.literalMD "Unspecified";
+            description = "A description of the report";
+            type = lib.types.nullOr lib.types.str;
+          };
+          filter = lib.mkOption {
+            defaultText = lib.literalMD "Unspecified";
+            description = "The entry filter to get the results in the report";
+            type = lib.types.nullOr lib.types.anything;
+          };
+          hide-archive = lib.mkOption {
+            defaultText = lib.literalMD "Unspecified";
+            description = "Whether to consider the archive for the report";
+            type = lib.types.nullOr lib.types.bool;
+          };
+          sorter = lib.mkOption {
+            defaultText = lib.literalMD "Unspecified";
+            description = "The sorter to sort the rows of the report by";
+            type = lib.types.nullOr lib.types.anything;
+          };
+        }));
       };
     };
   };
   stuck = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        threshold = lib.mkOption {
-          default = null;
-          description = "The threshold at which to color stuck projects red";
-          type = lib.types.nullOr lib.types.anything;
-        };
+    type = definedSubmodule [] {
+      threshold = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `\"3 weeks\"`";
+        description = "The threshold at which to color stuck projects red";
+        type = lib.types.nullOr lib.types.anything;
       };
     };
   };
   tags = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        hide-archive = lib.mkOption {
-          default = null;
-          description = "Whether to consider archived entries";
-          type = lib.types.nullOr lib.types.bool;
-        };
+    type = definedSubmodule [] {
+      hide-archive = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `true`";
+        description = "Whether to consider archived entries";
+        type = lib.types.nullOr lib.types.bool;
       };
     };
   };
   waiting = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        hide-archive = lib.mkOption {
-          default = null;
-          description = "Whether to consider archived entries";
-          type = lib.types.nullOr lib.types.bool;
-        };
-        threshold = lib.mkOption {
-          default = null;
-          description = "The threshold at which to color waiting entries red";
-          type = lib.types.nullOr lib.types.anything;
-        };
+    type = definedSubmodule [] {
+      hide-archive = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `true`";
+        description = "Whether to consider archived entries";
+        type = lib.types.nullOr lib.types.bool;
+      };
+      threshold = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `\"7 days\"`";
+        description = "The threshold at which to color waiting entries red";
+        type = lib.types.nullOr lib.types.anything;
       };
     };
   };
   work = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        base-filter = lib.mkOption {
-          default = null;
-          description = "The base work filter";
-          type = lib.types.nullOr lib.types.anything;
-        };
-        checks = lib.mkOption {
-          default = null;
-          description = "Checks for the work report";
-          type = lib.types.nullOr (lib.types.listOf lib.types.anything);
-        };
-        columns = lib.mkOption {
-          default = null;
-          description = "The columns in the report";
-          type = lib.types.nullOr (lib.types.listOf lib.types.anything);
-        };
-        context = lib.mkOption {
-          default = null;
-          description = "The context that you are in";
-          type = lib.types.nullOr lib.types.str;
-        };
-        contexts = lib.mkOption {
-          default = null;
-          description = "Contexts for the work report";
-          type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
-        };
-        filter = lib.mkOption {
-          default = null;
-          description = "A filter to filter entries by";
-          type = lib.types.nullOr (lib.types.oneOf [
-            lib.types.anything
-            (lib.types.listOf lib.types.anything)
-          ]);
-        };
-        hide-archive = lib.mkOption {
-          default = null;
-          description = "Whether to consider archived entries";
-          type = lib.types.nullOr lib.types.bool;
-        };
-        sorter = lib.mkOption {
-          default = null;
-          description = "A sorter to sort entries by";
-          type = lib.types.nullOr (lib.types.oneOf [
-            lib.types.anything
-            (lib.types.listOf lib.types.anything)
-          ]);
-        };
-        time = lib.mkOption {
-          default = null;
-          description = "A filter to filter by time";
-          type = lib.types.nullOr lib.types.anything;
-        };
-        time-filter = lib.mkOption {
-          default = null;
-          description = "The property to use to filter by time";
-          type = lib.types.nullOr lib.types.anything;
-        };
+    type = definedSubmodule [] {
+      base-filter = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `\"snd:cursor:state:maybe:False:(sub:NEXT or sub:STARTED)\"`";
+        description = "The base work filter";
+        type = lib.types.nullOr lib.types.anything;
+      };
+      checks = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `[]`";
+        description = "Checks for the work report";
+        type = lib.types.nullOr (lib.types.listOf lib.types.anything);
+      };
+      columns = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `[ \"file\" \"state\" \"header\" ]`";
+        description = "The columns in the report";
+        type = lib.types.nullOr (lib.types.listOf lib.types.anything);
+      };
+      context = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "The context that you are in";
+        type = lib.types.nullOr lib.types.str;
+      };
+      contexts = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `{ }`";
+        description = "Contexts for the work report";
+        type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
+      };
+      filter = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "A filter to filter entries by";
+        type = lib.types.nullOr (lib.types.oneOf [
+          lib.types.anything
+          (lib.types.listOf lib.types.anything)
+        ]);
+      };
+      hide-archive = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `true`";
+        description = "Whether to consider archived entries";
+        type = lib.types.nullOr lib.types.bool;
+      };
+      sorter = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "A sorter to sort entries by";
+        type = lib.types.nullOr (lib.types.oneOf [
+          lib.types.anything
+          (lib.types.listOf lib.types.anything)
+        ]);
+      };
+      time = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "A filter to filter by time";
+        type = lib.types.nullOr lib.types.anything;
+      };
+      time-filter = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "The property to use to filter by time";
+        type = lib.types.nullOr lib.types.anything;
       };
     };
   };
   workflow-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The workflow directory";
     type = lib.types.nullOr lib.types.str;
   };

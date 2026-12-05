@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE RecordWildCards #-}
 
 module Smos.Scheduler.RenderGoldenSpec (spec) where
@@ -18,10 +19,11 @@ import Test.Syd
 
 spec :: Spec
 spec = do
-  scenarioDir "test_resources" $ \fp -> do
-    rf <- liftIO $ parseRelFile fp
+  let resourcesDir = [reldir|test_resources|]
+  scenarioDir resourcesDir $ \scenarioFile -> do
+    let rf = resourcesDir </> scenarioFile
     when (fileExtension rf == Just ".yaml") $ do
-      it ("passes the golden case in " <> fromRelFile rf) $ goldenByteStringFile (fp <> ".result") $ do
+      it ("passes the golden case in " <> fromRelFile rf) $ goldenByteStringFile (fromRelFile rf <> ".result") $ do
         mgtc <- liftIO $ readYamlConfigFile rf
         GoldenTestCase {..} <- case mgtc of
           Nothing -> expectationFailure "should exist."

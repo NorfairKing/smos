@@ -3,172 +3,203 @@
 # smos-server-gen:test/Smos/Server/OptParseSpec.hs:13
 # To update this it, run the test with --golden-reset
 { lib }:
-{
+let
+  definedSubmodule = required: declarations: definedType required (lib.types.submodule {
+    options = declarations;
+  });
+  definedType = required: submodule: submodule // {
+    emptyValue = { };
+    functor = submodule.functor // {
+      name = "definedSubmodule";
+    };
+    merge = submodule.merge // {
+      v2 = args: let
+        configValue = name: lib.getAttr name merged.value;
+        isDefined = name: (lib.getAttr name options).isDefined;
+        merged = submodule.merge.v2 args;
+        options = merged.valueMeta.configuration.options;
+        requiredValue = name: if isDefined name then configValue name else throw (lib.concatStrings [
+          "The option `"
+          (lib.showOption (lib.getAttr name options).loc)
+          "' is required but was not defined."
+        ]);
+      in
+      merged // {
+        value = lib.genAttrs required requiredValue // lib.genAttrs (lib.filter isDefined (lib.attrNames (lib.removeAttrs options ["_module"]))) configValue;
+      };
+    };
+    substSubModules = modules: definedType required (submodule.substSubModules modules);
+    typeMerge = _: null;
+  };
+in
+definedSubmodule [] {
   admin = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The user that will have admin rights";
     type = lib.types.nullOr lib.types.str;
   };
   auto-backup = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        enable = lib.mkOption {
-          default = null;
-          description = "enable the auto-backup looper";
-          type = lib.types.nullOr lib.types.bool;
-        };
-        period = lib.mkOption {
-          default = null;
-          description = "period of the auto-backup looper in seconds";
-          type = lib.types.nullOr lib.types.number;
-        };
-        phase = lib.mkOption {
-          default = null;
-          description = "phase of the auto-backup looper in seconds";
-          type = lib.types.nullOr lib.types.number;
-        };
+    type = definedSubmodule [] {
+      enable = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "enable the auto-backup looper";
+        type = lib.types.nullOr lib.types.bool;
+      };
+      period = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `3600`";
+        description = "period of the auto-backup looper in seconds";
+        type = lib.types.nullOr lib.types.number;
+      };
+      phase = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `30`";
+        description = "phase of the auto-backup looper in seconds";
+        type = lib.types.nullOr lib.types.number;
       };
     };
   };
   backup-garbage-collector = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        enable = lib.mkOption {
-          default = null;
-          description = "enable the backup-garbage-collector looper";
-          type = lib.types.nullOr lib.types.bool;
-        };
-        period = lib.mkOption {
-          default = null;
-          description = "period of the backup-garbage-collector looper in seconds";
-          type = lib.types.nullOr lib.types.number;
-        };
-        phase = lib.mkOption {
-          default = null;
-          description = "phase of the backup-garbage-collector looper in seconds";
-          type = lib.types.nullOr lib.types.number;
-        };
+    type = definedSubmodule [] {
+      enable = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "enable the backup-garbage-collector looper";
+        type = lib.types.nullOr lib.types.bool;
+      };
+      period = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `3600`";
+        description = "period of the backup-garbage-collector looper in seconds";
+        type = lib.types.nullOr lib.types.number;
+      };
+      phase = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `60`";
+        description = "phase of the backup-garbage-collector looper in seconds";
+        type = lib.types.nullOr lib.types.number;
       };
     };
   };
   booking-email-address = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "Email address to send booking emails from";
     type = lib.types.nullOr lib.types.str;
   };
   database-file = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified, interpreted as `\"smos-server-database.sqlite3\"`";
     description = "The file to store the server database in";
     type = lib.types.nullOr lib.types.str;
   };
   file-migrator = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        enable = lib.mkOption {
-          default = null;
-          description = "enable the file-migrator looper";
-          type = lib.types.nullOr lib.types.bool;
-        };
-        period = lib.mkOption {
-          default = null;
-          description = "period of the file-migrator looper in seconds";
-          type = lib.types.nullOr lib.types.number;
-        };
-        phase = lib.mkOption {
-          default = null;
-          description = "phase of the file-migrator looper in seconds";
-          type = lib.types.nullOr lib.types.number;
-        };
+    type = definedSubmodule [] {
+      enable = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "enable the file-migrator looper";
+        type = lib.types.nullOr lib.types.bool;
+      };
+      period = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `86400`";
+        description = "period of the file-migrator looper in seconds";
+        type = lib.types.nullOr lib.types.number;
+      };
+      phase = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `120`";
+        description = "phase of the file-migrator looper in seconds";
+        type = lib.types.nullOr lib.types.number;
       };
     };
   };
   log-level = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified, interpreted as `\"Info\"`";
     description = "Minimal severity of log messages";
     type = lib.types.nullOr lib.types.anything;
   };
   max-backup-size-per-user = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The maximum number of bytes that backups can take up per user";
     type = lib.types.nullOr lib.types.ints.unsigned;
   };
   max-backups-per-user-per-period = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified, interpreted as `[ { max-backups = 4; period = 14400; } { max-backups = 4; period = 86400; } { max-backups = 7; period = 604800; } { max-backups = 8; period = 4838400; } { max-backups = 12; period = 31536000; } ]`";
     description = "The maximum number of bytes that backups can take up per user";
     type = lib.types.nullOr (lib.types.oneOf [
-      (lib.types.submodule {
-        options = {
-          max-backups = lib.mkOption {
-            description = "maximum backups in this period";
-            type = lib.types.ints.unsigned;
+      (definedSubmodule [
+        "max-backups"
+        "period"
+      ] {
+        max-backups = lib.mkOption {
+          defaultText = lib.literalMD "None, required" // {
+            required = true;
           };
-          period = lib.mkOption {
-            description = "period, in seconds";
-            type = lib.types.number;
+          description = "maximum backups in this period";
+          type = lib.types.ints.unsigned;
+        };
+        period = lib.mkOption {
+          defaultText = lib.literalMD "None, required" // {
+            required = true;
           };
+          description = "period, in seconds";
+          type = lib.types.number;
         };
       })
-      (lib.types.listOf (lib.types.submodule {
-        options = {
-          max-backups = lib.mkOption {
-            description = "maximum backups in this period";
-            type = lib.types.ints.unsigned;
+      (lib.types.listOf (definedSubmodule [
+        "max-backups"
+        "period"
+      ] {
+        max-backups = lib.mkOption {
+          defaultText = lib.literalMD "None, required" // {
+            required = true;
           };
-          period = lib.mkOption {
-            description = "period, in seconds";
-            type = lib.types.number;
+          description = "maximum backups in this period";
+          type = lib.types.ints.unsigned;
+        };
+        period = lib.mkOption {
+          defaultText = lib.literalMD "None, required" // {
+            required = true;
           };
+          description = "period, in seconds";
+          type = lib.types.number;
         };
       }))
     ]);
   };
   monetisation = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        freeloaders = lib.mkOption {
-          default = null;
-          description = "The usernames of users that will not have to pay, comma separated";
-          type = lib.types.nullOr (lib.types.listOf lib.types.str);
-        };
-        stripe-price = lib.mkOption {
-          default = null;
-          description = "The stripe price id";
-          type = lib.types.nullOr lib.types.str;
-        };
-        stripe-publishable-key = lib.mkOption {
-          default = null;
-          description = "The stripe api publishable key";
-          type = lib.types.nullOr lib.types.str;
-        };
-        stripe-secret-key = lib.mkOption {
-          default = null;
-          description = "The stripe api secret key";
-          type = lib.types.nullOr lib.types.str;
-        };
-        stripe-secret-key-file = lib.mkOption {
-          default = null;
-          description = "The stripe api secret key";
-          type = lib.types.nullOr lib.types.str;
-        };
+    type = definedSubmodule [] {
+      freeloaders = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "The usernames of users that will not have to pay, comma separated";
+        type = lib.types.nullOr (lib.types.listOf lib.types.str);
+      };
+      stripe-price = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "The stripe price id";
+        type = lib.types.nullOr lib.types.str;
+      };
+      stripe-publishable-key = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "The stripe api publishable key";
+        type = lib.types.nullOr lib.types.str;
+      };
+      stripe-secret-key = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "The stripe api secret key";
+        type = lib.types.nullOr lib.types.str;
+      };
+      stripe-secret-key-file = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "The stripe api secret key";
+        type = lib.types.nullOr lib.types.str;
       };
     };
   };
   port = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified, interpreted as `8000`";
     description = "The port to serve web requests on";
     type = lib.types.nullOr lib.types.int;
   };
   signing-key-file = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified, interpreted as `\"smos-signing-key.json\"`";
     description = "The file to store the JWT signing key in";
     type = lib.types.nullOr lib.types.str;
   };
   uuid-file = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified, interpreted as `\"smos-server-uuid.json\"`";
     description = "The file to store the server uuid in";
     type = lib.types.nullOr lib.types.str;
   };

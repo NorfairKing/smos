@@ -3,34 +3,63 @@
 # smos-docs-site:test/Smos/Docs/Site/OptParseSpec.hs:13
 # To update this it, run the test with --golden-reset
 { lib }:
-{
+let
+  definedSubmodule = required: declarations: definedType required (lib.types.submodule {
+    options = declarations;
+  });
+  definedType = required: submodule: submodule // {
+    emptyValue = { };
+    functor = submodule.functor // {
+      name = "definedSubmodule";
+    };
+    merge = submodule.merge // {
+      v2 = args: let
+        configValue = name: lib.getAttr name merged.value;
+        isDefined = name: (lib.getAttr name options).isDefined;
+        merged = submodule.merge.v2 args;
+        options = merged.valueMeta.configuration.options;
+        requiredValue = name: if isDefined name then configValue name else throw (lib.concatStrings [
+          "The option `"
+          (lib.showOption (lib.getAttr name options).loc)
+          "' is required but was not defined."
+        ]);
+      in
+      merged // {
+        value = lib.genAttrs required requiredValue // lib.genAttrs (lib.filter isDefined (lib.attrNames (lib.removeAttrs options ["_module"]))) configValue;
+      };
+    };
+    substSubModules = modules: definedType required (submodule.substSubModules modules);
+    typeMerge = _: null;
+  };
+in
+definedSubmodule [] {
   api-url = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The url for the api to use";
     type = lib.types.nullOr lib.types.str;
   };
   google-analytics-tracking = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The Google analytics tracking code";
     type = lib.types.nullOr lib.types.str;
   };
   google-search-console-verification = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The Google search console verification code";
     type = lib.types.nullOr lib.types.str;
   };
   log-level = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified, interpreted as `\"Info\"`";
     description = "Minimal severity of log messages";
     type = lib.types.nullOr lib.types.anything;
   };
   port = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified, interpreted as `8080`";
     description = "The port to serve web requests on";
     type = lib.types.nullOr lib.types.int;
   };
   web-url = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The url for the web server to refer to";
     type = lib.types.nullOr lib.types.str;
   };

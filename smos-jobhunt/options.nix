@@ -3,129 +3,143 @@
 # smos-jobhunt:test/Smos/JobHunt/OptParseSpec.hs:13
 # To update this it, run the test with --golden-reset
 { lib }:
-{
+let
+  definedSubmodule = required: declarations: definedType required (lib.types.submodule {
+    options = declarations;
+  });
+  definedType = required: submodule: submodule // {
+    emptyValue = { };
+    functor = submodule.functor // {
+      name = "definedSubmodule";
+    };
+    merge = submodule.merge // {
+      v2 = args: let
+        configValue = name: lib.getAttr name merged.value;
+        isDefined = name: (lib.getAttr name options).isDefined;
+        merged = submodule.merge.v2 args;
+        options = merged.valueMeta.configuration.options;
+        requiredValue = name: if isDefined name then configValue name else throw (lib.concatStrings [
+          "The option `"
+          (lib.showOption (lib.getAttr name options).loc)
+          "' is required but was not defined."
+        ]);
+      in
+      merged // {
+        value = lib.genAttrs required requiredValue // lib.genAttrs (lib.filter isDefined (lib.attrNames (lib.removeAttrs options ["_module"]))) configValue;
+      };
+    };
+    substSubModules = modules: definedType required (submodule.substSubModules modules);
+    typeMerge = _: null;
+  };
+in
+definedSubmodule [] {
   archive-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The archive directory";
     type = lib.types.nullOr lib.types.str;
   };
   archived-projects-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The archived projects directory";
     type = lib.types.nullOr lib.types.str;
   };
   goal = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The goal for initialised projects";
     type = lib.types.nullOr lib.types.anything;
   };
   jobhunt = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        directory = lib.mkOption {
-          default = null;
-          description = "The directory to put jobhunt projects in, relative to the projects dir";
-          type = lib.types.nullOr lib.types.str;
-        };
-        email = lib.mkOption {
-          default = { };
-          type = lib.types.submodule {
-            options = {
-              from = lib.mkOption {
-                default = { };
-                type = lib.types.submodule {
-                  options = {
-                    address = lib.mkOption {
-                      default = null;
-                      description = "From address";
-                      type = lib.types.nullOr lib.types.str;
-                    };
-                    name = lib.mkOption {
-                      default = null;
-                      description = "From name";
-                      type = lib.types.nullOr lib.types.str;
-                    };
-                  };
-                };
+    type = definedSubmodule [] {
+      directory = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "The directory to put jobhunt projects in, relative to the projects dir";
+        type = lib.types.nullOr lib.types.str;
+      };
+      email = lib.mkOption {
+        type = definedSubmodule [] {
+          from = lib.mkOption {
+            type = definedSubmodule [] {
+              address = lib.mkOption {
+                defaultText = lib.literalMD "Unspecified";
+                description = "From address";
+                type = lib.types.nullOr lib.types.str;
               };
-              smtp = lib.mkOption {
-                default = { };
-                type = lib.types.submodule {
-                  options = {
-                    password = lib.mkOption {
-                      default = null;
-                      description = "SMTP server password";
-                      type = lib.types.nullOr lib.types.str;
-                    };
-                    password-file = lib.mkOption {
-                      default = null;
-                      description = "SMTP server password file";
-                      type = lib.types.nullOr lib.types.str;
-                    };
-                    port = lib.mkOption {
-                      default = null;
-                      description = "SMTP server port";
-                      type = lib.types.nullOr lib.types.ints.u16;
-                    };
-                    server = lib.mkOption {
-                      default = null;
-                      description = "SMTP server domain";
-                      type = lib.types.nullOr lib.types.str;
-                    };
-                    username = lib.mkOption {
-                      default = null;
-                      description = "SMTP server username";
-                      type = lib.types.nullOr lib.types.str;
-                    };
-                  };
-                };
+              name = lib.mkOption {
+                defaultText = lib.literalMD "Unspecified";
+                description = "From name";
+                type = lib.types.nullOr lib.types.str;
               };
-              template = lib.mkOption {
-                default = { };
-                type = lib.types.submodule {
-                  options = {
-                    html = lib.mkOption {
-                      default = null;
-                      description = "Template for the HTML version of the email";
-                      type = lib.types.nullOr lib.types.str;
-                    };
-                    subject = lib.mkOption {
-                      default = null;
-                      description = "Template for the subject of the email";
-                      type = lib.types.nullOr lib.types.str;
-                    };
-                    text = lib.mkOption {
-                      default = null;
-                      description = "Template for the text version of the email";
-                      type = lib.types.nullOr lib.types.str;
-                    };
-                  };
-                };
+            };
+          };
+          smtp = lib.mkOption {
+            type = definedSubmodule [] {
+              password = lib.mkOption {
+                defaultText = lib.literalMD "Unspecified";
+                description = "SMTP server password";
+                type = lib.types.nullOr lib.types.str;
+              };
+              password-file = lib.mkOption {
+                defaultText = lib.literalMD "Unspecified";
+                description = "SMTP server password file";
+                type = lib.types.nullOr lib.types.str;
+              };
+              port = lib.mkOption {
+                defaultText = lib.literalMD "Unspecified";
+                description = "SMTP server port";
+                type = lib.types.nullOr lib.types.ints.u16;
+              };
+              server = lib.mkOption {
+                defaultText = lib.literalMD "Unspecified";
+                description = "SMTP server domain";
+                type = lib.types.nullOr lib.types.str;
+              };
+              username = lib.mkOption {
+                defaultText = lib.literalMD "Unspecified";
+                description = "SMTP server username";
+                type = lib.types.nullOr lib.types.str;
+              };
+            };
+          };
+          template = lib.mkOption {
+            type = definedSubmodule [] {
+              html = lib.mkOption {
+                defaultText = lib.literalMD "Unspecified";
+                description = "Template for the HTML version of the email";
+                type = lib.types.nullOr lib.types.str;
+              };
+              subject = lib.mkOption {
+                defaultText = lib.literalMD "Unspecified";
+                description = "Template for the subject of the email";
+                type = lib.types.nullOr lib.types.str;
+              };
+              text = lib.mkOption {
+                defaultText = lib.literalMD "Unspecified";
+                description = "Template for the text version of the email";
+                type = lib.types.nullOr lib.types.str;
               };
             };
           };
         };
-        log-level = lib.mkOption {
-          default = null;
-          description = "Minimal severity of log messages";
-          type = lib.types.nullOr lib.types.anything;
-        };
-        waiting-threshold = lib.mkOption {
-          default = null;
-          description = "The waiting threshold initialised projects";
-          type = lib.types.nullOr lib.types.anything;
-        };
+      };
+      log-level = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `\"Info\"`";
+        description = "Minimal severity of log messages";
+        type = lib.types.nullOr lib.types.anything;
+      };
+      waiting-threshold = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "The waiting threshold initialised projects";
+        type = lib.types.nullOr lib.types.anything;
       };
     };
   };
   projects-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The projects directory";
     type = lib.types.nullOr lib.types.str;
   };
   workflow-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The workflow directory";
     type = lib.types.nullOr lib.types.str;
   };

@@ -5,8 +5,8 @@
     extra-trusted-public-keys = "smos.cachix.org-1:YOs/tLEliRoyhx7PnNw36cw2Zvbw5R0ASZaUlpUv+yM=";
   };
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-26.05";
-    home-manager.url = "github:nix-community/home-manager?ref=release-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-26.11";
+    home-manager.url = "github:nix-community/home-manager?ref=release-26.11";
     pre-commit-hooks.url = "github:cachix/pre-commit-hooks.nix";
     haskell-dependency-graph-nix.url = "github:NorfairKing/haskell-dependency-graph-nix";
     haskell-dependency-graph-nix.inputs.nixpkgs.follows = "nixpkgs";
@@ -149,6 +149,14 @@
           (_:_: { generateOpenAPIClient = openapi-code-generator.packages.${system}.default.passthru.generateOpenAPIClient; })
           (_:_: { evalNixOSConfig = args: import (nixpkgs + "/nixos/lib/eval-config.nix") (args // { inherit system; }); })
           self.overlays.${system}
+          # The stylesheet and the casts are the same on every platform.
+          # Building them in the static package set would build its own sass
+          # and asciinema, and with them a musl ruby, rustc and python, from
+          # source.
+          (final: prev: {
+            smosStylesheet = if final.stdenv.hostPlatform.isMusl then pkgs.smosStylesheet else prev.smosStylesheet;
+            smosCasts = if final.stdenv.hostPlatform.isMusl then pkgs.smosCasts else prev.smosCasts;
+          })
         ];
       };
     in
@@ -158,7 +166,11 @@
         default = pkgs.smosRelease;
         inherit (pkgs) generatedSmosStripeCode;
       };
-      apps.${system}.default = { type = "app"; program = "${pkgs.smosReleasePackages.smos}/bin/smos"; };
+      apps.${system}.default = {
+        type = "app";
+        program = "${pkgs.smosReleasePackages.smos}/bin/smos";
+        meta.description = "The smos editor";
+      };
       checks.${system} =
         let
           mkE2ETest = import ./nix/e2e-test.nix {
@@ -234,6 +246,9 @@
           weeder-check = pkgs.weeder-nix.makeWeederCheck {
             weederToml = ./weeder.toml;
             packages = builtins.attrNames pkgs.haskellPackages.smosPackages;
+            # smos is also a library to build your own editor with, so code
+            # that only the tests use is still part of its API.
+            includeTests = true;
           };
           pre-commit = pre-commit-hooks.lib.${system}.run {
             src = ./.;
@@ -246,9 +261,15 @@
                 "scripts/make-release-tags.hs"
               ];
               nixpkgs-fmt.enable = true;
-              nixpkgs-fmt.excludes = [ ".*/default.nix" ];
+              nixpkgs-fmt.excludes = [
+                ".*/default.nix"
+                ".*/options.nix"
+              ];
               deadnix.enable = true;
-              deadnix.excludes = [ ".*/default.nix" ];
+              deadnix.excludes = [
+                ".*/default.nix"
+                ".*/options.nix"
+              ];
               cabal2nix.enable = true;
             };
           };
@@ -256,6 +277,16 @@
       devShells.${system}.default = pkgs.haskellPackages.shellFor {
         name = "smos-shell";
         packages = p: builtins.attrValues p.smosPackages;
+        # The smos packages turn their tests off, which leaves their test
+        # dependencies out of this shell, so they are added back for `cabal test`.
+        extraDependencies = p:
+          let
+            testDeps = attr: pkgs.lib.concatMap (pkg: (pkgs.haskell.lib.doCheck pkg).getCabalDeps.${attr}) (builtins.attrValues p.smosPackages);
+          in
+          {
+            testHaskellDepends = testDeps "testHaskellDepends";
+            testToolDepends = testDeps "testToolDepends";
+          };
         withHoogle = true;
         doBenchmark = true;
         buildInputs = [

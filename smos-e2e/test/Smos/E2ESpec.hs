@@ -45,9 +45,10 @@ spec = do
             [_] -> pure () -- fine
             (an : _) -> expectationFailure $ unwords ["This action name occurred more than once: ", T.unpack (actionNameText an)]
 
-  scenarioDir "test_resources/e2e" $ \scenarioFile ->
-    case parseRelFile scenarioFile >>= fileExtension of
-      Just ".yaml" -> makeTestcase scenarioFile
+  let scenariosDir = [reldir|test_resources/e2e|]
+  scenarioDir scenariosDir $ \scenarioFile ->
+    case fileExtension scenarioFile of
+      Just ".yaml" -> makeTestcase $ fromRelFile $ scenariosDir </> scenarioFile
       _ -> pure ()
 
 data ScenarioTestCase = ScenarioTestCase

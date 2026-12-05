@@ -1,4 +1,3 @@
-{-# LANGUAGE DeriveDataTypeable #-}
 {-# LANGUAGE DeriveLift #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE OverloadedStrings #-}
@@ -8,7 +7,6 @@
 module Smos.Docs.Site.Static.TH where
 
 import CMarkGFM as MD
-import Data.Data
 import Data.Maybe
 import Data.Text (Text)
 import qualified Data.Text as T
@@ -25,7 +23,7 @@ data DocPage = DocPage
     docPageContents :: !Text,
     docPageRendered :: !Text
   }
-  deriving (Typeable, Lift)
+  deriving (Lift)
 
 docPageKeyFunc :: Path Rel File -> [Text]
 docPageKeyFunc = map T.pack . FP.splitDirectories . FP.dropExtension . toFilePath

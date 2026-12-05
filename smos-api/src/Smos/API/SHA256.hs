@@ -1,5 +1,4 @@
 {-# LANGUAGE DeriveAnyClass #-}
-{-# LANGUAGE DeriveDataTypeable #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE ScopedTypeVariables #-}
@@ -20,7 +19,6 @@ import qualified Data.ByteArray.Encoding as Mem
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Internal as SB
-import Data.Data
 import Data.Text (Text)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
@@ -39,7 +37,7 @@ import System.IO.Unsafe (unsafePerformIO)
 --
 -- @since 0.1.0.0
 newtype SHA256 = SHA256 Bytes32
-  deriving (Generic, Eq, NFData, Ord, Typeable)
+  deriving (Generic, Eq, NFData, Ord)
 
 instance Validity SHA256
 
@@ -131,7 +129,7 @@ data Bytes32 = Bytes32 !Bytes16 !Bytes16
 data StaticBytesException
   = NotEnoughBytes
   | TooManyBytes
-  deriving (Show, Typeable)
+  deriving (Show)
 
 class DynamicBytes dbytes where
   lengthD :: dbytes -> Int

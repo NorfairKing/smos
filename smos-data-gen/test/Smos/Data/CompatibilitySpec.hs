@@ -5,9 +5,10 @@ import Data.ByteString (ByteString)
 import qualified Data.ByteString as SB
 import Data.SemVer as Version
 import qualified Data.Set as S
+import Path
 import Path.IO
 import Smos.Data
-import System.FilePath
+import System.FilePath (takeExtension)
 import Test.Syd
 import Test.Syd.Validity
 
@@ -39,8 +40,8 @@ spec = do
                 ppShow res
               ]
 
-dirForVer :: Version -> FilePath
-dirForVer v = "test_resources/compatibility/v" <> Version.toString v
+dirForVer :: Version -> IO (Path Rel Dir)
+dirForVer v = parseRelDir $ "test_resources/compatibility/v" <> Version.toString v
 
 parseFunction :: FilePath -> ByteString -> Either String SmosFile
 parseFunction fp =
@@ -53,18 +54,22 @@ parseFunction fp =
         e -> pure $ Left $ "unknown file format: " <> e
 
 versionParsesSuccesfullySpec :: Version -> Spec
-versionParsesSuccesfullySpec v =
-  scenarioDir (dirForVer v) $ \fp ->
+versionParsesSuccesfullySpec v = do
+  dir <- liftIO $ dirForVer v
+  scenarioDir dir $ \scenarioFile ->
     it "parses succesfully" $ do
+      let fp = fromRelFile $ dir </> scenarioFile
       bs <- SB.readFile fp
       case parseFunction fp bs of
         Left err -> expectationFailure err
         Right r -> shouldBeValid r
 
 versionFailsToParseNicelySpec :: Version -> Spec
-versionFailsToParseNicelySpec v =
-  scenarioDir (dirForVer v) $ \fp ->
+versionFailsToParseNicelySpec v = do
+  dir <- liftIO $ dirForVer v
+  scenarioDir dir $ \scenarioFile ->
     it "fails to parse, nicely" $ do
+      let fp = fromRelFile $ dir </> scenarioFile
       bs <- SB.readFile fp
       case parseFunction fp bs of
         Left _ -> pure ()

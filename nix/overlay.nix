@@ -7,6 +7,11 @@ let
     url = "https://github.com/stripe/openapi";
     rev = "c48cf54aab65f4966ba285bdfaf86ed52f5fb70c";
   };
+  yesod-fork = builtins.fetchGit {
+    url = "https://github.com/NorfairKing/yesod";
+    ref = "yesod-auth-ram";
+    rev = "acc23b198c53dd89b04a18c317bc11d74d2495c3";
+  };
 
   generatedStripe = final.generateOpenAPIClient {
     name = "smos-stripe-client";
@@ -205,7 +210,24 @@ in
 
   sqlite =
     if final.stdenv.hostPlatform.isMusl
-    then prev.sqlite.overrideAttrs (_: { dontDisableStatic = true; })
+    then
+      prev.sqlite.overrideAttrs
+        (old: {
+          dontDisableStatic = true;
+          # notify2.test races on the test harness's pointer table, because the
+          # Tcl mutex that guards it is a no-op unless TCL_THREADS is defined.
+          # It fails intermittently, in practice only on musl, so the glibc
+          # sqlite stays as it is in the binary cache.
+          # Remove this once nixpkgs' sqlite contains the upstream fix, see
+          # https://github.com/NixOS/nixpkgs/pull/580124.
+          patches = (old.patches or [ ]) ++ [
+            (final.fetchpatch {
+              url = "https://github.com/sqlite/sqlite/commit/c3e073420ff9e35ea80c783e3664e32449b5b703.patch";
+              includes = [ "src/test1.c" "test/notify2.test" ];
+              hash = "sha256-oHXttbYDq510kaYZEvoxG2zdBRN0lxeO0RvyYwwfhcE=";
+            })
+          ];
+        })
     else prev.sqlite;
 
   haskellPackages =
@@ -430,6 +452,25 @@ in
 
             # Test suite segfaults
             shakespeare = dontCheck super.shakespeare;
+
+            # The static build runs cabal2nix from the musl package set, and the
+            # test suite of its language-nix dependency needs nix, which needs git,
+            # which needs rustc, which needs jemalloc.
+            # jemalloc's test suite fails on musl, whose sbrk always fails, unless
+            # jemalloc is configured with --disable-dss, as upstream recommends in
+            # https://github.com/jemalloc/jemalloc/issues/3056.
+            # https://github.com/NixOS/nixpkgs/pull/590228 does that in nixpkgs.
+            # Even with that fix, these tests would build that whole toolchain for
+            # musl only to test a dependency, so they stay off.
+            language-nix-unstable =
+              if final.stdenv.hostPlatform.isMusl
+              then dontCheck super.language-nix-unstable
+              else super.language-nix-unstable;
+
+            # yesod-auth does not build against crypton 1.1, which uses ram instead
+            # of memory, until https://github.com/yesodweb/yesod/pull/1940 is released.
+            # Remove this once nixpkgs has a yesod-auth release with the fix.
+            yesod-auth = self.callCabal2nix "yesod-auth" (yesod-fork + "/yesod-auth") { };
           } // smosPackages
       );
     }

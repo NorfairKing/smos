@@ -3,63 +3,90 @@
 # smos-calendar-import:test/Smos/Calendar/Import/OptParseSpec.hs:13
 # To update this it, run the test with --golden-reset
 { lib }:
-{
+let
+  definedSubmodule = required: declarations: definedType required (lib.types.submodule {
+    options = declarations;
+  });
+  definedType = required: submodule: submodule // {
+    emptyValue = { };
+    functor = submodule.functor // {
+      name = "definedSubmodule";
+    };
+    merge = submodule.merge // {
+      v2 = args: let
+        configValue = name: lib.getAttr name merged.value;
+        isDefined = name: (lib.getAttr name options).isDefined;
+        merged = submodule.merge.v2 args;
+        options = merged.valueMeta.configuration.options;
+        requiredValue = name: if isDefined name then configValue name else throw (lib.concatStrings [
+          "The option `"
+          (lib.showOption (lib.getAttr name options).loc)
+          "' is required but was not defined."
+        ]);
+      in
+      merged // {
+        value = lib.genAttrs required requiredValue // lib.genAttrs (lib.filter isDefined (lib.attrNames (lib.removeAttrs options ["_module"]))) configValue;
+      };
+    };
+    substSubModules = modules: definedType required (submodule.substSubModules modules);
+    typeMerge = _: null;
+  };
+in
+definedSubmodule [] {
   archive-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The archive directory";
     type = lib.types.nullOr lib.types.str;
   };
   archived-projects-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The archived projects directory";
     type = lib.types.nullOr lib.types.str;
   };
   calendar = lib.mkOption {
-    default = { };
-    type = lib.types.submodule {
-      options = {
-        log-level = lib.mkOption {
-          default = null;
-          description = "Minimal severity of log messages";
-          type = lib.types.nullOr lib.types.anything;
-        };
-        sources = lib.mkOption {
-          default = null;
-          description = "Calendar sources to import from";
-          type = lib.types.nullOr (lib.types.listOf (lib.types.submodule {
-            options = {
-              destination = lib.mkOption {
-                description = "The destination path within the workflow directory";
-                type = lib.types.str;
-              };
-              name = lib.mkOption {
-                default = null;
-                description = "The name of the source";
-                type = lib.types.nullOr lib.types.str;
-              };
-              source = lib.mkOption {
-                default = null;
-                description = "the url to fetch or file to import";
-                type = lib.types.nullOr lib.types.str;
-              };
-              source-file = lib.mkOption {
-                default = null;
-                description = "the file that contains the url to fetch or file to import";
-                type = lib.types.nullOr lib.types.str;
-              };
+    type = definedSubmodule [] {
+      log-level = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified, interpreted as `\"Info\"`";
+        description = "Minimal severity of log messages";
+        type = lib.types.nullOr lib.types.anything;
+      };
+      sources = lib.mkOption {
+        defaultText = lib.literalMD "Unspecified";
+        description = "Calendar sources to import from";
+        type = lib.types.nullOr (lib.types.listOf (definedSubmodule ["destination"] {
+          destination = lib.mkOption {
+            defaultText = lib.literalMD "None, required" // {
+              required = true;
             };
-          }));
-        };
+            description = "The destination path within the workflow directory";
+            type = lib.types.str;
+          };
+          name = lib.mkOption {
+            defaultText = lib.literalMD "Unspecified";
+            description = "The name of the source";
+            type = lib.types.nullOr lib.types.str;
+          };
+          source = lib.mkOption {
+            defaultText = lib.literalMD "Unspecified";
+            description = "the url to fetch or file to import\nIf you are using Google, you want to get the URL that has these labels:\n\"Use this address to access this calendar from other applications without making it public.\"\n\"Warning: Only share this address with those you trust to see all event details for this calendar.\"\nFor more info, see https://support.google.com/calendar/answer/37648?hl=en#zippy=%2Cget-your-calendar-view-only.";
+            type = lib.types.nullOr lib.types.str;
+          };
+          source-file = lib.mkOption {
+            defaultText = lib.literalMD "Unspecified";
+            description = "the file that contains the url to fetch or file to import";
+            type = lib.types.nullOr lib.types.str;
+          };
+        }));
       };
     };
   };
   projects-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The projects directory";
     type = lib.types.nullOr lib.types.str;
   };
   workflow-dir = lib.mkOption {
-    default = null;
+    defaultText = lib.literalMD "Unspecified";
     description = "The workflow directory";
     type = lib.types.nullOr lib.types.str;
   };

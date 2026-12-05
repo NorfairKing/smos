@@ -165,9 +165,10 @@ inputGoldenTest :: forall a. (Validity a, Show a, FromJSON a, ToJSON a) => FileP
 inputGoldenTest fp current = do
   it "input" $
     pureGoldenJSONFile ("test_resources/" ++ fp ++ "/input/v" ++ Version.toString apiVersion ++ ".json") (toJSON current)
-  scenarioDir ("test_resources/" ++ fp ++ "/input") $ \p ->
+  inputDir <- liftIO $ parseRelDir $ "test_resources/" ++ fp ++ "/input"
+  scenarioDir inputDir $ \p ->
     it "can still parse the old input" $ do
-      bs <- SB.readFile p
+      bs <- SB.readFile $ fromRelFile $ inputDir </> p
       case JSON.eitherDecode (LB.fromStrict bs) of
         Left err -> expectationFailure err
         Right r -> shouldBeValid (r :: a)

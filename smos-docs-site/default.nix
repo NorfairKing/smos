@@ -32,7 +32,11 @@ mkDerivation {
   ];
   libraryToolDepends = [ autoexporter ];
   executableHaskellDepends = [ base ];
-  testHaskellDepends = [ base opt-env-conf-test sydtest ];
+  testHaskellDepends = [
+    base opt-env-conf opt-env-conf-test smos smos-archive
+    smos-calendar-import smos-github smos-jobhunt smos-notify
+    smos-query smos-scheduler smos-sync sydtest
+  ];
   testToolDepends = [ sydtest-discover ];
   homepage = "https://github.com/NorfairKing/smos#readme";
   license = lib.licenses.mit;

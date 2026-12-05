@@ -1,4 +1,3 @@
-{-# LANGUAGE DeriveDataTypeable #-}
 {-# LANGUAGE DeriveLift #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE ScopedTypeVariables #-}
@@ -6,7 +5,6 @@
 module Smos.Docs.Site.Changelog.TH where
 
 import CMarkGFM as MD
-import Data.Data
 import Data.Maybe
 import Data.Text (Text)
 import qualified Data.Text as T
@@ -19,7 +17,7 @@ data Changelog = Changelog
   { changelogContents :: !Text,
     changelogRendered :: !Text
   }
-  deriving (Typeable, Lift)
+  deriving (Lift)
 
 unreleasedFunc :: Text -> Maybe Changelog
 unreleasedFunc contents =
