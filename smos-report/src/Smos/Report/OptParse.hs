@@ -115,6 +115,8 @@ parseSorterOptions =
                 env "SORTER",
                 metavar "SORTER"
               ],
+            -- [check:tag SorterConfigCodec] smos and smos-query read the same
+            -- `sorter` configuration keys, so both must accept the same values.
             setting
               [ h,
                 confWith "sorter" (singleOrNonEmptyCodec codec)
@@ -251,14 +253,19 @@ parseWorkReportSettings = do
   workReportSettingContexts <- parseWorkContexts
   workReportSettingTimeProperty <- parseWorkTimeProperty
   workReportSettingProjection <- parseProjectionOptions
+  -- [check:ref SorterConfigCodec]
   workReportSettingSorter <-
     optional $
-      setting
-        [ help "The sorter to use to sort the rows",
-          reader $ eitherReader $ parseSorter . T.pack,
-          name "sorter",
-          metavar "SORTER"
-        ]
+      foldl1 AndThen
+        <$> setting
+          [ help "The sorter to use to sort the rows",
+            reader $ eitherReader $ fmap (:| []) . parseSorter . T.pack,
+            option,
+            long "sorter",
+            env "SORTER",
+            confWith "sorter" (singleOrNonEmptyCodec codec),
+            metavar "SORTER"
+          ]
   pure WorkReportSettings {..}
 
 defaultWorkReportSettings :: WorkReportSettings

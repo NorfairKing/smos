@@ -118,6 +118,7 @@ test-suite smos-report-test
       Smos.Report.LogSpec
       Smos.Report.NextSpec
       Smos.Report.OngoingSpec
+      Smos.Report.OptParseSpec
       Smos.Report.PeriodSpec
       Smos.Report.ProjectionSpec
       Smos.Report.ProjectsSpec
@@ -137,6 +138,7 @@ test-suite smos-report-test
   build-depends:
       IntervalMap
     , QuickCheck
+    , aeson
     , base >=4.9 && <=5
     , containers
     , cursor
@@ -146,6 +148,7 @@ test-suite smos-report-test
     , genvalidity-sydtest
     , genvalidity-sydtest-aeson
     , megaparsec
+    , opt-env-conf-test
     , parsec
     , path
     , smos-data

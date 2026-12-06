@@ -459,20 +459,23 @@
   option: [37m--work-sorter[m [33mSORTER[m
   env: [37mSMOS_WORK_SORTER[m [33mSORTER[m
   config:
-    [37mwork.sorter[m: # [32mor null[m
-      [36mdef: Sorter[m
-      # A sorter is a string of one of the following forms:
-      # 
-      # file
-      # header
-      # state
-      # tag:<tag>
-      # property:<property-name>
-      # property-as-time:<property-name>
-      # timestamp:<timestamp-name>
-      # reverse:<sorter>
-      # (<sorter> then <sorter>)
-      [33m<string>[m
+    [37mwork.sorter[m: # [32many of[m
+      [ [33mnull[m
+      , [36mdef: Sorter[m
+        # A sorter is a string of one of the following forms:
+        # 
+        # file
+        # header
+        # state
+        # tag:<tag>
+        # property:<property-name>
+        # property-as-time:<property-name>
+        # timestamp:<timestamp-name>
+        # reverse:<sorter>
+        # (<sorter> then <sorter>)
+        [33m<string>[m
+      , - [36mref: Sorter[m
+      ]
 
   [34mthe earliest time of day to consider free[m
   option: [37m--free-earliest[m [33mTIME_OF_DAY[m
@@ -952,20 +955,23 @@
       [33m<string>[m
   [34mThe sorter to use to sort the rows[m
   [37mwork.sorter[m:
-    # [32mor null[m
-    [36mdef: Sorter[m
-    # A sorter is a string of one of the following forms:
-    # 
-    # file
-    # header
-    # state
-    # tag:<tag>
-    # property:<property-name>
-    # property-as-time:<property-name>
-    # timestamp:<timestamp-name>
-    # reverse:<sorter>
-    # (<sorter> then <sorter>)
-    [33m<string>[m
+    # [32many of[m
+    [ [33mnull[m
+    , [36mdef: Sorter[m
+      # A sorter is a string of one of the following forms:
+      # 
+      # file
+      # header
+      # state
+      # tag:<tag>
+      # property:<property-name>
+      # property-as-time:<property-name>
+      # timestamp:<timestamp-name>
+      # reverse:<sorter>
+      # (<sorter> then <sorter>)
+      [33m<string>[m
+    , - [36mref: Sorter[m
+    ]
   [34mthe earliest time of day to consider free[m
   [37mfree.earliest[m:
     # [32mor null[m

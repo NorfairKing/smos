@@ -71,6 +71,7 @@ tests:
     dependencies:
     - IntervalMap
     - QuickCheck
+    - aeson
     - containers
     - cursor
     - cursor-gen
@@ -79,13 +80,13 @@ tests:
     - genvalidity-sydtest
     - genvalidity-sydtest-aeson
     - megaparsec
+    - opt-env-conf-test
     - parsec
     - path
     - smos-data
     - smos-data-gen
     - smos-directory
     - smos-directory-gen
-    - smos-report
     - smos-report
     - smos-report-gen
     - sydtest

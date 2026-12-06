@@ -350,7 +350,10 @@ definedSubmodule [] {
       sorter = lib.mkOption {
         defaultText = lib.literalMD "Unspecified";
         description = "The sorter to use to sort the rows";
-        type = lib.types.nullOr lib.types.anything;
+        type = lib.types.nullOr (lib.types.oneOf [
+          lib.types.anything
+          (lib.types.listOf lib.types.anything)
+        ]);
       };
       time-filter = lib.mkOption {
         defaultText = lib.literalMD "Unspecified";
