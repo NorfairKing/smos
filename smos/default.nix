@@ -14,7 +14,7 @@
 }:
 mkDerivation {
   pname = "smos";
-  version = "0.10.1";
+  version = "0.10.2";
   src = ./.;
   isLibrary = true;
   isExecutable = true;
