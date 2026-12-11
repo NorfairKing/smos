@@ -1,15 +1,16 @@
 {-# LANGUAGE DeriveGeneric #-}
-{-# LANGUAGE GeneralizedNewtypeDeriving #-}
+{-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 
 module Smos.Report.Agenda where
 
+import Autodocodec
 import Conduit
 import Control.DeepSeq
 import Cursor.Forest
-import Data.Aeson
+import Data.Aeson (FromJSON, ToJSON)
 import qualified Data.Conduit.Combinators as C
 import Data.Function
 import Data.List
@@ -88,16 +89,26 @@ data AgendaReport = AgendaReport
     agendaReportFuture :: ![AgendaTableBlock Text]
   }
   deriving (Show, Eq, Generic)
+  deriving (FromJSON, ToJSON) via (Autodocodec AgendaReport)
 
 instance Validity AgendaReport
 
 instance NFData AgendaReport
 
-instance FromJSON AgendaReport where
-  parseJSON = withObject "AgendaReport" $ \o -> AgendaReport <$> o .: "past" <*> o .: "present" <*> o .: "future"
-
-instance ToJSON AgendaReport where
-  toJSON AgendaReport {..} = object ["past" .= agendaReportPast, "present" .= agendaReportPresent, "future" .= agendaReportFuture]
+-- | The keys are in alphabetical order so that existing output does not change.
+instance HasCodec AgendaReport where
+  codec =
+    object "AgendaReport" $
+      ( \future past present ->
+          AgendaReport
+            { agendaReportPast = past,
+              agendaReportPresent = present,
+              agendaReportFuture = future
+            }
+      )
+        <$> requiredField "future" "the blocks after today" .= agendaReportFuture
+        <*> requiredField "past" "the blocks before today" .= agendaReportPast
+        <*> requiredField "present" "the entries of today" .= agendaReportPresent
 
 makeAgendaReport ::
   Day ->
@@ -158,7 +169,8 @@ divideIntoPastPresentFuture today =
 newtype AgendaTodayReport = AgendaTodayReport
   { unAgendaTodayReport :: [AgendaEntry]
   }
-  deriving (Show, Eq, Generic, FromJSON, ToJSON)
+  deriving (Show, Eq, Generic)
+  deriving (FromJSON, ToJSON) via (Autodocodec AgendaTodayReport)
 
 instance Validity AgendaTodayReport where
   validate atr@AgendaTodayReport {..} =
@@ -174,6 +186,9 @@ instance Validity AgendaTodayReport where
       ]
 
 instance NFData AgendaTodayReport
+
+instance HasCodec AgendaTodayReport where
+  codec = dimapCodec AgendaTodayReport unAgendaTodayReport codec
 
 type AgendaTableBlock a = Block a AgendaEntry
 
@@ -218,14 +233,30 @@ data AgendaEntry = AgendaEntry
     agendaEntryTimestamp :: !Timestamp
   }
   deriving (Show, Eq, Generic)
+  deriving (FromJSON, ToJSON) via (Autodocodec AgendaEntry)
 
 instance Validity AgendaEntry
 
 instance NFData AgendaEntry
 
-instance FromJSON AgendaEntry
-
-instance ToJSON AgendaEntry
+-- | The keys are the field names, in alphabetical order, and a missing state is written as null, so that existing output does not change.
+instance HasCodec AgendaEntry where
+  codec =
+    object "AgendaEntry" $
+      ( \filePath entryHeader entryTimestamp entryTimestampName entryTodoState ->
+          AgendaEntry
+            { agendaEntryFilePath = filePath,
+              agendaEntryHeader = entryHeader,
+              agendaEntryTodoState = entryTodoState,
+              agendaEntryTimestampName = entryTimestampName,
+              agendaEntryTimestamp = entryTimestamp
+            }
+      )
+        <$> requiredField "agendaEntryFilePath" "the file that the entry is in" .= agendaEntryFilePath
+        <*> requiredField "agendaEntryHeader" "the header of the entry" .= agendaEntryHeader
+        <*> requiredField "agendaEntryTimestamp" "the timestamp" .= agendaEntryTimestamp
+        <*> requiredField "agendaEntryTimestampName" "the name of the timestamp" .= agendaEntryTimestampName
+        <*> optionalFieldWithDefault "agendaEntryTodoState" Nothing "the state of the entry" .= agendaEntryTodoState
 
 makeAgendaEntry :: Path Rel File -> ForestCursor Entry Entry -> [AgendaEntry]
 makeAgendaEntry rf fc = agendaQuadrupleToAgendaEntry <$> makeAgendaQuadruples rf fc

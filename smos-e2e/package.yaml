@@ -13,6 +13,7 @@ library:
   ghc-options: -Wall
   dependencies:
   - aeson
+  - autodocodec
   - smos
   - base
   - bytestring
@@ -35,8 +36,8 @@ tests:
     - -Wall
     dependencies:
     - QuickCheck
-    - aeson
     - async
+    - autodocodec
     - base
     - bytestring
     - conduit

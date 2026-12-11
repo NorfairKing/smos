@@ -798,12 +798,9 @@ entryFilterExamples =
     )
   ]
 
-instance ToJSON (Filter (Path Rel File, ForestCursor Entry)) where
-  toJSON = toJSONViaCodec
-  toEncoding = toEncodingViaCodec
+deriving via (Autodocodec (Filter (Path Rel File, ForestCursor Entry))) instance ToJSON (Filter (Path Rel File, ForestCursor Entry))
 
-instance FromJSON (Filter (Path Rel File, ForestCursor Entry)) where
-  parseJSON = parseJSONViaCodec
+deriving via (Autodocodec (Filter (Path Rel File, ForestCursor Entry))) instance FromJSON (Filter (Path Rel File, ForestCursor Entry))
 
 foldFilterAnd :: NonEmpty (Filter a) -> Filter a
 foldFilterAnd = foldl1 FilterAnd

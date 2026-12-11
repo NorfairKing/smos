@@ -5,12 +5,13 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE StandaloneDeriving #-}
 
 module Smos.Report.TimeBlock where
 
-import Autodocodec (Autodocodec (..), HasCodec (..), stringConstCodec)
+import Autodocodec (Autodocodec (..), HasCodec (..), object, requiredField, stringConstCodec, (.=))
 import Control.DeepSeq
-import Data.Aeson
+import Data.Aeson (FromJSON, ToJSON)
 import Data.Function
 import Data.List
 import Data.List.NonEmpty (NonEmpty (..))
@@ -68,12 +69,24 @@ instance (Validity a, Validity b) => Validity (Block a b)
 
 instance (NFData a, NFData b) => NFData (Block a b)
 
-instance (FromJSON a, FromJSON b) => FromJSON (Block a b) where
-  parseJSON = withObject "Block" $ \o -> Block <$> o .: "title" <*> o .: "entries"
+deriving via (Autodocodec (Block a b)) instance (HasCodec a, HasCodec b) => FromJSON (Block a b)
 
-instance (ToJSON a, ToJSON b) => ToJSON (Block a b) where
-  toJSON Block {..} = object ["title" .= blockTitle, "entries" .= blockEntries]
+deriving via (Autodocodec (Block a b)) instance (HasCodec a, HasCodec b) => ToJSON (Block a b)
 
+-- | The keys are in alphabetical order so that existing output does not change.
+instance (HasCodec a, HasCodec b) => HasCodec (Block a b) where
+  codec =
+    object "Block" $
+      ( \entries title ->
+          Block
+            { blockTitle = title,
+              blockEntries = entries
+            }
+      )
+        <$> requiredField "entries" "the entries in the block" .= blockEntries
+        <*> requiredField "title" "the title of the block" .= blockTitle
+
+-- [allow:HsJsonViaAutodocodec] The YAML has always had the title first, while the JSON has its keys sorted, and one codec cannot keep both.
 instance (ToYaml a, ToYaml b) => ToYaml (Block a b) where
   toYaml Block {..} = Yaml.mapping [("title", toYaml blockTitle), ("entries", toYaml blockEntries)]
 

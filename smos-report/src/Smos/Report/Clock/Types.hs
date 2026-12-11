@@ -6,7 +6,6 @@ module Smos.Report.Clock.Types where
 
 import Autodocodec
 import Autodocodec.Yaml.Encode
-import Data.Aeson (ToJSON)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text (Text)
 import Data.Time
@@ -120,7 +119,6 @@ data ClockTableFile = ClockTableFile
   { clockTableFile :: !(Path Rel File),
     clockTableFileForest :: !(Forest ClockTableHeaderEntry)
   }
-  deriving (ToJSON) via (Autodocodec ClockTableFile)
   deriving (ToYaml) via (AutodocodecYaml ClockTableFile)
 
 instance HasCodec ClockTableFile where

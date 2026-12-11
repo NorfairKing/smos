@@ -12,6 +12,7 @@ maintainer:     syd@cs-syd.eu
 license:        MIT
 build-type:     Simple
 extra-source-files:
+    test_resources/agenda-report.json
     test_resources/filter/child-tag-work.ast
     test_resources/filter/child-tag-work.parts
     test_resources/filter/child-tag-work.txt
