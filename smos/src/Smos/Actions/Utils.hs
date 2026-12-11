@@ -157,17 +157,16 @@ modifyTagsCursor func = modifyMTagsCursorM $ fmap func
 modifyMTagsCursorD :: (Maybe TagsCursor -> DeleteOrUpdate TagsCursor) -> SmosM ()
 modifyMTagsCursorD func = modifyMTagsCursorMD $ Just . func
 
--- A function that makes no change deletes all tags, because the Nothing it returns becomes "deleted" here.
--- So unsetting a tag that is not there removes every tag.
--- Fix this together with a test of that action.
-modifyMTagsCursorMD ::
-  (Maybe TagsCursor -> Maybe (DeleteOrUpdate TagsCursor)) -> SmosM ()
-modifyMTagsCursorMD func =
-  modifyMTagsCursorM $ \mtc ->
-    case func mtc of
-      Nothing -> Nothing
-      Just Deleted -> Nothing
-      Just (Updated tc') -> Just tc'
+modifyMTagsCursorMD :: (Maybe TagsCursor -> Maybe (DeleteOrUpdate TagsCursor)) -> SmosM ()
+modifyMTagsCursorMD func = modifyMTagsCursorM $ applyMaybeDeleteOrUpdate func
+
+-- | Apply a modification that can delete the value, or leave it unchanged by returning 'Nothing'
+applyMaybeDeleteOrUpdate :: (Maybe a -> Maybe (DeleteOrUpdate a)) -> Maybe a -> Maybe a
+applyMaybeDeleteOrUpdate func ma =
+  case func ma of
+    Nothing -> ma
+    Just Deleted -> Nothing
+    Just (Updated a) -> Just a
 
 modifyMTagsCursor :: (Maybe TagsCursor -> TagsCursor) -> SmosM ()
 modifyMTagsCursor func = modifyMTagsCursorM $ Just . func
