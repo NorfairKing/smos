@@ -1,12 +1,11 @@
 { mkDerivation, aeson, autodocodec, autodocodec-yaml, autoexporter
 , base, bytestring, cmark-gfm, containers, data-default, file-embed
-, filepath, fsnotify, lib, monad-logger, opt-env-conf
-, opt-env-conf-test, path, path-io, prometheus
-, prometheus-ghc-stats, prometheus-wai, raw-strings-qq
-, safe-coloured-text, semver, shakespeare, smos, smos-archive
-, smos-calendar-import, smos-cli, smos-client, smos-data
-, smos-github, smos-jobhunt, smos-notify, smos-query, smos-report
-, smos-scheduler, smos-server, smos-single, smos-sync
+, fsnotify, lib, monad-logger, opt-env-conf, opt-env-conf-test
+, path, path-io, prometheus, prometheus-ghc-stats, prometheus-wai
+, raw-strings-qq, safe-coloured-text, semver, shakespeare, smos
+, smos-archive, smos-calendar-import, smos-cli, smos-client
+, smos-data, smos-github, smos-jobhunt, smos-notify, smos-query
+, smos-report, smos-scheduler, smos-server, smos-single, smos-sync
 , smos-web-assets, smos-web-server, sydtest, sydtest-discover
 , template-haskell, template-haskell-reload, text, time, wai-extra
 , warp, yaml, yesod, yesod-autoreload, yesod-sitemap, yesod-static
@@ -20,7 +19,7 @@ mkDerivation {
   isExecutable = true;
   libraryHaskellDepends = [
     aeson autodocodec autodocodec-yaml base bytestring cmark-gfm
-    containers data-default file-embed filepath fsnotify monad-logger
+    containers data-default file-embed fsnotify monad-logger
     opt-env-conf path path-io prometheus prometheus-ghc-stats
     prometheus-wai raw-strings-qq safe-coloured-text semver shakespeare
     smos smos-archive smos-calendar-import smos-cli smos-client

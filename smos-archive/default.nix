@@ -1,9 +1,8 @@
 { mkDerivation, autoexporter, base, bytestring, conduit, containers
-, dirforest, exceptions, filepath, genvalidity-sydtest, lib
-, monad-logger, mtl, opt-env-conf, opt-env-conf-test, path, path-io
-, smos-cli, smos-data, smos-data-gen, smos-directory
-, smos-directory-gen, smos-report, sydtest, sydtest-discover, text
-, time, unliftio
+, dirforest, exceptions, genvalidity-sydtest, lib, monad-logger
+, mtl, opt-env-conf, opt-env-conf-test, path, path-io, smos-cli
+, smos-data, smos-data-gen, smos-directory, smos-directory-gen
+, smos-report, sydtest, sydtest-discover, text, time, unliftio
 }:
 mkDerivation {
   pname = "smos-archive";
@@ -12,8 +11,8 @@ mkDerivation {
   isLibrary = true;
   isExecutable = true;
   libraryHaskellDepends = [
-    base bytestring conduit containers exceptions filepath monad-logger
-    mtl opt-env-conf path path-io smos-cli smos-data smos-directory
+    base bytestring conduit containers exceptions monad-logger mtl
+    opt-env-conf path path-io smos-cli smos-data smos-directory
     smos-report text time unliftio
   ];
   libraryToolDepends = [ autoexporter ];

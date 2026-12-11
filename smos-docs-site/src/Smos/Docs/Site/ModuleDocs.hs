@@ -21,7 +21,6 @@ import Path.Internal
 import Smos.Docs.Site.Constants
 import Smos.Docs.Site.ModuleDocs.TH
 import System.Environment
-import System.FilePath
 
 nixosModuleDocs :: Load [(Text, ModuleOption)]
 nixosModuleDocs =

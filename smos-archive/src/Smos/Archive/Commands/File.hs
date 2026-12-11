@@ -35,7 +35,6 @@ import Smos.CLI.Prompt
 import Smos.Data
 import Smos.Directory.Resolution
 import System.Exit
-import qualified System.FilePath as FP
 
 smosArchiveFile :: Path Abs File -> A ()
 smosArchiveFile from = do
@@ -67,18 +66,21 @@ destinationFile lt workflowDir archiveDir file = do
     Nothing -> throwM (NotInWorkflowDir workflowDir file)
     Just rf -> do
       let mext = fileExtension rf :: Maybe String
-      let withoutExt = FP.dropExtensions (fromRelFile rf)
-      let newRelFile = concat [withoutExt, "_", formatTime defaultTimeLocale archiveTimeFormat lt]
+      let withoutExt = dropExtensions rf
+      let newRelFile = concat [fromRelFile withoutExt, "_", formatTime defaultTimeLocale archiveTimeFormat lt]
       arf' <- parseRelFile newRelFile
-      arf'' <- maybe (pure arf') (`replaceExtension` arf') mext
+      arf'' <- maybe (pure arf') (`addExtension` arf') mext
       pure $ archiveDir </> arf''
 
 parseArchiveFileTimestamp :: Path abs File -> Maybe LocalTime
 parseArchiveFileTimestamp f = do
   let name = filename f
-  let withoutExt = FP.dropExtensions (fromRelFile name)
+  let withoutExt = fromRelFile (maybe name fst (splitExtension name))
   let lastPart = reverse . take (length ("2025-01-28_181143" :: String)) . reverse $ withoutExt
   parseTimeM False defaultTimeLocale archiveTimeFormat lastPart
+
+dropExtensions :: Path b File -> Path b File
+dropExtensions f = maybe f (dropExtensions . fst) (splitExtension f)
 
 archiveTimeFormat :: String
 archiveTimeFormat = "%F_%H%M%S"

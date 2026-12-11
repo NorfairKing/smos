@@ -59,7 +59,6 @@ import Smos.Data (SmosFileParseError)
 import Smos.Keys
 import Smos.Monad hiding (reader)
 import Smos.Report.OptParse
-import qualified System.Directory as FP
 import UnliftIO.Resource
 
 data SmosConfig = SmosConfig
@@ -884,11 +883,13 @@ instance HasParser StartingPath where
           completer filePath
         ]
 
+-- [allow:HsNoFilePath] This is where the argument enters the program, and whether it names a file or a directory is only known by looking.
 resolveStartingPath :: Path Abs Dir -> FilePath -> IO StartingPath
 resolveStartingPath curDir fp = do
-  dirExists <- FP.doesDirectoryExist fp
+  dir <- resolveDir curDir fp
+  dirExists <- doesDirExist dir
   if dirExists
-    then StartingPathDir <$> resolveDir curDir fp
+    then pure $ StartingPathDir dir
     else do
       p <- resolveFile curDir fp
       StartingPathFile <$> case fileExtension p of

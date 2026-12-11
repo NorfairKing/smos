@@ -22,7 +22,6 @@ library:
   dependencies:
     - conduit
     - containers
-    - filepath
     - hashable
     - monad-logger
     - opt-env-conf

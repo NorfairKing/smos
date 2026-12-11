@@ -22,7 +22,6 @@ library:
   - deepseq
   - dirforest
   - filelock
-  - filepath
   - hostname
   - http-client
   - http-client-tls

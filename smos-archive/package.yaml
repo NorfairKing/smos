@@ -22,7 +22,6 @@ library:
     - conduit
     - containers
     - exceptions
-    - filepath
     - monad-logger
     - mtl
     - opt-env-conf

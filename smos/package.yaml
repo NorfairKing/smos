@@ -26,9 +26,7 @@ library:
   - cursor-dirforest
   - cursor-dirforest-brick
   - cursor-fuzzy-time
-  - directory
   - exceptions
-  - filepath
   - fuzzy-time
   - megaparsec
   - microlens
