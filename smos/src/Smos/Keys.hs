@@ -2,6 +2,7 @@
 {-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE StandaloneDeriving #-}
 {-# OPTIONS_GHC -fno-warn-orphans #-}
 
 module Smos.Keys
@@ -50,12 +51,9 @@ instance Validity Key where
 instance HasCodec Key where
   codec = bimapCodec (left errorBundlePretty . parse (keyP <* eof) "yaml text") renderKey codec
 
-instance FromJSON Key where
-  parseJSON = parseJSONViaCodec
+deriving via (Autodocodec Key) instance FromJSON Key
 
-instance ToJSON Key where
-  toJSON = toJSONViaCodec
-  toEncoding = toEncodingViaCodec
+deriving via (Autodocodec Key) instance ToJSON Key
 
 instance Validity Modifier where
   validate = trivialValidation
@@ -63,12 +61,9 @@ instance Validity Modifier where
 instance HasCodec Modifier where
   codec = bimapCodec (left errorBundlePretty . parse (modifierP <* eof) "yaml text") renderModifier codec
 
-instance FromJSON Modifier where
-  parseJSON = parseJSONViaCodec
+deriving via (Autodocodec Modifier) instance FromJSON Modifier
 
-instance ToJSON Modifier where
-  toJSON = toJSONViaCodec
-  toEncoding = toEncodingViaCodec
+deriving via (Autodocodec Modifier) instance ToJSON Modifier
 
 data KeyPress = KeyPress
   { keyPressKey :: !Key,

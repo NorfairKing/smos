@@ -80,6 +80,7 @@ data Projectee
 
 instance Validity Projectee
 
+-- [allow:HsJsonViaAutodocodec] A projectee is only ever written, and its value does not say which projection made it, so there is no decoder for a codec to share.
 instance ToJSON Projectee where
   toJSON = \case
     ProjecteeFileProjection p -> toJSON p
@@ -89,6 +90,7 @@ instance ToJSON Projectee where
     ProjecteePropertyProjection _ mpv -> toJSON mpv
     ProjecteeTimestampProjection _ mt -> toJSON mt
 
+-- [allow:HsJsonViaAutodocodec] A projectee is only ever written, and its value does not say which projection made it, so there is no decoder for a codec to share.
 instance ToYaml Projectee where
   toYaml = \case
     ProjecteeFileProjection p -> toYaml p

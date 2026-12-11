@@ -1,10 +1,12 @@
 {-# LANGUAGE DeriveLift #-}
+{-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 module Smos.Docs.Site.ModuleDocs.TH where
 
-import Control.Applicative
-import Data.Aeson as JSON
+import Autodocodec
+import Data.Aeson (FromJSON)
+import qualified Data.Aeson as JSON
 import qualified Data.ByteString.Lazy as LB
 import qualified Data.Map as M
 import Data.Text (Text)
@@ -31,26 +33,23 @@ data ModuleOption = ModuleOption
     moduleOptionDescription :: !Text
   }
   deriving (Lift)
+  deriving (FromJSON) via (Autodocodec ModuleOption)
 
-instance FromJSON ModuleOption where
-  parseJSON = withObject "ModuleOption" $ \o ->
-    ModuleOption
-      <$> o
-        .:? "example"
-      <*> o
-        .:? "default"
-      <*> o
-        .: "loc"
-      <*> o
-        .: "type"
-      <*> o
-        .: "readOnly"
-      <*> ( ( do
-                descriptionObject <- o .: "description"
-                descriptionObject .: "text"
-            )
-              <|> (o .: "description")
-          )
+-- | nixpkgs writes a description either as text or as an object with the text in it.
+instance HasCodec ModuleOption where
+  codec =
+    let descriptionCodec :: JSONCodec Text
+        descriptionCodec =
+          dimapCodec (either id id) Right $
+            eitherCodec (object "Description" (requiredField "text" "the text of the description")) codec
+     in object "ModuleOption" $
+          ModuleOption
+            <$> optionalFieldOrNull "example" "an example value" .= moduleOptionExample
+            <*> optionalFieldOrNull "default" "the default value" .= moduleOptionDefault
+            <*> requiredField "loc" "the path of the option" .= moduleOptionLoc
+            <*> requiredField "type" "the type of the option" .= moduleOptionType
+            <*> requiredField "readOnly" "whether the option is read-only" .= moduleOptionReadOnly
+            <*> requiredFieldWith "description" descriptionCodec "the description of the option" .= moduleOptionDescription
 
 data NixValue = NixValue
   { nixValueType :: !Text,
@@ -58,10 +57,9 @@ data NixValue = NixValue
   }
   deriving (Lift)
 
-instance FromJSON NixValue where
-  parseJSON = withObject "NixValue" $ \o ->
-    NixValue
-      <$> o
-        .: "_type"
-      <*> o
-        .: "text"
+instance HasCodec NixValue where
+  codec =
+    object "NixValue" $
+      NixValue
+        <$> requiredField "_type" "the type of the value" .= nixValueType
+        <*> requiredField "text" "the value as Nix code" .= nixValueText

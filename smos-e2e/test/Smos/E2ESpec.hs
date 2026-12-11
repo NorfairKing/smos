@@ -1,4 +1,5 @@
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE GADTs #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE NumericUnderscores #-}
@@ -8,13 +9,12 @@
 
 module Smos.E2ESpec (spec) where
 
+import Autodocodec
 import Conduit
-import Control.Applicative
 import Control.Concurrent (threadDelay)
 import Control.Concurrent.Async
 import Control.Exception
 import Control.Monad.Writer.Strict
-import qualified Data.Aeson as JSON
 import qualified Data.ByteString.Char8 as SB8
 import Data.DirForest (DirForest)
 import qualified Data.DirForest as DF
@@ -24,7 +24,8 @@ import Data.List
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
 import Data.Time
-import Data.Yaml as Yaml
+import Data.Yaml (FromJSON, decodeFileThrow)
+import qualified Data.Yaml as Yaml
 import Smos
 import Smos.Data
 import Smos.Default
@@ -226,23 +227,24 @@ data ScenarioTestCase = ScenarioTestCase
     scenarioTestCaseAfter :: !(DirForest SmosFile)
   }
   deriving (Show, Generic)
+  deriving (FromJSON) via (Autodocodec ScenarioTestCase)
 
 instance Validity ScenarioTestCase
 
-instance FromJSON ScenarioTestCase where
-  parseJSON =
-    withObject "ScenarioTestCase" $ \o ->
-      let defaultFile = [relfile|example.smos|]
-          dirForestParser :: JSON.Key -> Parser (DirForest SmosFile)
-          dirForestParser k =
-            ( (o .: k :: Parser (DirForest SmosFile))
-                <|> (DF.singletonFile defaultFile <$> (o .: k :: Parser SmosFile))
-            )
-       in ScenarioTestCase
-            <$> o .:? "starting-file" .!= fromRelFile defaultFile
-            <*> dirForestParser "before"
-            <*> o .:? "commands" .!= []
-            <*> dirForestParser "after"
+-- | A file on its own stands for a directory with only that file in it.
+instance HasCodec ScenarioTestCase where
+  codec =
+    let defaultFile = [relfile|example.smos|]
+        dirForestCodec :: JSONCodec (DirForest SmosFile)
+        dirForestCodec =
+          dimapCodec (either id (DF.singletonFile defaultFile)) Left $
+            eitherCodec (codecViaAeson "DirForest") codec
+     in object "ScenarioTestCase" $
+          ScenarioTestCase
+            <$> optionalFieldWithDefaultWith "starting-file" stringCodec (fromRelFile defaultFile) "the file to start smos with" .= scenarioTestCaseStartingFile
+            <*> requiredFieldWith "before" dirForestCodec "the files before the commands run" .= scenarioTestCaseBefore
+            <*> optionalFieldWithDefault "commands" [] "the commands to run" .= scenarioTestCaseCommands
+            <*> requiredFieldWith "after" dirForestCodec "the files after the commands ran" .= scenarioTestCaseAfter
 
 data CommandsRun = CommandsRun
   { commandsRunIntermidiaryResults :: ![(Text, DirForest SmosFile)],

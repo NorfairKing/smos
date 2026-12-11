@@ -6,6 +6,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE StandaloneDeriving #-}
 {-# OPTIONS_GHC -fno-warn-orphans #-}
 
 module Smos.Data.Types
@@ -164,15 +165,11 @@ instance Validity Version where
         declare "The version renders to text that parses back to the same version" $ Version.fromText (Version.toText v) == Right v
       ]
 
-instance ToJSON Version where
-  toJSON = toJSONViaCodec
-  toEncoding = toEncodingViaCodec
+deriving via (Autodocodec Version) instance ToJSON Version
 
-instance FromJSON Version where
-  parseJSON = parseJSONViaCodec
+deriving via (Autodocodec Version) instance FromJSON Version
 
-instance ToYaml Version where
-  toYaml = toYamlViaCodec
+deriving via (AutodocodecYaml Version) instance ToYaml Version
 
 instance HasCodec Version where
   codec = named "Version" $ bimapCodec Version.fromText Version.toText codec
@@ -997,8 +994,7 @@ parseTimeEither locale format string = case parseTimeM True locale format string
 instance HasCodec (Path Rel File) where
   codec = bimapCodec (left show . parseRelFile) fromRelFile codec <?> "relative filepath"
 
-instance ToYaml (Path Rel File) where
-  toYaml = toYamlViaCodec
+deriving via (AutodocodecYaml (Path Rel File)) instance ToYaml (Path Rel File)
 
 mkImpreciseUTCTime :: UTCTime -> UTCTime
 mkImpreciseUTCTime u = u {utctDayTime = fromIntegral (floor (utctDayTime u) :: Word)}

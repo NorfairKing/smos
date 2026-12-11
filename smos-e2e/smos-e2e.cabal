@@ -79,6 +79,7 @@ library
   ghc-options: -Wall
   build-depends:
       aeson
+    , autodocodec
     , base
     , bytestring
     , conduit
@@ -106,8 +107,8 @@ test-suite smos-e2e-test
       sydtest-discover:sydtest-discover
   build-depends:
       QuickCheck
-    , aeson
     , async
+    , autodocodec
     , base
     , bytestring
     , conduit

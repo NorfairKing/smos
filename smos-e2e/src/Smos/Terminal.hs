@@ -1,10 +1,12 @@
+{-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 
 module Smos.Terminal where
 
+import Autodocodec
 import Conduit
-import Data.Aeson
+import Data.Aeson (FromJSON)
 import Data.ByteString (ByteString)
 import Data.Word
 import Graphics.Vty.Platform.Unix.Output.TerminfoBased (setWindowSize)
@@ -42,13 +44,14 @@ data TerminalSize = TerminalSize
   { terminalSizeWidth :: !Word16,
     terminalSizeHeight :: !Word16
   }
+  deriving (FromJSON) via (Autodocodec TerminalSize)
 
-instance FromJSON TerminalSize where
-  parseJSON =
-    withObject "TerminalSize" $ \o -> do
-      terminalSizeWidth <- o .: "width"
-      terminalSizeHeight <- o .: "height"
-      pure TerminalSize {..}
+instance HasCodec TerminalSize where
+  codec =
+    object "TerminalSize" $
+      TerminalSize
+        <$> requiredField "width" "the number of columns" .= terminalSizeWidth
+        <*> requiredField "height" "the number of rows" .= terminalSizeHeight
 
 terminalResize :: TerminalHandle -> TerminalSize -> IO ()
 terminalResize TerminalHandle {..} TerminalSize {..} =

@@ -53,9 +53,11 @@ data EntryReport = EntryReport
 
 instance Validity EntryReport
 
+-- [allow:HsJsonViaAutodocodec] The report is only ever written, and a row does not say which projections made it, so there is no decoder for a codec to share.
 instance ToJSON EntryReport where
   toJSON EntryReport {..} = toJSON entryReportCells
 
+-- [allow:HsJsonViaAutodocodec] The report is only ever written, and a row does not say which projections made it, so there is no decoder for a codec to share.
 instance ToYaml EntryReport where
   toYaml EntryReport {..} = Yaml.array $ map (Yaml.array . map toYaml . NE.toList) entryReportCells
 
