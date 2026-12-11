@@ -309,11 +309,11 @@
     "hopinion": {
       "flake": false,
       "locked": {
-        "lastModified": 1795851935,
-        "narHash": "sha256-DuuYYedWHRkj+t17XINMwxOSXXTcys213rEjaktWyg0=",
+        "lastModified": 1796991499,
+        "narHash": "sha256-U/QPYoUBE1WE5hox+lHlbYY/qCmoFkoC5l7iclw3IOw=",
         "owner": "NorfairKing",
         "repo": "hopinion",
-        "rev": "5457f5ea4dff01a9cb4c80eaf2193734922e7f95",
+        "rev": "1fdc6f73e9220a396b61708b12eb7a538f017313",
         "type": "github"
       },
       "original": {

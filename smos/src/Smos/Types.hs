@@ -884,7 +884,6 @@ instance HasParser StartingPath where
           completer filePath
         ]
 
--- [allow:HsNoFilePath] This is where the argument enters the program, and whether it names a file or a directory is only known by looking.
 resolveStartingPath :: Path Abs Dir -> FilePath -> IO StartingPath
 resolveStartingPath curDir fp = do
   dirExists <- FP.doesDirectoryExist fp
