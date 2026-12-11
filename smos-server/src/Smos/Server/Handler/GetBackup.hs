@@ -74,6 +74,5 @@ streamArchive tmpDir tempArchiveFileName =
     let SourceT func = Source.readFile (fromAbsFile tempArchiveFileName)
     func step `finally` removeDirRecur tmpDir
 
--- [allow:HsNoFilePath] A zip entry is named by a FilePath, and this makes that name.
 prepareBackupFilePath :: Path Rel File -> FilePath
 prepareBackupFilePath = Windows.makeValid . Posix.makeValid . fromRelFile
