@@ -9,7 +9,7 @@
 }:
 mkDerivation {
   pname = "smos-sync-gen";
-  version = "0.4.2";
+  version = "0.5.0";
   src = ./.;
   libraryHaskellDepends = [
     async base bytestring dirforest genvalidity genvalidity-dirforest

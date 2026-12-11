@@ -7,7 +7,7 @@
 }:
 mkDerivation {
   pname = "smos-data-gen";
-  version = "0.5.1";
+  version = "0.6.0";
   src = ./.;
   libraryHaskellDepends = [
     base containers genvalidity genvalidity-containers genvalidity-text

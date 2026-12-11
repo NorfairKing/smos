@@ -9,7 +9,7 @@
 }:
 mkDerivation {
   pname = "smos-api-gen";
-  version = "0.3.2";
+  version = "0.4.0";
   src = ./.;
   libraryHaskellDepends = [
     base genvalidity genvalidity-bytestring genvalidity-mergeful

@@ -6,7 +6,7 @@
 }:
 mkDerivation {
   pname = "smos-report";
-  version = "0.12.1";
+  version = "0.13.0";
   src = ./.;
   libraryHaskellDepends = [
     aeson autodocodec autodocodec-yaml base conduit containers cursor

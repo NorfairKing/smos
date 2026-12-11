@@ -10,7 +10,7 @@
 }:
 mkDerivation {
   pname = "smos-calendar-import";
-  version = "0.11.0";
+  version = "0.12.0";
   src = ./.;
   isLibrary = true;
   isExecutable = true;

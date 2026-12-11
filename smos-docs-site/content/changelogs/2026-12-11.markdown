@@ -1,0 +1,46 @@
+- <a name="smos-0.11.0">[smos 0.11.0](#smos-0.11.0)
+- <a name="smos-api-0.9.0">[smos-api 0.9.0](#smos-api-0.9.0)
+- <a name="smos-api-gen-0.4.0">[smos-api-gen 0.4.0](#smos-api-gen-0.4.0)
+- <a name="smos-archive-0.8.0">[smos-archive 0.8.0](#smos-archive-0.8.0)
+- <a name="smos-calendar-import-0.12.0">[smos-calendar-import 0.12.0](#smos-calendar-import-0.12.0)
+- <a name="smos-cli-0.3.0">[smos-cli 0.3.0](#smos-cli-0.3.0)
+- <a name="smos-client-0.7.0">[smos-client 0.7.0](#smos-client-0.7.0)
+- <a name="smos-cursor-0.8.0">[smos-cursor 0.8.0](#smos-cursor-0.8.0)
+- <a name="smos-cursor-gen-0.3.0">[smos-cursor-gen 0.3.0](#smos-cursor-gen-0.3.0)
+- <a name="smos-data-0.8.0">[smos-data 0.8.0](#smos-data-0.8.0)
+- <a name="smos-data-gen-0.6.0">[smos-data-gen 0.6.0](#smos-data-gen-0.6.0)
+- <a name="smos-directory-0.3.0">[smos-directory 0.3.0](#smos-directory-0.3.0)
+- <a name="smos-directory-gen-0.3.0">[smos-directory-gen 0.3.0](#smos-directory-gen-0.3.0)
+- <a name="smos-e2e-0.9.0">[smos-e2e 0.9.0](#smos-e2e-0.9.0)
+- <a name="smos-github-0.10.0">[smos-github 0.10.0](#smos-github-0.10.0)
+- <a name="smos-jobhunt-0.3.0">[smos-jobhunt 0.3.0](#smos-jobhunt-0.3.0)
+- <a name="smos-notify-0.6.0">[smos-notify 0.6.0](#smos-notify-0.6.0)
+- <a name="smos-query-0.13.0">[smos-query 0.13.0](#smos-query-0.13.0)
+- <a name="smos-report-0.13.0">[smos-report 0.13.0](#smos-report-0.13.0)
+- <a name="smos-report-cursor-0.7.0">[smos-report-cursor 0.7.0](#smos-report-cursor-0.7.0)
+- <a name="smos-report-cursor-gen-0.5.0">[smos-report-cursor-gen 0.5.0](#smos-report-cursor-gen-0.5.0)
+- <a name="smos-report-gen-0.9.0">[smos-report-gen 0.9.0](#smos-report-gen-0.9.0)
+- <a name="smos-scheduler-0.11.0">[smos-scheduler 0.11.0](#smos-scheduler-0.11.0)
+- <a name="smos-server-0.16.0">[smos-server 0.16.0](#smos-server-0.16.0)
+- <a name="smos-server-gen-0.10.0">[smos-server-gen 0.10.0](#smos-server-gen-0.10.0)
+- <a name="smos-single-0.5.0">[smos-single 0.5.0](#smos-single-0.5.0)
+- <a name="smos-sync-0.9.0">[smos-sync 0.9.0](#smos-sync-0.9.0)
+- <a name="smos-sync-gen-0.5.0">[smos-sync-gen 0.5.0](#smos-sync-gen-0.5.0)
+- <a name="smos-web-assets-0.1.0">[smos-web-assets 0.1.0](#smos-web-assets-0.1.0)
+- <a name="smos-web-server-0.15.0">[smos-web-server 0.15.0](#smos-web-server-0.15.0)
+
+### Changed
+
+* The `last-year` period now covers last year instead of next year.
+* Unsetting a tag that an entry does not have no longer removes all of its tags.
+* `smos` now reads `EDITOR` once at startup instead of every time it opens the
+  editor, and shows an error when you try to use the editor while `EDITOR` is
+  not set, instead of doing nothing.
+* `smos-archive` now keeps the name of a file that starts or ends with a dot
+  when archiving it: `.secret.smos` becomes `.secret_<timestamp>.smos` instead
+  of `_<timestamp>.smos`.
+* `smos-e2e` scenarios no longer accept an explicit `null` for `starting-file`
+  or `commands`; leaving the keys out still works.
+* The documentation of some switches that are off by default no longer shows a
+  default of `False`, the `smos-sync` defaults show as `hidden` and `keep`, and
+  `smos-sync` names the values it accepts when it cannot read one.

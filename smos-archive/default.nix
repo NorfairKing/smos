@@ -6,7 +6,7 @@
 }:
 mkDerivation {
   pname = "smos-archive";
-  version = "0.7.1";
+  version = "0.8.0";
   src = ./.;
   isLibrary = true;
   isExecutable = true;

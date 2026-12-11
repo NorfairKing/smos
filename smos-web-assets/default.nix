@@ -3,7 +3,7 @@
 }:
 mkDerivation {
   pname = "smos-web-assets";
-  version = "0.0.2";
+  version = "0.1.0";
   src = ./.;
   libraryHaskellDepends = [
     base path path-io template-haskell yesod-static
