@@ -309,11 +309,11 @@
     "ical": {
       "flake": false,
       "locked": {
-        "lastModified": 1796424802,
-        "narHash": "sha256-FvCzb9mZIADB1cvH5cZKYSBK2gCFc6ecnx2Nb/olrhg=",
+        "lastModified": 1796991517,
+        "narHash": "sha256-85Bx9gVYT6thaEvaJaxivQzyUpzpi1/lTgeEDN2UqCs=",
         "owner": "NorfairKing",
         "repo": "ical",
-        "rev": "9738379647aab80dab7846b05d1a28936de8144e",
+        "rev": "cb93b7a6559201b42b245cda1741978609fc8046",
         "type": "github"
       },
       "original": {
