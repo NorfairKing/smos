@@ -2,13 +2,13 @@
 , dirforest, genvalidity-bytestring, genvalidity-persistent
 , genvalidity-sydtest, genvalidity-time, http-client
 , http-client-tls, http-types, ical, lib, mergeful, microlens, mtl
-, opt-env-conf-test, path, path-io, persistent, persistent-sqlite
-, QuickCheck, safe, semver, servant, servant-auth-client
-, servant-auth-server, servant-client, smos-api, smos-api-gen
-, smos-client, smos-data, smos-data-gen, smos-directory-gen
-, smos-report, smos-server, smos-sync, sydtest, sydtest-discover
-, sydtest-persistent-sqlite, sydtest-wai, text, time, typed-uuid
-, tz, unliftio, uuid, yaml, zip, zstd
+, opt-env-conf, opt-env-conf-test, path, path-io, persistent
+, persistent-sqlite, QuickCheck, safe, semver, servant
+, servant-auth-client, servant-auth-server, servant-client
+, smos-api, smos-api-gen, smos-client, smos-data, smos-data-gen
+, smos-directory-gen, smos-report, smos-server, smos-sync, sydtest
+, sydtest-discover, sydtest-persistent-sqlite, sydtest-wai, text
+, time, typed-uuid, tz, unliftio, uuid, yaml, zip, zstd
 }:
 mkDerivation {
   pname = "smos-server-gen";
@@ -18,11 +18,11 @@ mkDerivation {
   isExecutable = true;
   libraryHaskellDepends = [
     base bytestring containers deepseq dirforest genvalidity-sydtest
-    http-client http-client-tls http-types mergeful microlens path
-    persistent-sqlite QuickCheck semver servant-auth-client
-    servant-auth-server servant-client smos-api-gen smos-client
-    smos-data smos-data-gen smos-directory-gen smos-server smos-sync
-    sydtest sydtest-wai text unliftio yaml
+    http-client http-client-tls http-types mergeful microlens
+    opt-env-conf path persistent-sqlite QuickCheck semver
+    servant-auth-client servant-auth-server servant-client smos-api-gen
+    smos-client smos-data smos-data-gen smos-directory-gen smos-server
+    smos-sync sydtest sydtest-wai text unliftio yaml
   ];
   executableHaskellDepends = [ base ];
   testHaskellDepends = [

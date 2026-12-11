@@ -18,6 +18,7 @@ testSmosQuery is args = withSystemTempDir "smos-query" $ \tdir -> do
 
 clearEnv :: IO ()
 clearEnv = do
+  -- [allow:HsOptEnvConfOnly] This clears the environment so that the tests do not read the settings of whoever runs them.
   envVars <- getEnvironment
   forM_ envVars $ \(key, _) ->
     unless (key == "TERM" || key == "TZ" || key == "TZDIR") $ unsetEnv key

@@ -13,7 +13,8 @@ defaultConfig =
     { smosConfigKeyMap = defaultKeyMap,
       smosConfigReportSettings = defaultReportSettings,
       smosConfigExplainerMode = True,
-      smosConfigSandboxMode = False
+      smosConfigSandboxMode = False,
+      smosConfigEditor = Nothing
     }
 
 defaultKeyMap :: KeyMap

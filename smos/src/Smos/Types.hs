@@ -65,7 +65,8 @@ data SmosConfig = SmosConfig
   { smosConfigKeyMap :: !KeyMap,
     smosConfigReportSettings :: !ReportSettings,
     smosConfigExplainerMode :: !Bool,
-    smosConfigSandboxMode :: !Bool
+    smosConfigSandboxMode :: !Bool,
+    smosConfigEditor :: !(Maybe String)
   }
 
 data KeyMap = KeyMap
@@ -867,6 +868,7 @@ data EditorCursor = EditorCursor
 data StartingPath
   = StartingPathFile !(Path Abs File)
   | StartingPathDir !(Path Abs Dir)
+  deriving (Show, Eq)
 
 instance HasParser StartingPath where
   settingsParser =

@@ -8,6 +8,7 @@ import System.Environment
 development :: Bool
 development =
   $( do
+       -- [allow:HsOptEnvConfOnly] The build environment sets this, and Template Haskell reads it at compile time, before any settings parser could run.
        md <- runIO $ lookupEnv "DEVELOPMENT"
        fmap ConE $ case md of
          Nothing -> pure 'False
