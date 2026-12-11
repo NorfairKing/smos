@@ -209,7 +209,7 @@ periodInterval today = \case
   PeriodComingMonth -> Interval today (addDays 30 today)
   PeriodThisMonth -> monthInterval $ dayMonth today
   PeriodNextMonth -> monthInterval $ succ $ dayMonth today
-  PeriodLastYear -> yearInterval $ succ $ dayYear today
+  PeriodLastYear -> yearInterval $ pred $ dayYear today
   PeriodPastYear -> Interval (addDays (-365) today) today
   PeriodThisYear -> yearInterval $ dayYear today
   PeriodComingYear -> Interval today (addDays 365 today)

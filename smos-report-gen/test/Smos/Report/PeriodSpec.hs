@@ -25,6 +25,11 @@ spec = do
     it "works for NextMonth at the end of the year" $
       periodInterval (d 2022 12 05) PeriodNextMonth `shouldBe` Interval (d 2023 01 01) (d 2023 02 01)
 
+    it "works for LastYear" $
+      periodInterval (d 2023 06 05) PeriodLastYear `shouldBe` Interval (d 2022 01 01) (d 2023 01 01)
+    it "works for NextYear" $
+      periodInterval (d 2023 06 05) PeriodNextYear `shouldBe` Interval (d 2024 01 01) (d 2025 01 01)
+
     it "works for LastWeek at the beginning of the year" $
       periodInterval (d 2023 01 02) PeriodLastWeek `shouldBe` Interval (d 2022 12 26) (d 2023 01 02)
     it "works for ThisWeek at the beginning of the year" $
