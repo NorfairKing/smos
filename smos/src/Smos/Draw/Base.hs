@@ -19,7 +19,6 @@ import Smos.Report.Projection
 import Smos.Report.Time
 import Smos.Style
 import Smos.Types
-import qualified System.FilePath as FP
 import Text.Printf
 import Text.Time.Pretty
 
@@ -217,9 +216,9 @@ drawFilePathInReport = drawFilePath
 
 drawFilePath :: Path b File -> Widget n
 drawFilePath fp =
-  case fileExtension fp of
-    Just ".smos" -> str . FP.dropExtension . toFilePath $ fp
-    _ -> str . toFilePath $ fp
+  str . toFilePath $ case splitExtension fp of
+    Just (withoutExtension, ".smos") -> withoutExtension
+    _ -> fp
 
 drawDirPath :: Path b Dir -> Widget n
 drawDirPath = withAttr dirAttr . str . toFilePath

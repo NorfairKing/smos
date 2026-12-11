@@ -16,7 +16,9 @@ import qualified Database.Persist.Sqlite as DB
 import Servant.Types.SourceT as Source
 import Smos.Server.Handler.Import
 import Smos.Server.Subscription
+-- [allow:HsNoFilePath] A zip entry is named by a FilePath, and only filepath knows which names each platform accepts.
 import System.FilePath.Posix as Posix
+-- [allow:HsNoFilePath] A zip entry is named by a FilePath, and only filepath knows which names each platform accepts.
 import System.FilePath.Windows as Windows
 import UnliftIO
 
@@ -74,5 +76,6 @@ streamArchive tmpDir tempArchiveFileName =
     let SourceT func = Source.readFile (fromAbsFile tempArchiveFileName)
     func step `finally` removeDirRecur tmpDir
 
+-- [allow:HsNoFilePath] A zip entry is named by a FilePath, and this makes that name.
 prepareBackupFilePath :: Path Rel File -> FilePath
 prepareBackupFilePath = Windows.makeValid . Posix.makeValid . fromRelFile

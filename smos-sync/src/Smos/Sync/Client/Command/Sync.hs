@@ -23,6 +23,7 @@ import Data.Aeson.Encode.Pretty as JSON
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
+import Data.List (dropWhileEnd)
 import Data.Map (Map)
 import qualified Data.Map as M
 import Data.Maybe
@@ -53,7 +54,6 @@ import qualified Smos.Sync.Client.MetaMap as MM
 import Smos.Sync.Client.OptParse
 import System.Exit
 import System.FileLock
-import qualified System.FilePath as FP
 import Text.Show.Pretty
 import UnliftIO
 
@@ -421,7 +421,7 @@ writeFileSafely contentsDir backupDir rf bs = do
         go (parent rf)
         writeOverDir
         where
-          go rd = case parseRelFile (FP.dropTrailingPathSeparator $ fromRelDir rd) of
+          go rd = case parseRelFile (dropWhileEnd (== '/') (fromRelDir rd)) of
             Nothing -> pure ()
             Just rf' -> do
               fileExists <- doesFileExist $ contentsDir </> rf'

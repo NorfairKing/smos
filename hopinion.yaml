@@ -1,4 +1,3 @@
 disabled-rules:
   - HsJsonViaAutodocodec
-  - HsNoFilePath
   - HsOptEnvConfOnly

@@ -32,7 +32,6 @@ library
       base
     , conduit
     , containers
-    , filepath
     , hashable
     , monad-logger
     , opt-env-conf

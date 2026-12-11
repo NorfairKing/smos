@@ -11,7 +11,6 @@ import qualified Data.Text as T
 import Data.Time
 import Language.Haskell.TH.Syntax
 import Path
-import qualified System.FilePath as FP
 
 data Changelog = Changelog
   { changelogContents :: !Text,
@@ -26,7 +25,7 @@ unreleasedFunc contents =
     else Just $ rawChangelogFunc contents
 
 changelogKeyFunc :: Path Rel File -> Day
-changelogKeyFunc rf = fromMaybe (error $ concat ["not a valid day: ", fromRelFile rf]) $ parseTimeM True defaultTimeLocale "%F" $ FP.dropExtension $ fromRelFile rf
+changelogKeyFunc rf = fromMaybe (error $ concat ["not a valid day: ", fromRelFile rf]) $ parseTimeM True defaultTimeLocale "%F" $ fromRelFile $ maybe rf fst $ splitExtension rf
 
 changelogValFunc :: Day -> Text -> Changelog
 changelogValFunc _ = rawChangelogFunc

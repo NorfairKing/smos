@@ -218,7 +218,8 @@ spec = do
       _ -> pure ()
 
 data ScenarioTestCase = ScenarioTestCase
-  { scenarioTestCaseStartingFile :: !FilePath,
+  { -- [allow:HsNoFilePath] It is handed to the editor the way a user would type it.
+    scenarioTestCaseStartingFile :: !FilePath,
     scenarioTestCaseBefore :: !(DirForest SmosFile),
     scenarioTestCaseCommands :: ![Text],
     scenarioTestCaseAfter :: !(DirForest SmosFile)

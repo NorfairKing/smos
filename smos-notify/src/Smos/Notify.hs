@@ -27,7 +27,6 @@ import Smos.Directory.ShouldPrint
 import Smos.Directory.Streaming
 import Smos.Notify.DB
 import Smos.Notify.OptParse
-import System.FilePath
 import System.IO
 import System.Process
 import Text.Show.Pretty (ppShow)
@@ -126,7 +125,7 @@ renderNotification now = \case
               Just $
                 T.unlines $
                   concat
-                    [ [T.pack $ dropExtension $ fromRelFile rp],
+                    [ [T.pack $ fromRelFile $ maybe rp fst $ splitExtension rp],
                       maybeToList $ unContents <$> mc
                     ]
           }

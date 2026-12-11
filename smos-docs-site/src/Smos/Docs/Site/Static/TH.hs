@@ -12,7 +12,6 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import Language.Haskell.TH.Syntax
 import Path
-import qualified System.FilePath as FP
 
 {-# ANN module ("HLint: ignore Reduce duplication" :: String) #-}
 
@@ -26,7 +25,7 @@ data DocPage = DocPage
   deriving (Lift)
 
 docPageKeyFunc :: Path Rel File -> [Text]
-docPageKeyFunc = map T.pack . FP.splitDirectories . FP.dropExtension . toFilePath
+docPageKeyFunc rf = T.splitOn "/" $ T.pack $ fromRelFile $ maybe rf fst $ splitExtension rf
 
 docPageValFunc :: [Text] -> Text -> DocPage
 docPageValFunc urlPieces rawContents =

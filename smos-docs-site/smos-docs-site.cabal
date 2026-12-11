@@ -226,7 +226,6 @@ library
     , containers
     , data-default
     , file-embed
-    , filepath
     , fsnotify
     , monad-logger
     , opt-env-conf

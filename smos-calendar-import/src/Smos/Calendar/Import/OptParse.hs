@@ -115,6 +115,7 @@ resolveSource SourceConfiguration {..} = do
 data SourceConfiguration = SourceConfiguration
   { sourceConfigurationName :: !(Maybe String),
     sourceConfigurationOrigin :: !(Maybe String),
+    -- [allow:HsNoFilePath] It may be absolute or relative to the working directory, so it stays text until it is resolved.
     sourceConfigurationOriginFile :: !(Maybe FilePath),
     sourceConfigurationDestinationFile :: !(Path Rel File)
   }

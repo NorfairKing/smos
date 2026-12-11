@@ -1,4 +1,4 @@
-{ mkDerivation, base, conduit, containers, filepath, hashable, lib
+{ mkDerivation, base, conduit, containers, hashable, lib
 , monad-logger, opt-env-conf, opt-env-conf-test, path, path-io
 , persistent, persistent-sqlite, pretty-relative-time, pretty-show
 , process, smos-cli, smos-data, smos-directory, sydtest
@@ -12,8 +12,8 @@ mkDerivation {
   isExecutable = true;
   enableSeparateDataOutput = true;
   libraryHaskellDepends = [
-    base conduit containers filepath hashable monad-logger opt-env-conf
-    path path-io persistent persistent-sqlite pretty-relative-time
+    base conduit containers hashable monad-logger opt-env-conf path
+    path-io persistent persistent-sqlite pretty-relative-time
     pretty-show process smos-cli smos-data smos-directory text time
   ];
   executableHaskellDepends = [ base ];
