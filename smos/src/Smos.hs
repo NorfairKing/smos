@@ -12,6 +12,7 @@ where
 
 import Brick.BChan as Brick
 import Brick.Main as Brick
+import Control.Applicative ((<|>))
 import Control.Concurrent
 import Control.Concurrent.Async
 import Control.Monad.Trans.Resource (withInternalState)
@@ -36,8 +37,10 @@ smos sc = do
 
 smosWithoutRuntimeConfig :: SmosConfig -> IO ()
 smosWithoutRuntimeConfig sc = do
-  mst <- getPathArgument
-  startSmosOn mst sc
+  BareInstructions {..} <- getBareInstructions
+  startSmosOn
+    bareInstructionsStartingPath
+    sc {smosConfigEditor = bareInstructionsEditor <|> smosConfigEditor sc}
 
 startSmosOn :: Maybe StartingPath -> SmosConfig -> IO ()
 startSmosOn mst = startSmosWithVtyBuilderOn vtyBuilder mst

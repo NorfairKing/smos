@@ -509,6 +509,9 @@
       [33m<boolean>[m
   default: [33mFalse[m
 
+  [34mThe editor to edit the contents of an entry with[m
+  env: [37mEDITOR[m [33mEDITOR[m
+
 [36mOptions[m:
   [37m-h[m[36m|[m[37m--help[m               [34mShow this help text[m                                                                                                                                                                                                                                              
   [37m--version[m               [34mOutput version information[m                                                                                                                                                                                                                                       
@@ -545,6 +548,7 @@
   [37mSMOS_FREE_LATEST[m [33mTIME_OF_DAY[m                [34mthe latest time of day to consider free[m                                                                                                                                                                                                                            
   [37mSMOS_EXPLAINER_MODE[m [33mANY[m                     [34mActivate explainer mode to show what is happening[m                    default: [33mFalse[m                                                                                                                                                                                
   [37mSMOS_EXPLAINER_MODE[m [33mANY[m                     [34mActivate sandbox mode to ensure that smos can only edit smos files[m   default: [33mFalse[m                                                                                                                                                                                
+  [37mEDITOR[m [33mEDITOR[m                               [34mThe editor to edit the contents of an entry with[m                                                                                                                                                                                                                   
 
 [36mConfiguration Values[m:
   [34mWhether to reset all keybindings. Set this to false to add keys, set this to true to replace keys.[m

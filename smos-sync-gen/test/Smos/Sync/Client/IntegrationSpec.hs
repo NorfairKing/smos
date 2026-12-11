@@ -20,6 +20,7 @@ spec :: Spec
 spec = do
   let withExtraEnv :: [(String, String)] -> IO a -> IO a
       withExtraEnv extraEnv func = do
+        -- [allow:HsOptEnvConfOnly] This remembers the environment to restore it after the test, rather than reading settings from it.
         envBefore <- forM (map fst extraEnv) $ \k -> (,) k <$> lookupEnv k
         let resetEnv = forM envBefore $ \(k, mv) -> case mv of
               Nothing -> unsetEnv k

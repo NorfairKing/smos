@@ -28,6 +28,7 @@ library:
   - http-types
   - mergeful
   - microlens
+  - opt-env-conf
   - path
   - persistent-sqlite
   - semver

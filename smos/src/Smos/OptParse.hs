@@ -16,24 +16,26 @@ import Paths_smos (version)
 import Smos.Actions
 import Smos.CLI.OptParse
 import Smos.Keys
+import Smos.OptParse.Bare (editorParser)
 import qualified Smos.Report.OptParse as Report
 import Smos.Types
 import System.Exit (die)
 
 getInstructions :: SmosConfig -> IO (Maybe StartingPath, SmosConfig)
 getInstructions sc@SmosConfig {..} = do
-  Instructions msp Settings {..} <- runSettingsParser version "Smos TUI editor"
+  Instructions msp Settings {..} mEditor <- runSettingsParser version "Smos TUI editor"
   keyMap <-
     case combineKeymap smosConfigKeyMap settingsKeybindings of
       CombErr errs -> die $ unlines $ map prettyCombError errs
       Combined keyMap -> pure keyMap
-  let SmosConfig _ _ _ _ = undefined
+  let SmosConfig _ _ _ _ _ = undefined
   let sc' =
         sc
           { smosConfigKeyMap = keyMap,
             smosConfigReportSettings = settingsReportSettings,
             smosConfigExplainerMode = fromMaybe smosConfigExplainerMode settingsExplainerMode,
-            smosConfigSandboxMode = fromMaybe smosConfigSandboxMode settingSandboxMode
+            smosConfigSandboxMode = fromMaybe smosConfigSandboxMode settingSandboxMode,
+            smosConfigEditor = mEditor <|> smosConfigEditor
           }
   pure (msp, sc')
 
@@ -535,14 +537,12 @@ parseSettings = do
   pure Settings {..}
 
 data Instructions
-  = Instructions !(Maybe StartingPath) !Settings
+  = Instructions !(Maybe StartingPath) !Settings !(Maybe String)
 
 instance HasParser Instructions where
   settingsParser =
-    withSmosConfig $
-      Instructions
-        <$> optional settingsParser
-        <*> settingsParser
+    withSmosConfig (Instructions <$> optional settingsParser <*> settingsParser)
+      <*> editorParser
 
 data CombineError
   = CombineErrorActionNotFound !ActionName

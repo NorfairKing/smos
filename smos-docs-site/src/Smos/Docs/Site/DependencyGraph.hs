@@ -12,6 +12,7 @@ import System.Environment
 dependencyGraph :: Maybe ByteString
 dependencyGraph =
   $$( Code $ do
+        -- [allow:HsOptEnvConfOnly] The build environment sets this, and Template Haskell reads it at compile time, before any settings parser could run.
         md <- runIO $ lookupEnv "SMOS_DOCS_DEPENDENCY_GRAPH"
         case md of
           Nothing -> do

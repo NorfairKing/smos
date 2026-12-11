@@ -1,30 +1,37 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 module Smos.Server.E2E (runSmosServerEndToEndTest) where
 
 import Network.HTTP.Client.TLS
+import OptEnvConf
+import Paths_smos_server_gen (version)
 import Servant.Client
 import Smos.Client
 import Smos.Server.E2E.LoginSpec
 import Smos.Server.E2E.MonetisationSpec
 import Smos.Server.E2E.VersionSpec
-import System.Environment
-import System.Exit
 import Test.Syd
 
 runSmosServerEndToEndTest :: IO ()
 runSmosServerEndToEndTest = do
-  let varname = "SMOS_SERVER_URL"
-  me <- lookupEnv varname
-  su <- case me of
-    Nothing -> die $ concat [varname, " is not configured. Point it to the server to test. Example: api.testing.smos.online"]
-    Just su -> pure su
+  (bu, testSettings) <-
+    runParser version "End-to-end tests for a running smos server" $
+      (,)
+        <$> setting
+          [ help "The server to test",
+            reader $ maybeReader parseBaseUrl,
+            env "SMOS_SERVER_URL",
+            metavar "URL",
+            example "api.testing.smos.online"
+          ]
+        <*> settingsParser
 
   man <- newTlsManager
-  bu <- parseBaseUrl su
   let cenv = mkClientEnv man bu
 
   serverVersion <- runClientOrDie cenv clientGetApiVersion
 
-  sydTest $
+  sydTestWith testSettings $
     doNotRandomiseExecutionOrder $
       sequential $
         -- We list these specs manually because we will want to pass in the server version in certain places

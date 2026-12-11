@@ -26,6 +26,7 @@ nixosModuleDocs :: Load [(Text, ModuleOption)]
 nixosModuleDocs =
   $$( Code $ do
         let embedWith = embedReadTextFileWith moduleDocFunc [||moduleDocFunc||] mode
+        -- [allow:HsOptEnvConfOnly] The build environment sets this, and Template Haskell reads it at compile time, before any settings parser could run.
         md <- runIO $ lookupEnv "SMOS_DOCS_NIXOS_MODULE_DOCS"
         case md of
           Nothing -> do
@@ -41,6 +42,7 @@ homeManagerModuleDocs :: Load [(Text, ModuleOption)]
 homeManagerModuleDocs =
   $$( Code $ do
         let embedWith = embedReadTextFileWith homeManagerModuleDocFunc [||homeManagerModuleDocFunc||] mode
+        -- [allow:HsOptEnvConfOnly] The build environment sets this, and Template Haskell reads it at compile time, before any settings parser could run.
         md <- runIO $ lookupEnv "SMOS_DOCS_HOME_MANAGER_MODULE_DOCS"
         case md of
           Nothing -> do

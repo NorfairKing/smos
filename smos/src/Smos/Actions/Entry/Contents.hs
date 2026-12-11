@@ -34,7 +34,6 @@ import Path.IO
 import Smos.Actions.Utils
 import Smos.Data
 import Smos.Types
-import System.Environment (lookupEnv)
 import System.Exit
 import System.Process
 
@@ -213,39 +212,41 @@ contentsUseEditor :: Action
 contentsUseEditor =
   Action
     { actionName = "contentsUseEditor",
-      actionFunc = contentsEditorIntegration (liftIO $ lookupEnv "EDITOR"),
+      actionFunc = contentsEditorIntegration (asks smosConfigEditor),
       actionDescription = "Use $EDITOR to edit the contents of the current entry."
     }
 
 contentsEditorIntegration :: SmosM (Maybe String) -> SmosM ()
 contentsEditorIntegration computeEditor = requireUnsandboxed $ do
   mEditor <- computeEditor
-  forM_ mEditor $ \editor ->
-    modifyEntryCursorS $ \ec -> do
-      (exitCode, newBytes) <- liftEventM $
-        suspendAndResume' $
-          withSystemTempDir "smos-contents" $ \tdir -> do
-            file <- resolveFile tdir "entry-contents"
-            SB.writeFile (fromAbsFile file) (maybe "" (TE.encodeUtf8 . unContents . rebuildContentsCursor) $ entryCursorContentsCursor ec)
-            let cp = proc editor [fromAbsFile file]
-            exitCode <- withCreateProcess cp $ \_ _ _ processHandle -> do
-              waitForProcess processHandle
-            newBytes <- SB.readFile (fromAbsFile file)
-            pure (exitCode, newBytes)
-      case exitCode of
-        ExitFailure errCode -> do
-          addErrorMessage $
-            T.pack $
-              unlines
-                [ unwords ["Editor", show editor],
-                  unwords ["failed with exit code", show errCode]
-                ]
-          pure ec
-        ExitSuccess -> do
-          case either (const Nothing) Just (TE.decodeUtf8' newBytes) >>= contents of
-            Nothing -> do
-              addErrorMessage "Edited contents were invalid."
-              pure ec
-            Just cts -> do
-              let newContentsCursor = Just $ makeContentsCursor cts
-              pure $ ec & entryCursorContentsCursorL .~ newContentsCursor
+  case mEditor of
+    Nothing -> addErrorMessage "No editor is set. Set EDITOR to choose one."
+    Just editor ->
+      modifyEntryCursorS $ \ec -> do
+        (exitCode, newBytes) <- liftEventM $
+          suspendAndResume' $
+            withSystemTempDir "smos-contents" $ \tdir -> do
+              file <- resolveFile tdir "entry-contents"
+              SB.writeFile (fromAbsFile file) (maybe "" (TE.encodeUtf8 . unContents . rebuildContentsCursor) $ entryCursorContentsCursor ec)
+              let cp = proc editor [fromAbsFile file]
+              exitCode <- withCreateProcess cp $ \_ _ _ processHandle -> do
+                waitForProcess processHandle
+              newBytes <- SB.readFile (fromAbsFile file)
+              pure (exitCode, newBytes)
+        case exitCode of
+          ExitFailure errCode -> do
+            addErrorMessage $
+              T.pack $
+                unlines
+                  [ unwords ["Editor", show editor],
+                    unwords ["failed with exit code", show errCode]
+                  ]
+            pure ec
+          ExitSuccess -> do
+            case either (const Nothing) Just (TE.decodeUtf8' newBytes) >>= contents of
+              Nothing -> do
+                addErrorMessage "Edited contents were invalid."
+                pure ec
+              Just cts -> do
+                let newContentsCursor = Just $ makeContentsCursor cts
+                pure $ ec & entryCursorContentsCursorL .~ newContentsCursor
