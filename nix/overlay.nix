@@ -13,11 +13,23 @@ let
     rev = "acc23b198c53dd89b04a18c317bc11d74d2495c3";
   };
 
-  generatedStripe = final.generateOpenAPIClient {
+  unlicensedGeneratedStripe = final.generateOpenAPIClient {
     name = "smos-stripe-client";
     configFile = ../stripe-client-gen.yaml;
     src = stripe-spec + "/openapi/spec3.yaml";
   };
+
+  # The generator cannot declare a license, so we add the one smos is under.
+  generatedStripe = final.runCommand "generated-smos-stripe-client"
+    { nativeBuildInputs = [ final.cabal2nix ]; }
+    ''
+      cp -r ${unlicensedGeneratedStripe} $out
+      chmod -R u+w $out
+      cd $out
+      cp ${../LICENSE} LICENSE
+      sed -i '/^version:/a license:        MIT\nlicense-file:   LICENSE' smos-stripe-client.cabal
+      cabal2nix . > default.nix
+    '';
 
 in
 {

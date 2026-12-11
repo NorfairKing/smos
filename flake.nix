@@ -149,13 +149,15 @@
           (_:_: { generateOpenAPIClient = openapi-code-generator.packages.${system}.default.passthru.generateOpenAPIClient; })
           (_:_: { evalNixOSConfig = args: import (nixpkgs + "/nixos/lib/eval-config.nix") (args // { inherit system; }); })
           self.overlays.${system}
-          # The stylesheet and the casts are the same on every platform.
-          # Building them in the static package set would build its own sass
-          # and asciinema, and with them a musl ruby, rustc and python, from
-          # source.
+          # The stylesheet, the casts and the generated stripe client source
+          # are the same on every platform.
+          # Building them in the static package set would build its own sass,
+          # asciinema and cabal2nix, and with them a musl ruby, rustc, python
+          # and GHC, from source.
           (final: prev: {
             smosStylesheet = if final.stdenv.hostPlatform.isMusl then pkgs.smosStylesheet else prev.smosStylesheet;
             smosCasts = if final.stdenv.hostPlatform.isMusl then pkgs.smosCasts else prev.smosCasts;
+            generatedSmosStripeCode = if final.stdenv.hostPlatform.isMusl then pkgs.generatedSmosStripeCode else prev.generatedSmosStripeCode;
           })
         ];
       };
