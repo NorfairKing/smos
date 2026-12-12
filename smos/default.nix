@@ -29,7 +29,7 @@ mkDerivation {
   ];
   executableHaskellDepends = [ base ];
   testHaskellDepends = [
-    base bytestring containers genvalidity genvalidity-containers
+    aeson base bytestring containers genvalidity genvalidity-containers
     genvalidity-path genvalidity-sydtest genvalidity-sydtest-aeson
     genvalidity-text genvalidity-time genvalidity-unordered-containers
     megaparsec opt-env-conf-test path path-io QuickCheck resourcet

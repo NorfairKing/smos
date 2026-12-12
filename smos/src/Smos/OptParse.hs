@@ -528,9 +528,9 @@ parseSettings = do
           switch True,
           value False,
           reader exists,
-          long "explainer-mode",
-          conf "explainer-mode",
-          env "EXPLAINER_MODE",
+          long "sandbox-mode",
+          conf "sandbox-mode",
+          env "SANDBOX_MODE",
           metavar "ANY"
         ]
 

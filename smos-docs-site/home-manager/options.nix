@@ -189,7 +189,7 @@ definedSubmodule [] {
   };
   explainer-mode = lib.mkOption {
     defaultText = lib.literalMD "Unspecified, interpreted as `false`";
-    description = "Activate sandbox mode to ensure that smos can only edit smos files";
+    description = "Activate explainer mode to show what is happening";
     type = lib.types.nullOr lib.types.bool;
   };
   file = lib.mkOption {
@@ -609,6 +609,11 @@ definedSubmodule [] {
   reset = lib.mkOption {
     defaultText = lib.literalMD "Unspecified";
     description = "Whether to reset all keybindings. Set this to false to add keys, set this to true to replace keys.";
+    type = lib.types.nullOr lib.types.bool;
+  };
+  sandbox-mode = lib.mkOption {
+    defaultText = lib.literalMD "Unspecified, interpreted as `false`";
+    description = "Activate sandbox mode to ensure that smos can only edit smos files";
     type = lib.types.nullOr lib.types.bool;
   };
   scheduler = lib.mkOption {

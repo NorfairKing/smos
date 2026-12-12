@@ -1,4 +1,4 @@
-[36mUsage: [m[33msmos[m [36m[[m[37m--config-file[m [33mFILE_PATH[m[36m][m [36m[[m[33mFILE_OR_DIR[m[36m][m [36m[[m[37m--workflow-dir[m [33mDIRECTORY_PATH[m[36m][m [36m[[m[37m--archive-dir[m [33mDIRECTORY_PATH[m[36m][m [36m[[m[37m--projects-dir[m [33mDIRECTORY_PATH[m[36m][m [36m[[m[37m--archived-projects-dir[m [33mDIRECTORY_PATH[m[36m][m [36m[[m[37m--waiting-threshold[m [33mTIME[m[36m][m [36m[[m[37m--stuck-threshold[m [33mTIME[m[36m][m [36m[[m[36m[[m[37m--work-base-filter[m [33mFILTER[m[36m][m[36m][m [36m[[m[37m--work-time-filter[m [33mPROPERTY_NAME[m[36m][m [36m[[m[37m--work-columns[m [33mCOLUMNS[m[36m][m [36m[[m[37m--work-sorter[m [33mSORTER[m[36m][m [36m[[m[37m--free-earliest[m [33mTIME_OF_DAY[m[36m][m [36m[[m[37m--free-latest[m [33mTIME_OF_DAY[m[36m][m [36m[[m[36m[[m[37m--explainer-mode[m[36m][m[36m][m [36m[[m[36m[[m[37m--explainer-mode[m[36m][m[36m][m
+[36mUsage: [m[33msmos[m [36m[[m[37m--config-file[m [33mFILE_PATH[m[36m][m [36m[[m[33mFILE_OR_DIR[m[36m][m [36m[[m[37m--workflow-dir[m [33mDIRECTORY_PATH[m[36m][m [36m[[m[37m--archive-dir[m [33mDIRECTORY_PATH[m[36m][m [36m[[m[37m--projects-dir[m [33mDIRECTORY_PATH[m[36m][m [36m[[m[37m--archived-projects-dir[m [33mDIRECTORY_PATH[m[36m][m [36m[[m[37m--waiting-threshold[m [33mTIME[m[36m][m [36m[[m[37m--stuck-threshold[m [33mTIME[m[36m][m [36m[[m[36m[[m[37m--work-base-filter[m [33mFILTER[m[36m][m[36m][m [36m[[m[37m--work-time-filter[m [33mPROPERTY_NAME[m[36m][m [36m[[m[37m--work-columns[m [33mCOLUMNS[m[36m][m [36m[[m[37m--work-sorter[m [33mSORTER[m[36m][m [36m[[m[37m--free-earliest[m [33mTIME_OF_DAY[m[36m][m [36m[[m[37m--free-latest[m [33mTIME_OF_DAY[m[36m][m [36m[[m[36m[[m[37m--explainer-mode[m[36m][m[36m][m [36m[[m[36m[[m[37m--sandbox-mode[m[36m][m[36m][m
 
 [36mAll settings[m:
   [34mShow this help text[m
@@ -502,10 +502,10 @@
   default: [33mFalse[m
 
   [34mActivate sandbox mode to ensure that smos can only edit smos files[m
-  switch: [37m--explainer-mode[m
-  env: [37mSMOS_EXPLAINER_MODE[m [33mANY[m
+  switch: [37m--sandbox-mode[m
+  env: [37mSMOS_SANDBOX_MODE[m [33mANY[m
   config:
-    [37mexplainer-mode[m: # [32mor null[m
+    [37msandbox-mode[m: # [32mor null[m
       [33m<boolean>[m
   default: [33mFalse[m
 
@@ -530,7 +530,7 @@
   [37m--free-earliest[m         [34mthe earliest time of day to consider free[m                                                                                                                                                                                                                        
   [37m--free-latest[m           [34mthe latest time of day to consider free[m                                                                                                                                                                                                                          
   [37m--explainer-mode[m        [34mActivate explainer mode to show what is happening[m                  default: [33mFalse[m                                                                                                                                                                                
-  [37m--explainer-mode[m        [34mActivate sandbox mode to ensure that smos can only edit smos files[m default: [33mFalse[m                                                                                                                                                                                
+  [37m--sandbox-mode[m          [34mActivate sandbox mode to ensure that smos can only edit smos files[m default: [33mFalse[m                                                                                                                                                                                
 
 [36mEnvironment Variables[m:
   [37mSMOS_CONFIG_FILE[m [33mFILE_PATH[m                  [34mPath to the configuration file[m                                                                                                                                                                                                                                     
@@ -547,7 +547,7 @@
   [37mSMOS_FREE_EARLIEST[m [33mTIME_OF_DAY[m              [34mthe earliest time of day to consider free[m                                                                                                                                                                                                                          
   [37mSMOS_FREE_LATEST[m [33mTIME_OF_DAY[m                [34mthe latest time of day to consider free[m                                                                                                                                                                                                                            
   [37mSMOS_EXPLAINER_MODE[m [33mANY[m                     [34mActivate explainer mode to show what is happening[m                    default: [33mFalse[m                                                                                                                                                                                
-  [37mSMOS_EXPLAINER_MODE[m [33mANY[m                     [34mActivate sandbox mode to ensure that smos can only edit smos files[m   default: [33mFalse[m                                                                                                                                                                                
+  [37mSMOS_SANDBOX_MODE[m [33mANY[m                       [34mActivate sandbox mode to ensure that smos can only edit smos files[m   default: [33mFalse[m                                                                                                                                                                                
   [37mEDITOR[m [33mEDITOR[m                               [34mThe editor to edit the contents of an entry with[m                                                                                                                                                                                                                   
 
 [36mConfiguration Values[m:
@@ -993,7 +993,7 @@
     [33m<boolean>[m
   [34mActivate sandbox mode to ensure that smos can only edit smos files[m
   default: [33mFalse[m
-  [37mexplainer-mode[m:
+  [37msandbox-mode[m:
     # [32mor null[m
     [33m<boolean>[m
 
