@@ -14,8 +14,8 @@ mkDerivation {
   isExecutable = true;
   libraryHaskellDepends = [
     aeson async base conduit containers github network-uri opt-env-conf
-    path path-io safe-coloured-text safe-coloured-text-terminfo
-    smos-cli smos-data smos-directory text time validity validity-text
+    path safe-coloured-text safe-coloured-text-terminfo smos-cli
+    smos-data smos-directory text time validity validity-text
   ];
   libraryToolDepends = [ autoexporter ];
   executableHaskellDepends = [ base ];

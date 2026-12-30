@@ -24,6 +24,7 @@ library:
   - text
   - time
   - tz
+  - unix
   - unliftio
   - validity
   - validity-containers

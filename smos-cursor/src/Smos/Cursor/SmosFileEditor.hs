@@ -122,8 +122,7 @@ smosFileEditorCursorSave sfec@SmosFileEditorCursor {..} = do
 
 saveSmosFile :: SmosFile -> Maybe SmosFile -> Path Abs File -> IO ()
 saveSmosFile sf' smosStateStartSmosFile smosStateFilePath = do
-  e <- doesFileExist smosStateFilePath
-  when (e && isNothing smosStateStartSmosFile) $ removeFile smosStateFilePath
+  when (isNothing smosStateStartSmosFile) $ ignoringAbsence $ removeFile smosStateFilePath
   ( case smosStateStartSmosFile of
       Nothing -> unless (sf' == emptySmosFile)
       Just sf'' -> unless (sf'' == sf')

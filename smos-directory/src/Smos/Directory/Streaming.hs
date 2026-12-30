@@ -106,6 +106,7 @@ walkSafeRel ::
   Path Abs Dir ->
   m ()
 walkSafeRel go dir = do
+  -- [allow:HsFileExistenceToctou] The walk runs in any MonadIO, which cannot catch what walking a missing directory throws.
   e <- liftIO $ fmap (fromMaybe False) $ forgivingAbsence $ doesDirExist dir
   when e $ walkDirRel go dir
 

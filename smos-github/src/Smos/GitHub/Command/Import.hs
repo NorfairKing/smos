@@ -17,7 +17,6 @@ import GHC.Generics (Generic)
 import GitHub (github)
 import qualified GitHub
 import Path
-import Path.IO
 import Smos.Data
 import Smos.Directory.Resolution
 import Smos.GitHub.Issue
@@ -44,10 +43,14 @@ githubImport Settings {..} ImportSettings {..} = do
         -- Have them return the reason to show it here.
         Nothing -> die "Failed to render this issue/pr as a smos project."
         Just (path, smosFile) -> do
-          exists <- doesFileExist path
-          when (exists && not importSettingsForce) $ die $ concat ["File already exists, not overwriting: ", show path]
           putStrLn $ unwords ["Importing to", fromAbsFile path]
-          writeSmosFile path smosFile
+          if importSettingsForce
+            then writeSmosFile path smosFile
+            else do
+              result <- writeNewSmosFile path smosFile
+              case result of
+                NewFileResultAlreadyExists -> die $ concat ["File already exists, not overwriting: ", show path]
+                NewFileResultWritten -> pure ()
 
 resolveProjectPath :: Path Abs Dir -> GitHubUrl -> ImportDestination -> Maybe (Path Abs File)
 resolveProjectPath projectsDir gitHubUrl ImportDestination {..} = do

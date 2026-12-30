@@ -15,6 +15,7 @@ build-type:     Simple
 library
   exposed-modules:
       Smos.Data
+      Smos.Data.NewFile
       Smos.Data.Types
   other-modules:
       Paths_smos_data
@@ -37,6 +38,7 @@ library
     , text
     , time
     , tz
+    , unix
     , unliftio
     , validity
     , validity-containers

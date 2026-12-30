@@ -143,14 +143,10 @@ performScheduleItem dc pretendTime sn ScheduleItem {..} = do
           case errOrRendered' of
             Left errs -> pure $ ScheduleItemResultFileRenderError errs
             Right rendered -> do
-              destinationExists <- doesFileExist to
-              if destinationExists
-                then pure $ ScheduleItemResultDestinationAlreadyExists to
-                else do
-                  let renderedWithMetadata = addScheduleMetadata pretendTime sn rendered
-                  ensureDir $ parent to
-                  writeSmosFile to renderedWithMetadata
-                  pure ScheduleItemResultSuccess
+              result <- writeNewSmosFile to $ addScheduleMetadata pretendTime sn rendered
+              pure $ case result of
+                NewFileResultAlreadyExists -> ScheduleItemResultDestinationAlreadyExists to
+                NewFileResultWritten -> ScheduleItemResultSuccess
 
 data ScheduleItemResult
   = ScheduleItemResultPathRenderError !(NonEmpty RenderError)

@@ -43,6 +43,7 @@ import Servant.Client
 import Smos.API.SHA256 as SHA256
 import Smos.CLI.Logging
 import Smos.Client
+import Smos.Data.NewFile
 import Smos.Sync.Client.Contents
 import Smos.Sync.Client.ContentsMap (ContentsMap (..))
 import qualified Smos.Sync.Client.ContentsMap as CM
@@ -424,12 +425,12 @@ writeFileSafely contentsDir backupDir rf bs = do
           go rd = case parseRelFile (dropWhileEnd (== '/') (fromRelDir rd)) of
             Nothing -> pure ()
             Just rf' -> do
-              fileExists <- doesFileExist $ contentsDir </> rf'
-              if fileExists
-                then do
-                  backupFile contentsDir backupDir rf'
-                  removeFile $ contentsDir </> rf'
-                else
+              result <- tryJust (guard . isNotAFileError) $ do
+                backupFile contentsDir backupDir rf'
+                removeFile $ contentsDir </> rf'
+              case result of
+                Right () -> pure ()
+                Left () ->
                   let p = parent rd
                    in if p == [reldir|./|]
                         then pure ()
@@ -440,6 +441,13 @@ writeFileSafely contentsDir backupDir rf bs = do
     (\(e :: IOException) -> if ioe_type e == AlreadyExists || ioe_type e == InappropriateType then Just e else Nothing)
     writeUncarefully
     (const removeFilesUpwards)
+
+-- | Whether an operation on a file failed because there is no file at its path: either nothing at all, or something else than a file.
+isNotAFileError :: IOException -> Bool
+isNotAFileError e = case ioe_type e of
+  NoSuchThing -> True
+  InappropriateType -> True
+  _ -> False
 
 logDebugJsonData :: (ToJSON a) => Text -> a -> C ()
 logDebugJsonData name a =
@@ -473,14 +481,12 @@ backupFile contentsDir backupDir sourceFile = do
   destinationFile <- addExtension timeStr sourceFile
   let source = contentsDir </> sourceFile
   let destination = backupDir </> destinationFile
-  me <- forgivingAbsence $ doesFileExist destination
-  case me of
-    Just True ->
+  result <- liftIO $ writeNewFileWith (copyFile source) destination
+  case result of
+    NewFileResultAlreadyExists ->
       logErrorN $ T.pack (concat ["Failed to back up ", T.unpack (T.pack (fromAbsFile source)), " because the destination was already taken: ", T.unpack (T.pack (fromAbsFile destination))])
-    _ -> do
-      logInfoN $ T.pack (concat ["Backing up ", T.unpack (T.pack (fromAbsFile source)), " to ", T.unpack (T.pack (fromAbsFile destination))])
-      ensureDir $ parent destination
-      copyFile source destination
+    NewFileResultWritten ->
+      logInfoN $ T.pack (concat ["Backed up ", T.unpack (T.pack (fromAbsFile source)), " to ", T.unpack (T.pack (fromAbsFile destination))])
 
 removeEmptyDirs :: (MonadLogger m, MonadIO m) => Path Abs Dir -> m ()
 removeEmptyDirs contentsDir = do

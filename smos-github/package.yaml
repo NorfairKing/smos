@@ -26,7 +26,6 @@ library:
     - network-uri
     - opt-env-conf
     - path
-    - path-io
     - safe-coloured-text
     - safe-coloured-text-terminfo
     - smos-cli

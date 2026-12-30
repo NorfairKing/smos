@@ -72,7 +72,9 @@ spec =
         context "schedule 1" $ schedule sets -- The first schedule, should schedule both
 
         -- Both are scheduled
+        -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
         context "destination file 1 exists" $ doesFileExist destinationRent `shouldReturn` True
+        -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
         context "destination file 2 exists" $ doesFileExist destinationHaircut `shouldReturn` True
 
         -- Archive both files
@@ -89,7 +91,9 @@ spec =
         context "archive haircut" $ archiveFile destinationHaircut
 
         -- Both have been deleted (archived)
+        -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
         context "destination file 1 exists" $ doesFileExist destinationRent `shouldReturn` False
+        -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
         context "destination file 2 exists" $ doesFileExist destinationHaircut `shouldReturn` False
 
         -- Second run
@@ -98,5 +102,7 @@ spec =
         context "schedule 2" $ schedule sets -- The second schedule, should not schedule anything
 
         -- Neither is activated
+        -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
         context "destination file 1 exists" $ doesFileExist destinationRent `shouldReturn` False
+        -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
         context "destination file 2 exists" $ doesFileExist destinationHaircut `shouldReturn` False

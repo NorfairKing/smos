@@ -28,7 +28,6 @@ library
       base
     , opt-env-conf
     , path
-    , path-io
     , smos-cli
     , smos-data
     , smos-directory

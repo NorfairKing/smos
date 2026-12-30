@@ -20,6 +20,7 @@ spec :: Spec
 spec = tempDirSpec "smos-sync-empty-dirs" $ do
   it "leaves the contents dir" $ \tdir -> do
     runNoLoggingT $ removeEmptyDirs tdir
+    -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
     doesDirExist tdir `shouldReturn` True
 
   it "leaves only nonempty directories" $ \tdir ->
@@ -42,5 +43,7 @@ spec = tempDirSpec "smos-sync-empty-dirs" $ do
     file <- resolveFile nonemptyDir "file"
     SB.writeFile (fromAbsFile file) ""
     runNoLoggingT $ removeEmptyDirs tdir
+    -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
     doesDirExist emptyDir `shouldReturn` False
+    -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
     doesDirExist nonemptyDir `shouldReturn` True

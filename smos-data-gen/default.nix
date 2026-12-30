@@ -1,9 +1,10 @@
 { mkDerivation, aeson, autodocodec, autodocodec-yaml, base
 , bytestring, containers, criterion, genvalidity
-, genvalidity-containers, genvalidity-criterion
-, genvalidity-sydtest, genvalidity-sydtest-aeson, genvalidity-text
-, genvalidity-time, lib, microlens, path, path-io, QuickCheck
-, semver, smos-data, sydtest, sydtest-discover, text, time, tz
+, genvalidity-bytestring, genvalidity-containers
+, genvalidity-criterion, genvalidity-sydtest
+, genvalidity-sydtest-aeson, genvalidity-text, genvalidity-time
+, lib, microlens, path, path-io, QuickCheck, semver, smos-data
+, sydtest, sydtest-discover, text, time, tz
 }:
 mkDerivation {
   pname = "smos-data-gen";
@@ -16,8 +17,9 @@ mkDerivation {
   ];
   testHaskellDepends = [
     aeson autodocodec autodocodec-yaml base bytestring containers
-    genvalidity-sydtest genvalidity-sydtest-aeson path path-io
-    QuickCheck semver smos-data sydtest text time tz
+    genvalidity-bytestring genvalidity-sydtest
+    genvalidity-sydtest-aeson path path-io QuickCheck semver smos-data
+    sydtest text time tz
   ];
   testToolDepends = [ sydtest-discover ];
   benchmarkHaskellDepends = [

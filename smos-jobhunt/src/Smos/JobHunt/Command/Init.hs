@@ -18,7 +18,6 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Time
 import Path
-import Path.IO
 import Smos.Data
 import Smos.JobHunt.OptParse
 import Smos.Report.Time
@@ -42,13 +41,11 @@ initApplicationProject pd mGoal mWaitingThreshold InitSettings {..} = do
     Nothing -> liftIO $ die "Failed to produce a valid smos file."
     Just (relFile, smosFile) -> do
       let projectFile = pd </> relFile
-      exists <- doesFileExist projectFile
-      if exists
-        then liftIO $ die $ concat ["ERROR: not overriding existing smos file: ", fromAbsFile projectFile]
-        else do
-          logInfoN $ T.pack $ unwords ["Writing job application project to", fromAbsFile projectFile]
-          liftIO $ writeSmosFile projectFile smosFile
-          pure projectFile
+      logInfoN $ T.pack $ unwords ["Writing job application project to", fromAbsFile projectFile]
+      result <- liftIO $ writeNewSmosFile projectFile smosFile
+      case result of
+        NewFileResultAlreadyExists -> liftIO $ die $ concat ["ERROR: not overriding existing smos file: ", fromAbsFile projectFile]
+        NewFileResultWritten -> pure projectFile
 
 initSmosFilePath :: Text -> Maybe (Path Rel File)
 initSmosFilePath companyName =

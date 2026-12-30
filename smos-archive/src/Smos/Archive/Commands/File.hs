@@ -142,14 +142,11 @@ data ArchiveMoveResult
 
 moveToArchive :: (MonadIO m) => Path Abs File -> Path Abs File -> SmosFile -> m ArchiveMoveResult
 moveToArchive from to sf = do
-  ensureDir $ parent to
-  e2 <- doesFileExist to
-  if e2
-    then pure $ ArchiveMoveResultDestinationAlreadyExists to
-    else do
-      now <- liftIO getCurrentTime
-      let archivedSmosFile = prepareToArchive now sf
-      liftIO $ writeSmosFile to archivedSmosFile
+  now <- liftIO getCurrentTime
+  result <- liftIO $ writeNewSmosFile to $ prepareToArchive now sf
+  case result of
+    NewFileResultAlreadyExists -> pure $ ArchiveMoveResultDestinationAlreadyExists to
+    NewFileResultWritten -> do
       removeFile from
       pure ArchiveMoveResultArchivedSuccesfully
 

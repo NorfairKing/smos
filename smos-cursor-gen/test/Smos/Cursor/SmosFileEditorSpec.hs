@@ -51,6 +51,7 @@ spec = modifyMaxShrinks (const 1) $ do
             Just (Left err) -> expectationFailure (renderSmosFileParseError err)
             Just (Right sfec) -> do
               void $ smosFileEditorCursorSave sfec
+        -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
         doesFileExist p `shouldReturn` False
   describe "saveSmosFile" $ do
     it "does not create a file if a nonexistent file is not changed" $
@@ -58,6 +59,7 @@ spec = modifyMaxShrinks (const 1) $ do
         \d -> do
           p <- resolveFile d "test.smos"
           saveSmosFile emptySmosFile Nothing p
+          -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
           doesFileExist p `shouldReturn` False
     it "does not create a file if an empty file is not changed and did not exist yet" $
       withSystemTempDir "smos-test" $
@@ -65,4 +67,5 @@ spec = modifyMaxShrinks (const 1) $ do
           p <- resolveFile d "test.smos"
           writeFile (toFilePath p) mempty
           saveSmosFile emptySmosFile Nothing p
+          -- [allow:HsFileExistenceToctou] Whether this exists is what the test asserts.
           doesFileExist p `shouldReturn` False

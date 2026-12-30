@@ -47,6 +47,7 @@ tests:
     - autodocodec-yaml
     - bytestring
     - containers
+    - genvalidity-bytestring
     - genvalidity-sydtest
     - genvalidity-sydtest-aeson
     - path

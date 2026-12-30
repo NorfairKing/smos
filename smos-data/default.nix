@@ -1,6 +1,6 @@
 { mkDerivation, aeson, aeson-pretty, autodocodec, autodocodec-yaml
 , base, bytestring, containers, deepseq, lib, microlens, path
-, path-io, semver, text, time, tz, unliftio, validity
+, path-io, semver, text, time, tz, unix, unliftio, validity
 , validity-containers, validity-text, validity-time, yaml
 }:
 mkDerivation {
@@ -9,7 +9,7 @@ mkDerivation {
   src = ./.;
   libraryHaskellDepends = [
     aeson aeson-pretty autodocodec autodocodec-yaml base bytestring
-    containers deepseq microlens path path-io semver text time tz
+    containers deepseq microlens path path-io semver text time tz unix
     unliftio validity validity-containers validity-text validity-time
     yaml
   ];

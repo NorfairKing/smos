@@ -15,6 +15,8 @@ module Smos.Data
     readDataVersionsHelpMessage,
     readSmosFile,
     writeSmosFile,
+    writeNewSmosFile,
+    NewFileResult (..),
     SmosFileParseError (..),
     renderSmosFileParseError,
     parseSmosFile,
@@ -68,6 +70,7 @@ import GHC.Generics (Generic)
 import Lens.Micro
 import Path
 import Path.IO
+import Smos.Data.NewFile
 import Smos.Data.Types
 import UnliftIO.IO.File
 
@@ -83,6 +86,10 @@ writeSmosFile :: Path Abs File -> SmosFile -> IO ()
 writeSmosFile fp sf = do
   ensureDir $ parent fp
   writeBinaryFileDurableAtomic (toFilePath fp) (smosFileBS sf)
+
+-- | Write a smos file, but only if there is nothing at its path yet.
+writeNewSmosFile :: Path Abs File -> SmosFile -> IO NewFileResult
+writeNewSmosFile fp sf = writeNewFileWith (\path -> writeSmosFile path sf) fp
 
 parseSmosFile :: ByteString -> Either SmosFileParseError SmosFile
 parseSmosFile = parseWithVersionCheck parseSmosData

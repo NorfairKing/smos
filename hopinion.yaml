@@ -1,4 +1,3 @@
 disabled-rules:
-  - HsFileExistenceToctou
   - HsNoNarrowingConversion
   - HsShowTypeApplication

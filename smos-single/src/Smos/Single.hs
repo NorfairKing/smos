@@ -11,7 +11,6 @@ import Data.Char as Char
 import qualified Data.Text as T
 import Data.Time
 import Path
-import Path.IO
 import Smos.Data
 import Smos.Directory.Resolution
 import Smos.Single.OptParse
@@ -28,13 +27,11 @@ single Settings {..} = do
       <$> case settingsTaskFile of
         Just rp -> pure rp
         Nothing -> deriveFileName settingsTask
-  exists <- doesFileExist path
-  if exists
-    then die $ unwords ["There already exists a file at", fromAbsFile path, "not overwriting"]
-    else do
-      now <- getCurrentTime
-      let smosFile = makeSingleSmosFile now settingsTask
-      writeSmosFile path smosFile
+  now <- getCurrentTime
+  result <- writeNewSmosFile path $ makeSingleSmosFile now settingsTask
+  case result of
+    NewFileResultAlreadyExists -> die $ unwords ["There already exists a file at", fromAbsFile path, "not overwriting"]
+    NewFileResultWritten -> pure ()
 
 deriveFileName :: Header -> IO (Path Rel File)
 deriveFileName h = parseRelFile $ (++ ".smos") $ map go $ T.unpack $ unHeader h

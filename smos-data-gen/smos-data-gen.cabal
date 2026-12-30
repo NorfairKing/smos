@@ -209,6 +209,7 @@ test-suite smos-data-test
       Smos.Data.EncodingSpec
       Smos.Data.FormatSpec
       Smos.Data.GoldenSpec
+      Smos.Data.NewFileSpec
       Smos.Data.SchemaSpec
       Smos.Data.TypesSpec
       Smos.Data.VersionCheckSpec
@@ -227,6 +228,7 @@ test-suite smos-data-test
     , base >=4.9 && <=5
     , bytestring
     , containers
+    , genvalidity-bytestring
     , genvalidity-sydtest
     , genvalidity-sydtest-aeson
     , path

@@ -679,6 +679,7 @@ instance HasParser StartingPath where
 resolveStartingPath :: Path Abs Dir -> FilePath -> IO StartingPath
 resolveStartingPath curDir fp = do
   dir <- resolveDir curDir fp
+  -- [allow:HsFileExistenceToctou] Whether the argument names a directory is what this function finds out.
   dirExists <- doesDirExist dir
   if dirExists
     then pure $ StartingPathDir dir
