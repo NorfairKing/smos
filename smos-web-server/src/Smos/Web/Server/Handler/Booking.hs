@@ -126,7 +126,7 @@ getBookUserSlotR username = do
       untilDay =
         localDay $
           utcToLocalTimeTZ userTimeZone $
-            addUTCTime (fromIntegral bookingSettingsMaximumDaysAhead * nominalDay) now
+            addUTCTime (integerToNominalDiffTime (toInteger bookingSettingsMaximumDaysAhead) * nominalDay) now
 
   withNavBar $ do
     token <- genToken
@@ -146,7 +146,7 @@ chosenSlotForm =
             <$> ireq dayField "utc-day"
             <*> (timeOfDayToTime <$> ireq timeField "utc-time-of-day")
         )
-    <*> ( (* 60) . (fromIntegral :: Int -> NominalDiffTime)
+    <*> ( integerToNominalDiffTime . (* 60)
             <$> ireq intField "duration"
         )
 

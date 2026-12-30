@@ -25,6 +25,7 @@ import Smos.Directory.OptParse
 import Smos.Directory.ShouldPrint
 import Smos.Directory.Streaming
 import Smos.Report.Filter
+import Smos.Report.Time (nominalDiffTimeToDouble)
 import Text.Printf
 
 produceOngoingReport ::
@@ -164,8 +165,8 @@ beginEndPercentageString nowLocal begin end =
         (TimestampDay bd, TimestampDay ed) ->
           printf "% 3d / % 3d" (diffDays today bd) (diffDays ed bd)
         _ ->
-          let r :: Float
+          let r :: Double
               r =
-                realToFrac (diffLocalTime nowLocal (timestampLocalTime begin))
-                  / realToFrac (diffLocalTime (timestampLocalTime end) (timestampLocalTime begin))
+                nominalDiffTimeToDouble (diffLocalTime nowLocal (timestampLocalTime begin))
+                  / nominalDiffTimeToDouble (diffLocalTime (timestampLocalTime end) (timestampLocalTime begin))
            in printf "% 3.f%%" $ 100 * r

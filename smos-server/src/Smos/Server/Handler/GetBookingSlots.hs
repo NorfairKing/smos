@@ -15,6 +15,7 @@ import qualified Data.Set as S
 import Data.Time.Zones
 import Data.Time.Zones.All
 import Data.Word
+import Smos.Data (integerToNominalDiffTime)
 import Smos.Report.Free
 import Smos.Report.Time
 import Smos.Server.Booking (getUserBookingSettings)
@@ -72,7 +73,7 @@ freeReportToBookingSlots slotSize =
 splitSlots :: Word8 -> (LocalTime, NominalDiffTime) -> [(LocalTime, NominalDiffTime)]
 splitSlots slotSize = go
   where
-    chunkSize = fromIntegral slotSize * 60
+    chunkSize = integerToNominalDiffTime (toInteger slotSize * 60)
     go (begin, totalDuration) =
       if totalDuration >= 2 * chunkSize
         then (begin, chunkSize) : go (addLocalTime chunkSize begin, totalDuration - chunkSize)

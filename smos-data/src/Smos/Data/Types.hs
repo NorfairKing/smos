@@ -102,6 +102,8 @@ module Smos.Data.Types
     mkImpreciseLocalTime,
     validateImpreciseLocalTime,
     mkImpreciseTimeOfDay,
+    integerToPico,
+    integerToNominalDiffTime,
     validateImpreciseTimeOfDay,
     parseTZLabel,
     TZLabelParseError (..),
@@ -120,6 +122,7 @@ import Control.Monad
 import Data.Aeson (FromJSON (..), FromJSONKey (..), ToJSON (..), ToJSONKey (..))
 import qualified Data.Aeson as JSON
 import Data.Char as Char
+import Data.Fixed (Pico)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
@@ -997,7 +1000,7 @@ instance HasCodec (Path Rel File) where
 deriving via (AutodocodecYaml (Path Rel File)) instance ToYaml (Path Rel File)
 
 mkImpreciseUTCTime :: UTCTime -> UTCTime
-mkImpreciseUTCTime u = u {utctDayTime = fromIntegral (floor (utctDayTime u) :: Word)}
+mkImpreciseUTCTime u = u {utctDayTime = secondsToDiffTime (floor (utctDayTime u))}
 
 validateImpreciseUTCTime :: UTCTime -> Validation
 validateImpreciseUTCTime = validateImpreciseLocalTime . utcToLocalTime utc
@@ -1011,7 +1014,7 @@ validateImpreciseLocalTime lt =
    in validateImpreciseTimeOfDay tod
 
 mkImpreciseTimeOfDay :: TimeOfDay -> TimeOfDay
-mkImpreciseTimeOfDay tod = tod {todSec = fromIntegral (floor (todSec tod) :: Word)}
+mkImpreciseTimeOfDay tod = tod {todSec = integerToPico (floor (todSec tod))}
 
 validateImpreciseTimeOfDay :: TimeOfDay -> Validation
 validateImpreciseTimeOfDay tod =
@@ -1054,3 +1057,11 @@ renderTZLabel = TE.decodeLatin1 . toTZName
 altEither :: Either a b -> Either a b -> Either a b
 altEither (Right b) _ = Right b
 altEither (Left _) e = e
+
+-- | Loses nothing, because a Pico counts picoseconds in an Integer.
+integerToPico :: Integer -> Pico
+integerToPico = fromInteger
+
+-- | Loses nothing, because a NominalDiffTime counts picoseconds in an Integer.
+integerToNominalDiffTime :: Integer -> NominalDiffTime
+integerToNominalDiffTime = fromInteger

@@ -21,6 +21,7 @@ import Smos.Query.Clock.Types
 import Smos.Query.Commands.Import
 import Smos.Report.Clock
 import Smos.Report.Period
+import Smos.Report.Time (nominalDiffTimeToDouble)
 import Smos.Report.TimeBlock
 import Text.Printf
 
@@ -165,8 +166,8 @@ renderNominalDiffTime fmt ndt =
         DecimalClockResolutionQuarter -> T.pack $ printf "%5.2f" quarters
         DecimalClockResolutionResolution w -> T.pack $ printf (concat ["%5.", show w, "f"]) fractionalHours
   where
-    fractionalHours = realToFrac ndt / (60 * 60) :: Double
-    quarters = fromIntegral (round (fractionalHours * 4) :: Int) / 4 :: Double
+    fractionalHours = nominalDiffTimeToDouble ndt / (60 * 60)
+    quarters = integerToDouble (round (fractionalHours * 4)) / 4
     totalSeconds = round ndt :: Int
     totalMinutes = totalSeconds `div` secondsInAMinute
     totalHours = totalMinutes `div` minutesInAnHour
@@ -178,3 +179,7 @@ renderNominalDiffTime fmt ndt =
 
 sumDiffTimes :: [NominalDiffTime] -> NominalDiffTime
 sumDiffTimes = foldl' (+) 0
+
+-- | Rounds to the nearest double, for showing durations.
+integerToDouble :: Integer -> Double
+integerToDouble = fromInteger

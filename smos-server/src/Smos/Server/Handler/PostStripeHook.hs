@@ -10,6 +10,7 @@ import qualified Data.ByteString.Lazy as LB
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
 import Data.Time.Clock.POSIX
+import Smos.Data (integerToNominalDiffTime)
 import Smos.Server.Handler.Import as Smos
 import StripeClient as Stripe
 
@@ -58,7 +59,7 @@ fullfillSubscription subscription = do
             Just (NonNull end) -> end
             _ -> subscriptionCurrentPeriodEnd subscription
 
-      let end = posixSecondsToUTCTime $ fromIntegral endtime
+      let end = posixSecondsToUTCTime $ integerToNominalDiffTime (toInteger endtime)
       void $
         runDB $
           upsertBy

@@ -276,7 +276,7 @@ genPositiveNominalDiffTime =
   sized $ \s -> do
     -- Integer multipliers, because these represent seconds.
     multiplier <- elements [1, 10, 100, 1000, 10000]
-    base <- realToFrac <$> choose (0, fromIntegral s :: Word)
+    base <- integerToNominalDiffTime <$> choose (0, toInteger s)
     pure (base * multiplier)
 
 instance GenValid LogbookEntry where
@@ -304,7 +304,7 @@ genImpreciseTimeOfDay =
   TimeOfDay
     <$> choose (0, 23)
     <*> choose (0, 59)
-    <*> (fromIntegral <$> (choose (0, 60) :: Gen Int))
+    <*> (integerToPico <$> choose (0, 60))
 
 instance GenValid TZ where
   genValid = tzByLabel <$> genValid

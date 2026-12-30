@@ -26,6 +26,7 @@ import Servant.Server as Servant
 import Servant.Server.Generic
 import Smos.API
 import Smos.CLI.Logging
+import Smos.Report.Time (nominalDiffTimeToDouble)
 import Smos.Server.Constants
 import Smos.Server.Handler
 import Smos.Server.Looper
@@ -103,7 +104,7 @@ serveSmosServer ss@Settings {..} = do
                   begin <- liftIO getCurrentTime
                   looperDefFunc
                   end <- liftIO getCurrentTime
-                  logInfoNS looperDefName $ T.pack (printf "Done, took %.2f seconds" (realToFrac (diffUTCTime end begin) :: Double))
+                  logInfoNS looperDefName $ T.pack (printf "Done, took %.2f seconds" (nominalDiffTimeToDouble (diffUTCTime end begin)))
             flip runReaderT looperEnv $
               runLoopersIgnoreOverrun
                 looperRunner

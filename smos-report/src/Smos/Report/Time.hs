@@ -18,6 +18,7 @@ import Data.Void
 import GHC.Generics (Generic)
 import Numeric.Natural
 import OptEnvConf
+import Smos.Data (integerToNominalDiffTime)
 import Text.Megaparsec
 import Text.Megaparsec.Char
 import Text.Megaparsec.Char.Lexer (decimal)
@@ -100,7 +101,11 @@ timeSeconds =
     TimeYears i -> timeSeconds $ TimeDays (356 * i)
 
 timeNominalDiffTime :: Time -> NominalDiffTime
-timeNominalDiffTime = realToFrac . timeSeconds
+timeNominalDiffTime = integerToNominalDiffTime . toInteger . timeSeconds
+
+-- | Rounds to the nearest double, for showing durations.
+nominalDiffTimeToDouble :: NominalDiffTime -> Double
+nominalDiffTimeToDouble = realToFrac
 
 time :: Text -> Maybe Time
 time = parseMaybe timeP

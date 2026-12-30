@@ -33,15 +33,15 @@ daysSince now t = i
 showDaysSince :: Word -> UTCTime -> UTCTime -> Chunk
 showDaysSince threshold now t = fore color $ chunk $ T.pack $ concat [show i, " days"]
   where
-    th1 = fromIntegral threshold :: Int
-    th2 = floor ((fromIntegral threshold :: Double) / 3 * 2) :: Int
-    th3 = floor ((fromIntegral threshold :: Double) / 3) :: Int
+    th1 = toInteger threshold
+    th2 = th1 * 2 `div` 3
+    th3 = th1 `div` 3
     color
       | i >= th1 = red
       | i >= th2 = yellow
       | i >= th3 = blue
       | otherwise = green
-    i = daysSince now t
+    i = toInteger (daysSince now t)
 
 pathChunk :: Path b t -> Chunk
 pathChunk = chunk . T.pack . toFilePath

@@ -8,4 +8,8 @@ foreign import ccall unsafe "ZSTD_defaultCLevel"
 
 -- | The default compression level supported by the zstd library.
 defaultCLevel :: Int
-defaultCLevel = fromIntegral c_defaultCLevel
+defaultCLevel = cIntToInt c_defaultCLevel
+
+-- | Loses nothing, because a C int is at most as wide as an Int on every platform that GHC supports.
+cIntToInt :: CInt -> Int
+cIntToInt = fromIntegral

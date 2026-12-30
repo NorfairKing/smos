@@ -69,9 +69,13 @@ postBackupRestoreR uuid = withLogin $ \t -> do
 
 prettySize :: Word64 -> String
 prettySize w =
-  let d = fromIntegral w :: Double -- Safe because it is Word64 -> Double and we don't care about precision
+  let d = word64ToDouble w
       kiloBytes = d / 1024
       megaBytes = kiloBytes / 1024
    in if megaBytes >= 1
         then printf "%.2f MiB" megaBytes
         else printf "%.2f KiB" kiloBytes
+
+-- | Rounds to the nearest double, for showing sizes.
+word64ToDouble :: Word64 -> Double
+word64ToDouble = fromIntegral

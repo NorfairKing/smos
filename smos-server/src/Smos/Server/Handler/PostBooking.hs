@@ -314,7 +314,7 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
       )
         { -- "Just" using UTCTime here is valid because there is no recurrence and we use a timezone database.
           eventDateTimeStart = Just $ DateTimeStartDateTime $ DateTimeUTC (floorUTCTime bookingUTCTime),
-          eventDateTimeEndDuration = Just (Right (nominalDiffTimeDuration (fromIntegral bookingDuration * 60))),
+          eventDateTimeEndDuration = Just (Right (nominalDiffTimeDuration (integerToNominalDiffTime (toInteger bookingDuration * 60)))),
           eventClassification = ClassificationPrivate,
           eventCreated = Just (Created (floorUTCTime now)),
           eventDescription = Just $ makeDescription description,

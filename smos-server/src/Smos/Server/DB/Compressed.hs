@@ -47,8 +47,8 @@ decompressByteStringOrErrorMessage c = case decompressByteString c of
   Left err -> TE.encodeUtf8 $ T.pack $ renderDecompressionError err
   Right res -> res
 
--- The fromIntegral is safe because it is Int -> Word64
 compressedSize :: Compressed -> Word64
+-- [allow:HsNoNarrowingConversion] A length is never negative, and every other Int fits in a Word64.
 compressedSize = fromIntegral . SB.length . unCompressed
 
 instance PersistFieldSql Compressed where

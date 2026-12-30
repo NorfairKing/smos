@@ -93,7 +93,7 @@ spec = do
                       3600 -- Backup every hour
                       defaultPeriods
           let b :: Int64 -> Int -> (BackupId, UTCTime)
-              b i h = (toSqlKey i, UTCTime (fromGregorian 2022 05 27) (fromIntegral (h * 3600)))
+              b i h = (toSqlKey i, UTCTime (fromGregorian 2022 05 27) (timeOfDayToTime (TimeOfDay h 0 0)))
           sBackups endState
             `shouldBe` S.fromList
               [ b 0 01,
@@ -113,7 +113,7 @@ spec = do
                       3600 -- Backup every hour
                       defaultPeriods
           let b :: Int64 -> Int -> Int -> Int -> (BackupId, UTCTime)
-              b i m d h = (toSqlKey i, UTCTime (fromGregorian 2022 m d) (fromIntegral (h * 3600)))
+              b i m d h = (toSqlKey i, UTCTime (fromGregorian 2022 m d) (timeOfDayToTime (TimeOfDay h 0 0)))
           sBackups endState
             `shouldBe` S.fromList
               [ b 0000 01 01 01,

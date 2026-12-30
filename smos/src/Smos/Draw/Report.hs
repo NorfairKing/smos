@@ -97,15 +97,15 @@ daysSinceWidgetWithThreshold threshold = daysSinceWidget (floor $ timeNominalDif
 daysSinceWidget :: Word -> UTCTime -> UTCTime -> Widget n
 daysSinceWidget threshold now t = withAttr style $ str $ concat [show i, " days"]
   where
-    th1 = fromIntegral threshold :: Int
-    th2 = floor ((fromIntegral threshold :: Double) / 3 * 2) :: Int
-    th3 = floor ((fromIntegral threshold :: Double) / 3) :: Int
+    th1 = toInteger threshold
+    th2 = th1 * 2 `div` 3
+    th3 = th1 `div` 3
     style
       | i >= th1 = waitingReportLongWait
       | i >= th2 = waitingReportMidWait
       | i >= th3 = waitingReportShortWait
       | otherwise = waitingReportNoWait
-    i = daysSince now t
+    i = toInteger (daysSince now t)
 
 drawOngoingReportCursor :: Select -> OngoingReportCursor -> Drawer
 drawOngoingReportCursor s OngoingReportCursor {..} = do

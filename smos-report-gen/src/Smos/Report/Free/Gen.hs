@@ -5,6 +5,7 @@
 
 module Smos.Report.Free.Gen where
 
+import Data.Fixed (Fixed (..))
 import Data.GenValidity
 import Data.GenValidity.Path ()
 import qualified Data.IntervalMap.Generic.Interval as IGI
@@ -42,8 +43,8 @@ instance GenValid Slot where
 
 genSmallSlot :: Gen Slot
 genSmallSlot = sized $ \s -> do
-  f <- choose (0, fromIntegral s) :: Gen Double
-  let ndt = realToFrac f * nominalDay
+  let picosecondsPerDay = 24 * 60 * 60 * 10 ^ (12 :: Int)
+  ndt <- secondsToNominalDiffTime . MkFixed <$> choose (0, toInteger s * picosecondsPerDay)
   slotBegin <- genValid
   let slotEnd = addLocalTime ndt slotBegin
   pure Slot {..}

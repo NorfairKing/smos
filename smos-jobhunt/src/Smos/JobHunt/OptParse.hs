@@ -226,7 +226,7 @@ parseSendEmailSettings = do
   sendEmailSettingSMTPPort <-
     subSmtp $
       optional $
-        (fromIntegral :: Word16 -> PortNumber)
+        word16ToPortNumber
           <$> setting
             [ help "SMTP server port",
               reader auto,
@@ -312,3 +312,7 @@ parseSettings = do
             metavar "TIME"
           ]
   pure Settings {..}
+
+-- | Every 16-bit number is a port number.
+word16ToPortNumber :: Word16 -> PortNumber
+word16ToPortNumber = fromIntegral

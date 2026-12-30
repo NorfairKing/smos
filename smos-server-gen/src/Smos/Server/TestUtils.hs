@@ -97,8 +97,7 @@ clientEnvSetupFunc :: Http.Manager -> ServerEnv -> SetupFunc ClientEnv
 clientEnvSetupFunc man env = do
   let application = Server.makeServerApp env
   p <- applicationSetupFunc application
-  -- The fromIntegral is safe because it's PortNumber -> Int
-  pure $ mkClientEnv man (BaseUrl Http "127.0.0.1" (fromIntegral p) "")
+  pure $ mkClientEnv man (BaseUrl Http "127.0.0.1" (fromEnum p) "")
 
 serverEnvSetupFunc :: ConnectionPool -> SetupFunc ServerEnv
 serverEnvSetupFunc pool = liftIO $ do

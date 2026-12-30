@@ -21,6 +21,7 @@ import Control.DeepSeq
 import Control.Monad
 import Cursor.Simple.List.NonEmpty
 import Cursor.Types
+import Data.List (genericLength)
 import Data.Validity
 import GHC.Generics (Generic)
 import Lens.Micro
@@ -78,10 +79,10 @@ historyRedo :: History s -> Maybe (History s)
 historyRedo = historyNonEmptyCursorL nonEmptyCursorSelectNext
 
 historyUndoLength :: History s -> Word
-historyUndoLength = fromIntegral . length . nonEmptyCursorPrev . unHistory
+historyUndoLength = genericLength . nonEmptyCursorPrev . unHistory
 
 historyRedoLength :: History s -> Word
-historyRedoLength = fromIntegral . length . nonEmptyCursorNext . unHistory
+historyRedoLength = genericLength . nonEmptyCursorNext . unHistory
 
 -- Nothing if there was nothing to forgot.
 historyForgetLatest :: History s -> Maybe (History s)

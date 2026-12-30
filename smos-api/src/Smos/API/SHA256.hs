@@ -67,7 +67,8 @@ withPeekForeign (fptr, off, len) inner =
     let f off'
           | off' >= len = return 0
           | off' + 8 > len = do
-              let loop w64 i
+              let loop :: Word64 -> Int -> IO Word64
+                  loop w64 i
                     | off' + i >= len = return w64
                     | otherwise = do
                         w8 :: Word8 <- peekByteOff ptr (off + off' + i)

@@ -12,6 +12,7 @@ import qualified Data.Text as T
 import Database.Esqueleto.Experimental as E
 import Database.Persist as DB
 import Database.Persist.Pagination
+import Smos.Data (integerToNominalDiffTime)
 import Smos.Server.Looper.Import
 
 runBackupGarbageCollectorLooper :: Looper ()
@@ -58,10 +59,10 @@ decideBackupsToKeep :: UTCTime -> [(NominalDiffTime, Word)] -> [(BackupId, UTCTi
 decideBackupsToKeep now bigPeriods backups =
   S.unions $
     flip map bigPeriods $ \(bigPeriod, maxBackupsInThisPeriod) ->
-      let smallPeriodSize = bigPeriod / fromIntegral maxBackupsInThisPeriod
+      let smallPeriodSize = bigPeriod / integerToNominalDiffTime (toInteger maxBackupsInThisPeriod)
           smallPeriods =
             map
-              (\i -> addUTCTime (-(fromIntegral i * smallPeriodSize)) now)
+              (\i -> addUTCTime (-(integerToNominalDiffTime (toInteger i) * smallPeriodSize)) now)
               [1 .. maxBackupsInThisPeriod]
        in S.unions $
             flip map smallPeriods $ \smallPeriodBegin ->
