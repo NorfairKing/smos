@@ -76,7 +76,6 @@ tests:
     - path
     - path-io
     - persistent
-    - safe
     - servant
     - servant-client
     - smos-api

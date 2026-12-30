@@ -157,7 +157,6 @@ test-suite smos-server-test
     , path
     , path-io
     , persistent
-    , safe
     , servant
     , servant-client
     , smos-api

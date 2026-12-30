@@ -40,7 +40,7 @@ instance GenValid ContentsMap
 sizedContentsMap :: Int -> Gen ContentsMap
 sizedContentsMap = \case
   0 -> pure CM.empty
-  i -> scale (`div` i) $ go i
+  i -> scale (\s -> fromMaybe 0 (safeDivInt s i)) $ go i
     where
       go = \case
         0 -> pure CM.empty
@@ -53,6 +53,12 @@ sizedContentsMap = \case
                   Nothing -> ins cm
                   Just cm' -> pure cm'
           ins contentsMap
+
+safeDivInt :: Int -> Int -> Maybe Int
+safeDivInt n = \case
+  0 -> Nothing
+  -- [allow:HsNoPartialDivision] The divisor is not zero here.
+  d -> Just $ n `div` d
 
 mapWithNewPath :: ContentsMap -> ByteString -> Gen (Path Rel File, ContentsMap)
 mapWithNewPath = mapWithNewByGen genValid

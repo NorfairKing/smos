@@ -3,16 +3,19 @@
 
 module Smos.Server.Handler.PostBookingSpec (spec) where
 
+import Control.Monad
+import qualified Data.List.NonEmpty as NE
 import qualified Data.Map as M
+import Data.Maybe
 import qualified Data.Set as S
 import Data.Time
 import Data.Time.Zones
 import Data.Time.Zones.All
 import qualified Data.UUID as UUID
 import qualified Data.UUID.Typed as Typed
+import Data.Word
 import ICal
 import qualified Network.HTTP.Types as HTTP
-import Safe
 import Smos.Client
 import Smos.Data.Gen ()
 import Smos.Server.Handler.PostBooking
@@ -45,19 +48,17 @@ spec = do
                 runClientOrDie cenv $ setupInterestingStore token (addBookingSettingsToInterestingStore bookingSettings store)
                 BookingSettings {..} <- testClient cenv $ clientGetBookingSettings registerUsername
                 BookingSlots {..} <- testClient cenv $ clientGetBookingSlots registerUsername duration
-                let ls = M.toList bookingSlots
-                if null ls
-                  then pure () -- Can't choose one if there are none
-                  else case ls `atMay` (fromIntegral (slotChoice :: Word) `mod` length ls) of
-                    Nothing -> pure () -- Can't choose one if there are none
-                    Just (localTime, _) -> do
-                      let booking =
-                            bookingPrototype
-                              { bookingUTCTime = localTimeToUTCTZ (tzByLabel bookingSettingsTimeZone) localTime,
-                                bookingDuration = duration
-                              }
-                      ical <- testClient cenv $ clientPostBooking registerUsername booking
-                      shouldBeValid ical
+                -- Can't choose one if there are none
+                forM_ (NE.nonEmpty (M.toList bookingSlots)) $ \slots -> do
+                  let chosenSlot = listToMaybe $ NE.drop (fromIntegral (slotChoice :: Word16)) (NE.cycle slots)
+                  forM_ chosenSlot $ \(localTime, _) -> do
+                    let booking =
+                          bookingPrototype
+                            { bookingUTCTime = localTimeToUTCTZ (tzByLabel bookingSettingsTimeZone) localTime,
+                              bookingDuration = duration
+                            }
+                    ical <- testClient cenv $ clientPostBooking registerUsername booking
+                    shouldBeValid ical
 
     it "cannot post a booking for a time-slot of the wrong size" $ \cenv ->
       forAllValid $ \store ->
