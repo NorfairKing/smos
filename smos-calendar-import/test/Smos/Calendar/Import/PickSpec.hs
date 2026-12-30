@@ -14,7 +14,7 @@ spec = do
   describe "pickedBusy" $ do
     let eventWith :: Maybe ICal.Status -> ICal.Transparency -> ICal.Event
         eventWith mStatus transparency =
-          (ICal.makeEvent (ICal.UID "test") (ICal.DateTimeStamp (ICal.DateTimeUTC (UTCTime (fromGregorian 1970 01 01) 0))))
+          (ICal.makeEvent (ICal.UID "test") (ICal.DateTimeStamp (ICal.floorUTCTime (UTCTime (fromGregorian 1970 01 01) 0))))
             { ICal.eventStatus = mStatus,
               ICal.eventTransparency = transparency
             }
@@ -61,7 +61,7 @@ spec = do
     -- the decision is recorded here and acted on after reconciliation.
     let eventWith :: Maybe ICal.Status -> Maybe ICal.Description -> ICal.Event
         eventWith mStatus mDescription =
-          (ICal.makeEvent (ICal.UID "test") (ICal.DateTimeStamp (ICal.DateTimeUTC (UTCTime (fromGregorian 1970 01 01) 0))))
+          (ICal.makeEvent (ICal.UID "test") (ICal.DateTimeStamp (ICal.floorUTCTime (UTCTime (fromGregorian 1970 01 01) 0))))
             { ICal.eventStatus = mStatus,
               ICal.eventDescription = mDescription
             }

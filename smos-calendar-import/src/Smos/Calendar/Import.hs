@@ -1,4 +1,5 @@
 {-# LANGUAGE DerivingVia #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 
@@ -98,7 +99,7 @@ processSource Settings {..} today man Source {..} = do
                   show err
                 ]
           pure Nothing
-        Right resp -> runConformLenientLog $ ICal.parseICalendarByteString $ LB.toStrict $ responseBody resp
+        Right resp -> logLenientResult $ parseCalendarsLenient $ LB.toStrict $ responseBody resp
     OriginFile af -> do
       mContents <- liftIO $ forgivingAbsence $ SB.readFile (fromAbsFile af)
       case mContents of
@@ -110,7 +111,7 @@ processSource Settings {..} today man Source {..} = do
                   fromAbsFile af
                 ]
           pure Nothing
-        Just cts -> runConformLenientLog $ ICal.parseICalendarByteString cts
+        Just cts -> logLenientResult $ parseCalendarsLenient cts
   case mCals of
     Nothing -> pure False
     Just cals -> do
@@ -138,6 +139,24 @@ processSource Settings {..} today man Source {..} = do
       let fp = wd </> sourceDestinationFile
       liftIO $ writeSmosFile fp sf
       pure fine
+
+-- | Parse a calendar file, and read a calendar without components as having no
+-- events.
+--
+-- RFC 5545 requires a component, so ical refuses such a calendar, but a calendar
+-- whose last event was removed can look like that, and refusing it would leave the
+-- previously imported events in place.
+--
+-- The error does not say which calendar it is about, so with more than one
+-- calendar it stays an error, because the others may have events.
+parseCalendarsLenient ::
+  SB.ByteString ->
+  Either ICal.ICalParseError (ICal.ICalendar, ICal.Notes ICal.ICalParseFixableError ICal.ICalParseWarning)
+parseCalendarsLenient bytes =
+  case ICal.runConformLenient (ICal.parseICalendarByteString bytes) of
+    Left (ICal.ICalParseErrorCalendar ICal.CalendarParseErrorCalendarWithoutComponents)
+      | T.count "BEGIN:VCALENDAR" (TE.decodeLatin1 bytes) == 1 -> Right ([], ICal.Notes [] [])
+    errOrCalendars -> errOrCalendars
 
 data ProcessConf = ProcessConf
   { processConfDebug :: !Bool,
@@ -182,7 +201,10 @@ processCalendar ProcessConf {..} cal = do
     resolveUnresolvedEvents unresolvedEventGroupEvents
 
 runConformLenientLog :: (Exception ue, Exception fe, Exception w) => ICal.Conform ue fe w a -> LoggingT IO (Maybe a)
-runConformLenientLog func = case ICal.runConformLenient func of
+runConformLenientLog = logLenientResult . ICal.runConformLenient
+
+logLenientResult :: (Exception ue, Exception fe, Exception w) => Either ue (a, ICal.Notes fe w) -> LoggingT IO (Maybe a)
+logLenientResult = \case
   Left err -> do
     logErrorN $
       T.pack $

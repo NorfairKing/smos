@@ -65,6 +65,7 @@ tests:
     - autodocodec
     - autodocodec-yaml
     - bytestring
+    - conformance
     - conformance-gen
     - containers
     - deepseq

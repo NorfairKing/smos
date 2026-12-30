@@ -7,6 +7,7 @@ import Data.Functor.Identity
 import Data.Set (Set)
 import qualified Data.Set as S
 import Data.Time
+import qualified ICal
 import qualified ICal.Recurrence as ICal
 import Smos.Calendar.Import.Event
 import Smos.Calendar.Import.UTCEvent
@@ -39,7 +40,8 @@ resolveUTCEvent resolver UTCEvent {..} = do
 resolveTimestampInUTC :: (Monad m) => (UTCTime -> m TimeZone) -> ICal.Timestamp -> m Timestamp
 resolveTimestampInUTC resolver = \case
   ICal.TimestampDay d -> pure $ TimestampDay d
-  ICal.TimestampLocalTime lt -> pure $ TimestampLocalTime lt
-  ICal.TimestampUTCTime ut -> do
+  ICal.TimestampLocalTime lt -> pure $ TimestampLocalTime $ ICal.toLocalTime lt
+  ICal.TimestampUTCTime wholeUTCTime -> do
+    let ut = ICal.toUTCTime wholeUTCTime
     tz <- resolver ut
     pure $ TimestampLocalTime $ utcToLocalTime tz ut

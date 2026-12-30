@@ -1,0 +1,9 @@
+disabled-rules:
+  - HsFileExistenceToctou
+  - HsNoNarrowingConversion
+  - HsNoPartialDivision
+  - HsShowTypeApplication
+  - HsStrictAccumulator
+  - TestHashableSpecPerWrittenOutHashable
+  - TestMonoidSpecPerWrittenOutMonoid
+  - TestPersistSpecPerPersistField

@@ -26,7 +26,6 @@ import Database.Persist.TH
 import Path
 import Smos.API
 
--- [allow:file:TestJsonSpecPerJsonType] persistent's Template Haskell derives the JSON instances of every table's Key here from the Int64 that its BackendKey wraps, so none of their JSON is ours.
 share
   [mkPersist sqlSettings, mkMigrate "syncClientAutoMigration"]
   [persistLowerCase|

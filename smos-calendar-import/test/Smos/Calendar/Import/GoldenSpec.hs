@@ -7,10 +7,10 @@ where
 
 import Autodocodec
 import Autodocodec.Yaml
+import qualified Conformance
 import Conformance.TestUtils
 import Control.DeepSeq
 import Control.Exception
-import Control.Monad
 import qualified Data.ByteString as SB
 import Data.Set (Set)
 import qualified Data.Yaml.Builder as Yaml
@@ -77,11 +77,12 @@ spec = do
             Just pc -> pure pc
         let parseCalHere p = do
               cts <- SB.readFile (fromAbsFile p)
-              let errOrCal = ICal.runConform $ ICal.parseICalendarByteString cts
+              let errOrCal = parseCalendarsLenient cts
               case errOrCal of
                 Left err -> die $ unlines [concat ["Failed to parse ical file: ", fromAbsFile cp], displayException err]
-                Right (cals, warns) -> do
-                  unless (null warns) $ mapM_ (putStrLn . displayException) warns
+                Right (cals, notes) -> do
+                  mapM_ (putStrLn . displayException) (Conformance.notesFixableErrors notes)
+                  mapM_ (putStrLn . displayException) (Conformance.notesWarnings notes)
                   case cals of
                     [] -> die "Expected at least one calendar, got 0"
                     [cal] -> pure cal

@@ -248,10 +248,10 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
   let mUserURI = parseURIReference $ concat ["mailto:", T.unpack bookingSettingsEmailAddress]
       mUserCalAddress = CalAddress <$> mUserURI
 
-      userCommonName = CommonName (QuotedParam bookingSettingsName)
+      userCommonName = CommonName (ParamValueQuoted bookingSettingsName)
       mClientURI = parseURIReference $ concat ["mailto:", T.unpack bookingClientEmailAddress]
       mClientCalAddress = CalAddress <$> mClientURI
-      clientCommonName = CommonName (QuotedParam bookingClientName)
+      clientCommonName = CommonName (ParamValueQuoted bookingClientName)
 
       simplifyName = concatMap $ \case
         ' ' -> []
@@ -310,13 +310,13 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
                   ]
    in ( makeEvent
           (ICal.UID $ uuidText uuid)
-          (DateTimeStamp (DateTimeUTC now))
+          (DateTimeStamp (floorUTCTime now))
       )
         { -- "Just" using UTCTime here is valid because there is no recurrence and we use a timezone database.
-          eventDateTimeStart = Just $ DateTimeStartDateTime $ DateTimeUTC bookingUTCTime,
+          eventDateTimeStart = Just $ DateTimeStartDateTime $ DateTimeUTC (floorUTCTime bookingUTCTime),
           eventDateTimeEndDuration = Just (Right (nominalDiffTimeDuration (fromIntegral bookingDuration * 60))),
           eventClassification = ClassificationPrivate,
-          eventCreated = Just (Created now),
+          eventCreated = Just (Created (floorUTCTime now)),
           eventDescription = Just $ makeDescription description,
           eventLocation = makeLocation . T.pack . show <$> mJitsiLink,
           eventOrganizer =
@@ -360,7 +360,7 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
                     ICal.AlarmTriggerRelationshipStart
                     ( ICal.DurationTime
                         ( ICal.DurTime
-                            { durTimeSign = ICal.Negative,
+                            { durTimeSign = ICal.SignNegative,
                               durTimeHour = 0,
                               durTimeMinute = 15,
                               durTimeSecond = 0
@@ -374,7 +374,7 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
                     ICal.AlarmTriggerRelationshipStart
                     ( ICal.DurationTime
                         ( ICal.DurTime
-                            { durTimeSign = ICal.Negative,
+                            { durTimeSign = ICal.SignNegative,
                               durTimeHour = 0,
                               durTimeMinute = 5,
                               durTimeSecond = 0

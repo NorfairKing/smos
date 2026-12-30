@@ -145,12 +145,12 @@ instance HasCodec ICal.Timestamp where
     where
       f = \case
         Left d -> ICal.TimestampDay d
-        Right (Left lt) -> ICal.TimestampLocalTime lt
-        Right (Right ut) -> ICal.TimestampUTCTime ut
+        Right (Left lt) -> ICal.TimestampLocalTime (ICal.floorLocalTime lt)
+        Right (Right ut) -> ICal.TimestampUTCTime (ICal.floorUTCTime ut)
       g = \case
         ICal.TimestampDay d -> Left d
-        ICal.TimestampLocalTime lt -> Right (Left lt)
-        ICal.TimestampUTCTime ut -> Right (Right ut)
+        ICal.TimestampLocalTime lt -> Right (Left (ICal.toLocalTime lt))
+        ICal.TimestampUTCTime ut -> Right (Right (ICal.toUTCTime ut))
       dayCodec = timeCodec "Day %F"
       localTimeCodec = timeCodec "Local %F %T"
       utctimeCodec = timeCodec "UTC %F %T"

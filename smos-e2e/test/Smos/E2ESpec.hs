@@ -199,7 +199,6 @@ spec = do
   let makeTestcase :: Path Rel File -> Spec
       makeTestcase rf = sequential $ -- Because otherwise it segfaults (?!)
         it (fromRelFile rf) $ do
-          -- [allow:HsOptEnvConfOnly] This reads a test scenario, not settings.
           gtc@ScenarioTestCase {..} <- decodeFileThrow (fromRelFile rf)
           run <- runCommandsOn gtc
           shouldBeValid gtc

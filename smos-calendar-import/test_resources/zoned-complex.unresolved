@@ -1,4 +1,3 @@
 - summary: Summary
   events:
   - dtstart: "DTSTART;TZID=America/New_York:19960918T143000\r\n"
-    dtend: "DTEND;TZID=America/New_York:19960918T143000\r\n"

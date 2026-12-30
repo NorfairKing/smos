@@ -68,15 +68,6 @@ extra-source-files:
     test_resources/duration.unresolved
     test_resources/duration.utcevents
     test_resources/duration.zones
-    test_resources/empty.config
-    test_resources/empty.events
-    test_resources/empty.ics
-    test_resources/empty.parsed
-    test_resources/empty.recurring
-    test_resources/empty.smos
-    test_resources/empty.unresolved
-    test_resources/empty.utcevents
-    test_resources/empty.zones
     test_resources/example.config
     test_resources/example.events
     test_resources/example.ics
@@ -308,6 +299,7 @@ test-suite smos-calendar-import-test
       Smos.Calendar.Import.StaticSpec
       Smos.Calendar.Import.UnresolvedEvent.Gen
       Smos.Calendar.Import.UnresolvedEventSpec
+      Smos.Calendar.ImportSpec
       Paths_smos_calendar_import
   hs-source-dirs:
       test
@@ -321,6 +313,7 @@ test-suite smos-calendar-import-test
     , autodocodec-yaml
     , base
     , bytestring
+    , conformance
     , conformance-gen
     , containers
     , deepseq
