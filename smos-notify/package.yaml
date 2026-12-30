@@ -37,6 +37,8 @@ library:
     - smos-directory
     - text
     - time
+    - validity
+    - validity-path
 
 executables:
   smos-notify:
@@ -56,6 +58,11 @@ tests:
     - -with-rtsopts=-N
     - -Wall
     dependencies:
+    - genvalidity
+    - genvalidity-path
+    - genvalidity-sydtest
+    - genvalidity-sydtest-hashable
     - sydtest
+    - smos-data-gen
     - smos-notify
     - opt-env-conf-test

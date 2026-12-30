@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
@@ -14,8 +15,11 @@ import Data.Maybe
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Time
+import Data.Validity
+import Data.Validity.Path ()
 import Database.Persist
 import Database.Persist.Sqlite
+import GHC.Generics (Generic)
 import Path
 import Path.IO
 import Paths_smos_notify
@@ -90,7 +94,9 @@ data NotificationEvent
       !(Maybe Contents)
       !TimestampName
       !Timestamp
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity NotificationEvent
 
 instance Hashable NotificationEvent where
   hashWithSalt salt = \case

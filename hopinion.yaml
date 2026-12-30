@@ -4,6 +4,5 @@ disabled-rules:
   - HsNoPartialDivision
   - HsShowTypeApplication
   - HsStrictAccumulator
-  - TestHashableSpecPerWrittenOutHashable
   - TestMonoidSpecPerWrittenOutMonoid
   - TestPersistSpecPerPersistField
