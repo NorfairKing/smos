@@ -70,6 +70,8 @@ library:
   - typed-uuid
   - tz
   - unliftio
+  - validity
+  - validity-bytestring
   - unliftio
   - wai
   - wai-extra

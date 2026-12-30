@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DerivingStrategies #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 
@@ -9,11 +10,16 @@ where
 
 import Crypto.Hash.SHA256 as SHA256
 import Data.ByteString (ByteString)
+import Data.Validity
+import Data.Validity.ByteString ()
 import Database.Persist.Sql (PersistField, PersistFieldSql)
+import GHC.Generics (Generic)
 
 newtype CASHash = CASHash {unCASHash :: ByteString}
-  deriving (Show, Eq)
+  deriving stock (Show, Eq, Generic)
   deriving newtype (PersistField, PersistFieldSql)
+
+instance Validity CASHash
 
 hashContents :: ByteString -> CASHash
 hashContents chunk = CASHash $ SHA256.hash chunk

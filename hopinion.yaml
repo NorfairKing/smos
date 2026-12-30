@@ -4,4 +4,3 @@ disabled-rules:
   - HsShowTypeApplication
   - HsStrictAccumulator
   - TestMonoidSpecPerWrittenOutMonoid
-  - TestPersistSpecPerPersistField

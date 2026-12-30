@@ -44,6 +44,7 @@ tests:
     - dirforest
     - genvalidity-sydtest
     - genvalidity-sydtest-aeson
+    - genvalidity-sydtest-persistent
     - mergeful
     - path
     - semver

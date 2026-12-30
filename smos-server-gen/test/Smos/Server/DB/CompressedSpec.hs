@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Server.DB.CompressedSpec (spec) where
 
@@ -7,11 +8,15 @@ import Control.Monad
 import qualified Data.ByteString as SB
 import Data.GenValidity.ByteString ()
 import Smos.Server.DB.Compressed
+import Smos.Server.DB.Gen ()
 import Test.Syd
 import Test.Syd.Validity
+import Test.Syd.Validity.Persist
 
 spec :: Spec
 spec = do
+  genValidSpec @Compressed
+  persistSpec @Compressed
   describe "Compressed" $ do
     let goldenFile i = concat ["test_resources/compressed/hello-world-", show i, ".dat"]
     let levels = [1 .. maxCLevel]

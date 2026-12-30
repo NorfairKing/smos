@@ -22,6 +22,8 @@ library:
   - containers
   - deepseq
   - dirforest
+  - genvalidity
+  - genvalidity-bytestring
   - genvalidity-sydtest
   - http-client
   - http-client-tls
@@ -67,6 +69,7 @@ tests:
     - genvalidity-bytestring
     - genvalidity-persistent
     - genvalidity-sydtest
+    - genvalidity-sydtest-persistent
     - genvalidity-time
     - http-types
     - ical

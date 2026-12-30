@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE LambdaCase #-}
@@ -10,14 +11,19 @@ import qualified Data.ByteString as SB
 import Data.Proxy
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
+import Data.Validity
+import Data.Validity.ByteString ()
 import Data.Word
 import qualified Database.Esqueleto.Experimental as E
 import Database.Persist
 import Database.Persist.Sql
+import GHC.Generics (Generic)
 
 newtype Compressed = Compressed {unCompressed :: ByteString}
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
   deriving (E.SqlString)
+
+instance Validity Compressed
 
 compressByteString :: Int -> ByteString -> Compressed
 compressByteString level = Compressed . Zstd.compress level

@@ -45,6 +45,7 @@ extra-source-files:
 
 library
   exposed-modules:
+      Smos.Server.DB.Gen
       Smos.Server.E2E
       Smos.Server.E2E.LoginSpec
       Smos.Server.E2E.MonetisationSpec
@@ -64,6 +65,8 @@ library
     , containers
     , deepseq
     , dirforest
+    , genvalidity
+    , genvalidity-bytestring
     , genvalidity-sydtest
     , http-client
     , http-client-tls
@@ -107,6 +110,7 @@ test-suite smos-server-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
+      Smos.Server.DB.CASHashSpec
       Smos.Server.DB.CompressedSpec
       Smos.Server.DBSpec
       Smos.Server.Handler.DeleteBackupSpec
@@ -148,6 +152,7 @@ test-suite smos-server-test
     , genvalidity-bytestring
     , genvalidity-persistent
     , genvalidity-sydtest
+    , genvalidity-sydtest-persistent
     , genvalidity-time
     , http-types
     , ical

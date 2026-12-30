@@ -2,11 +2,14 @@
 
 module Smos.APISpec (spec) where
 
+import Data.UUID.Typed (UUID)
+import Path
 import Smos.API
 import Smos.API.Gen ()
 import Test.Syd
 import Test.Syd.Validity
 import Test.Syd.Validity.Aeson
+import Test.Syd.Validity.Persist
 
 spec :: Spec
 spec = do
@@ -42,3 +45,5 @@ spec = do
   genValidSpec @InitiateStripeCheckoutSession
   genValidSpec @InitiatedCheckoutSession
   genValidSpec @BookingSlots
+  persistSpec @(Path Rel File)
+  persistSpec @(UUID SyncServer)

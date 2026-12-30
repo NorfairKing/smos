@@ -96,6 +96,7 @@ test-suite smos-api-test
     , dirforest
     , genvalidity-sydtest
     , genvalidity-sydtest-aeson
+    , genvalidity-sydtest-persistent
     , mergeful
     , path
     , semver
