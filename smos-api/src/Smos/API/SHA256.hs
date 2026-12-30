@@ -2,6 +2,7 @@
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeApplications #-}
 
 -- Most of this code came from the 'pantry' package:
 --
@@ -93,7 +94,7 @@ instance PersistFieldSql SHA256 where
 fromDigest :: Hash.Digest Hash.SHA256 -> SHA256
 fromDigest digest =
   case toStaticExact (Data.ByteArray.convert digest :: ByteString) of
-    Left e -> error $ concat ["Impossible failure in fromDigest: ", show (digest, e)]
+    Left e -> error $ concat ["Impossible failure in fromDigest: ", show @(Hash.Digest Hash.SHA256, StaticBytesException) (digest, e)]
     Right x -> SHA256 x
 
 -- | Convert a 'SHA256' into a raw binary representation.
@@ -184,5 +185,5 @@ fromStatic ::
   dbytes
 fromStatic = fromWordsD (lengthS (Nothing :: Maybe sbytes)) . flip toWordsS []
 
-tshow :: (Show a) => a -> Text
-tshow = T.pack . show
+tshow :: forall a. (Show a) => a -> Text
+tshow = T.pack . show @a

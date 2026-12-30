@@ -1,4 +1,5 @@
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Scheduler.Commands.Sample (sample) where
 
@@ -38,7 +39,7 @@ sample Settings {..} templateFile mdpt = runFilteredLogger settingsLogLevel $ do
             renderTemplateAndPath = (,) <$> renderTemplate template <*> traverse renderDestinationPathTemplate mdpt
         errOrRendered <- liftIO $ runRenderNow renderTemplateAndPath
         case errOrRendered of
-          Left errs -> liftIO $ die $ unlines $ "Error while rendering template: " : map show (NE.toList errs)
+          Left errs -> liftIO $ die $ unlines $ "Error while rendering template: " : map (show @RenderError) (NE.toList errs)
           Right (rendered, mDestinationPath) -> case mDestinationPath of
             Nothing -> liftIO $ SB.putStr $ smosFileBS rendered
             Just destinationRelativePath -> do

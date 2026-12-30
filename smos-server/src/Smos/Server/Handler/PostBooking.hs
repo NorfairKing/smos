@@ -4,6 +4,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE TemplateHaskell #-}
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -Wno-unused-pattern-binds #-}
 
 module Smos.Server.Handler.PostBooking
@@ -35,6 +36,7 @@ import Network.HTTP.Client as HTTP
 import Network.HTTP.Types as HTTP
 import Network.Mail.Mime
 import Network.URI
+import qualified Network.URI as Network (URI)
 import Smos.Data
 import Smos.Server.Booking (getUserBookingSettings)
 import Smos.Server.Handler.GetBookingSlots
@@ -73,18 +75,18 @@ sendBookingEmail bookingSettings@BookingSettings {..} booking@Booking {..} ical 
         T.pack $
           unwords
             [ "Not sending booking email because no send address has been configured from",
-              show bookingClientEmailAddress,
+              show @Text bookingClientEmailAddress,
               "to",
-              show bookingSettingsEmailAddress
+              show @Text bookingSettingsEmailAddress
             ]
     Just sendEmailAddress -> do
       logInfoN $
         T.pack $
           unwords
             [ "Sending booking email from",
-              show bookingClientEmailAddress,
+              show @Text bookingClientEmailAddress,
               "to",
-              show bookingSettingsEmailAddress
+              show @Text bookingSettingsEmailAddress
             ]
 
       let mail = makeBookingEmail sendEmailAddress bookingSettings booking ical
@@ -152,7 +154,7 @@ runAWS request = do
 
   let shouldRetry = \case
         Left awsError -> do
-          logWarnN $ T.pack $ unlines ["Failed to contact AWS:", show awsError]
+          logWarnN $ T.pack $ unlines ["Failed to contact AWS:", show @AWS.Error awsError]
           case awsError of
             AWS.TransportError exception -> pure $ shouldRetryHttpException exception
             AWS.SerializeError _ -> pure False
@@ -304,7 +306,7 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
                       formatTime defaultTimeLocale "%A %F %H:%M" $ utcToLocalTimeTZ (tzByLabel bookingClientTimeZone) bookingUTCTime
                     ],
                     [T.unpack extraInfo | extraInfo <- maybeToList bookingExtraInfo],
-                    [ unwords ["Meeting link:", show uri]
+                    [ unwords ["Meeting link:", show @Network.URI uri]
                     | uri <- maybeToList mJitsiLink
                     ]
                   ]
@@ -318,7 +320,7 @@ makeICALEvent now uuid BookingSettings {..} Booking {..} =
           eventClassification = ClassificationPrivate,
           eventCreated = Just (Created (floorUTCTime now)),
           eventDescription = Just $ makeDescription description,
-          eventLocation = makeLocation . T.pack . show <$> mJitsiLink,
+          eventLocation = makeLocation . T.pack . show @Network.URI <$> mJitsiLink,
           eventOrganizer =
             ( \clientCalAddress ->
                 ( (makeOrganizer clientCalAddress)

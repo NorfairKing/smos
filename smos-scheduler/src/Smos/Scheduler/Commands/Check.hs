@@ -1,6 +1,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Scheduler.Commands.Check (check) where
 
@@ -66,7 +67,7 @@ renderScheduleError = \case
         [ "Error while rendering template:",
           fromAbsFile f
         ]
-        : map show (NE.toList errs)
+        : map (show @RenderError) (NE.toList errs)
 
 emitScheduleError :: ScheduleError -> Check ()
 emitScheduleError = tell . pure

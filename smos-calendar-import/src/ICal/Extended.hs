@@ -10,6 +10,7 @@
 module ICal.Extended where
 
 import Autodocodec
+import qualified Conformance
 import Control.Arrow (left)
 import Control.Exception
 import Data.Aeson (FromJSON, FromJSONKey (..), FromJSONKeyFunction (..), ToJSON, ToJSONKey (..))
@@ -54,7 +55,7 @@ instance HasCodec ICal.TimeZone where
 componentCodec :: (ICal.IsComponent component) => JSONCodec component
 componentCodec = bimapCodec to from codec
   where
-    to = left show . fmap fst . ICal.runConform . ICal.parseComponentFromText
+    to = left (show @(Conformance.HaltReason ICal.ICalParseError ICal.ICalParseFixableError)) . fmap fst . ICal.runConform . ICal.parseComponentFromText
 
     from = ICal.renderComponentText
 

@@ -96,7 +96,7 @@ handleScheduleItem dc rh nowLocal sn si = do
                   [ "Not activating",
                     displayName,
                     "because it should not be activated before",
-                    show timeToActivate
+                    show @LocalTime timeToActivate
                   ]
             pure Nothing
           else activateImmediately
@@ -120,7 +120,7 @@ handleScheduleItem dc rh nowLocal sn si = do
                   [ "Not activating",
                     displayName,
                     "because it should not be activated before",
-                    show timeToActivate
+                    show @LocalTime timeToActivate
                   ]
             pure Nothing
           else activateAsIfAt timeToActivate

@@ -2,6 +2,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Actions.Convenience
   ( allConveniencePlainActions,
@@ -255,7 +256,7 @@ convCopyContentsToClipboard = do
                     SB.writeFile (fromAbsFile tfile) (TE.encodeUtf8 (unContents cts))
                     rawSystem (fromAbsFile xclipExecutable) ["-in", "-selection", "clipboard", fromAbsFile tfile]
                 case exitCode of
-                  ExitFailure c -> addErrorMessage $ T.pack $ unwords ["xclip failed with exit code:", show c]
+                  ExitFailure c -> addErrorMessage $ T.pack $ unwords ["xclip failed with exit code:", show @Int c]
                   ExitSuccess -> pure ()
           pure ec,
       actionDescription = "Copy the contents of the selected entry to the system clipboard"

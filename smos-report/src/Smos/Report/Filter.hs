@@ -9,6 +9,7 @@
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE StandaloneDeriving #-}
+{-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE TypeFamilies #-}
 
 module Smos.Report.Filter where
@@ -216,7 +217,7 @@ type PP = Parsec [Part] ()
 part :: (Monad m) => (Part -> Bool) -> ParsecT [Part] u m Part
 part func = tokenPrim showPart nextPos testPart
   where
-    showPart = show
+    showPart = show @Part
     testPart x =
       if func x
         then Just x
@@ -572,7 +573,7 @@ renderFilterArgumentParseError = \case
   FilterArgumentParseErrorBool _ -> "Invalid bool"
   FilterArgumentParseErrorWord _ -> "Invalid word"
   FilterArgumentParseErrorComparison err -> renderComparisonParseError err
-  FilterArgumentParseErrorRelFile t -> show (InvalidRelFile (T.unpack t))
+  FilterArgumentParseErrorRelFile t -> show @PathException (InvalidRelFile (T.unpack t))
   FilterArgumentParseErrorInvalid err -> renderValidationChains err
   FilterArgumentParseErrorTimestamp err -> renderTimeParseError err
   FilterArgumentParseErrorTime err -> MP.errorBundlePretty err
@@ -581,7 +582,7 @@ parseArgumentPiece :: (FilterArgument a) => Piece -> Either FilterArgumentParseE
 parseArgumentPiece = parseArgument . unPiece
 
 instance FilterArgument Bool where
-  renderArgument = T.pack . show
+  renderArgument = T.pack . show @Bool
   parseArgument =
     \case
       "true" -> pure True
@@ -591,7 +592,7 @@ instance FilterArgument Bool where
       t -> Left $ FilterArgumentParseErrorBool t
 
 instance FilterArgument Word where
-  renderArgument = T.pack . show
+  renderArgument = T.pack . show @Word
   parseArgument t = maybe (Left $ FilterArgumentParseErrorWord t) Right $ readMaybe $ T.unpack t
 
 instance FilterArgument Comparison where
@@ -955,8 +956,8 @@ data FilterParseError
 prettyFilterParseError :: FilterParseError -> Text
 prettyFilterParseError =
   \case
-    FilterParseErrorTokenisation pe -> T.pack $ show pe
-    FilterParseErrorParsing pe -> T.pack $ show pe
+    FilterParseErrorTokenisation pe -> T.pack $ show @ParseError pe
+    FilterParseErrorParsing pe -> T.pack $ show @ParseError pe
     FilterParseErrorTypeChecking te -> prettyFilterTypeError te
 
 parseEntryFilter :: Text -> Either FilterParseError EntryFilter
@@ -986,30 +987,30 @@ prettyFilterTypeError =
     FilterTypeErrorFTEPieceExpected ast ->
       unlines
         [ "Expected a piece, but got a different AST instead: ",
-          ppShow ast
+          ppShow @Ast ast
         ]
     FilterTypeErrorFTEUnOpExpected ast ->
       unlines
         [ "Expected a unary operation, but got a different AST instead: ",
-          ppShow ast
+          ppShow @Ast ast
         ]
     FilterTypeErrorFTEKeyWordExpected piece ->
       unlines
         [ "Expected a keyword, but this piece failed to parse as one:",
-          ppShow piece
+          ppShow @Piece piece
         ]
     FilterTypeErrorFTEThisKeyWordExpected expected actual ->
       unlines $
         concat
           [ ["Expected one of these keywords:"],
-            map ppShow expected,
-            ["but got this one instead:", ppShow actual]
+            map (ppShow @KeyWord) expected,
+            ["but got this one instead:", ppShow @KeyWord actual]
           ]
     FilterTypeErrorFTEArgumentExpected piece err ->
       unlines
         [ unwords
             [ "Expected an argument, but this piece failed to parse as one:",
-              ppShow piece
+              ppShow @Piece piece
             ],
           renderFilterArgumentParseError err
         ]

@@ -4,6 +4,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Sync.Client.OptParse
   ( Instructions (..),
@@ -190,7 +191,7 @@ instance HasParser IgnoreFiles where
                     "nothing" -> pure IgnoreFilesNothing
                     "no" -> pure IgnoreFilesNothing
                     "hidden" -> pure IgnoreFilesHidden
-                    s -> Left $ unwords ["Unknown value for which files to ignore:", show s, "Expected one of: no, nothing, hidden."],
+                    s -> Left $ unwords ["Unknown value for which files to ignore:", show @String s, "Expected one of: no, nothing, hidden."],
                 env "IGNORE_FILES",
                 metavar "IGNORE_FILES",
                 example "no",
@@ -238,7 +239,7 @@ instance HasParser EmptyDirs where
               eitherReader $ \case
                 "remove" -> pure EmptyDirsRemove
                 "keep" -> pure EmptyDirsKeep
-                s -> Left $ unwords ["Unknown value for what to do with empty directories:", show s, "Expected one of: remove, keep."],
+                s -> Left $ unwords ["Unknown value for what to do with empty directories:", show @String s, "Expected one of: remove, keep."],
             env "EMPTY_DIRS",
             metavar "EMPTY_DIR"
           ],

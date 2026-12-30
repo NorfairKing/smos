@@ -1,10 +1,12 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Server.Looper.AutoBackup (runAutoBackupLooper) where
 
 import Conduit
 import qualified Data.Conduit.Combinators as C
+import Data.Int (Int64)
 import qualified Data.Text as T
 import Database.Persist.Pagination
 import Smos.Server.Backup
@@ -34,7 +36,7 @@ checkIfElligible (Entity uid User {..}) = do
         T.pack $
           unwords
             [ "Not performing backup for user",
-              show (fromSqlKey uid),
+              show @Int64 (fromSqlKey uid),
               "because it hasn't been used since the last backup."
             ]
       pure False
@@ -45,7 +47,7 @@ autoBackupForUser uid = do
     T.pack $
       unwords
         [ "Performing backup for user",
-          show (fromSqlKey uid)
+          show @Int64 (fromSqlKey uid)
         ]
   compressionLevel <- asks looperEnvCompressionLevel
   void $ looperDB $ doBackupForUser compressionLevel uid

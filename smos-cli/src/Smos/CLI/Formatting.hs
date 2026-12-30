@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.CLI.Formatting where
 
@@ -31,7 +32,7 @@ daysSince now t = i
     diffInDays t1 t2 = floor $ diffUTCTime t1 t2 / nominalDay
 
 showDaysSince :: Word -> UTCTime -> UTCTime -> Chunk
-showDaysSince threshold now t = fore color $ chunk $ T.pack $ concat [show i, " days"]
+showDaysSince threshold now t = fore color $ chunk $ T.pack $ concat [show @Integer i, " days"]
   where
     th1 = toInteger threshold
     th2 = th1 * 2 `div` 3
@@ -105,7 +106,7 @@ tagChunk :: Tag -> Chunk
 tagChunk = fore cyan . chunk . unTag
 
 intChunk :: Int -> Chunk
-intChunk = chunk . T.pack . show
+intChunk = chunk . T.pack . show @Int
 
 orange :: Colour
 orange = color256 214

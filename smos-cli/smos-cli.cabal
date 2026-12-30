@@ -33,6 +33,7 @@ library
     , http-client
     , http-types
     , monad-logger
+    , network-uri
     , opt-env-conf
     , path
     , path-io

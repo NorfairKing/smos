@@ -1,4 +1,5 @@
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Server.Booking (getUserBookingSettings, bookingFilePath) where
 
@@ -20,7 +21,7 @@ getUserBookingSettings uid = do
           T.pack $
             unlines
               [ "Found a booking config, but could not parse it:",
-                show err
+                show @Yaml.ParseException err
               ]
         pure Nothing
       Right bs -> pure $ Just bs

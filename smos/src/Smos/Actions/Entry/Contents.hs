@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Actions.Entry.Contents
   ( allContentsPlainActions,
@@ -238,8 +239,8 @@ contentsEditorIntegration computeEditor = requireUnsandboxed $ do
             addErrorMessage $
               T.pack $
                 unlines
-                  [ unwords ["Editor", show editor],
-                    unwords ["failed with exit code", show errCode]
+                  [ unwords ["Editor", show @String editor],
+                    unwords ["failed with exit code", show @Int errCode]
                   ]
             pure ec
           ExitSuccess -> do

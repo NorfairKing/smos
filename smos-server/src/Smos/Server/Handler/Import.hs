@@ -1,6 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Server.Handler.Import
   ( module X,
@@ -44,7 +45,7 @@ withUsernameId username func = do
   case mu of
     Nothing -> throwError err404
     Just (Entity uid _) -> do
-      logInfoN $ T.unwords ["Succesfully authenticated user", T.pack (show (unUsername username))]
+      logInfoN $ T.unwords ["Succesfully authenticated user", T.pack (show @Text (unUsername username))]
       now <- liftIO getCurrentTime
       runDB $ update uid [UserLastUse =. Just now]
       func uid

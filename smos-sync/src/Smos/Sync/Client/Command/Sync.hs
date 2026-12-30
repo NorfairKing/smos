@@ -4,6 +4,7 @@
 {-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE TypeOperators #-}
 
 module Smos.Sync.Client.Command.Sync
@@ -453,8 +454,8 @@ logDebugJsonData :: (ToJSON a) => Text -> a -> C ()
 logDebugJsonData name a =
   logDebugN $ T.unwords [T.pack (concat [T.unpack name, ":"]), TE.decodeUtf8 $ LB.toStrict $ encodePretty a]
 
-logDebugData :: (Show a, MonadLogger m) => Text -> a -> m ()
-logDebugData name a = logDebugN $ T.unwords [T.pack (concat [T.unpack name, ":"]), T.pack $ ppShow a]
+logDebugData :: forall a m. (Show a, MonadLogger m) => Text -> a -> m ()
+logDebugData name a = logDebugN $ T.unwords [T.pack (concat [T.unpack name, ":"]), T.pack $ ppShow @a a]
 
 readServerUUID :: Path Abs File -> IO (Maybe ServerUUID)
 readServerUUID p = do
@@ -496,5 +497,5 @@ removeEmptyDirs contentsDir = do
     case (fs, ds) of
       ([], []) -> do
         removeDir dir
-        logInfoN $ T.pack $ unwords ["Removing empty directory:", show dir]
+        logInfoN $ T.pack $ unwords ["Removing empty directory:", show @(Path Abs Dir) dir]
       _ -> pure ()

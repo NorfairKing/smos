@@ -4,6 +4,7 @@
 {-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Draw
   ( smosDraw,
@@ -452,7 +453,7 @@ completedForestNumbersWidget edc =
   let es@EntryStats {..} = goF (unEntryDrawContext edc)
    in if es == mempty
         then Nothing
-        else Just $ str $ bracketed $ concat [show entryStatsDone, "/", show entryStatsTotal]
+        else Just $ str $ bracketed $ concat [show @Word entryStatsDone, "/", show @Word entryStatsTotal]
   where
     countDone :: Maybe TodoState -> Word
     countDone = \case
@@ -510,12 +511,12 @@ collapsedForestNumbersWidget tc edc =
                 [ "+++",
                   bracketed $
                     if direct == legacy
-                      then show direct
+                      then show @Word direct
                       else
                         concat
-                          [ show $ entryDrawContextDirectChildren edc,
+                          [ show @Word $ entryDrawContextDirectChildren edc,
                             "|",
-                            show $ entryDrawContextLegacy edc
+                            show @Word $ entryDrawContextLegacy edc
                           ]
                 ]
 

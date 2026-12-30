@@ -3,6 +3,7 @@
 {-# LANGUAGE GADTs #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -fno-warn-orphans #-}
 
 module Smos.Client
@@ -42,6 +43,7 @@ import Path
 import Servant.API.Generic
 import Servant.Auth.Client
 import Servant.Auth.Server
+import Servant.Client.Core (RequestF)
 import Servant.Client.Generic
 import Servant.Client.Streaming
 import Smos.API as X
@@ -127,15 +129,15 @@ withClientVersionCheck cenv func = do
                   case err of
                     FailureResponse req resp ->
                       [ "Something went wrong with this request:",
-                        ppShow req,
+                        ppShow @(RequestF () (BaseUrl, ByteString)) req,
                         "Failure response:",
-                        ppShow resp
+                        ppShow @Response resp
                       ]
                     ConnectionError e ->
                       [ "There was a problem with the connection, no response received:",
                         displayException e
                       ]
-                    e -> ["Unknown problem:", ppShow e]
+                    e -> ["Unknown problem:", ppShow @ClientError e]
        in case err of
             FailureResponse _ resp ->
               -- API version 0.0.0, before we had the version check endpoint,
@@ -303,5 +305,5 @@ runClient = flip runClientM
 
 runClientOrDie :: ClientEnv -> ClientM a -> IO a
 runClientOrDie cenv func = withClientM func cenv $ \case
-  Left err -> liftIO $ die $ show err
+  Left err -> liftIO $ die $ show @ClientError err
   Right resp -> pure resp

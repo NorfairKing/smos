@@ -3,6 +3,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE StandaloneDeriving #-}
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -fno-warn-orphans #-}
 
 module Smos.Keys
@@ -85,9 +86,9 @@ renderKey :: Key -> Text
 renderKey = \case
   (KChar '\t') -> "<tab>"
   (KChar ' ') -> "<space>"
-  (KFun i) -> T.pack (concat ["<F", T.unpack (T.pack (show i)), ">"])
+  (KFun i) -> T.pack (concat ["<F", T.unpack (T.pack (show @Int i)), ">"])
   (KChar c) -> T.singleton c
-  k -> T.pack $ go $ show k
+  k -> T.pack $ go $ show @Key k
     where
       -- Because these constructors all start with 'K'
 

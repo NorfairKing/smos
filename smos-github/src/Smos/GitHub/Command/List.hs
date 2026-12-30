@@ -1,6 +1,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.GitHub.Command.List (githubList) where
 
@@ -147,7 +148,7 @@ nameChunk :: Name a -> Chunk
 nameChunk = chunk . untagName
 
 issueNumberChunk :: IssueNumber -> Chunk
-issueNumberChunk = chunk . T.pack . show . unIssueNumber
+issueNumberChunk = chunk . T.pack . show @Int . unIssueNumber
 
 stateChunk :: GitHub.IssueState -> Chunk
 stateChunk =

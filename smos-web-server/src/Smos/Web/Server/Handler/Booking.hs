@@ -70,7 +70,7 @@ clientForm allowedDurations =
                       Option
                         { optionDisplay = "unused",
                           optionInternalValue = w,
-                          optionExternalValue = T.pack $ show w
+                          optionExternalValue = T.pack $ show @Word8 w
                         }
                   )
                   (S.toList allowedDurations)

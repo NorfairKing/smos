@@ -15,6 +15,7 @@ library:
   - autodocodec
   - bytestring
   - http-client
+  - network-uri
   - http-types
   - monad-logger
   - opt-env-conf

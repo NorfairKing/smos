@@ -2,6 +2,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -fno-warn-orphans #-}
 
 module Smos.Sync.Client.Env where
@@ -27,6 +28,7 @@ import Servant.Auth.Client as Auth
 import Smos.API
 import Smos.CLI.Prompt
 import Smos.Client
+import qualified Smos.Client as Client (Response)
 import Smos.Sync.Client.Session
 import System.Exit
 import System.Posix.User
@@ -92,7 +94,7 @@ withLogin cenv sessionPath mun mpw func = do
                         [ "401 Unauthorized",
                           "For security reasons, we do not get any more information than that.",
                           "Please double-check your username and password and try again",
-                          T.pack $ ppShow resp
+                          T.pack $ ppShow @Client.Response resp
                         ]
                 ConnectionError e ->
                   T.unlines
@@ -109,7 +111,7 @@ withLogin cenv sessionPath mun mpw func = do
             logErrorN $
               T.unlines
                 [ "There was a problem with login headers, this likely indicates a bug:",
-                  T.pack (show hp)
+                  T.pack (show @HeaderProblem hp)
                 ]
             liftIO $ die "Failed to login"
           Right (Right cookie) -> do

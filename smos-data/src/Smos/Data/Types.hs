@@ -7,6 +7,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE StandaloneDeriving #-}
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -fno-warn-orphans #-}
 
 module Smos.Data.Types
@@ -118,6 +119,7 @@ import Autodocodec.Yaml
 import Control.Applicative
 import Control.Arrow (left)
 import Control.DeepSeq
+import Control.Exception (SomeException)
 import Control.Monad
 import Data.Aeson (FromJSON (..), FromJSONKey (..), ToJSON (..), ToJSONKey (..))
 import qualified Data.Aeson as JSON
@@ -995,7 +997,7 @@ parseTimeEither locale format string = case parseTimeM True locale format string
   Just r -> Right r
 
 instance HasCodec (Path Rel File) where
-  codec = bimapCodec (left show . parseRelFile) fromRelFile codec <?> "relative filepath"
+  codec = bimapCodec (left (show @SomeException) . parseRelFile) fromRelFile codec <?> "relative filepath"
 
 deriving via (AutodocodecYaml (Path Rel File)) instance ToYaml (Path Rel File)
 
@@ -1044,7 +1046,7 @@ newtype TZLabelParseError = TZLabelParseErrorUnknown Text
 
 renderTZLabelParseError :: TZLabelParseError -> String
 renderTZLabelParseError = \case
-  TZLabelParseErrorUnknown t -> concat ["Unknown TZ Label: ", show t]
+  TZLabelParseErrorUnknown t -> concat ["Unknown TZ Label: ", show @Text t]
 
 parseTZLabel :: Text -> Either TZLabelParseError TZLabel
 parseTZLabel t = case fromTZName (TE.encodeUtf8 t) of

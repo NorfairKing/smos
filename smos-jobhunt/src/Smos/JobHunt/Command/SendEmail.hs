@@ -1,5 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.JobHunt.Command.SendEmail (smosJobHuntSendEmail) where
 
@@ -80,7 +81,7 @@ smosJobHuntSendEmail settings SendEmailSettings {..} = withSystemTempDir "smos-j
             addressEmail = sendEmailSettingsToAddress
           }
 
-  yn <- liftIO $ promptYesNo YesNoNo $ T.pack $ unwords ["Send the above email to", show sendEmailSettingsToAddress, "now?"]
+  yn <- liftIO $ promptYesNo YesNoNo $ T.pack $ unwords ["Send the above email to", show @Text sendEmailSettingsToAddress, "now?"]
   case yn of
     YesNoNo -> logWarnN "Not sending any email."
     YesNoYes -> do

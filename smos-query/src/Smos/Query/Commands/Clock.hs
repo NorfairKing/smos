@@ -1,6 +1,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Query.Commands.Clock
   ( smosQueryClock,
@@ -164,7 +165,7 @@ renderNominalDiffTime fmt ndt =
       case res of
         DecimalClockResolutionHours -> T.pack $ printf "%5.0f" fractionalHours
         DecimalClockResolutionQuarter -> T.pack $ printf "%5.2f" quarters
-        DecimalClockResolutionResolution w -> T.pack $ printf (concat ["%5.", show w, "f"]) fractionalHours
+        DecimalClockResolutionResolution w -> T.pack $ printf (concat ["%5.", show @Word w, "f"]) fractionalHours
   where
     fractionalHours = nominalDiffTimeToDouble ndt / (60 * 60)
     quarters = integerToDouble (round (fractionalHours * 4)) / 4

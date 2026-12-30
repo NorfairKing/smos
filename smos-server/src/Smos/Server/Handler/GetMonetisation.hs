@@ -1,5 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Server.Handler.GetMonetisation
   ( serveGetMonetisation,
@@ -61,5 +62,5 @@ getStripePriceFromStripe MonetisationSettings {..} = do
     GetPricesPriceResponseError err -> throwError err500 {errBody = LB.fromStrict $ TE.encodeUtf8 $ T.pack (concat ["Something went wrong while parsing stripe's response:\n", T.unpack (T.pack err)])}
     GetPricesPriceResponseDefault err -> throwError err500 {errBody = mconcat ["Error while calling stripe:\n", JSON.encodePretty err]}
     GetPricesPriceResponse200 price -> do
-      logDebugN $ T.pack $ concat ["Received this price from Stripe:\n", ppShow price]
+      logDebugN $ T.pack $ concat ["Received this price from Stripe:\n", ppShow @Price price]
       pure price

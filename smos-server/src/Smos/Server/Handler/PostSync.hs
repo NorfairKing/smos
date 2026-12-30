@@ -2,6 +2,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE TypeOperators #-}
 
 module Smos.Server.Handler.PostSync
@@ -20,7 +21,7 @@ servePostSync :: AuthNCookie -> SyncRequest -> ServerHandler SyncResponse
 servePostSync ac SyncRequest {..} = withUserId ac $ \uid -> do
   syncResponseServerId <- asks serverEnvServerUUID
   syncResponseItems <- runDB $ Mergeful.processServerSyncCustom (syncProcessor uid) syncRequestItems
-  logInfoN $ T.unwords ["Sync for user", T.pack (show (unUsername (authNCookieUsername ac)))]
+  logInfoN $ T.unwords ["Sync for user", T.pack (show @Text (unUsername (authNCookieUsername ac)))]
   pure SyncResponse {..}
 
 syncProcessor :: forall m m'. (MonadIO m, m' ~ SqlPersistT m) => UserId -> Mergeful.ServerSyncProcessor (Path Rel File) (Path Rel File) SyncFile m'

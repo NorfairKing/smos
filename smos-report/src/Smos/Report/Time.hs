@@ -2,6 +2,7 @@
 {-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Report.Time where
 
@@ -150,14 +151,14 @@ timeP = do
     "ys" -> pure $ TimeYears i
     "year" -> pure $ TimeYears i
     "years" -> pure $ TimeYears i
-    _ -> fail $ concat ["Unknown unit of time: ", show c]
+    _ -> fail $ concat ["Unknown unit of time: ", show @String c]
 
 renderTime :: Time -> Text
 renderTime = T.pack . renderTimeString
 
 renderTimeString :: Time -> String
 renderTimeString t =
-  let go singular plural i = if i == 1 then unwords ["1", singular] else unwords [show i, plural]
+  let go singular plural i = if i == 1 then unwords ["1", singular] else unwords [show @Word i, plural]
    in case t of
         TimeSeconds i -> go "second" "seconds" i
         TimeMinutes i -> go "minute" "minutes" i
@@ -172,7 +173,7 @@ renderTimeShort = T.pack . renderTimeStringShort
 
 renderTimeStringShort :: Time -> String
 renderTimeStringShort t =
-  let go c i = show i <> c
+  let go c i = show @Word i <> c
    in case t of
         TimeSeconds i -> go "s" i
         TimeMinutes i -> go "m" i

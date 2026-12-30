@@ -2,6 +2,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE TypeFamilies #-}
 
 module Smos.Server.Serve where
@@ -41,7 +42,7 @@ serveSmosServer ss@Settings {..} = do
   ensureDir $ parent settingsDatabaseFile
   runFilteredLogger settingsLogLevel $
     DB.withSqlitePoolInfo (DB.mkSqliteConnectionInfo (T.pack $ fromAbsFile settingsDatabaseFile) & DB.fkEnabled .~ False) 1 $ \pool -> do
-      logDebugN $ T.pack $ ppShow ss
+      logDebugN $ T.pack $ ppShow @Settings ss
       flip DB.runSqlPool pool $ completeServerMigration False
       let compressionLevel =
             if development

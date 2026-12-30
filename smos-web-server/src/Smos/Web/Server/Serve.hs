@@ -1,5 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Web.Server.Serve where
 
@@ -31,7 +32,7 @@ import Yesod
 runSmosWebServer :: Settings -> IO ()
 runSmosWebServer ss@Settings {..} = do
   runFilteredLogger settingsLogLevel $ do
-    logDebugN $ T.pack $ ppShow ss
+    logDebugN $ T.pack $ ppShow @Settings ss
     let managerSets =
           Http.tlsManagerSettings
             { Http.managerModifyRequest = \request -> do

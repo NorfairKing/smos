@@ -2,6 +2,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Notify where
 
@@ -63,17 +64,17 @@ smosNotify = do
             mn <- getBy (UniqueSentNotification h)
             case mn of
               Just _ -> do
-                logDebugN $ T.pack $ unwords ["Not sending notification for event with hash", show h, "because it has already had a notification sent."]
+                logDebugN $ T.pack $ unwords ["Not sending notification for event with hash", show @Int h, "because it has already had a notification sent."]
                 pure Nothing -- Already sent, not sending another notification
               Nothing -> pure $ Just ne
         -- Don't play a sound if there are no notifications to send.
         unless (null notificationsToSend) $ do
-          logDebugN $ T.pack $ unwords ["Sending", show (length notificationsToSend), "notifications."]
+          logDebugN $ T.pack $ unwords ["Sending", show @Int (length notificationsToSend), "notifications."]
           forM_ notificationsToSend $ \ne -> do
-            logInfoN $ T.pack $ unlines ["Sending notification:", ppShow ne]
+            logInfoN $ T.pack $ unlines ["Sending notification:", ppShow @NotificationEvent ne]
             displayNotification settingsNotifySend (renderNotification now ne)
             let h = hash ne
-            logDebugN $ T.pack $ unwords ["Inserting notification with hash", show h]
+            logDebugN $ T.pack $ unwords ["Inserting notification with hash", show @Int h]
             let nowUTC = zonedTimeToUTC now
             -- Upsert insteam of insert just in case a two events have the
             -- same hash if we used insert here instead, the program would
@@ -184,7 +185,7 @@ displayNotification e Notification {..} = do
           T.unpack notificationSummary
         ]
           ++ maybeToList (T.unpack <$> notificationBody)
-  logDebugN $ T.pack $ unwords $ fromAbsFile e : map show args
+  logDebugN $ T.pack $ unwords $ fromAbsFile e : map (show @String) args
   liftIO $ callProcess (fromAbsFile e) args
 
 playDing :: (MonadLogger m, MonadIO m) => Path Abs File -> m ()

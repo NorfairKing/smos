@@ -3,6 +3,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Scheduler.Render
   ( renderTemplate,
@@ -140,7 +141,7 @@ renderTimeTemplateNow (Template tps) = do
     forM tps $ \case
       TemplatePieceLit t -> pure t
       TemplatePieceTime t -> pure $ T.pack $ formatTime defaultTimeLocale (T.unpack t) pretendTime
-      TemplatePieceRelTime tt rtt -> case parse fuzzyLocalTimeP (show rtt) rtt of
+      TemplatePieceRelTime tt rtt -> case parse fuzzyLocalTimeP (show @Text rtt) rtt of
         Left err -> renderFail $ RenderErrorRelativeTimeParserError rtt (errorBundlePretty err)
         Right flt ->
           pure $
@@ -217,7 +218,7 @@ renderFail :: RenderError -> Render a
 renderFail e = lift $ RenderValidationFailure (e :| [])
 
 prettyRenderError :: RenderError -> String
-prettyRenderError = show
+prettyRenderError = show @RenderError
 
 data RenderContext = RenderContext
   { renderContextNow :: !UTCTime,

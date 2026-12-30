@@ -3,6 +3,7 @@
 {-# LANGUAGE GADTs #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Server.Handler.PostLogin where
 
@@ -22,11 +23,11 @@ servePostLogin Login {..} = do
       case checkPassword (mkPassword loginPassword) (userHashedPassword user) of
         PasswordCheckSuccess -> setLoggedIn e
         PasswordCheckFail -> do
-          logInfoN $ T.unwords ["Login for username", T.pack (show (unUsername loginUsername)), "failed"]
+          logInfoN $ T.unwords ["Login for username", T.pack (show @Text (unUsername loginUsername)), "failed"]
           throwError err401
   where
     setLoggedIn (Entity uid User {..}) = do
-      logInfoN $ T.unwords ["Login from user", T.pack (show (unUsername userName)), "succeeded"]
+      logInfoN $ T.unwords ["Login from user", T.pack (show @Text (unUsername userName)), "succeeded"]
       let cookie = AuthNCookie {authNCookieUsername = userName}
       ServerEnv {..} <- ask
       mCookie <- liftIO $ makeSessionCookieBS serverEnvCookieSettings serverEnvJWTSettings cookie

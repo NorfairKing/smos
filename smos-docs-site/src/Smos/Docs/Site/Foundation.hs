@@ -24,6 +24,7 @@ where
 
 import Autodocodec
 import Autodocodec.Yaml
+import Data.List.NonEmpty (NonEmpty)
 import Data.Map (Map)
 import qualified Data.Map as M
 import Data.Text (Text)
@@ -32,6 +33,7 @@ import Data.Time
 import Language.Haskell.TH.Load
 import qualified OptEnvConf
 import qualified OptEnvConf.Args as OptEnvConf
+import qualified OptEnvConf.Error as OptEnvConf
 import Smos.Docs.Site.Assets
 import Smos.Docs.Site.Changelog
 import Smos.Docs.Site.Constants
@@ -150,7 +152,7 @@ makeCommandSettingsPage progname command = do
         (OptEnvConf.parseArgs [T.unpack command])
         (OptEnvConf.settingsParser :: OptEnvConf.Parser a)
   case errOrHelpDoc of
-    Left err -> error $ show err -- Will be caught by yesod
+    Left err -> error $ show @(NonEmpty OptEnvConf.ParseError) err -- Will be caught by yesod
     Right Nothing -> error "Command not found"
     Right (Just (path, cDoc)) -> do
       let docsChunks = OptEnvConf.renderCommandHelpPage progname path cDoc

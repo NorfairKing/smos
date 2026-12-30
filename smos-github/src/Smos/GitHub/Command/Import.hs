@@ -1,6 +1,7 @@
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.GitHub.Command.Import where
 
@@ -49,7 +50,7 @@ githubImport Settings {..} ImportSettings {..} = do
             else do
               result <- writeNewSmosFile path smosFile
               case result of
-                NewFileResultAlreadyExists -> die $ concat ["File already exists, not overwriting: ", show path]
+                NewFileResultAlreadyExists -> die $ concat ["File already exists, not overwriting: ", show @(Path Abs File) path]
                 NewFileResultWritten -> pure ()
 
 resolveProjectPath :: Path Abs Dir -> GitHubUrl -> ImportDestination -> Maybe (Path Abs File)
@@ -75,14 +76,14 @@ renderProjectPath gitHubUrl = do
           mconcat
             [ T.unpack (GitHub.untagName repoName),
               "/issue-",
-              show $ GitHub.unIssueNumber issueNumber,
+              show @Int $ GitHub.unIssueNumber issueNumber,
               ".smos"
             ]
         GitHubUrlPullRequest _ repoName pullRequestNumber ->
           mconcat
             [ T.unpack (GitHub.untagName repoName),
               "/pr-",
-              show $ GitHub.unIssueNumber pullRequestNumber,
+              show @Int $ GitHub.unIssueNumber pullRequestNumber,
               ".smos"
             ]
   parseRelFile filePath
@@ -97,14 +98,14 @@ renderSmosProject now urlString gitHubUrl mDetails = do
         GitHubUrlPullRequest _ repoName _ -> repoName
   let titleText = case gitHubUrl of
         GitHubUrlIssue _ _ issueNumber ->
-          let issueNumberText = T.pack $ show $ GitHub.unIssueNumber issueNumber
+          let issueNumberText = T.pack $ show @Int $ GitHub.unIssueNumber issueNumber
            in mconcat
                 [ repoNameText,
                   " issue ",
                   issueNumberText
                 ]
         GitHubUrlPullRequest _ _ pullRequestNumber ->
-          let pullRequestNumberText = T.pack $ show $ GitHub.unIssueNumber pullRequestNumber
+          let pullRequestNumberText = T.pack $ show @Int $ GitHub.unIssueNumber pullRequestNumber
            in mconcat
                 [ repoNameText,
                   " pull request ",
@@ -160,7 +161,7 @@ fetchDetails auth gitHubUrl = do
       errOrGitHub request = do
         errOrResult <- github auth request
         case errOrResult of
-          Left err -> die $ show err
+          Left err -> die $ show @GitHub.Error err
           Right result -> pure result
   case gitHubUrl of
     GitHubUrlPullRequest o r i -> do

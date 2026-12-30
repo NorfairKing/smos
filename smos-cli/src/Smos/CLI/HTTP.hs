@@ -1,5 +1,6 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE NumericUnderscores #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.CLI.HTTP
   ( httpLbsWithRetry,
@@ -16,6 +17,7 @@ import qualified Data.Text as T
 import Network.HTTP.Client as HTTP
 import Network.HTTP.Client.Internal as HTTP
 import Network.HTTP.Types as HTTP
+import Network.URI (URI)
 import Text.Show.Pretty
 import UnliftIO
 
@@ -58,14 +60,14 @@ tryHttpOnce retryStatus request man = do
       T.pack $
         unwords
           [ "Retrying request",
-            show (getUri request),
+            show @URI (getUri request),
             "iteration",
-            show $ rsIterNumber retryStatus
+            show @Int $ rsIterNumber retryStatus
           ]
   fmap Right $ do
     response <- liftIO $ httpLbs request man
     let c = HTTP.statusCode (responseStatus response)
-    when (c >= 400) $ logWarnN $ T.pack $ unwords [show c, "status code while fetching", show (getUri request)]
+    when (c >= 400) $ logWarnN $ T.pack $ unwords [show @Int c, "status code while fetching", show @URI (getUri request)]
     pure response
 
 shouldRetryHttpRequest :: (MonadLogger m) => Either HttpException (Response LB.ByteString) -> m Bool
@@ -85,8 +87,8 @@ shouldRetryHttpException exception = case exception of
     logWarnN $
       T.pack $
         unlines
-          [ unwords ["Something went wrong while fetching", show (getUri request_)],
-            ppShow exception
+          [ unwords ["Something went wrong while fetching", show @URI (getUri request_)],
+            ppShow @HttpException exception
           ]
     pure $ case exceptionContent of
       ResponseTimeout -> True

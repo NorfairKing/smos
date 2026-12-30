@@ -6,6 +6,7 @@
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TemplateHaskell #-}
+{-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE TypeOperators #-}
 {-# LANGUAGE ViewPatterns #-}
@@ -15,6 +16,7 @@ module Smos.Web.Server.Foundation where
 
 import Control.Arrow (left)
 import Control.DeepSeq
+import Control.Exception (SomeException)
 import Control.Monad.Logger
 import Data.Maybe
 import Data.Text (Text)
@@ -162,7 +164,7 @@ postNewAccountR = do
                 ( \t ->
                     pure $
                       case parseUsernameWithError t of
-                        Left err -> Left (T.pack $ unwords ["Invalid username:", concat [show t, ";"], renderValidationChains err])
+                        Left err -> Left (T.pack $ unwords ["Invalid username:", concat [show @Text t, ";"], renderValidationChains err])
                         Right un -> Right un
                 )
                 unUsername
@@ -199,7 +201,7 @@ postNewAccountR = do
             FailureResponse _ resp ->
               case Http.statusCode $ responseStatusCode resp of
                 409 -> setMessage "An account with this username already exists"
-                i -> setMessage $ mconcat ["Failed to register for unknown reasons, got exit code: ", toHtml (show i)]
+                i -> setMessage $ mconcat ["Failed to register for unknown reasons, got exit code: ", toHtml (show @Int i)]
             _ -> setMessage "Failed to register for unknown reasons."
           liftHandler $ redirect $ AuthR registerR
         Right NoContent ->
@@ -222,8 +224,8 @@ loginWeb form = do
           then do
             addMessage "is-danger" "Unable to login"
             redirect $ AuthR LoginR
-          else error $ show resp
-    Right (Left err) -> sendResponseStatus Http.status500 $ show err
+          else error $ show @Response resp
+    Right (Left err) -> sendResponseStatus Http.status500 $ show @HeaderProblem err
     Right (Right t) -> do
       setCreds False $ Creds smosAuthPluginName (unUsername (loginUsername form)) []
       setUserToken t
@@ -234,10 +236,10 @@ handleStandardServantErrs err func =
   case err of
     FailureResponse _ resp ->
       if responseStatusCode resp == Http.badGateway502
-        then error $ unwords ["The api seems to be down:", show resp]
+        then error $ unwords ["The api seems to be down:", show @Response resp]
         else func resp
-    ConnectionError e -> error $ unwords ["The api seems to be down:", show e]
-    e -> error $ unwords ["Error while calling API:", show e]
+    ConnectionError e -> error $ unwords ["The api seems to be down:", show @SomeException e]
+    e -> error $ unwords ["Error while calling API:", show @ClientError e]
 
 withLogin :: (Token -> Handler a) -> Handler a
 withLogin func = withLogin' $ \_ t -> func t
@@ -296,7 +298,7 @@ runClientOrErr :: (NFData a) => ClientM a -> Handler a
 runClientOrErr func = do
   errOrRes <- runClientSafe func
   case errOrRes of
-    Left err -> handleStandardServantErrs err $ \resp -> sendResponseStatus Http.status500 $ show resp
+    Left err -> handleStandardServantErrs err $ \resp -> sendResponseStatus Http.status500 $ show @Response resp
     Right r -> pure r
 
 withNavBar :: Widget -> Handler Html

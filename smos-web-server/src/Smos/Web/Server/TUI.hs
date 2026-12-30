@@ -1,6 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE TemplateHaskell #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Web.Server.TUI
   ( makeTerminalWidget,
@@ -70,5 +71,5 @@ resizeConduit instanceHandle = awaitForever $ \bs -> do
 
 debugConduit :: (MonadHandler m) => String -> ConduitT ByteString ByteString m ()
 debugConduit name = iterMC $ \bs -> do
-  $(logDebug) (T.pack (concat [name, ": ", show bs]))
+  $(logDebug) (T.pack (concat [name, ": ", show @ByteString bs]))
   pure ()

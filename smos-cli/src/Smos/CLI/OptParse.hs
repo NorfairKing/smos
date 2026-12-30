@@ -1,5 +1,6 @@
 {-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
 module Smos.CLI.OptParse
@@ -9,6 +10,7 @@ module Smos.CLI.OptParse
 where
 
 import Autodocodec
+import Control.Exception (SomeException)
 import qualified OptEnvConf
 import Path
 import Path.IO
@@ -42,7 +44,7 @@ instance HasCodec BaseUrl where
   codec =
     bimapCodec
       ( \s -> case parseBaseUrl s of
-          Left err -> Left (show err)
+          Left err -> Left (show @SomeException err)
           Right burl -> Right burl
       )
       showBaseUrl

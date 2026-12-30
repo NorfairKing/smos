@@ -3,6 +3,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Calendar.Import.RecurringEvent where
 
@@ -40,7 +41,7 @@ instance HasCodec RecurringEvents where
             Map ICal.UID (Set RecurringEvent)
           f2 = \case
             Left m -> m
-            Right is -> M.fromList $ zipWith (\i e -> (ICal.UID (T.pack (show (i :: Word))), S.singleton e)) [0 ..] is
+            Right is -> M.fromList $ zipWith (\i e -> (ICal.UID (T.pack (show @Word (i :: Word))), S.singleton e)) [0 ..] is
           g2 ::
             Map ICal.UID (Set RecurringEvent) ->
             Either (Map ICal.UID (Set RecurringEvent)) [RecurringEvent]

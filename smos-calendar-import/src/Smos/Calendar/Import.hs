@@ -2,6 +2,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Calendar.Import where
 
@@ -21,8 +22,9 @@ import Data.Time
 import qualified Data.Yaml as Yaml
 import qualified ICal
 import qualified ICal.Recurrence as ICal
-import Network.HTTP.Client as HTTP (Manager, requestFromURI, responseBody, setRequestCheckStatus)
+import Network.HTTP.Client as HTTP (HttpException, Manager, requestFromURI, responseBody, setRequestCheckStatus)
 import Network.HTTP.Client.TLS as HTTP
+import Network.URI (URI)
 import Path
 import Path.IO
 import Smos.CLI.HTTP
@@ -68,7 +70,7 @@ processSource Settings {..} today man Source {..} = do
   let originName = case sourceName of
         Just n -> n
         Nothing -> case sourceOrigin of
-          OriginWeb uri -> show uri
+          OriginWeb uri -> show @URI uri
           OriginFile fp -> fromAbsFile fp
   let start = addDays (-7) today
   let recurrenceLimit = addDays 30 today
@@ -84,7 +86,7 @@ processSource Settings {..} today man Source {..} = do
                   "from:"
                 ],
               "\n",
-              show uri
+              show @URI uri
             ]
       errOrResp <- httpLbsWithRetry req man
       case errOrResp of
@@ -96,7 +98,7 @@ processSource Settings {..} today man Source {..} = do
                     [ "Failed to fetch source:",
                       fromMaybe "Unnamed source" sourceName
                     ],
-                  show err
+                  show @HttpException err
                 ]
           pure Nothing
         Right resp -> logLenientResult $ parseCalendarsLenient $ LB.toStrict $ responseBody resp

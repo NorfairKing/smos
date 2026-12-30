@@ -1,5 +1,6 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
 module Smos.CLI.Logging
@@ -26,7 +27,7 @@ instance HasCodec LogLevel where
     named "LogLevel" $
       bimapCodec (left renderLogLevelParseError . parseLogLevel) renderLogLevel codec
         <??> [ "The log level to use, options:",
-               T.pack $ show $ map renderLogLevel logLevelOptions
+               T.pack $ show @[String] $ map renderLogLevel logLevelOptions
              ]
 
 instance OptEnvConf.HasParser LogLevel where
@@ -49,7 +50,7 @@ newtype LogLevelParseError = LogLevelParseErrorUnknown String
 
 renderLogLevelParseError :: LogLevelParseError -> String
 renderLogLevelParseError = \case
-  LogLevelParseErrorUnknown s -> concat ["Unknown log level: ", show s]
+  LogLevelParseErrorUnknown s -> concat ["Unknown log level: ", show @String s]
 
 parseLogLevel :: String -> Either LogLevelParseError LogLevel
 parseLogLevel s = case readMaybe $ concat ["Level", s] of
@@ -57,4 +58,4 @@ parseLogLevel s = case readMaybe $ concat ["Level", s] of
   Just ll -> Right ll
 
 renderLogLevel :: LogLevel -> String
-renderLogLevel = drop 5 . show
+renderLogLevel = drop 5 . show @LogLevel

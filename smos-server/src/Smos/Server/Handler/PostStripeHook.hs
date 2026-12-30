@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos.Server.Handler.PostStripeHook (servePostStripeHook) where
 
@@ -32,7 +33,7 @@ servePostStripeHook value = do
         "customer.subscription.created" -> fullfillWith fullfillSubscription
         "customer.subscription.updated" -> fullfillWith fullfillSubscription
         "customer.subscription.deleted" -> fullfillWith fullfillSubscription
-        t -> logInfoNS "stripe-hook" $ T.pack (concat ["Not handling event of type: ", T.unpack (T.pack (show t))])
+        t -> logInfoNS "stripe-hook" $ T.pack (concat ["Not handling event of type: ", T.unpack (T.pack (show @Text t))])
   pure NoContent
 
 -- | Update the subscription date when the subscription has been updated
@@ -42,7 +43,7 @@ fullfillSubscription subscription = do
   case KM.lookup "product" $ subscriptionMetadata subscription of
     Nothing -> logInfoNS "stripe-hook" "Not fulfilling subscription without product."
     Just "smos" -> do
-      logInfoNS "stripe-hook" $ T.pack $ unlines ["fulfilling subscription:", ppShow subscription]
+      logInfoNS "stripe-hook" $ T.pack $ unlines ["fulfilling subscription:", ppShow @Stripe.Subscription subscription]
       customerId_ <- case subscriptionCustomer subscription of
         SubscriptionCustomer'Text cid -> pure cid
         SubscriptionCustomer'Customer c -> pure $ customerId c

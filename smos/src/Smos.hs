@@ -1,4 +1,5 @@
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Smos
   ( smos,
@@ -80,7 +81,7 @@ finalWait as = do
           Nothing -> Just a
           Just _ -> Nothing
   unless (null as') $ do
-    putStrLn $ unwords ["Waiting for", show (length as'), "asynchronous operations to finish"]
+    putStrLn $ unwords ["Waiting for", show @Int (length as'), "asynchronous operations to finish"]
     mapM_ wait as'
 
 eventPusher :: BChan SmosEvent -> IO ()

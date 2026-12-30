@@ -2,6 +2,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -fno-warn-unused-pattern-binds #-}
 
 module Smos.Draw.Report
@@ -95,7 +96,7 @@ daysSinceWidgetWithThreshold :: Time -> UTCTime -> UTCTime -> Widget n
 daysSinceWidgetWithThreshold threshold = daysSinceWidget (floor $ timeNominalDiffTime threshold / nominalDay)
 
 daysSinceWidget :: Word -> UTCTime -> UTCTime -> Widget n
-daysSinceWidget threshold now t = withAttr style $ str $ concat [show i, " days"]
+daysSinceWidget threshold now t = withAttr style $ str $ concat [show @Integer i, " days"]
   where
     th1 = toInteger threshold
     th2 = th1 * 2 `div` 3

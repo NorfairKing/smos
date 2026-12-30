@@ -2,6 +2,7 @@
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -fno-warn-orphans #-}
 
 module Smos.Docs.Site.Static.TH where
@@ -36,7 +37,7 @@ docPageValFunc urlPieces rawContents =
             error $
               unlines
                 [ "The post with url",
-                  show urlPieces,
+                  show @[Text] urlPieces,
                   "Does not have an attribute with key",
                   T.unpack k
                 ]
