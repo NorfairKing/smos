@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
@@ -6,6 +7,7 @@
 
 module Smos.Draw
   ( smosDraw,
+    EntryStats (..),
   )
 where
 
@@ -43,7 +45,9 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Time
 import Data.Time.Zones
+import Data.Validity
 import Data.Version (showVersion)
+import GHC.Generics (Generic)
 import Lens.Micro
 import Path
 import Paths_smos
@@ -479,7 +483,9 @@ data EntryStats = EntryStats
   { entryStatsDone :: !Word,
     entryStatsTotal :: !Word
   }
-  deriving (Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity EntryStats
 
 instance Semigroup EntryStats where
   es1 <> es2 =
@@ -490,7 +496,6 @@ instance Semigroup EntryStats where
 
 instance Monoid EntryStats where
   mempty = EntryStats 0 0
-  mappend = (<>)
 
 collapsedForestNumbersWidget :: TreeCollapsing -> EntryDrawContext -> Maybe (Widget t)
 collapsedForestNumbersWidget tc edc =

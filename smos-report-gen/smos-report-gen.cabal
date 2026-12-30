@@ -74,6 +74,7 @@ library
       Smos.Report.Projects.Gen
       Smos.Report.Report.Gen
       Smos.Report.Sorter.Gen
+      Smos.Report.Stats.Gen
       Smos.Report.Stuck.Gen
       Smos.Report.Time.Gen
       Smos.Report.TimeBlock.Gen
@@ -125,6 +126,7 @@ test-suite smos-report-test
       Smos.Report.ProjectsSpec
       Smos.Report.ReportSpec
       Smos.Report.SorterSpec
+      Smos.Report.StatsSpec
       Smos.Report.StuckSpec
       Smos.Report.TimeBlockSpec
       Smos.Report.TimeSpec

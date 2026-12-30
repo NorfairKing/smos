@@ -1,3 +1,5 @@
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE RecordWildCards #-}
 
@@ -8,6 +10,8 @@ import qualified Data.Map as M
 import Data.Maybe
 import Data.Time.Zones
 import Data.Tree
+import Data.Validity
+import GHC.Generics (Generic, Generically (..))
 import Path
 import Smos.Data
 import Smos.Report.Period
@@ -25,22 +29,8 @@ data StatsReport = StatsReport
   { statsReportProjectStatsReport :: !ProjectStatsReport,
     statsReportStateStatsReport :: !StateStatsReport
   }
-
-instance Semigroup StatsReport where
-  sr1 <> sr2 =
-    StatsReport
-      { statsReportProjectStatsReport =
-          statsReportProjectStatsReport sr1 <> statsReportProjectStatsReport sr2,
-        statsReportStateStatsReport =
-          statsReportStateStatsReport sr1 <> statsReportStateStatsReport sr2
-      }
-
-instance Monoid StatsReport where
-  mempty =
-    StatsReport
-      { statsReportProjectStatsReport = mempty,
-        statsReportStateStatsReport = mempty
-      }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically StatsReport)
 
 makeStatsReport :: StatsReportContext -> Path Rel File -> SmosFile -> StatsReport
 makeStatsReport src@StatsReportContext {..} rp sf =
@@ -92,6 +82,9 @@ data ProjectStatsReport = ProjectStatsReport
     projectStatsReportArchivedFiles :: !Int,
     projectStatsReportTotalFiles :: !Int
   }
+  deriving (Show, Eq, Generic)
+
+instance Validity ProjectStatsReport
 
 instance Semigroup ProjectStatsReport where
   psr1 <> psr2 =
@@ -129,6 +122,9 @@ data StateStatsReport = StateStatsReport
     stateStatsReportToStateTransitions :: !(Map (Maybe TodoState) Int),
     stateStatsReportStateTransitions :: !(Map (Maybe TodoState, Maybe TodoState) Int)
   }
+  deriving (Show, Eq, Generic)
+
+instance Validity StateStatsReport
 
 instance Semigroup StateStatsReport where
   sr1 <> sr2 =

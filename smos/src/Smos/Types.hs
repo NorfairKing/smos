@@ -39,7 +39,7 @@ import qualified Data.Text as T
 import Data.Time
 import Data.Time.Zones
 import Data.Validity
-import GHC.Generics (Generic)
+import GHC.Generics (Generic, Generically (..))
 import Lens.Micro
 import OptEnvConf
 import Path
@@ -76,26 +76,8 @@ data KeyMap = KeyMap
     keyMapHelpKeyMap :: !HelpKeyMap,
     keyMapAnyKeyMap :: !KeyMappings
   }
-
-instance Semigroup KeyMap where
-  (<>) km1 km2 =
-    KeyMap
-      { keyMapFileKeyMap = keyMapFileKeyMap km1 <> keyMapFileKeyMap km2,
-        keyMapBrowserKeyMap = keyMapBrowserKeyMap km1 <> keyMapBrowserKeyMap km2,
-        keyMapReportsKeyMap = keyMapReportsKeyMap km1 <> keyMapReportsKeyMap km2,
-        keyMapHelpKeyMap = keyMapHelpKeyMap km1 <> keyMapHelpKeyMap km2,
-        keyMapAnyKeyMap = keyMapAnyKeyMap km1 <> keyMapAnyKeyMap km2
-      }
-
-instance Monoid KeyMap where
-  mempty =
-    KeyMap
-      { keyMapFileKeyMap = mempty,
-        keyMapBrowserKeyMap = mempty,
-        keyMapReportsKeyMap = mempty,
-        keyMapHelpKeyMap = mempty,
-        keyMapAnyKeyMap = mempty
-      }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically KeyMap)
 
 keyMapActions :: KeyMap -> [AnyAction]
 keyMapActions (KeyMap keyMapFileKeyMap keyMapBrowserKeyMap keyMapReportsKeyMap keyMapHelpKeyMap keyMapAnyKeyMap) =
@@ -119,40 +101,8 @@ data FileKeyMap = FileKeyMap
     fileKeyMapLogbookMatchers :: !KeyMappings,
     fileKeyMapAnyMatchers :: !KeyMappings
   }
-
-instance Semigroup FileKeyMap where
-  (<>) km1 km2 =
-    FileKeyMap
-      { fileKeyMapEmptyMatchers = fileKeyMapEmptyMatchers km1 <> fileKeyMapEmptyMatchers km2,
-        fileKeyMapEntryMatchers = fileKeyMapEntryMatchers km1 <> fileKeyMapEntryMatchers km2,
-        fileKeyMapHeaderMatchers = fileKeyMapHeaderMatchers km1 <> fileKeyMapHeaderMatchers km2,
-        fileKeyMapContentsMatchers =
-          fileKeyMapContentsMatchers km1 <> fileKeyMapContentsMatchers km2,
-        fileKeyMapTimestampsMatchers =
-          fileKeyMapTimestampsMatchers km1 <> fileKeyMapTimestampsMatchers km2,
-        fileKeyMapPropertiesMatchers =
-          fileKeyMapPropertiesMatchers km1 <> fileKeyMapPropertiesMatchers km2,
-        fileKeyMapStateHistoryMatchers =
-          fileKeyMapStateHistoryMatchers km1 <> fileKeyMapStateHistoryMatchers km2,
-        fileKeyMapTagsMatchers = fileKeyMapTagsMatchers km1 <> fileKeyMapTagsMatchers km2,
-        fileKeyMapLogbookMatchers = fileKeyMapLogbookMatchers km1 <> fileKeyMapLogbookMatchers km2,
-        fileKeyMapAnyMatchers = fileKeyMapAnyMatchers km1 <> fileKeyMapAnyMatchers km2
-      }
-
-instance Monoid FileKeyMap where
-  mempty =
-    FileKeyMap
-      { fileKeyMapEmptyMatchers = mempty,
-        fileKeyMapEntryMatchers = mempty,
-        fileKeyMapHeaderMatchers = mempty,
-        fileKeyMapContentsMatchers = mempty,
-        fileKeyMapTimestampsMatchers = mempty,
-        fileKeyMapPropertiesMatchers = mempty,
-        fileKeyMapStateHistoryMatchers = mempty,
-        fileKeyMapTagsMatchers = mempty,
-        fileKeyMapLogbookMatchers = mempty,
-        fileKeyMapAnyMatchers = mempty
-      }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically FileKeyMap)
 
 fileKeyMapActions :: FileKeyMap -> [AnyAction]
 fileKeyMapActions
@@ -189,6 +139,8 @@ data BrowserKeyMap = BrowserKeyMap
     browserKeyMapFilterMatchers :: !KeyMappings,
     browserKeyMapAnyMatchers :: !KeyMappings
   }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically BrowserKeyMap)
 
 browserKeyMapActions :: BrowserKeyMap -> [AnyAction]
 browserKeyMapActions BrowserKeyMap {..} =
@@ -202,28 +154,6 @@ browserKeyMapActions BrowserKeyMap {..} =
           browserKeyMapAnyMatchers
         ]
 
-instance Semigroup BrowserKeyMap where
-  bkm1 <> bkm2 =
-    let BrowserKeyMap _ _ _ _ _ = undefined
-     in BrowserKeyMap
-          { browserKeyMapExistentMatchers = browserKeyMapExistentMatchers bkm1 <> browserKeyMapExistentMatchers bkm2,
-            browserKeyMapInProgressMatchers = browserKeyMapInProgressMatchers bkm1 <> browserKeyMapInProgressMatchers bkm2,
-            browserKeyMapEmptyMatchers = browserKeyMapEmptyMatchers bkm1 <> browserKeyMapEmptyMatchers bkm2,
-            browserKeyMapFilterMatchers = browserKeyMapEmptyMatchers bkm1 <> browserKeyMapEmptyMatchers bkm2,
-            browserKeyMapAnyMatchers = browserKeyMapAnyMatchers bkm1 <> browserKeyMapAnyMatchers bkm2
-          }
-
-instance Monoid BrowserKeyMap where
-  mempty =
-    let BrowserKeyMap _ _ _ _ _ = undefined
-     in BrowserKeyMap
-          { browserKeyMapExistentMatchers = mempty,
-            browserKeyMapInProgressMatchers = mempty,
-            browserKeyMapEmptyMatchers = mempty,
-            browserKeyMapFilterMatchers = mempty,
-            browserKeyMapAnyMatchers = mempty
-          }
-
 data ReportsKeyMap = ReportsKeyMap
   { reportsKeymapNextActionReportKeyMap :: !NextActionReportKeyMap,
     reportsKeymapWaitingReportKeyMap :: !WaitingReportKeyMap,
@@ -233,38 +163,8 @@ data ReportsKeyMap = ReportsKeyMap
     reportsKeymapWorkReportKeyMap :: !WorkReportKeyMap,
     reportsKeymapAnyMatchers :: !KeyMappings
   }
-
-instance Semigroup ReportsKeyMap where
-  rkm1 <> rkm2 =
-    let ReportsKeyMap _ _ _ _ _ _ _ = undefined
-     in ReportsKeyMap
-          { reportsKeymapNextActionReportKeyMap =
-              reportsKeymapNextActionReportKeyMap rkm1 <> reportsKeymapNextActionReportKeyMap rkm2,
-            reportsKeymapWaitingReportKeyMap =
-              reportsKeymapWaitingReportKeyMap rkm1 <> reportsKeymapWaitingReportKeyMap rkm2,
-            reportsKeymapOngoingReportKeyMap =
-              reportsKeymapOngoingReportKeyMap rkm1 <> reportsKeymapOngoingReportKeyMap rkm2,
-            reportsKeymapTimestampsReportKeyMap =
-              reportsKeymapTimestampsReportKeyMap rkm1 <> reportsKeymapTimestampsReportKeyMap rkm2,
-            reportsKeymapStuckReportKeyMap =
-              reportsKeymapStuckReportKeyMap rkm1 <> reportsKeymapStuckReportKeyMap rkm2,
-            reportsKeymapWorkReportKeyMap =
-              reportsKeymapWorkReportKeyMap rkm1 <> reportsKeymapWorkReportKeyMap rkm2,
-            reportsKeymapAnyMatchers =
-              reportsKeymapAnyMatchers rkm1 <> reportsKeymapAnyMatchers rkm2
-          }
-
-instance Monoid ReportsKeyMap where
-  mempty =
-    ReportsKeyMap
-      { reportsKeymapNextActionReportKeyMap = mempty,
-        reportsKeymapWaitingReportKeyMap = mempty,
-        reportsKeymapOngoingReportKeyMap = mempty,
-        reportsKeymapTimestampsReportKeyMap = mempty,
-        reportsKeymapStuckReportKeyMap = mempty,
-        reportsKeymapWorkReportKeyMap = mempty,
-        reportsKeymapAnyMatchers = mempty
-      }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically ReportsKeyMap)
 
 reportsKeyMapActions :: ReportsKeyMap -> [AnyAction]
 reportsKeyMapActions ReportsKeyMap {..} =
@@ -284,24 +184,8 @@ data NextActionReportKeyMap = NextActionReportKeyMap
     nextActionReportKeyMapSearchMatchers :: !KeyMappings,
     nextActionReportKeyMapAnyMatchers :: !KeyMappings
   }
-
-instance Semigroup NextActionReportKeyMap where
-  narkm1 <> narkm2 =
-    let NextActionReportKeyMap _ _ _ = undefined
-     in NextActionReportKeyMap
-          { nextActionReportKeyMapMatchers = nextActionReportKeyMapMatchers narkm1 <> nextActionReportKeyMapMatchers narkm2,
-            nextActionReportKeyMapSearchMatchers = nextActionReportKeyMapSearchMatchers narkm1 <> nextActionReportKeyMapSearchMatchers narkm2,
-            nextActionReportKeyMapAnyMatchers = nextActionReportKeyMapAnyMatchers narkm1 <> nextActionReportKeyMapAnyMatchers narkm2
-          }
-
-instance Monoid NextActionReportKeyMap where
-  mappend = (<>)
-  mempty =
-    NextActionReportKeyMap
-      { nextActionReportKeyMapMatchers = mempty,
-        nextActionReportKeyMapSearchMatchers = mempty,
-        nextActionReportKeyMapAnyMatchers = mempty
-      }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically NextActionReportKeyMap)
 
 nextActionReportKeyMapActions :: NextActionReportKeyMap -> [AnyAction]
 nextActionReportKeyMapActions NextActionReportKeyMap {..} =
@@ -318,24 +202,8 @@ data WaitingReportKeyMap = WaitingReportKeyMap
     waitingReportKeyMapSearchMatchers :: !KeyMappings,
     waitingReportKeyMapAnyMatchers :: !KeyMappings
   }
-
-instance Semigroup WaitingReportKeyMap where
-  narkm1 <> narkm2 =
-    let WaitingReportKeyMap _ _ _ = undefined
-     in WaitingReportKeyMap
-          { waitingReportKeyMapMatchers = waitingReportKeyMapMatchers narkm1 <> waitingReportKeyMapMatchers narkm2,
-            waitingReportKeyMapSearchMatchers = waitingReportKeyMapSearchMatchers narkm1 <> waitingReportKeyMapSearchMatchers narkm2,
-            waitingReportKeyMapAnyMatchers = waitingReportKeyMapAnyMatchers narkm1 <> waitingReportKeyMapAnyMatchers narkm2
-          }
-
-instance Monoid WaitingReportKeyMap where
-  mappend = (<>)
-  mempty =
-    WaitingReportKeyMap
-      { waitingReportKeyMapMatchers = mempty,
-        waitingReportKeyMapSearchMatchers = mempty,
-        waitingReportKeyMapAnyMatchers = mempty
-      }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically WaitingReportKeyMap)
 
 waitingReportKeyMapActions :: WaitingReportKeyMap -> [AnyAction]
 waitingReportKeyMapActions WaitingReportKeyMap {..} =
@@ -352,24 +220,8 @@ data OngoingReportKeyMap = OngoingReportKeyMap
     ongoingReportKeyMapSearchMatchers :: !KeyMappings,
     ongoingReportKeyMapAnyMatchers :: !KeyMappings
   }
-
-instance Semigroup OngoingReportKeyMap where
-  narkm1 <> narkm2 =
-    let OngoingReportKeyMap _ _ _ = undefined
-     in OngoingReportKeyMap
-          { ongoingReportKeyMapMatchers = ongoingReportKeyMapMatchers narkm1 <> ongoingReportKeyMapMatchers narkm2,
-            ongoingReportKeyMapSearchMatchers = ongoingReportKeyMapSearchMatchers narkm1 <> ongoingReportKeyMapSearchMatchers narkm2,
-            ongoingReportKeyMapAnyMatchers = ongoingReportKeyMapAnyMatchers narkm1 <> ongoingReportKeyMapAnyMatchers narkm2
-          }
-
-instance Monoid OngoingReportKeyMap where
-  mappend = (<>)
-  mempty =
-    OngoingReportKeyMap
-      { ongoingReportKeyMapMatchers = mempty,
-        ongoingReportKeyMapSearchMatchers = mempty,
-        ongoingReportKeyMapAnyMatchers = mempty
-      }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically OngoingReportKeyMap)
 
 ongoingReportKeyMapActions :: OngoingReportKeyMap -> [AnyAction]
 ongoingReportKeyMapActions OngoingReportKeyMap {..} =
@@ -386,24 +238,8 @@ data TimestampsReportKeyMap = TimestampsReportKeyMap
     timestampsReportKeyMapSearchMatchers :: !KeyMappings,
     timestampsReportKeyMapAnyMatchers :: !KeyMappings
   }
-
-instance Semigroup TimestampsReportKeyMap where
-  narkm1 <> narkm2 =
-    let TimestampsReportKeyMap _ _ _ = undefined
-     in TimestampsReportKeyMap
-          { timestampsReportKeyMapMatchers = timestampsReportKeyMapMatchers narkm1 <> timestampsReportKeyMapMatchers narkm2,
-            timestampsReportKeyMapSearchMatchers = timestampsReportKeyMapSearchMatchers narkm1 <> timestampsReportKeyMapSearchMatchers narkm2,
-            timestampsReportKeyMapAnyMatchers = timestampsReportKeyMapAnyMatchers narkm1 <> timestampsReportKeyMapAnyMatchers narkm2
-          }
-
-instance Monoid TimestampsReportKeyMap where
-  mappend = (<>)
-  mempty =
-    TimestampsReportKeyMap
-      { timestampsReportKeyMapMatchers = mempty,
-        timestampsReportKeyMapSearchMatchers = mempty,
-        timestampsReportKeyMapAnyMatchers = mempty
-      }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically TimestampsReportKeyMap)
 
 timestampsReportKeyMapActions :: TimestampsReportKeyMap -> [AnyAction]
 timestampsReportKeyMapActions TimestampsReportKeyMap {..} =
@@ -419,22 +255,8 @@ data StuckReportKeyMap = StuckReportKeyMap
   { stuckReportKeyMapMatchers :: !KeyMappings,
     stuckReportKeyMapAnyMatchers :: !KeyMappings
   }
-
-instance Semigroup StuckReportKeyMap where
-  narkm1 <> narkm2 =
-    let StuckReportKeyMap _ _ = undefined
-     in StuckReportKeyMap
-          { stuckReportKeyMapMatchers = stuckReportKeyMapMatchers narkm1 <> stuckReportKeyMapMatchers narkm2,
-            stuckReportKeyMapAnyMatchers = stuckReportKeyMapAnyMatchers narkm1 <> stuckReportKeyMapAnyMatchers narkm2
-          }
-
-instance Monoid StuckReportKeyMap where
-  mappend = (<>)
-  mempty =
-    StuckReportKeyMap
-      { stuckReportKeyMapMatchers = mempty,
-        stuckReportKeyMapAnyMatchers = mempty
-      }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically StuckReportKeyMap)
 
 stuckReportKeyMapActions :: StuckReportKeyMap -> [AnyAction]
 stuckReportKeyMapActions StuckReportKeyMap {..} =
@@ -450,24 +272,8 @@ data WorkReportKeyMap = WorkReportKeyMap
     workReportKeyMapSearchMatchers :: !KeyMappings,
     workReportKeyMapAnyMatchers :: !KeyMappings
   }
-
-instance Semigroup WorkReportKeyMap where
-  narkm1 <> narkm2 =
-    let WorkReportKeyMap _ _ _ = undefined
-     in WorkReportKeyMap
-          { workReportKeyMapMatchers = workReportKeyMapMatchers narkm1 <> workReportKeyMapMatchers narkm2,
-            workReportKeyMapSearchMatchers = workReportKeyMapSearchMatchers narkm1 <> workReportKeyMapSearchMatchers narkm2,
-            workReportKeyMapAnyMatchers = workReportKeyMapAnyMatchers narkm1 <> workReportKeyMapAnyMatchers narkm2
-          }
-
-instance Monoid WorkReportKeyMap where
-  mappend = (<>)
-  mempty =
-    WorkReportKeyMap
-      { workReportKeyMapMatchers = mempty,
-        workReportKeyMapSearchMatchers = mempty,
-        workReportKeyMapAnyMatchers = mempty
-      }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically WorkReportKeyMap)
 
 workReportKeyMapActions :: WorkReportKeyMap -> [AnyAction]
 workReportKeyMapActions WorkReportKeyMap {..} =
@@ -489,24 +295,8 @@ data HelpKeyMap = HelpKeyMap
     helpKeyMapSearchMatchers :: !KeyMappings,
     helpKeyMapAnyMatchers :: !KeyMappings
   }
-
-instance Semigroup HelpKeyMap where
-  hkm1 <> hkm2 =
-    let HelpKeyMap _ _ _ = undefined
-     in HelpKeyMap
-          { helpKeyMapHelpMatchers = helpKeyMapHelpMatchers hkm1 <> helpKeyMapHelpMatchers hkm2,
-            helpKeyMapSearchMatchers = helpKeyMapSearchMatchers hkm1 <> helpKeyMapSearchMatchers hkm2,
-            helpKeyMapAnyMatchers = helpKeyMapAnyMatchers hkm1 <> helpKeyMapAnyMatchers hkm2
-          }
-
-instance Monoid HelpKeyMap where
-  mempty =
-    let HelpKeyMap _ _ _ = undefined
-     in HelpKeyMap
-          { helpKeyMapHelpMatchers = mempty,
-            helpKeyMapSearchMatchers = mempty,
-            helpKeyMapAnyMatchers = mempty
-          }
+  deriving stock (Generic)
+  deriving (Semigroup, Monoid) via (Generically HelpKeyMap)
 
 helpKeyMapActions :: HelpKeyMap -> [AnyAction]
 helpKeyMapActions HelpKeyMap {..} =

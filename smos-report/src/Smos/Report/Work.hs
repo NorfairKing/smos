@@ -69,7 +69,7 @@ data IntermediateWorkReport = IntermediateWorkReport
     intermediateWorkReportEntriesWithoutContext :: !(DList (Path Rel File, ForestCursor Entry)),
     intermediateWorkReportCheckViolations :: !(Map EntryFilter (DList (Path Rel File, ForestCursor Entry)))
   }
-  deriving (Show, Generic)
+  deriving (Show, Eq, Generic)
 
 instance Validity IntermediateWorkReport
 

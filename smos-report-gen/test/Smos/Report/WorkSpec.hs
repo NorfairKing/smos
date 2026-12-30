@@ -31,6 +31,7 @@ spec = do
   genValidSpec @(DList Int)
   genValidSpec @WorkReportContext
   genValidSpec @IntermediateWorkReport
+  monoidSpec @IntermediateWorkReport
   genValidSpec @WorkReport
   describe "makeIntermediateWorkReport" $
     it "produces valid intermediate work reports" $

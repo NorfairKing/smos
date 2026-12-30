@@ -121,11 +121,14 @@ test-suite smos-test
       Smos.Cursor.EditorSpec
       Smos.Cursor.Help.Gen
       Smos.Cursor.HelpSpec
+      Smos.Draw.Gen
+      Smos.DrawSpec
       Smos.Keys.Gen
       Smos.KeysSpec
       Smos.OptParse.BareSpec
       Smos.OptParseSpec
       Smos.Types.Gen
+      Smos.TypesSpec
       TestImport
       Paths_smos
   hs-source-dirs:
