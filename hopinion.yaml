@@ -2,5 +2,4 @@ disabled-rules:
   - HsFileExistenceToctou
   - HsNoNarrowingConversion
   - HsShowTypeApplication
-  - HsStrictAccumulator
   - TestMonoidSpecPerWrittenOutMonoid

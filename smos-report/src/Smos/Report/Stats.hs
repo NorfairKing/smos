@@ -229,7 +229,7 @@ stateTransitionsInPeriod zone interval = concatMap go
           _ -> go' (y : xs)
 
 getCount :: (Ord a, Foldable f) => f a -> Map a Int
-getCount = foldl (flip go) M.empty
+getCount = foldl' (flip go) M.empty
   where
     go :: (Ord a) => a -> Map a Int -> Map a Int
     go i =

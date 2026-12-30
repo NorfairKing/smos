@@ -99,7 +99,7 @@ parseProjectFilterArgs =
 parseSorterOptions :: Parser Sorter
 parseSorterOptions =
   let h = help "A sorter to sort entries by"
-   in foldl1 SorterAndThen
+   in foldSorters
         <$> choice
           [ someNonEmpty
               ( setting
@@ -257,7 +257,7 @@ parseWorkReportSettings = do
   -- [check:ref SorterConfigCodec]
   workReportSettingsSorter <-
     optional $
-      foldl1 SorterAndThen
+      foldSorters
         <$> setting
           [ help "The sorter to use to sort the rows",
             reader $ eitherReader $ fmap (:| []) . left errorBundlePretty . parseSorter . T.pack,

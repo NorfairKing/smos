@@ -190,7 +190,7 @@ consolidateToSyncRequest clientMetaDataMap contentsMap =
                         (Mergeful.syncRequestKnownButChangedItems s)
                   }
       syncedChangedAndDeleted =
-        M.foldlWithKey go1 Mergeful.initialSyncRequest $ MM.metaMapFiles clientMetaDataMap
+        M.foldlWithKey' go1 Mergeful.initialSyncRequest $ MM.metaMapFiles clientMetaDataMap
       go2 ::
         Mergeful.SyncRequest (Path Rel File) (Path Rel File) SyncFile ->
         Path Rel File ->
@@ -199,7 +199,7 @@ consolidateToSyncRequest clientMetaDataMap contentsMap =
       go2 s rf contents =
         let sf = SyncFile {unSyncFile = contents}
          in s {Mergeful.syncRequestNewItems = M.insert rf sf $ Mergeful.syncRequestNewItems s}
-   in M.foldlWithKey
+   in M.foldlWithKey'
         go2
         syncedChangedAndDeleted
         (CM.contentsMapFiles contentsMap `M.difference` MM.metaMapFiles clientMetaDataMap)

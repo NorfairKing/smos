@@ -235,7 +235,7 @@ multipleMatchersP = go
                     case l of
                       Left r -> r
                       Right kp -> MatcherConfigKeyPress kp
-              pure $ foldl (flip MatcherConfigCombination) l' rest'
+              pure $ foldl' (flip MatcherConfigCombination) l' rest'
 
 choice' :: [P a] -> P a
 choice' = \case

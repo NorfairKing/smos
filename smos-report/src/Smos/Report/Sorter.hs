@@ -12,6 +12,7 @@ import Cursor.Simple.Forest
 import Cursor.Simple.Tree
 import Data.Aeson
 import Data.List
+import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map as M
 import Data.Ord
 import Data.Text (Text)
@@ -42,6 +43,9 @@ instance Validity Sorter
 
 instance HasCodec Sorter where
   codec = named "Sorter" (bimapCodec (left errorBundlePretty . parseSorter) renderSorter codec <??> sorterDocs)
+
+foldSorters :: NonEmpty Sorter -> Sorter
+foldSorters (s :| ss) = foldl' SorterAndThen s ss
 
 sorterDocs :: [Text]
 sorterDocs = ["A sorter is a string of one of the following forms:", ""] <> sorterFormsDocs

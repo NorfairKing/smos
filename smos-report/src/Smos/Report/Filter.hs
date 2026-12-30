@@ -803,10 +803,10 @@ deriving via (Autodocodec (Filter (Path Rel File, ForestCursor Entry))) instance
 deriving via (Autodocodec (Filter (Path Rel File, ForestCursor Entry))) instance FromJSON (Filter (Path Rel File, ForestCursor Entry))
 
 foldFilterAnd :: NonEmpty (Filter a) -> Filter a
-foldFilterAnd = foldl1 FilterAnd
+foldFilterAnd (f :| fs) = foldl' FilterAnd f fs
 
 foldFilterOr :: NonEmpty (Filter a) -> Filter a
-foldFilterOr = foldl1 FilterOr
+foldFilterOr (f :| fs) = foldl' FilterOr f fs
 
 filterPredicate :: Filter a -> a -> Bool
 filterPredicate = go
